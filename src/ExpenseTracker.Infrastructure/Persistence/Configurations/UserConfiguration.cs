@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace ExpenseTracker.Infrastructure.Persistence.Configurations;
 
+/// <summary>Changes Identity's own user mapping. Everything else about the user table comes from Identity.</summary>
 public sealed class UserConfiguration : IEntityTypeConfiguration<AppUser>
 {
     public void Configure(EntityTypeBuilder<AppUser> builder)

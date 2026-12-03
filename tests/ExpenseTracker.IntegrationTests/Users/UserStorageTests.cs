@@ -17,19 +17,21 @@ public sealed class UserStorageTests(ApiFactory factory) : IClassFixture<ApiFact
     [Fact]
     public async Task Password_is_stored_only_as_a_hash()
     {
-        var user = await factory.CreateUserAsync(password: "Lozinka123");
+        var user = await factory.CreateUserAsync(password: "Lozinka123!");
 
         await using var db = await TestDatabase.OpenConnectionAsync();
         var storedHash = await db.QuerySingleAsync<string>(
             "SELECT PasswordHash FROM AspNetUsers WHERE Id = @Id", new { user.Id });
 
-        Assert.DoesNotContain("Lozinka123", storedHash, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("Lozinka123!", storedHash, StringComparison.OrdinalIgnoreCase);
 
         // Positive control: the hash still belongs to that password.
         await using var scope = factory.Services.CreateAsyncScope();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
         var storedUser = await userManager.FindByIdAsync(user.Id);
-        Assert.True(await userManager.CheckPasswordAsync(storedUser!, "Lozinka123"));
+        Assert.True(
+            await userManager.CheckPasswordAsync(storedUser!, "Lozinka123!"),
+            "The stored hash does not belong to the expected password.");
     }
 
     // TC-AUTH-033 (database part): the database itself refuses a second user with the same email.

@@ -28,7 +28,7 @@ A positive test case listed for a negative AC is a **positive control**: it show
 | US-AUTH-01/AC2 | R2 | TC-AUTH-002 | TC-AUTH-003, TC-AUTH-033 | API, DB | – | Planned |
 | US-AUTH-01/AC3 | R2 | TC-AUTH-004 (first registration stored normalized) | TC-AUTH-004 | API, DB | – | Planned |
 | US-AUTH-01/AC4 | R6 | TC-AUTH-005 (valid emails), TC-AUTH-002 (API), TC-AUTH-001 (UI) | TC-AUTH-005, TC-AUTH-006, TC-AUTH-011 | Unit, API, UI | – | Planned |
-| US-AUTH-01/AC5 | R6 | TC-AUTH-007 (8 characters), TC-AUTH-002 (API), TC-AUTH-001 (UI) | TC-AUTH-007, TC-AUTH-009, TC-AUTH-011 | Unit, API, UI | – | Planned |
+| US-AUTH-01/AC5 | R6 | TC-AUTH-007 (8 characters), TC-AUTH-009 (8 characters, API), TC-AUTH-002 (API), TC-AUTH-001 (UI) | TC-AUTH-007, TC-AUTH-009, TC-AUTH-011 | Unit, API, UI | – | Planned |
 | US-AUTH-01/AC6 | R6 | TC-AUTH-007 | TC-AUTH-007 (7 and 129 characters) | Unit | – | Planned |
 | US-AUTH-01/AC7 | R6 | TC-AUTH-008 | TC-AUTH-008 | Unit | – | Planned |
 | US-AUTH-01/AC8 | R6 | TC-AUTH-001 (matching confirmation) | TC-AUTH-010 | UI, DB (confirmation is not sent to the API) | – | Planned |

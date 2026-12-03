@@ -34,7 +34,9 @@ public static class DependencyInjection
                 options.Lockout.MaxFailedAccessAttempts = 5;
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
             })
-            .AddEntityFrameworkStores<AppDbContext>();
+            .AddEntityFrameworkStores<AppDbContext>()
+            .AddUserManager<AppUserManager>()
+            .AddSignInManager();
 
         // The password rule lives in Core (US-AUTH-01/AC5–AC7). Identity's own validator is replaced,
         // so the rule exists in one place and a short password gets one message, not two.

@@ -18,7 +18,7 @@ public sealed class SessionStoreTests(ApiFactory factory) : IClassFixture<ApiFac
 {
     private static readonly DateTimeOffset Now = new(2026, 11, 25, 10, 0, 0, TimeSpan.Zero);
 
-    private readonly FakeTimeProvider clock = new(Now);
+    private readonly FakeTimeProvider _clock = new(Now);
 
     [Fact]
     public async Task Stored_session_can_be_read_back()
@@ -74,13 +74,13 @@ public sealed class SessionStoreTests(ApiFactory factory) : IClassFixture<ApiFac
         var expiresAt = Now.AddHours(1);
         var key = await store.StoreAsync(CreateTicket(user, expiresAt));
 
-        clock.SetUtcNow(expiresAt.AddSeconds(secondsFromExpiry));
+        _clock.SetUtcNow(expiresAt.AddSeconds(secondsFromExpiry));
 
         Assert.Equal(isValid, await store.RetrieveAsync(key) is not null);
     }
 
     private DbTicketStore CreateStore() =>
-        new(factory.Services.GetRequiredService<IServiceScopeFactory>(), clock);
+        new(factory.Services.GetRequiredService<IServiceScopeFactory>(), _clock);
 
     private static AuthenticationTicket CreateTicket(AppUser user, DateTimeOffset expiresAt)
     {

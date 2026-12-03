@@ -9,8 +9,10 @@ namespace ExpenseTracker.Infrastructure.Persistence;
 /// EF Core database context. Entities are added feature by feature (accounts, categories, expenses...).
 /// </summary>
 /// <remarks>
-/// <see cref="IdentityUserContext{TUser}"/> adds the Identity user tables without roles:
-/// the app has no administrators or user roles.
+/// Uses <see cref="IdentityUserContext{TUser}"/> instead of <c>IdentityDbContext</c>: the app has no roles,
+/// so the role tables are not created.
+/// <para>Entity configurations (<see cref="IEntityTypeConfiguration{TEntity}"/> classes) are found
+/// automatically in this assembly.</para>
 /// </remarks>
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUserContext<AppUser>(options)
 {

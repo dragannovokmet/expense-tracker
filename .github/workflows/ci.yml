@@ -62,13 +62,13 @@ jobs:
           ConnectionStrings__Default: Server=localhost,1433;Database=ExpenseTracker_IntegrationTests;User Id=sa;Password=${{ env.SQL_PASSWORD }};TrustServerCertificate=True
         run: dotnet test --project tests/ExpenseTracker.IntegrationTests --no-build --configuration Release
 
+      # The API runs with the e2e profile (Test environment) against its own database (test plan, section 6).
       - name: Start API and web app
         env:
-          ASPNETCORE_ENVIRONMENT: Development
-          ConnectionStrings__Default: Server=localhost,1433;Database=ExpenseTracker;User Id=sa;Password=${{ env.SQL_PASSWORD }};TrustServerCertificate=True
+          ConnectionStrings__Default: Server=localhost,1433;Database=ExpenseTracker_E2E;User Id=sa;Password=${{ env.SQL_PASSWORD }};TrustServerCertificate=True
         run: |
           mkdir -p logs
-          nohup dotnet run --project src/ExpenseTracker.Api --no-build --configuration Release --launch-profile http > logs/api.log 2>&1 &
+          nohup dotnet run --project src/ExpenseTracker.Api --no-build --configuration Release --launch-profile e2e > logs/api.log 2>&1 &
           nohup dotnet run --project src/ExpenseTracker.Web --no-build --configuration Release --no-launch-profile --urls "$WEB_BASE_URL" > logs/web.log 2>&1 &
           for i in $(seq 1 60); do
             if curl -sf "$API_BASE_URL/health" | grep -q Healthy && curl -sf "$WEB_BASE_URL" > /dev/null; then
@@ -85,6 +85,8 @@ jobs:
         run: pwsh tests/ExpenseTracker.UiTests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
 
       - name: API tests
+        env:
+          E2E_DB_CONNECTION_STRING: Server=localhost,1433;Database=ExpenseTracker_E2E;User Id=sa;Password=${{ env.SQL_PASSWORD }};TrustServerCertificate=True
         run: dotnet test --project tests/ExpenseTracker.ApiTests --no-build --configuration Release
 
       - name: UI tests

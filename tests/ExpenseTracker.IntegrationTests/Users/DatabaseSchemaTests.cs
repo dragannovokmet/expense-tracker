@@ -3,8 +3,8 @@ using Dapper;
 namespace ExpenseTracker.IntegrationTests.Users;
 
 /// <summary>
-/// Checks what the migrations created, with plain SQL against the database
-/// (not through EF Core, which would only repeat the model of the app).
+/// Verifies the database schema created by the EF Core migrations
+/// using direct SQL queries, independently of the EF Core model.
 /// </summary>
 public sealed class DatabaseSchemaTests
 {
@@ -13,11 +13,25 @@ public sealed class DatabaseSchemaTests
     {
         await using var db = await TestDatabase.OpenConnectionAsync();
 
-        var tables = await db.QueryAsync<string>("SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES");
+        var actualTables = (await db.QueryAsync<string>(
+            """
+            SELECT TABLE_NAME
+            FROM INFORMATION_SCHEMA.TABLES
+            WHERE TABLE_SCHEMA = 'dbo'
+              AND TABLE_TYPE = 'BASE TABLE'
+            """)).ToHashSet();
 
-        Assert.Subset(
-            tables.ToHashSet(),
-            new HashSet<string> { "AspNetUsers", "AspNetUserClaims", "AspNetUserLogins", "AspNetUserTokens", "UserSessions" });
+        var expectedTables = new HashSet<string>
+        {
+            "AspNetUsers",
+            "AspNetUserClaims",
+            "AspNetUserLogins",
+            "AspNetUserTokens",
+            "UserSessions",
+        };
+
+        // The actual tables contain all expected tables (other tables may exist too).
+        Assert.Superset(expectedTables, actualTables);
     }
 
     [Fact]
@@ -26,7 +40,13 @@ public sealed class DatabaseSchemaTests
         await using var db = await TestDatabase.OpenConnectionAsync();
 
         var roleTables = await db.QueryAsync<string>(
-            "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME LIKE 'AspNet%Role%'");
+            """
+            SELECT TABLE_NAME
+            FROM INFORMATION_SCHEMA.TABLES
+            WHERE TABLE_SCHEMA = 'dbo'
+              AND TABLE_TYPE = 'BASE TABLE'
+              AND TABLE_NAME LIKE 'AspNet%Role%'
+            """);
 
         Assert.Empty(roleTables);
     }
@@ -37,9 +57,15 @@ public sealed class DatabaseSchemaTests
     {
         await using var db = await TestDatabase.OpenConnectionAsync();
 
-        var isUnique = await db.QuerySingleAsync<bool>(
-            "SELECT is_unique FROM sys.indexes WHERE name = 'EmailIndex' AND object_id = OBJECT_ID('AspNetUsers')");
+        var isUnique = await db.QuerySingleOrDefaultAsync<bool?>(
+            """
+            SELECT is_unique
+            FROM sys.indexes
+            WHERE name = 'EmailIndex'
+              AND object_id = OBJECT_ID('dbo.AspNetUsers')
+            """);
 
-        Assert.True(isUnique);
+        Assert.True(isUnique.HasValue, "EmailIndex does not exist.");
+        Assert.True(isUnique.Value, "EmailIndex must be unique.");
     }
 }

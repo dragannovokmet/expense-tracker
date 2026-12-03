@@ -53,13 +53,16 @@
 | AC4 | No account exists for `nobody@example.com` | I sign in with `nobody@example.com` | Sign-in fails with the same message as in AC3, so it is not revealed whether the email has an account |
 | AC5 | I have failed to sign in 4 times in a row | I fail for the 5th time | My account is locked for 5 minutes, with the message "Too many failed attempts. Try again in 5 minutes." |
 | AC6 | My account is locked | I sign in with the correct password before 5 minutes have passed | Sign-in fails with the lockout message |
-| AC7 | My account was locked | 5 minutes have passed and I sign in with the correct password | I am signed in and the failed attempt counter is reset |
+| AC7 | My account was locked and 5 minutes have passed | I fail to sign in 4 times, then sign in with the correct password | The 4 failures do not lock the account again, because the failed attempt counter was set to 0 when the account was locked; the correct password signs me in |
 | AC8 | I have failed to sign in 3 times | I sign in successfully | The failed attempt counter is reset to 0 |
 | AC9 | I tried to open a protected page (for example the expense list) without being signed in and was sent to sign-in | I sign in | I am taken back to the page I tried to open |
 
 **Risks:** R11, R2
 **Notes:**
 - Lockout tests use a controlled clock (`TimeProvider`), so they do not wait 5 real minutes. Boundaries: 4 and 5 failed attempts; 4:59 and 5:00 minutes after locking.
+- The lockout message (AC5, AC6) shows that the email has an account, because an unknown email can never be locked. This is the same trade-off as the registration message in US-AUTH-01/AC2, accepted for a personal app.
+- The API answers a locked account with status 429 (Too Many Requests) and a `Retry-After` header with the seconds left. A wrong email or password gets 401.
+- A session lasts 7 days without activity; every request moves the end forward (sliding expiration). Signing out ends only the current session.
 - AC9 only returns to pages inside the app. A return address pointing to another site is ignored (protection against open redirect).
 
 ---
