@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 
@@ -27,6 +28,15 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     {
         builder.UseSetting("ConnectionStrings:Default", TestDatabase.ConnectionString);
         builder.UseSetting("Database:ApplyMigrationsOnStartup", "false");
+
+        // appsettings.Test.json (loaded when a test runs the app in the Test environment) points to the
+        // e2e database. In-memory settings are added last and win, so integration tests never touch it.
+        builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
+            new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:Default"] = TestDatabase.ConnectionString,
+                ["Database:ApplyMigrationsOnStartup"] = "false",
+            }));
 
         builder.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(Clock));
     }

@@ -1,4 +1,5 @@
 using ExpenseTracker.Api.Auth;
+using ExpenseTracker.Api.TestSupport;
 using ExpenseTracker.Infrastructure;
 using ExpenseTracker.Infrastructure.Persistence;
 
@@ -47,6 +48,12 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Test-only endpoints exist only in the Test environment; everywhere else the paths answer 404.
+if (app.Environment.IsEnvironment("Test"))
+{
+    app.MapTestSupportEndpoints();
+}
 
 // Public: CI and monitoring call it before anyone signs in (US-AUTH-04 Notes).
 app.MapHealthChecks("/health").AllowAnonymous();

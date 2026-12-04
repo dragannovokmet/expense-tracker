@@ -22,6 +22,12 @@ public sealed class EndpointProtectionTests : ApiTestBase
     ];
 
     /// <summary>
+    /// Test-only endpoints that fail on purpose. They must still require a session, but with a session they
+    /// answer 500 by design, so they are exempt from the "must not fail" check only.
+    /// </summary>
+    private static readonly HashSet<string> EndpointsThatFailOnPurpose = ["GET /api/test/throw"];
+
+    /// <summary>
     /// The keys of an OpenAPI path item that are HTTP operations. Other keys ("parameters", "summary",
     /// "description", "servers") describe the path and are not endpoints.
     /// </summary>
@@ -51,7 +57,11 @@ public sealed class EndpointProtectionTests : ApiTestBase
                 Assert.That(withSession.Status, Is.Not.EqualTo(401), $"{method} {path} with a session");
                 // A server error is not a clean control: the request must get past authentication
                 // and be answered by the endpoint itself (for example with 200 or 400 for an empty body).
-                Assert.That(withSession.Status, Is.LessThan(500), $"{method} {path} with a session must not fail");
+                if (!EndpointsThatFailOnPurpose.Contains($"{method} {path}"))
+                {
+                    Assert.That(withSession.Status, Is.LessThan(500), $"{method} {path} with a session must not fail");
+                }
+
                 Assert.That(withoutSession.Status, Is.EqualTo(401), $"{method} {path} without a session");
             });
         }
