@@ -25,20 +25,46 @@ A personal expense tracking app, built as a **QA portfolio project**. The focus 
 
 Prerequisites: .NET 10 SDK, SQL Server LocalDB.
 
+### 1. Unit and integration tests (nothing to start)
+
 ```bash
 dotnet build
 dotnet test --project tests/ExpenseTracker.UnitTests
-dotnet test --project tests/ExpenseTracker.IntegrationTests
-
-# Start the app (two terminals)
-dotnet run --project src/ExpenseTracker.Api --launch-profile http   # http://localhost:5180
-dotnet run --project src/ExpenseTracker.Web --launch-profile http   # http://localhost:5190
-
-# Install the Playwright browser once, then run the API and UI tests
-pwsh tests/ExpenseTracker.UiTests/bin/Debug/net10.0/playwright.ps1 install chromium
-dotnet test --project tests/ExpenseTracker.ApiTests
-dotnet test --project tests/ExpenseTracker.UiTests
+dotnet test --project tests/ExpenseTracker.IntegrationTests   # uses LocalDB ExpenseTracker_IntegrationTests
 ```
+
+### 2. Use the app by hand
+
+```bash
+dotnet run --project src/ExpenseTracker.Api --launch-profile http   # http://localhost:5180, database ExpenseTracker
+dotnet run --project src/ExpenseTracker.Web --launch-profile http   # http://localhost:5190
+```
+
+### 3. API and UI tests (the app must be running, in this order)
+
+These tests run against a **running** app with its own database, `ExpenseTracker_E2E` (created on the first start). The API has to be started with the **`e2e` profile**, not `http`: the `http` profile uses your own `ExpenseTracker` database and does not have the test-only endpoints.
+
+```bash
+# Terminal 1: API in the Test environment, http://localhost:5180
+dotnet run --project src/ExpenseTracker.Api --launch-profile e2e
+
+# Terminal 2 (UI tests only): web app, http://localhost:5190
+dotnet run --project src/ExpenseTracker.Web --launch-profile http
+
+# Terminal 3: install the Playwright browser once (after a build), then run the tests
+pwsh tests/ExpenseTracker.UiTests/bin/Debug/net10.0/playwright.ps1 install chromium
+dotnet test --project tests/ExpenseTracker.ApiTests    # needs only the API
+dotnet test --project tests/ExpenseTracker.UiTests     # needs the API and the web app
+```
+
+| Tests | Need running | Database |
+|---|---|---|
+| Unit | nothing | none |
+| Integration | nothing (the API runs in the test process) | `ExpenseTracker_IntegrationTests` |
+| API | API with `--launch-profile e2e` | `ExpenseTracker_E2E` |
+| UI | API with `--launch-profile e2e` and the web app | `ExpenseTracker_E2E` |
+
+Other addresses can be set with the `API_BASE_URL` and `WEB_BASE_URL` environment variables. CI does the same steps, see `.github/workflows/ci.yml`.
 
 ## Author
 

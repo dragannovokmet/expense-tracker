@@ -1,5 +1,7 @@
-﻿@using System.Net.Http
+@using System.Net.Http
 @using System.Net.Http.Json
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.AspNetCore.Components.Routing
 @using Microsoft.AspNetCore.Components.Web
@@ -8,3 +10,8 @@
 @using Microsoft.JSInterop
 @using ExpenseTracker.Web
 @using ExpenseTracker.Web.Layout
+@using ExpenseTracker.Web.Auth
+@using ExpenseTracker.Web.Components
+
+@* Every page needs a signed-in user unless it says [AllowAnonymous]. A new page that forgets it is closed, not open. *@
+@attribute [Authorize]

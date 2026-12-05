@@ -56,6 +56,7 @@
 | AC7 | My account was locked and 5 minutes have passed | I fail to sign in 4 times, then sign in with the correct password | The 4 failures do not lock the account again, because the failed attempt counter was set to 0 when the account was locked; the correct password signs me in |
 | AC8 | I have failed to sign in 3 times | I sign in successfully | The failed attempt counter is reset to 0 |
 | AC9 | I tried to open a protected page (for example the expense list) without being signed in and was sent to sign-in | I sign in | I am taken back to the page I tried to open |
+| AC10 | I sign in, or have just registered | The server sets the session cookie | The cookie cannot be read by scripts on the page (HttpOnly) and is not sent along with requests from other sites (SameSite=Lax). In production it is sent only over HTTPS (Secure). Local development on `http://localhost` is the only exception to Secure |
 
 **Risks:** R11, R2
 **Notes:**
@@ -63,6 +64,7 @@
 - The lockout message (AC5, AC6) shows that the email has an account, because an unknown email can never be locked. This is the same trade-off as the registration message in US-AUTH-01/AC2, accepted for a personal app.
 - The API answers a locked account with status 429 (Too Many Requests) and a `Retry-After` header with the seconds left. A wrong email or password gets 401.
 - A session lasts 7 days without activity; every request moves the end forward (sliding expiration). Signing out ends only the current session.
+- AC10 is what the web app relies on (US-AUTH-03/AC4): because the page cannot read or delete the cookie, only the server can end the session. Without HttpOnly, a script injected into the page could steal the session; without Secure in production, the cookie could be sent over an unencrypted connection.
 - AC9 only returns to pages inside the app. A return address pointing to another site is ignored (protection against open redirect).
 
 ---
@@ -80,10 +82,12 @@
 | AC1 | I am signed in | I sign out | I am taken to the sign-in page |
 | AC2 | I have signed out | I press the browser's Back button or open the expense list URL directly | I see the sign-in page, not my data |
 | AC3 | I have signed out | A request is sent to the API with the session I had before signing out | The API rejects it with 401 Unauthorized |
+| AC4 | I am signed in and the server does not confirm the sign-out (it cannot be reached, or it answers with an error) | I press Sign out | I stay signed in and see a message that signing out did not work. I am not told that I am signed out |
 
 **Risks:** R11
 **Notes:**
 - AC3 is checked at the API level. It ensures that signing out ends the session on the server too, not only in the browser.
+- AC4 (added in step 4 of authentication): the session cookie cannot be read or deleted by the page (it is HttpOnly), so only the server can end the session. If the app showed the sign-in page without the server's confirmation, the session would still be valid, and after a reload the user would be signed in again, on a computer they believe they have left. A session that is already gone (401) counts as confirmed: it is what the user wanted (AC1, TC-AUTH-035).
 
 ---
 

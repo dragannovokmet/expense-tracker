@@ -63,6 +63,49 @@ public sealed class SessionStoreTests(ApiFactory factory) : IClassFixture<ApiFac
         Assert.NotNull(await store.RetrieveAsync(phone));
     }
 
+    // Error guessing: the first thing an attacker tries is a cookie with a made-up session ID.
+    // Every such key must give "no session" (null), never an exception (which would be a 500) and never someone's session.
+    [Theory]
+    [InlineData("00000000000000000000000000000000")]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("' OR '1'='1")]
+    [InlineData("%")]
+    [InlineData("not a session id at all")]
+    public async Task Unknown_key_gives_no_session(string key)
+    {
+        var user = await factory.CreateUserAsync();
+        var store = CreateStore();
+        var realKey = await store.StoreAsync(CreateTicket(user, expiresAt: Now.AddHours(1)));
+
+        Assert.NotEqual(realKey, key);
+        Assert.Null(await store.RetrieveAsync(key));
+        Assert.NotNull(await store.RetrieveAsync(realKey)); // control: the real session exists and still works
+    }
+
+    [Fact]
+    public async Task Very_long_key_gives_no_session()
+    {
+        var store = CreateStore();
+
+        Assert.Null(await store.RetrieveAsync(new string('a', 10_000)));
+    }
+
+    // Equivalence partition: a key that is almost a real one. Only the exact key opens the session.
+    [Theory]
+    [InlineData("extra character at the end")]
+    [InlineData("last character missing")]
+    public async Task Key_that_is_close_to_a_real_one_gives_no_session(string variant)
+    {
+        var user = await factory.CreateUserAsync();
+        var store = CreateStore();
+        var realKey = await store.StoreAsync(CreateTicket(user, expiresAt: Now.AddHours(1)));
+        var key = variant == "extra character at the end" ? realKey + "0" : realKey[..^1];
+
+        Assert.Null(await store.RetrieveAsync(key));
+        Assert.NotNull(await store.RetrieveAsync(realKey));
+    }
+
     // Boundary value analysis on the expiry time: one second before it, and exactly at it.
     [Theory]
     [InlineData(-1, true)]

@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\ExpenseTracker.Core\ExpenseTracker.Core.csproj" />
+    <ProjectReference Include="..\..\src\ExpenseTracker.Web\ExpenseTracker.Web.csproj" />
   </ItemGroup>
 
 </Project>

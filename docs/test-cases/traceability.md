@@ -15,7 +15,7 @@ A positive test case listed for a negative AC is a **positive control**: it show
 
 | Area | ACs | ACs with + and − test cases | Automated | Status |
 |---|---|---|---|---|
-| Authentication | 27 | 27 | 0 | Planned |
+| Authentication | 29 | 29 | 0 | Planned |
 | Accounts | 44 | – | – | Test cases not written yet |
 | Categories | 21 | – | – | Test cases not written yet |
 | Expenses | 55 | – | – | Test cases not written yet |
@@ -43,9 +43,11 @@ A positive test case listed for a negative AC is a **positive control**: it show
 | US-AUTH-02/AC7 | R2 | TC-AUTH-019, TC-AUTH-020 | TC-AUTH-019 (4:59) | Integration | – | Planned |
 | US-AUTH-02/AC8 | R2 | TC-AUTH-021 | TC-AUTH-021 (5th failure locks) | Integration | – | Planned |
 | US-AUTH-02/AC9 | R11, R2 | TC-AUTH-022 | TC-AUTH-023 | UI | – | Planned |
+| US-AUTH-02/AC10 | R2 | TC-AUTH-038 (control: Secure in Production) | TC-AUTH-038 (Development has no Secure) | Integration, UI | – | Planned |
 | US-AUTH-03/AC1 | R11 | TC-AUTH-024 | TC-AUTH-035 | UI | – | Planned |
 | US-AUTH-03/AC2 | R11 | TC-AUTH-025 (control: data visible before sign-out) | TC-AUTH-025 | UI | – | Planned |
 | US-AUTH-03/AC3 | R11 | TC-AUTH-026 (control: 200 before sign-out) | TC-AUTH-026 | API | – | Planned |
+| US-AUTH-03/AC4 | R11 | TC-AUTH-037 (control: sign-out works when the server is available) | TC-AUTH-037 | UI, Unit | – | Planned |
 | US-AUTH-04/AC1 | R11 | TC-AUTH-027 (signed in, every page opens) | TC-AUTH-027 | UI | – | Planned |
 | US-AUTH-04/AC2 | R2 | TC-AUTH-028 (control: with a session), TC-AUTH-029 | TC-AUTH-028 | API | – | Planned |
 | US-AUTH-04/AC3 | R2 | TC-AUTH-030 | TC-AUTH-030 | API | – | Planned |

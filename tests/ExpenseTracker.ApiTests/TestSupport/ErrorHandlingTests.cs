@@ -8,6 +8,8 @@ namespace ExpenseTracker.ApiTests.TestSupport;
 public sealed class ErrorHandlingTests : ApiTestBase
 {
     // An unhandled exception becomes a generic ProblemDetails 500: no stack trace, no exception text.
+    // IntegrationTests/TestSupport/TestEndpointsTests checks the same answer in-process (as the control of its 404 tests);
+    // this is the check on the running API over HTTP.
     [Test]
     public async Task Unhandled_exception_returns_a_500_problem_details_without_internal_details()
     {

@@ -31,6 +31,8 @@ public sealed class TestEndpointsTests(ApiFactory factory) : IClassFixture<ApiFa
     }
 
     // Positive control for the test above: in Test the same request reaches the endpoint.
+    // ApiTests/TestSupport/ErrorHandlingTests checks the same answer on the running API over HTTP. The overlap is
+    // intended: this one proves the 404 tests above fail for the right reason, that one proves the real hosting.
     [Fact]
     public async Task Test_endpoint_failure_returns_a_500_problem_details_without_internal_details()
     {

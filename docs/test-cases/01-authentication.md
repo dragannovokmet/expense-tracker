@@ -41,15 +41,17 @@
 | TC-AUTH-036 | Wrong credentials on the sign-in form | AC1, AC3, AC4 | − | EP | UI | `ana@example.com` with `Lozinka124`; `nobody@example.com` with `Lozinka123` | "Invalid email or password." is shown for both; the sign-in page stays open; the expense list is not reachable | R11 | Low |
 | TC-AUTH-022 | Return to the requested page after sign-in | AC9 | + | – | UI | Open `/expenses` while signed out | Sign-in page; after signing in, `/expenses` is shown | R11 | Low |
 | TC-AUTH-023 | Return address to another site is ignored | AC9 | − | EG | UI | Return URL `https://evil.example`, `//evil.example`, `/\evil.example` | After signing in, the app's start page is shown; the browser never leaves the app | R2 | High |
+| TC-AUTH-038 | Session cookie attributes | AC10 | + / − | EP | Integration, UI | Sign in and register, in the Production environment (control: Secure present) and in Development on `http://localhost` (Secure absent, the one exception) | `Set-Cookie` of `expense_tracker_session` has `HttpOnly` and `SameSite=Lax` in every case; `Secure` in Production, not in Development. In the browser, `document.cookie` does not contain the session cookie | R2 | High |
 
 ## US-AUTH-03: Sign out
 
 | ID | Title | Covers | Type | Technique | Level | Test data | Expected result | Risk | Priority |
 |---|---|---|---|---|---|---|---|---|---|
-| TC-AUTH-024 | Sign out | AC1 | + | ST | UI | Signed-in user | Sign-in page is shown | R11 | Low |
+| TC-AUTH-024 | Sign out | AC1 | + | ST | UI | Signed-in user | Sign-in page is shown, at exactly `/login` (no return address: signing out is not an interrupted visit) | R11 | Low |
 | TC-AUTH-025 | Back button and direct URL after sign-out | AC2 | + / − | EG | UI | Signed in: `/expenses` shows the user's expense (control). After sign-out: Back button; then open `/expenses` | Sign-in page both times; the expense is not visible | R11 | Low |
 | TC-AUTH-026 | Old session is rejected by the API after sign-out | AC3 | + / − | ST | API | Request with the session before sign-out → 200 (control); same request with the same session after sign-out | Before sign-out: 200. After sign-out: 401 Unauthorized | R11 | Low |
 | TC-AUTH-035 | Sign out when the session is no longer valid | AC1 | − | ST, EG | UI | Two tabs, same user: sign out in tab 1, then click Sign out in tab 2 | Sign-in page is shown in tab 2; no server error, no error message | R11 | Low |
+| TC-AUTH-037 | Sign out when the server does not confirm it | AC4 | + / − | EG | UI, Unit | Signed in. The sign-out request fails (connection refused, then answer 500). Control: the same button with the server available | Failure: the message "Could not sign out. Check your connection and try again." is shown; the user stays on the page, still signed in (email shown; after a reload `/expenses` still opens). Control: sign-in page is shown. Unit level: the answers 204 and 401 count as signed out; 500, 502, 429, no connection and timeout do not | R11 | Low |
 
 ## US-AUTH-04: Protect pages and API endpoints
 
@@ -63,7 +65,7 @@
 | TC-AUTH-032 | An expense can use only the user's own account and category | AC5 | + / − | DT | API, DB | User A creates an expense with A's account and category → stored; with B's account → rejected; with B's category → rejected | Rejected requests store nothing | R2 | High |
 
 **Notes:**
-- TC-AUTH-033 to TC-AUTH-036 were added after the first review. They are listed under their story, so their numbers do not follow the order of the table (IDs are permanent).
+- TC-AUTH-033 to TC-AUTH-036 were added after the first review, and TC-AUTH-037 (with US-AUTH-03/AC4) and TC-AUTH-038 (with US-AUTH-02/AC10) during step 4, when the review of the web code found that a failed sign-out was shown as a successful one. They are listed under their story, so their numbers do not follow the order of the table (IDs are permanent).
 - Several test cases start with a **positive control** step (TC-AUTH-016, 025, 026, 027, 028, 031): the same page or request first works for the owner or while signed in, then fails in the negative case. This proves the negative result comes from the rule under test, not from a broken request.
 - TC-AUTH-018 to TC-AUTH-021 run in-process (Integration level), because the lockout clock is replaced by a fixed `TimeProvider`. A running API cannot have its clock changed from outside.
 - TC-AUTH-028 reads the list of endpoints from the OpenAPI description (`/openapi/v1.json`). When a new endpoint is added and is not protected, this test fails without being changed.

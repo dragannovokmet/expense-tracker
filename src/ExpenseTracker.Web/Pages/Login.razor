@@ -1,0 +1,96 @@
+@page "/login"
+@attribute [AllowAnonymous]
+@using ExpenseTracker.Core.Navigation
+@using ExpenseTracker.Core.Users
+@inject AuthApi Api
+@inject ApiAuthenticationStateProvider AuthState
+@inject NavigationManager Navigation
+
+<PageTitle>Sign in - Expense Tracker</PageTitle>
+
+<h1>Sign in</h1>
+
+<form @onsubmit="SubmitAsync" novalidate data-testid="login-form">
+    <div class="mb-3">
+        <label for="email" class="form-label">Email</label>
+        <input id="email" type="email" class="form-control" autocomplete="username" @bind="email" @bind:event="oninput" />
+        @if (emailError is not null)
+        {
+            <div class="text-danger" data-testid="email-error">@emailError</div>
+        }
+    </div>
+
+    <div class="mb-3">
+        <label for="password" class="form-label">Password</label>
+        <input id="password" type="password" class="form-control" autocomplete="current-password" @bind="password" @bind:event="oninput" />
+    </div>
+
+    @if (formError is not null)
+    {
+        <div class="alert alert-danger" role="alert" data-testid="form-error">@formError</div>
+    }
+
+    <button type="submit" class="btn btn-primary" data-testid="submit" disabled="@busy">Sign in</button>
+</form>
+
+<p class="mt-3">No account yet? <a href="register" data-testid="register-link">Register</a></p>
+
+<footer class="mt-5 text-muted small">API status: <ApiStatus /></footer>
+
+@code {
+    [SupplyParameterFromQuery(Name = "returnUrl")]
+    private string? ReturnUrl { get; set; }
+
+    [CascadingParameter]
+    private Task<AuthenticationState> AuthenticationState { get; set; } = default!;
+
+    private string email = string.Empty;
+    private string password = string.Empty;
+    private string? emailError;
+    private string? formError;
+    private bool busy;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Already signed in: there is nothing to do here, so go where the user was heading (or to the start page).
+        if ((await AuthenticationState).User.Identity?.IsAuthenticated == true)
+        {
+            Navigation.NavigateTo(ReturnUrlRules.Resolve(ReturnUrl, Navigation.BaseUri), replace: true);
+        }
+    }
+
+    private async Task SubmitAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        emailError = EmailRules.Validate(email);
+        formError = null;
+
+        if (emailError is not null)
+        {
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            var result = await Api.SignInAsync(email, password);
+
+            if (!result.Succeeded)
+            {
+                formError = result.Message;
+                return;
+            }
+
+            AuthState.MarkSignedIn(EmailRules.Normalize(email));
+            Navigation.NavigateTo(ReturnUrlRules.Resolve(ReturnUrl, Navigation.BaseUri), replace: true);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

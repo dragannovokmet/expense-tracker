@@ -1,0 +1,100 @@
+@page "/register"
+@attribute [AllowAnonymous]
+@using ExpenseTracker.Core.Users
+@inject AuthApi Api
+@inject ApiAuthenticationStateProvider AuthState
+@inject NavigationManager Navigation
+
+<PageTitle>Register - Expense Tracker</PageTitle>
+
+<h1>Register</h1>
+
+<form @onsubmit="SubmitAsync" novalidate data-testid="register-form">
+    <div class="mb-3">
+        <label for="email" class="form-label">Email</label>
+        <input id="email" type="email" class="form-control" autocomplete="username" @bind="email" @bind:event="oninput" />
+        @if (emailError is not null)
+        {
+            <div class="text-danger" data-testid="email-error">@emailError</div>
+        }
+    </div>
+
+    <div class="mb-3">
+        <label for="password" class="form-label">Password</label>
+        <input id="password" type="password" class="form-control" autocomplete="new-password" @bind="password" @bind:event="oninput" />
+        @if (passwordError is not null)
+        {
+            <div class="text-danger" data-testid="password-error">@passwordError</div>
+        }
+    </div>
+
+    <div class="mb-3">
+        <label for="confirm-password" class="form-label">Confirm password</label>
+        <input id="confirm-password" type="password" class="form-control" autocomplete="new-password" @bind="confirmPassword" @bind:event="oninput" />
+        @if (confirmError is not null)
+        {
+            <div class="text-danger" data-testid="confirm-password-error">@confirmError</div>
+        }
+    </div>
+
+    @if (formError is not null)
+    {
+        <div class="alert alert-danger" role="alert" data-testid="form-error">@formError</div>
+    }
+
+    <button type="submit" class="btn btn-primary" data-testid="submit" disabled="@busy">Register</button>
+</form>
+
+<p class="mt-3">Already have an account? <a href="login" data-testid="login-link">Sign in</a></p>
+
+@code {
+    private string email = string.Empty;
+    private string password = string.Empty;
+    private string confirmPassword = string.Empty;
+    private string? emailError;
+    private string? passwordError;
+    private string? confirmError;
+    private string? formError;
+    private bool busy;
+
+    private async Task SubmitAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        // The same rules as the API (from Core), so the user sees problems at once.
+        // The API checks them again: this check is only for the user's convenience.
+        emailError = EmailRules.Validate(email);
+        passwordError = PasswordRules.Validate(password);
+        confirmError = password == confirmPassword ? null : "Passwords do not match.";
+        formError = null;
+
+        if (emailError is not null || passwordError is not null || confirmError is not null)
+        {
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            var result = await Api.RegisterAsync(email, password);
+
+            if (!result.Succeeded)
+            {
+                result.FieldErrors.TryGetValue("email", out emailError);
+                result.FieldErrors.TryGetValue("password", out passwordError);
+                formError = result.Message;
+                return;
+            }
+
+            AuthState.MarkSignedIn(EmailRules.Normalize(email));
+            Navigation.NavigateTo("expenses", replace: true);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

@@ -1,4 +1,7 @@
 using ExpenseTracker.Web;
+using ExpenseTracker.Web.Auth;
+
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 
@@ -9,6 +12,23 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 var apiBaseUrl = builder.Configuration["ApiBaseUrl"]
     ?? throw new InvalidOperationException("ApiBaseUrl is not configured in wwwroot/appsettings.json.");
 
-builder.Services.AddScoped(_ => new HttpClient { BaseAddress = new Uri(apiBaseUrl) });
+builder.Services.AddSingleton<SessionEvents>();
+
+// Every request to the API goes through two handlers: the outer one reacts to 401, the inner one makes the
+// browser send the session cookie.
+builder.Services.AddScoped(sp => new HttpClient(
+    new UnauthorizedHandler(sp.GetRequiredService<SessionEvents>())
+    {
+        InnerHandler = new CredentialsHandler { InnerHandler = new HttpClientHandler() },
+    })
+{
+    BaseAddress = new Uri(apiBaseUrl),
+});
+
+builder.Services.AddScoped<AuthApi>();
+builder.Services.AddScoped<ApiAuthenticationStateProvider>();
+builder.Services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<ApiAuthenticationStateProvider>());
+builder.Services.AddAuthorizationCore();
+builder.Services.AddCascadingAuthenticationState();
 
 await builder.Build().RunAsync();

@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 using Dapper;
 
 namespace ExpenseTracker.ApiTests.Auth;
@@ -65,6 +67,28 @@ public sealed class RegisterTests : ApiTestBase
         }
 
         Assert.That(await CountUsersAsync(normalized), Is.EqualTo(1));
+    }
+
+    // Error guessing: a body the API cannot read is rejected with 400, as a ProblemDetails with its "errors" under
+    // other keys than "email" and "password". The web app depends on this: it shows a general message for such answers.
+    [TestCase("""{"email":5,"password":"Lozinka123"}""")]
+    [TestCase("this is not json")]
+    public async Task Unreadable_body_is_rejected_with_a_problem_details_400(string body)
+    {
+        var response = await Api.PostAsync("/api/auth/register",
+            new() { Headers = new Dictionary<string, string> { ["Content-Type"] = "application/json" }, Data = body });
+        var text = await response.TextAsync();
+        using var json = JsonDocument.Parse(text);
+        var errors = json.RootElement.GetProperty("errors");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(response.Status, Is.EqualTo(400));
+            Assert.That(response.Headers["content-type"], Does.StartWith("application/problem+json"));
+            Assert.That(errors.TryGetProperty("email", out _), Is.False);
+            Assert.That(errors.TryGetProperty("password", out _), Is.False);
+            Assert.That(errors.EnumerateObject().Count(), Is.GreaterThan(0));
+        });
     }
 
     // TC-AUTH-006, equivalence partitioning: an invalid email is rejected by the API and no user is created.

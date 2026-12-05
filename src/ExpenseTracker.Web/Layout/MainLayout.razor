@@ -1,16 +1,62 @@
-﻿@inherits LayoutComponentBase
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
+@inherits LayoutComponentBase
+@inject AuthApi Api
+@inject NavigationManager Navigation
 
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
-        </div>
+<header class="navbar navbar-dark bg-dark px-3">
+    <span class="navbar-brand mb-0" data-testid="app-name">Expense Tracker</span>
 
-        <article class="content px-4">
-            @Body
-        </article>
-    </main>
-</div>
+    <AuthorizeView>
+        <Authorized>
+            <div class="d-flex align-items-center gap-3">
+                <span class="text-light" data-testid="current-user">@context.User.Identity?.Name</span>
+                <button type="button" class="btn btn-outline-light btn-sm" data-testid="sign-out" disabled="@signingOut" @onclick="SignOutAsync">Sign out</button>
+            </div>
+        </Authorized>
+    </AuthorizeView>
+</header>
+
+<main class="container py-4">
+    @if (signOutError is not null)
+    {
+        <div class="alert alert-danger" role="alert" data-testid="sign-out-error">@signOutError</div>
+    }
+
+    @Body
+</main>
+
+@code {
+    private bool signingOut;
+    private string? signOutError;
+
+    private async Task SignOutAsync()
+    {
+        if (signingOut)
+        {
+            return;
+        }
+
+        signingOut = true;
+        signOutError = null;
+        try
+        {
+            // Only when the server confirmed that the session is gone does the user leave.
+            // Otherwise they stay signed in and are told, because the session cookie is still valid (TC-AUTH-037).
+            // The page is loaded again instead of changing the state here: the router would also send the user
+            // to the sign-in page by itself (with the page they left as the return address), so there would be two
+            // navigations racing each other. A reload makes one, ends on exactly /login and drops everything
+            // the app kept in memory about the user.
+            if (await Api.SignOutAsync())
+            {
+                Navigation.NavigateTo("login", forceLoad: true);
+            }
+            else
+            {
+                signOutError = "Could not sign out. Check your connection and try again.";
+            }
+        }
+        finally
+        {
+            signingOut = false;
+        }
+    }
+}
