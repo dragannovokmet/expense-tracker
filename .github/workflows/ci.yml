@@ -100,4 +100,5 @@ jobs:
           path: |
             logs/
             tests/**/TestResults/
+            tests/**/traces/
           retention-days: 7

@@ -23,4 +23,8 @@
     <Using Include="System.Threading.Tasks" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ExpenseTracker.Web\ExpenseTracker.Web.csproj" />
+  </ItemGroup>
+
 </Project>
