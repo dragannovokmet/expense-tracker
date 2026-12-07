@@ -1,7 +1,7 @@
 # Test Cases: Authentication and Access Control
 
 **User stories:** `docs/user-stories/01-authentication.md`
-**Status:** Draft
+**Status:** Reviewed
 **Related risks:** R2 (score 6), R6 (score 4), R11 (score 3)
 
 ---
@@ -19,11 +19,11 @@
 | TC-AUTH-007 | Password length boundaries | AC5, AC6 | + / − | BVA | Unit | 7 chars `abcdef1` → rejected; 8 chars `abcdefg1` → accepted; 128 chars → accepted; 129 chars → rejected | 7 characters: "Password must be at least 8 characters and contain a letter and a digit." 129 characters: "Password can have at most 128 characters." | R6 | Medium |
 | TC-AUTH-008 | Password composition | AC7 | + / − | EP | Unit | `abcdefgh` (no digit) → rejected; `12345678` (no letter) → rejected; `abcdefg1` → accepted; `šćčđžab1` (local letters) → accepted | Same message as TC-AUTH-007 for rejected values | R6 | Medium |
 | TC-AUTH-009 | Password length boundary at the API | AC5 | + / − | BVA | API, DB | `abcdef1` (7 characters), then `abcdefg1` (8 characters) | 7: 400 with the password message, no user is created. 8: 201, one user is created | R6 | Medium |
-| TC-AUTH-010 | Password and confirmation do not match | AC8 | − | – | UI, DB | `Lozinka123` and `Lozinka124` | "Passwords do not match."; no user is created | R6 | Medium |
+| TC-AUTH-010 | Password and confirmation do not match | AC8 | − | – | UI, API | `Lozinka123` and `Lozinka124` | "Passwords do not match."; no user is created | R6 | Medium |
 | TC-AUTH-011 | Validation messages are shown next to the fields on the form | AC4, AC5 | − | – | UI | Email `ana@`, password `abc` | Both messages are visible; the form stays open; nothing is sent until fixed | R6 | Medium |
 | TC-AUTH-012 | Password is stored only as a hash and never returned | AC9 | + / − | – | Integration, DB | `Lozinka123` | The stored value is not `Lozinka123` and does not contain it; the registration response contains neither the password nor the hash; the user can still sign in | R2 | High |
 | TC-AUTH-013 | New user gets exactly the predefined categories | AC10 | + / − | – | API | User A has renamed Food to Groceries and added Kindergarten; then user B registers | User B's list contains exactly Food, Fuel, Bills, Housing, Health, Clothing, Entertainment, Travel, Other; none of user A's changes | R2 | High |
-| TC-AUTH-033 | Two registrations with the same email at the same moment | AC2 | − | EG | API, DB | Two parallel requests with `ana@example.com` | One succeeds, the other is rejected; exactly one user in the database | R2 | High |
+| TC-AUTH-033 | Two registrations with the same email at the same moment | AC2 | − | EG | Integration, DB | Two parallel requests with `ana@example.com` | One succeeds, the other is rejected; exactly one user in the database | R2 | High |
 | TC-AUTH-034 | Password is not trimmed | AC1 | + / − | EG | API | Register with ` Lozinka123 ` (spaces around it); sign in with ` Lozinka123 ` → signed in; sign in with `Lozinka123` → rejected | First sign-in succeeds; the second gets 401 with "Invalid email or password." Spaces are part of the password | R6 | Medium |
 
 ## US-AUTH-02: Sign in
@@ -70,7 +70,7 @@
 - TC-AUTH-018 to TC-AUTH-021 run in-process (Integration level), because the lockout clock is replaced by a fixed `TimeProvider`. A running API cannot have its clock changed from outside.
 - TC-AUTH-028 reads the list of endpoints from the OpenAPI description (`/openapi/v1.json`). When a new endpoint is added and is not protected, this test fails without being changed.
 - TC-AUTH-030 to TC-AUTH-032 are repeated for every new resource (accounts, categories, planned expenses, groups), as US-AUTH-04 says.
-- TC-AUTH-010: the password confirmation is checked only in the UI. It is not sent to the API, so there is no API test for US-AUTH-01/AC8.
+- TC-AUTH-010: the password confirmation is checked only in the UI. It is not sent to the API, so there is no API test for US-AUTH-01/AC8. In TC-AUTH-010 the API is used only to check that no account was created.
 - TC-AUTH-017 compares status codes and messages. A difference in response time (the password hash is checked only when the email exists) can also reveal which emails have an account. Timing is not tested automatically, because such tests are unstable; it is looked at in an exploratory session.
 - **Dependencies on later features.** Some test cases need data from features that are built after authentication:
   - TC-AUTH-013 (user A's changed categories) needs categories (US-CAT).

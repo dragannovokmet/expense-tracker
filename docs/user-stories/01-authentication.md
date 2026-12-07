@@ -65,6 +65,7 @@
 - The API answers a locked account with status 429 (Too Many Requests) and a `Retry-After` header with the seconds left. A wrong email or password gets 401.
 - A session lasts 7 days without activity; every request moves the end forward (sliding expiration). Signing out ends only the current session.
 - AC10 is what the web app relies on (US-AUTH-03/AC4): because the page cannot read or delete the cookie, only the server can end the session. Without HttpOnly, a script injected into the page could steal the session; without Secure in production, the cookie could be sent over an unencrypted connection.
+- In AC10, "local development" includes the Test environment, in which the automated tests run on `http://localhost`.
 - AC9 only returns to pages inside the app. A return address pointing to another site is ignored (protection against open redirect).
 
 ---

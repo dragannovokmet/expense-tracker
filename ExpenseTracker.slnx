@@ -11,6 +11,7 @@
     <File Path=".github/workflows/ci.yml" />
   </Folder>
   <Folder Name="/Solution Items/docs/">
+    <File Path="docs/architecture.md" />
     <File Path="docs/test-plan.md" />
   </Folder>
   <Folder Name="/Solution Items/docs/user-stories/">

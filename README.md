@@ -4,7 +4,21 @@
 
 A personal expense tracking app, built as a **QA portfolio project**. The focus is on how the product is tested: test strategy, test design, manual test artefacts and automation at every level.
 
-> 🚧 Work in progress. The project skeleton and CI are in place; features are being added phase by phase.
+> 🚧 Work in progress. Features are being added phase by phase.
+
+## What works today
+
+**Authentication** (phase 1a): registration, sign-in, sign-out, lockout after 5 failed attempts, server-side sessions in an `HttpOnly` cookie, and pages and API endpoints that are protected by default. Accounts, categories and expenses come next.
+
+## QA documentation
+
+| Document | Content |
+|---|---|
+| [Test plan](docs/test-plan.md) | Scope, risks, test levels and environments |
+| [User stories](docs/user-stories/) | Requirements with acceptance criteria |
+| [Test cases](docs/test-cases/) | Test design: data, technique, level, expected result |
+| [Traceability matrix](docs/test-cases/traceability.md) | Acceptance criterion → test cases → automated tests |
+| [Architecture](docs/architecture.md) | Layers and the path of a sign-in request |
 
 ## Tech stack
 

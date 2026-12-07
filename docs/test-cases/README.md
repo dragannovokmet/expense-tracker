@@ -6,8 +6,8 @@ Test cases turn the acceptance criteria from `docs/user-stories/` into concrete 
 
 | File | Area | Phase | Status |
 |---|---|---|---|
-| [01-authentication.md](01-authentication.md) | Registration, sign-in, sign-out, access control | 1a | Draft |
-| [traceability.md](traceability.md) | Acceptance criterion → test cases → automated tests → risks | 1a | Draft |
+| [01-authentication.md](01-authentication.md) | Registration, sign-in, sign-out, access control | 1a | Reviewed |
+| [traceability.md](traceability.md) | Acceptance criterion → test cases → automated tests → risks | 1a | Reviewed |
 
 Test cases for accounts, categories and expenses are added before each of those features is implemented.
 
@@ -48,4 +48,4 @@ Preconditions and steps come from the Given and When of the acceptance criterion
 
   The question that decides is: *would the score change?* Extending a description must never hide a risk that deserves a higher priority. Risk IDs are never changed. Every change raises the test plan version, gets a row in its revision history, and is committed separately from the test cases.
 - **Test data is synthetic.** Emails use the reserved domain `example.com` (or a subdomain of it), and other sites use the reserved top-level domain `.example` (for example `evil.example`). These names can never belong to a real person or company. Automated tests make every email unique (for example `ana+<guid>@example.com`), so tests can run in parallel. The tables show the readable form.
-- **Status** of a test case (in the traceability matrix): Planned → Automated → Passing in CI. A test case that stays manual is marked Manual.
+- **Status** of a test case (in the traceability matrix): Planned → Automated → Passing in CI. A test case that is automated only in part, because a later feature is missing, is marked Partial. A test case that stays manual is marked Manual.

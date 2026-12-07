@@ -60,7 +60,7 @@ The build treats warnings as errors, including NuGet vulnerability warnings. Fix
 
 ## Code rules
 
-- Every element a test interacts with gets a `data-testid` attribute. Tests locate by test id or accessible role, never by CSS classes or layout.
+- Tests locate elements by accessible label or role, or by `data-testid`, never by CSS classes or layout. Form fields are found by their label (so every field has one). Everything else a test reads or clicks (messages, status, navigation, buttons) gets a `data-testid`.
 - Money is `decimal`, never `double` or `float`.
 - Current time comes from an injected `TimeProvider`, never `DateTime.Now`/`UtcNow` directly, so reports can be tested for any date (month end, leap year, year change).
 - Domain rules live in `Core` and are unit tested there.
