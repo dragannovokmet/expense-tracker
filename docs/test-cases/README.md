@@ -7,9 +7,10 @@ Test cases turn the acceptance criteria from `docs/user-stories/` into concrete 
 | File | Area | Phase | Status |
 |---|---|---|---|
 | [01-authentication.md](01-authentication.md) | Registration, sign-in, sign-out, access control | 1a | Reviewed |
+| [02-accounts.md](02-accounts.md) | Bank and online accounts, account number validation, bank recognition, cards | 1a | Draft |
 | [traceability.md](traceability.md) | Acceptance criterion → test cases → automated tests → risks | 1a | Reviewed |
 
-Test cases for accounts, categories and expenses are added before each of those features is implemented.
+Test cases for categories and expenses are added before each of those features is implemented.
 
 ## Test case format
 

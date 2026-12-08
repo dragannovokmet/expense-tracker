@@ -24,6 +24,7 @@
   <Folder Name="/Solution Items/docs/test-cases/">
     <File Path="docs/test-cases/README.md" />
     <File Path="docs/test-cases/01-authentication.md" />
+    <File Path="docs/test-cases/02-accounts.md" />
     <File Path="docs/test-cases/traceability.md" />
   </Folder>
   <Folder Name="/src/">

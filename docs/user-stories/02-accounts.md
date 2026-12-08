@@ -2,7 +2,7 @@
 
 **Phase:** 1a
 **Status:** Reviewed
-**Related risks:** R4 (account number validation), R5 (bank recognition), R7 (deleting or archiving), R2 (data of another user)
+**Related risks:** R4 (account number validation), R5 (bank recognition), R7 (deleting or archiving), R2 (data of another user), R6 (validation gaps), R13 (currencies), R17 (double submit), R20 (wrong account or card)
 
 ---
 
@@ -23,17 +23,31 @@
 | AC5 | I am on the new account form | I enter an account number with wrong check digits | Saving fails with "Account number is not valid (check digits do not match)." |
 | AC6 | I am on the new account form | I enter an IBAN with the wrong length for its country (one character too short or too long) | Saving fails with "IBAN has the wrong length for <country>." |
 | AC7 | I am on the new account form | I enter an IBAN with a country code that does not exist in the IBAN registry (for example `XX`) | Saving fails with "Unknown IBAN country code." |
-| AC8 | I am on the new account form | I enter the number with spaces or lower-case letters (`ba39 3380 …`) | It is accepted and stored in a normalized form (no spaces, upper case) |
-| AC9 | I already have an account with this number | I add the same number again | Saving fails with "You already have an account with this number." |
-| AC10 | I am on the new account form | I leave the name empty, or enter a name longer than 50 characters | Saving fails with a validation message for the name |
+| AC8 | I am on the new account form | I enter the number with spaces, hyphens or lower-case letters (`ba39 3380 …`, `338-000-12345678-63`) | It is accepted and stored in a normalized form (no spaces or hyphens, upper case). It is always shown in groups of 4 (`BA39 3380 0012 3456 7863`), however it was entered |
+| AC9 | I already have an account with this number in the same currency | I add the same number again, in the same currency | Saving fails with "You already have an account with this number." |
+| AC10 | I am on the new account form | I leave the name empty, or enter a name longer than 50 characters | Saving fails with "Name is required." or "Name can have at most 50 characters." |
+| AC11 | I am on the new account form | I enter an account number with a character other than digits, letters, spaces and hyphens (for example `/` or `.`), or a number that does not match the format of its country (a BiH number of 15 or 17 digits, a letter in a BiH number) | Saving fails with "Account number format is not valid for <country>." |
+| AC12 | I have an account in KM | I add an account with the same number in CAD | The account is saved as a separate account. One bank account number can hold several currencies |
+| AC13 | Account type is Bank account | I leave the account number empty | Saving fails with "Account number is required." |
+| AC14 | I already have an account named `PayPal - EUR` (active or archived) | I add an account named `paypal - eur ` | Saving fails with "You already have an account with this name." Names are compared without case and surrounding spaces |
+| AC15 | I am on the new account form | I open the currency list | KM, EUR, USD and CAD are offered. The API rejects any other currency |
+| AC16 | I am on the new account form | I click Save twice quickly | Only one account is created |
 
-**Risks:** R4, R2
+**Risks:** R4, R6, R17, R2
 **Notes:**
 - IBAN rules (length and position of the bank code per country) come from one source, the SWIFT IBAN Registry, for about 80 countries. Check digits are verified with mod 97 (ISO 7064).
 - The domestic BiH format has 16 digits and its own check digits. A BiH IBAN is `BA39` followed by the same 16 digits.
 - Test data uses invented account numbers with correct check digits and real bank codes from the public catalog (test plan, section 7).
 - Supported account currencies in Phase 1: KM (main currency and default), EUR, USD, CAD. More can be added later.
 - This story covers bank accounts. Online accounts (PayPal, AirCash...) are added with US-ACC-05.
+- AC11–AC16 were added after the review of the test cases (2026-12-08); their numbers follow AC10 (IDs are permanent).
+- AC8 and AC11: a tab and a non-breaking space count as a space. They appear when a number is copied from a PDF statement or a web page.
+- AC9 and AC12: banks in BiH do it in two ways. Some give a foreign currency account its own number, separate from the KM account (for example UniCredit and Intesa). Others have one multi-currency account, where one number (IBAN) holds several currencies (for example Sparkasse with KM and CAD). Both cases work the same way in the app: each currency is added as its own account, so a duplicate is the same number **and** the same currency. Statement lines in Phase 4 are matched by number and currency.
+- AC14: an account is chosen by its name on the expense form, so two accounts with the same name could not be told apart. Several currencies of one PayPal account are added as `PayPal - EUR` and `PayPal - USD`. Grouping them under one account (sub-accounts) is planned for Phase 5, together with account balances.
+- A BiH domestic number is stored in its IBAN form (`BA39` followed by the 16 digits), so the two forms of one number are one account (AC9) and are shown the same way (AC8).
+- Country: the country is taken from the IBAN and cannot be changed while an IBAN is entered. The domestic 16-digit format is accepted only for Bosnia and Herzegovina. The API rejects a country that does not match the IBAN.
+- **Known limitation:** countries without IBAN (for example the United States and Canada) cannot be added as bank accounts in Phase 1, because there is no rule to check their account numbers. This is added as a feature when it is needed (PLAN.md).
+- The API rejects fields that do not belong to the request (for example a bank name for a recognized bank code, or bank fields on an online account) with status 400, instead of ignoring them, so client mistakes are visible.
 
 ---
 
@@ -58,6 +72,7 @@
 - The catalog is built from the official list of the Central Bank of Bosnia and Herzegovina. It covers banks from both entities, because each bank has its own code.
 - The catalog is organized by country, so adding another country later is one new seed file.
 - Data-driven tests go over every code in the catalog, plus unknown codes.
+- Recognition works only for BiH numbers: a foreign IBAN whose bank code starts with the same digits (for example `DE78 338…`) is not recognized as a BiH bank.
 
 ---
 
@@ -79,10 +94,18 @@
 | AC6 | I have an online account (US-ACC-05), for example AirCash | I add a card to it | The card is saved under the online account, the same way as under a bank account |
 | AC7 | I am adding a card | I mark it as virtual | The card is saved as virtual and shown with a "Virtual" label |
 | AC8 | A card is saved under one account | I look for a way to link it to a second account | It is not possible: a card belongs to exactly one account. One account can have several cards |
+| AC9 | I am adding a card | I leave the card name empty, or enter a name longer than 50 characters | Saving fails with "Card name is required." or "Card name can have at most 50 characters." |
+| AC10 | The account already has a card ending in 4821 | I add another card ending in 4821 | The form asks "This account already has a card ending in 4821. Add it anyway?" Cancel saves nothing; Add saves the card |
+| AC11 | I have a card | I change its name, type, virtual flag or last 4 digits and save | The card is saved. The rules for adding apply (AC2, AC9), and AC10 applies when the new digits are those of another card on the account |
+| AC12 | A card has no expenses | I delete it | The card is deleted |
+| AC13 | A card has expenses | I try to delete it | Deleting is not allowed; I am offered to archive it instead. An archived card is not offered for new expenses, and old expenses still show it |
+| AC14 | A card is archived | I restore it | It is offered again for new expenses |
+| AC15 | I am adding a card | I click Save twice quickly | Only one card is created |
 
-**Risks:** R6
+**Risks:** R6, R7, R17, R20, R2
 **Notes:**
 - The app never stores full card numbers, only a name and the last 4 digits. This avoids storing sensitive card data at all.
+- AC2 and AC3: spaces around the 4 digits are removed. A pasted longer value is rejected with the AC2 message and never cut to 4 digits, because the first 4 digits of a card number are the bank's prefix, not the last 4.
 - Card types:
   - **Debit:** spends money from the account directly.
   - **Credit:** a credit limit, repaid from the account in installments or as revolving debt. In BiH, "shopping" and "revolving" cards are credit cards. One card often works in all three ways: installments, deferred payment, revolving.
@@ -90,6 +113,16 @@
   - **Prepaid:** spends money loaded onto the card in advance.
 - A virtual card is a card without a physical plastic (for example an AirCash or Revolut virtual card), used for online payments. "Virtual" is a yes/no flag, separate from the card type, because a virtual card can be debit or prepaid.
 - In Phase 1 the card type is only a label, with no logic. A credit card is added under the current account it is repaid from.
+- AC9–AC15 were added after the review of the test cases (2026-12-08). AC15 depends on the form alone: the API accepts two cards with the same digits (AC10), so it cannot recognize the second request as a repeat. A card expires every few years and is replaced by a new one, while old expenses keep the old card; that is why cards have the same lifecycle as accounts (active ⇄ archived, deleted only without expenses).
+- AC10 is a warning on the form only. Two cards with the same last 4 digits on one account are possible (a replacement card can keep them), so the API accepts them.
+- A missing card type in an API request means Debit, the same default as on the form.
+- The cards of an archived account are not offered for new expenses, because the account is not offered.
+- **API status codes** for cards follow the accounts (US-ACC-04 notes):
+  - 201 for a new card and 200 for a successful edit.
+  - 204 for delete, archive and restore, also when the card is already in the requested state.
+  - 400 for invalid input, and for an edit that moves a card to another account (AC8).
+  - 409 for deleting a card with expenses (AC13).
+  - 404 for a card or account that does not exist, was deleted, or belongs to another user.
 - A purchase with a credit card is recorded once, as an expense with the full amount on the purchase date. Installments and debt repayments are not new expenses. How they are recognized on bank statements is planned for Phase 4 (PLAN.md).
 
 ---
@@ -113,18 +146,31 @@
 | AC7 | An account is archived | I add a new expense | The archived account is not offered for selection |
 | AC8 | An account is archived | I open old expenses and reports | Expenses paid from it still show the account and are counted in reports |
 | AC9 | An account is archived | I restore it | It is offered again for new expenses |
-| AC10 | An account has expenses | I change its account number to an invalid number, or to the number of another of my accounts | Saving fails with the same messages as in US-ACC-01 (AC5–AC7, AC9) |
-| AC11 | An account has expenses | I change its number to a number of a different bank | The bank is recognized again from the new number (US-ACC-02), and reports by bank show the expenses under the new bank |
+| AC10 | An account has expenses | I change its account number to an invalid number, or to the number of another of my accounts | Saving fails with the same messages as in US-ACC-01 (AC5–AC7, AC9, AC11, AC13) |
+| AC11 | An account has expenses | I change its number to a number of a different bank | The bank is recognized again from the new number (US-ACC-02) and is shown on the account and on its expenses. Reports are per account, so they do not change |
 | AC12 | I cancel the confirmation from AC4 | – | The account number stays unchanged |
 | AC13 | An account in KM has expenses | I try to change its currency to EUR | It is not allowed: "Currency cannot be changed for an account with expenses." While the account has no expenses, the currency can be changed |
 | AC14 | I have no accounts | I open the account list | I see "No accounts yet." and an Add account button |
 | AC15 | I have an online account | I open the account list | It is shown with its provider instead of a bank, and without an account number |
+| AC16 | – | An API client requests the account list | Each account has only the last 4 digits of its number; the full number is returned only by the account details |
+| AC17 | I have accounts `Plata` and `Štednja` | I rename `Štednja` to `plata` | Saving fails with "You already have an account with this name." (US-ACC-01/AC14) |
 
-**Risks:** R7 (score 6), R2
+**Risks:** R7 (score 6), R13 (score 6), R2, R4, R5, R6, R20
 **Notes:**
 - Account states: active ⇄ archived. Deleting is possible only from either state while the account has no expenses. This is tested with state transition testing.
+- AC16 and AC17 were added after the review of the test cases (2026-12-08). AC10 was extended with US-ACC-01/AC11 and AC13 at the same time. A number that another of my accounts has in a different currency is not a duplicate (US-ACC-01/AC12).
+- AC5: deleting an account also deletes its cards. Cards cannot block it: an expense paid with a card is always linked to the card's account too (US-EXP-02/AC10), so a card with expenses means an account with expenses (AC6).
+- Archiving an account that is already archived, or restoring an active one, changes nothing and is not an error.
+- AC10 and AC17 compare with my **other** accounts. Saving an account with its own number in the other form (domestic or IBAN), or with its own name in another letter case (`Štednja` → `štednja`), is not a duplicate and is saved.
+- **API status codes** (what an API client observes):
+  - 201 for a new account.
+  - 200 for a successful edit.
+  - 204 for delete, archive and restore, also when the account is already in the requested state.
+  - 400 for invalid input (the messages of US-ACC-01), and for a change of the account type (US-ACC-05/AC7).
+  - 409 when the request conflicts with existing data: a duplicate number or name, deleting an account with expenses (AC6), changing the currency of an account with expenses (AC13).
+  - 404 for an account that does not exist, was deleted, or belongs to another user (US-AUTH-04/AC4).
 - AC4, AC10–AC12: the usual reason to change the number is a typo found after expenses were already entered. All validation rules from US-ACC-01 apply again. AC10–AC12 were added after AC9, so their numbers follow AC9 (IDs are permanent).
-- AC13: a wrong account number is usually a typo, so it can be corrected (AC4). A different currency means a different account in reality (a foreign currency account has its own number or sub-account), so it is added as a new account instead. In Phase 4 the account currency is also what the booked amount from the statement is in.
+- AC13: a wrong account number is usually a typo, so it can be corrected (AC4). A different currency is a different account in the app, so it is added as a new account instead. This holds whether the bank gives the foreign currency account its own number or keeps several currencies under one number (US-ACC-01/AC12). In Phase 4 the account currency is also what the booked amount from the statement is in.
 - From Phase 4 the account number is locked once a bank statement has been imported for the account, because the number is then used to match statement lines to the account. Changing it would cause duplicates or unmatched lines on the next import. This becomes a new AC in Phase 4.
 
 ---
@@ -145,10 +191,13 @@
 | AC4 | Account type is Online account | The provider is not in the list | I can type the provider name myself; it is offered only to me afterwards (same rule as US-ACC-02/AC4–AC5) |
 | AC5 | Account type is Online account | I leave the provider empty | Saving fails with "Provider is required." |
 | AC6 | I have an online account | I edit, archive, restore or delete it | The same rules as for bank accounts apply (US-ACC-04), except the rules about the account number |
+| AC7 | I have a saved account | I try to change its type (bank to online, or online to bank) | It is not possible: the form does not offer it, and the API rejects it |
 
 **Risks:** R6, R7, R2
 **Notes:**
 - An online account holds money that was moved there (for example 100 KM from the current account to AirCash). An expense paid from its balance is charged to the online account, not to the bank account the money came from.
 - Moving money from a bank account to an online account is a transfer, not an expense (PLAN.md, Phase 4). Money another person sends to an online account is income (PLAN.md, Phase 5). In Phase 1 neither is recorded, and the balance of an online account is not tracked.
 - Stripe is not an online account: it is a service merchants use to charge cards. Paying "via Stripe" is a card payment.
+- AC7 was added after the review of the test cases (2026-12-08). A bank account and an online account have different fields, so a change of type is really a new account.
+- Account names are unique for all account types (US-ACC-01/AC14).
 - Cards on an online account, physical or virtual, are covered by US-ACC-03/AC6 and AC7. They are not repeated here, so each behavior has one AC. Test cases combine them (for example a virtual card on an AirCash account).
