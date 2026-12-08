@@ -55,7 +55,7 @@ On the web side the request goes through `Login.razor` → `AuthApi` → `Unauth
 
 - The cookie holds only a session key. The session itself is a row in `UserSessions` (`DbTicketStore`), so signing out deletes it and a copied cookie stops working. Other sessions of the same user stay.
 - The cookie is `HttpOnly` (page scripts cannot read it), `SameSite=Lax`, and `Secure` everywhere except Development and Test on `http://localhost`.
-- A session ends after 7 days without activity.
+- A session ends after 7 days without activity. An expired session is refused at once; its row is deleted by a background service that runs when the API starts and then once a day (`ExpiredSessionCleanupService`).
 - The two ports are different **origins**, so the API allows the web origin with credentials (CORS) and `CredentialsHandler` asks the browser to send the cookie. They are the same **site**, so `SameSite=Lax` still sends it. A deployment on two different sites would need a new decision.
 
 ## Who is signed in

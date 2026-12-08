@@ -38,7 +38,14 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
                 ["Database:ApplyMigrationsOnStartup"] = "false",
             }));
 
-        builder.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(Clock));
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddSingleton<TimeProvider>(Clock);
+
+            // No background cleanup in the tests: it deletes by the clock, in a database that all tests share,
+            // so it could remove a session that another test is using. It has its own tests.
+            services.Remove(services.Single(s => s.ImplementationType == typeof(ExpiredSessionCleanupService)));
+        });
     }
 
     /// <summary>A unique email for one test, so tests never share data and can run in parallel.</summary>

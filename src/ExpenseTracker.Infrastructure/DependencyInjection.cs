@@ -45,6 +45,9 @@ public static class DependencyInjection
 
         services.AddSingleton<DbTicketStore>();
 
+        services.AddSingleton<IExpiredSessionCleanup, ExpiredSessionCleanup>();
+        services.AddHostedService<ExpiredSessionCleanupService>();
+
         return services;
     }
 }
