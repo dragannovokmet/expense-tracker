@@ -33,22 +33,68 @@ public sealed class BankCatalogTests
         Assert.Null(Recognize(iban));
     }
 
-    // US-ACC-02/AC1 and TC-ACC-028 (consistency part).
+    // The sourced codes on 2026-12-08, written here by hand (US-ACC-02 notes).
+    private static readonly (string Code, string Name)[] SourcedBanks =
+    [
+        ("101", "Privredna banka Sarajevo"),
+        ("102", "Union banka"),
+        ("132", "NLB Banka"),
+        ("134", "ASA Banka"),
+        ("141", "Bosna Bank International"),
+        ("154", "Intesa Sanpaolo Banka"),
+        ("161", "Raiffeisen Bank"),
+        ("186", "ZiraatBank BH"),
+        ("194", "ProCredit Bank"),
+        ("199", "Sparkasse Bank"),
+        ("306", "Addiko Bank"),
+        ("338", "UniCredit Bank"),
+        ("551", "UniCredit Bank"),
+        ("552", "Addiko Bank"),
+        ("554", "Naša banka"),
+        ("555", "Nova banka"),
+        ("562", "NLB Banka"),
+        ("567", "Atos Bank"),
+        ("571", "Banka Poštanska štedionica"),
+        ("572", "MF banka"),
+    ];
+
+    // TC-ACC-028: none missing, none extra, the same name for each code.
+    [Fact]
+    public void Catalog_contains_exactly_the_sourced_banks()
+    {
+        Assert.Equal(
+            SourcedBanks,
+            BankCatalog.All.Select(bank => (bank.Code, bank.Name)).OrderBy(bank => bank.Code, StringComparer.Ordinal));
+    }
+
+    // TC-ACC-028: consistency of the codes.
     [Fact]
     public void Every_bank_code_has_3_digits_and_is_unique()
     {
-        Assert.NotEmpty(BankCatalog.All);
         Assert.All(BankCatalog.All, bank => Assert.Matches("^[0-9]{3}$", bank.Code));
         Assert.Equal(BankCatalog.All.Count, BankCatalog.All.Select(bank => bank.Code).Distinct().Count());
     }
 
-    // US-ACC-02/AC1: the lookup works for every code. The IBAN is not a valid account number;
-    // only the position of the bank code matters here. Names are checked above.
+    // TC-ACC-027: a valid number built with every code, as a domestic number and as an IBAN.
     [Fact]
     public void Every_bank_code_in_the_catalog_is_recognized()
     {
         Assert.All(BankCatalog.All, bank =>
-            Assert.Equal(bank, BankCatalog.Recognize($"BA39{bank.Code}0000000000000")));
+        {
+            var domestic = DomesticNumber(bank.Code);
+
+            Assert.Equal(bank, Recognize(domestic));
+            Assert.Equal(bank, Recognize("BA39" + domestic));
+        });
+    }
+
+    // Bank code, branch, account number and 2 check digits (98 minus the remainder by 97).
+    private static string DomesticNumber(string bankCode)
+    {
+        var digits = bankCode + "00012345678";
+        var checkDigits = 98 - (long.Parse(digits + "00") % 97);
+
+        return digits + checkDigits.ToString("00");
     }
 
     private static Bank? Recognize(string input)

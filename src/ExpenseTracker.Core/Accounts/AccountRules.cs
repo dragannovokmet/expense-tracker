@@ -13,6 +13,8 @@ public enum AccountType
 public static class AccountRules
 {
     public const int NameMaxLength = 50;
+    public const int BankNameMaxLength = 100;
+    public const int ProviderMaxLength = 50;
 
     public const string NameRequiredMessage = "Name is required.";
     public const string NameTooLongMessage = "Name can have at most 50 characters.";

@@ -125,11 +125,11 @@ Where a test case of a neighboring AC is the positive or negative counterpart, i
 | US-ACC-01/AC14 | R6, R17 | TC-ACC-020, TC-ACC-021 | TC-ACC-020, TC-ACC-021 | Integration, API, DB | Planned |
 | US-ACC-01/AC15 | R6 | TC-ACC-023 | TC-ACC-023 | API, UI | Planned |
 | US-ACC-01/AC16 | R17 | TC-ACC-076 | TC-ACC-076 | API, UI | Planned |
-| US-ACC-02/AC1 | R5 | TC-ACC-026, TC-ACC-027, TC-ACC-028, TC-ACC-001, TC-ACC-002 (bank recognized on the form and in the API) | TC-ACC-028, TC-ACC-029 | Unit, Integration, API, UI, DB | Planned |
+| US-ACC-02/AC1 | R5 | TC-ACC-026, TC-ACC-027, TC-ACC-028, TC-ACC-001, TC-ACC-002 (bank recognized on the form and in the API) | TC-ACC-028, TC-ACC-029 | Unit, API, UI, DB | Planned |
 | US-ACC-02/AC2 | R5 | TC-ACC-030 | TC-ACC-030 | Unit, UI | Planned |
 | US-ACC-02/AC3 | R5 | TC-ACC-031 | TC-ACC-031 | Unit, API | Planned |
 | US-ACC-02/AC4 | R5 | TC-ACC-032 | TC-ACC-032 | API, UI | Planned |
-| US-ACC-02/AC5 | R2 | TC-ACC-033 | TC-ACC-033 | API, DB | Planned |
+| US-ACC-02/AC5 | R2 | TC-ACC-033 | TC-ACC-033 | API | Planned |
 | US-ACC-03/AC1 | R20 | TC-ACC-034, TC-ACC-035 | TC-ACC-034, TC-ACC-074 (no card on another user's account) | API, UI, DB | Planned |
 | US-ACC-03/AC2 | R6 | TC-ACC-036 | TC-ACC-036 | Unit, API | Planned |
 | US-ACC-03/AC3 | R20, R6 | TC-ACC-034, TC-ACC-036 (4 digits accepted) | TC-ACC-034, TC-ACC-037 | Unit, API, UI, DB | Planned |

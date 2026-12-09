@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Document version** | 0.5 (draft) |
+| **Document version** | 0.6 (draft) |
 | **Author / QA owner** | Dragan Novokmet |
 | **Status** | Draft, under review |
-| **Last updated** | 2026-12-08 |
+| **Last updated** | 2026-12-09 |
 
 ## 1. Purpose
 
@@ -183,7 +183,7 @@ The health check alone is not a smoke test. It only shows that the API is runnin
 
 | Kind | How it is created | Example |
 |---|---|---|
-| Reference data | Seeded by migrations; read-only for tests | BiH bank catalog, predefined categories |
+| Reference data | Seeded by migrations, or part of the code; read-only for tests | Predefined categories (migrations), BiH bank catalog (code) |
 | Per-test data | Created by each test through builders, the API or the seeding endpoint, with unique values | A unique user per test class with its own accounts and expenses |
 | Synthetic bulk data | Generated with Bogus for paging, filtering and report tests and for exploratory sessions | Three months of invented expenses |
 
@@ -278,3 +278,4 @@ Defects found are also tracked by severity and by the level where they were foun
 | 0.3 | 2026-11-23 | After the Phase 1a user stories:<br>- added online accounts, card types, virtual cards, payment methods, CAD and the "No account" filter to the scope<br>- moved transfers, income, online account balance and the time zone choice out of scope<br>- extended R3 (daylight saving time) and R8 (diacritics)<br>- added risks R18–R20<br>- added the time zone rule to the test environments<br>- extended the test design techniques |
 | 0.4 | 2026-11-25 | Risk descriptions aligned with the authentication test cases:<br>- R2 also covers getting into another user's account (sign-in protection, duplicate accounts, password storage)<br>- R6 covers all input validation, including registration, not only expenses<br>- R11 also covers sign-in behavior<br>Scores are unchanged |
 | 0.5 | 2026-12-08 | Aligned with the accounts and cards test cases:<br>- R6 also covers account and card input<br>- R7 also covers cards<br>- R13 also covers a currency change of an account with expenses<br>- R17 covers any record created twice (accounts and cards), not only expenses<br>- added card lifecycle and "one number per currency" to the accounts scope, and the card lifecycle to state transition testing<br>- moved sub-accounts (Phase 5) and bank accounts in countries without IBAN out of scope<br>Scores are unchanged |
+| 0.6 | 2026-12-09 | Reference data can also be part of the code: the BiH bank catalog is not a database table, so there is one copy of it |

@@ -70,7 +70,7 @@
 **Risks:** R5, R2
 **Notes:**
 - The Central Bank of Bosnia and Herzegovina keeps the bank codes but does not publish the full list. The catalog is built from public sources (the Central Bank, ministries, tax administrations and the banks' own sites), and each code names its source in the code. A code without a source is not added; the user types the bank name (AC2). It covers banks from both entities, because each bank has its own code.
-- The catalog is organized by country, so adding another country later is one new seed file.
+- The catalog is organized by country, so adding another country later is one new file. It is part of the code, not a database table, so there is only one copy of it.
 - Data-driven tests go over every code in the catalog, plus unknown codes.
 - Recognition works only for BiH numbers: a foreign IBAN whose bank code starts with the same digits (for example `DE78 338…`) is not recognized as a BiH bank.
 

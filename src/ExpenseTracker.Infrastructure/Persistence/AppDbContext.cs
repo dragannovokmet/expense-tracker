@@ -1,3 +1,4 @@
+using ExpenseTracker.Infrastructure.Accounts;
 using ExpenseTracker.Infrastructure.Identity;
 
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -17,6 +18,10 @@ namespace ExpenseTracker.Infrastructure.Persistence;
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUserContext<AppUser>(options)
 {
     public DbSet<UserSession> UserSessions => Set<UserSession>();
+
+    public DbSet<Account> Accounts => Set<Account>();
+
+    public DbSet<Card> Cards => Set<Card>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
