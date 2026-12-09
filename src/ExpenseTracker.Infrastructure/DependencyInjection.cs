@@ -1,3 +1,4 @@
+using ExpenseTracker.Infrastructure.Accounts;
 using ExpenseTracker.Infrastructure.Identity;
 using ExpenseTracker.Infrastructure.Persistence;
 
@@ -42,6 +43,8 @@ public static class DependencyInjection
         // so the rule exists in one place and a short password gets one message, not two.
         services.RemoveAll<IPasswordValidator<AppUser>>();
         services.AddScoped<IPasswordValidator<AppUser>, CorePasswordValidator>();
+
+        services.AddScoped<AccountUsage>();
 
         services.AddSingleton<DbTicketStore>();
 

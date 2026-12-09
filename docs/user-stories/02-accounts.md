@@ -40,7 +40,7 @@
 - Test data uses invented account numbers with correct check digits and real bank codes from the public catalog (test plan, section 7).
 - Supported account currencies in Phase 1: KM (main currency and default), EUR, USD, CAD. More can be added later. The API and the database use ISO 4217 codes (`BAM`, `EUR`, `USD`, `CAD`); the UI shows `BAM` as KM.
 - This story covers bank accounts. Online accounts (PayPal, AirCash...) are added with US-ACC-05.
-- AC11–AC16 were added after the review of the test cases (2026-12-08); their numbers follow AC10 (IDs are permanent).
+- AC11–AC16 were added after the review of the test cases (2026-12-08); their numbers follow AC10 (IDs are permanent). US-ACC-02/AC6 and US-ACC-05/AC8 (maximum length of a typed bank name and provider) were added on 2026-12-09, when the database columns were defined.
 - AC8 and AC11: a tab and a non-breaking space count as a space. They appear when a number is copied from a PDF statement or a web page.
 - AC9 and AC12: banks in BiH do it in two ways. Some give a foreign currency account its own number, separate from the KM account (for example UniCredit and Intesa). Others have one multi-currency account, where one number (IBAN) holds several currencies (for example Sparkasse with KM and CAD). Both cases work the same way in the app: each currency is added as its own account, so a duplicate is the same number **and** the same currency. Statement lines in Phase 4 are matched by number and currency.
 - AC14: an account is chosen by its name on the expense form, so two accounts with the same name could not be told apart. Several currencies of one PayPal account are added as `PayPal - EUR` and `PayPal - USD`. Grouping them under one account (sub-accounts) is planned for Phase 5, together with account balances.
@@ -48,6 +48,13 @@
 - Country: the country is taken from the IBAN and cannot be changed while an IBAN is entered. The domestic 16-digit format is accepted only for Bosnia and Herzegovina. The API rejects a country that does not match the IBAN.
 - **Known limitation:** countries without IBAN (for example the United States and Canada) cannot be added as bank accounts in Phase 1, because there is no rule to check their account numbers. This is added as a feature when it is needed (PLAN.md).
 - The API rejects fields that do not belong to the request (for example a bank name for a recognized bank code, or bank fields on an online account) with status 400, instead of ignoring them, so client mistakes are visible.
+- **Messages that only API clients see** (the form prevents these cases), as errors on the named field:
+  - `type`: "Account type must be Bank or Online." and, when it differs from the saved one, "Account type cannot be changed."
+  - `currency`: "Currency is not supported."
+  - `country`: "Country does not match the account number."
+  - `bankName`: "Bank name is set automatically for this account number." (a recognized bank, US-ACC-02/AC1)
+  - `number` and `country` on an online account, and `bankName`: "This field is not used for online accounts."
+  - `provider` on a bank account: "This field is not used for bank accounts."
 
 ---
 
@@ -66,6 +73,7 @@
 | AC3 | The account is from another country | I enter its IBAN | The bank is not recognized automatically; I can type the bank name myself |
 | AC4 | I typed a bank name that is not in the catalog | I add another account | My bank name is offered for selection |
 | AC5 | User A typed a bank name that is not in the catalog | User B adds an account | User A's bank name is not offered to user B and is not added to the global catalog |
+| AC6 | I am typing a bank name | The name is longer than 100 characters | Saving fails with "Bank name can have at most 100 characters." |
 
 **Risks:** R5, R2
 **Notes:**
@@ -192,6 +200,7 @@
 | AC5 | Account type is Online account | I leave the provider empty | Saving fails with "Provider is required." |
 | AC6 | I have an online account | I edit, archive, restore or delete it | The same rules as for bank accounts apply (US-ACC-04), except the rules about the account number |
 | AC7 | I have a saved account | I try to change its type (bank to online, or online to bank) | It is not possible: the form does not offer it, and the API rejects it |
+| AC8 | Account type is Online account | I enter a provider name longer than 50 characters | Saving fails with "Provider can have at most 50 characters." |
 
 **Risks:** R6, R7, R2
 **Notes:**

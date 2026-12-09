@@ -130,6 +130,7 @@ Where a test case of a neighboring AC is the positive or negative counterpart, i
 | US-ACC-02/AC3 | R5 | TC-ACC-031 | TC-ACC-031 | Unit, API | Planned |
 | US-ACC-02/AC4 | R5 | TC-ACC-032 | TC-ACC-032 | API, UI | Planned |
 | US-ACC-02/AC5 | R2 | TC-ACC-033 | TC-ACC-033 | API | Planned |
+| US-ACC-02/AC6 | R6 | TC-ACC-078 | TC-ACC-078 | Unit, API | Planned |
 | US-ACC-03/AC1 | R20 | TC-ACC-034, TC-ACC-035 | TC-ACC-034, TC-ACC-074 (no card on another user's account) | API, UI, DB | Planned |
 | US-ACC-03/AC2 | R6 | TC-ACC-036 | TC-ACC-036 | Unit, API | Planned |
 | US-ACC-03/AC3 | R20, R6 | TC-ACC-034, TC-ACC-036 (4 digits accepted) | TC-ACC-034, TC-ACC-037 | Unit, API, UI, DB | Planned |
@@ -169,6 +170,7 @@ Where a test case of a neighboring AC is the positive or negative counterpart, i
 | US-ACC-05/AC5 | R6 | TC-ACC-068 | TC-ACC-068 | Unit, API | Planned |
 | US-ACC-05/AC6 | R7 | TC-ACC-070 | TC-ACC-070 | API | Planned |
 | US-ACC-05/AC7 | R6 | TC-ACC-071 | TC-ACC-071 | API, UI | Planned |
+| US-ACC-05/AC8 | R6 | TC-ACC-079 | TC-ACC-079 | Unit, API | Planned |
 
 ### Automated tests per test case
 
@@ -253,3 +255,5 @@ No test is automated yet. Test cases that depend on expenses stay Planned or bec
 | TC-ACC-075 | Planned | – |  |
 | TC-ACC-076 | Planned | – |  |
 | TC-ACC-077 | Planned | – |  |
+| TC-ACC-078 | Planned | – |  |
+| TC-ACC-079 | Planned | – |  |

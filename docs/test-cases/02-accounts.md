@@ -68,6 +68,7 @@
 | TC-ACC-031 | Bank is recognized only for BiH numbers | AC3 | + / − | EP, EG | Unit, API | `DE89370400440532013000` with bank name `Commerzbank`; `DE78338000000123456789` (bank code starts with 338); control: `UC` | `UC`: UniCredit Bank. `DE78…` is not recognized as UniCredit Bank: the bank field stays empty. `DE89…`: 201, stored with the typed bank name and no catalog bank | R5 | Medium |
 | TC-ACC-032 | User's own bank name is offered again, once | AC4 | + / − | EP, EG | API, UI | Add `UNK` with `Moja banka`; add another account and type `moja banka `; add a foreign IBAN with `UniCredit Bank` (a catalog name) | The second time, `Moja banka` is offered. The user's bank list contains it once, because names are compared without case and surrounding spaces. A catalog name is not added again as the user's own bank | R5 | Medium |
 | TC-ACC-033 | User's own bank name stays private | AC5 | + / − | – | API | User A adds `UNK` with a unique bank name (`Moja banka <guid>`); then user B opens the bank list | User A's list contains the name (control); user B's does not. The global bank catalog does not offer that name | R2 | High |
+| TC-ACC-078 | Typed bank name length | AC6 (US-ACC-02) | + / − | BVA | Unit, API | A foreign IBAN with a typed bank name of 1, 100 and 101 characters; spaces only | 1 and 100 characters: accepted (API 201). 101: "Bank name can have at most 100 characters." (API 400, error on the bank name field). Spaces only: no bank name, accepted | R6 | Medium |
 
 ## US-ACC-03: Add cards to an account
 
@@ -122,6 +123,7 @@
 | TC-ACC-069 | User's own provider stays private | AC4 | + / − | – | API, DB | User A adds an online account with provider `Paysera <guid>`; user A adds another online account; user B opens the provider list | User A is offered the provider (control); user B is not | R2 | High |
 | TC-ACC-070 | Online account lifecycle | AC6 | + / − | ST | API | The transitions of TC-ACC-058, for an online account; a rename; a currency change without expenses | Same results as for bank accounts; there are no number fields to change | R7 | High |
 | TC-ACC-071 | Account type cannot be changed after saving | AC7 | + / − | EG | UI, API | Edit form of a saved account. API: change a bank account to online, and an online account to bank; control: the same request with only a new name | The edit form has no type switch. API: 400 for both, and the account is unchanged. Control: 200 | R6 | Medium |
+| TC-ACC-079 | Provider name length | AC8 (US-ACC-05) | + / − | BVA | Unit, API | A typed provider of 1, 50 and 51 characters | 1 and 50 characters: accepted (API 201). 51: "Provider can have at most 50 characters." (API 400, error on the provider field). Positive counterpart: TC-ACC-068 | R6 | Medium |
 
 ## Access control for accounts and cards (US-AUTH-04)
 
@@ -130,7 +132,7 @@ TC-AUTH-030 to TC-AUTH-032 are repeated for every new resource. For accounts and
 | ID | Title | Covers | Type | Technique | Level | Test data | Expected result | Risk | Priority |
 |---|---|---|---|---|---|---|---|---|---|
 | TC-ACC-072 | Account list contains only the user's own accounts | US-AUTH-04/AC3 | + / − | – | API | Users A and B, with two accounts each | A sees only A's two accounts; B sees only B's | R2 | High |
-| TC-ACC-073 | Another user's account cannot be read or changed | US-AUTH-04/AC4 | + / − | DT | API, DB | User A calls each account operation on A's own account (control), then on B's: details (full number), edit, change of number, archive, restore, delete | Own account: success. B's account: 404 for each, and it is unchanged in the database | R2 | High |
+| TC-ACC-073 | Another user's account cannot be read or changed | US-AUTH-04/AC4 | + / − | DT | API, DB | User A calls each account operation on A's own account (control), then on B's: details (full number), edit, change of number, archive, restore, delete | Own account: success. B's account: 404 for each, and it is unchanged in the database. An invalid or conflicting edit of B's account also answers 404, with no field errors | R2 | High |
 | TC-ACC-074 | Another user's accounts and cards cannot be used for cards | US-AUTH-04/AC4 | + / − | DT | API, DB | User A does each card operation on A's own account and card (control): add a card to an account, edit, archive, restore and delete a card. Then the same on B's bank account, B's online account and B's card | Own: success. B's: 404 for each; nothing is added or changed | R2 | High |
 
 ## Accessibility
@@ -161,7 +163,7 @@ TC-AUTH-030 to TC-AUTH-032 are repeated for every new resource. For accounts and
 - **Existing tests that grow automatically:**
   - TC-AUTH-027 includes the new pages (`/accounts`, ...) through its route inventory.
   - TC-AUTH-028 includes the new endpoints through OpenAPI. It currently fails on path templates with `{`, so it must be extended together with the first endpoint that has an ID in its path (`/api/accounts/{id}`).
-- **TC-ACC-076 and 077** were added after the review, so they are listed under their story and their numbers do not follow the order of the table (IDs are permanent). For accounts, TC-ACC-018 and 021 also stop a double submit in the database; for cards, the form is the only protection.
+- **TC-ACC-076 to 079** were added after the review, so they are listed under their story and their numbers do not follow the order of the table (IDs are permanent). For accounts, TC-ACC-018 and 021 also stop a double submit in the database; for cards, the form is the only protection.
 - **Online accounts share the rules of bank accounts** (US-ACC-05/AC6). The cases with expenses (TC-ACC-057, 060, 061) are tested once, on a bank account, because both types use the same rules. TC-ACC-070 checks the transitions for an online account. If the implementation ever branches by account type for these rules, the cases are repeated for online accounts.
 - **No smoke test in this area.** The smoke set in the test plan (section 5.1) is sign-in and adding an expense. An expense does not need an account, so none of these test cases is smoke, and TC-ACC-001 takes its priority from R4.
 - **Known limitation:** bank accounts in countries without IBAN (for example the United States and Canada) cannot be added in Phase 1 (US-ACC-01 notes), so there are no test cases for them.

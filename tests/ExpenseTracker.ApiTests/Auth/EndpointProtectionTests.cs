@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 using Microsoft.Playwright;
 
@@ -10,7 +11,7 @@ namespace ExpenseTracker.ApiTests.Auth;
 /// </summary>
 [TestFixture]
 [Parallelizable(ParallelScope.Self)]
-public sealed class EndpointProtectionTests : ApiTestBase
+public sealed partial class EndpointProtectionTests : ApiTestBase
 {
     /// <summary>The only endpoints that may be called without a session (US-AUTH-04/AC2).</summary>
     private static readonly HashSet<string> PublicEndpoints =
@@ -42,8 +43,12 @@ public sealed class EndpointProtectionTests : ApiTestBase
 
         var protectedEndpoints = endpoints.Where(e => !PublicEndpoints.Contains($"{e.Method} {e.Path}")).ToList();
 
-        foreach (var (method, path) in protectedEndpoints)
+        foreach (var (method, template) in protectedEndpoints)
         {
+            // A path with parameters ("/api/accounts/{id}") gets an ID that does not exist.
+            var path = PathParameter().Replace(template, _ => Guid.NewGuid().ToString());
+            var hasParameter = path != template;
+
             // Positive control: with a valid session the endpoint does not answer 401.
             // Each call gets a fresh signed-in client, because the endpoint may be sign-out itself.
             var signedIn = await NewContextAsync();
@@ -55,6 +60,13 @@ public sealed class EndpointProtectionTests : ApiTestBase
             Assert.Multiple(() =>
             {
                 Assert.That(withSession.Status, Is.Not.EqualTo(401), $"{method} {path} with a session");
+
+                // The ID does not exist, so an endpoint that got past authentication answers 404.
+                if (hasParameter)
+                {
+                    Assert.That(withSession.Status, Is.EqualTo(404), $"{method} {path} with a session and an unknown ID");
+                }
+
                 // A server error is not a clean control: the request must get past authentication
                 // and be answered by the endpoint itself (for example with 200 or 400 for an empty body).
                 if (!EndpointsThatFailOnPurpose.Contains($"{method} {path}"))
@@ -67,6 +79,10 @@ public sealed class EndpointProtectionTests : ApiTestBase
         }
     }
 
+    /// <summary>A parameter in an OpenAPI path, for example <c>{id}</c>.</summary>
+    [GeneratedRegex(@"\{[^}]+\}")]
+    private static partial Regex PathParameter();
+
     private async Task<List<(string Method, string Path)>> ReadEndpointsAsync()
     {
         var response = await Api.GetAsync("/openapi/v1.json");
@@ -78,12 +94,6 @@ public sealed class EndpointProtectionTests : ApiTestBase
                 .Where(operation => HttpMethods.Contains(operation.Name))
                 .Select(operation => (operation.Name.ToUpperInvariant(), path.Name)))
             .ToList();
-
-        // The OpenAPI path is a template such as /api/expenses/{id}. Sending it as it is can end in 404
-        // (for example when the route requires a number), and then "without a session" would fail for the wrong reason.
-        var templates = endpoints.Where(e => e.Item2.Contains('{')).Select(e => $"{e.Item1} {e.Item2}").ToList();
-        Assert.That(templates, Is.Empty,
-            "Endpoints with path parameters need a sample value in this test. Extend it before adding them.");
 
         return endpoints;
     }
