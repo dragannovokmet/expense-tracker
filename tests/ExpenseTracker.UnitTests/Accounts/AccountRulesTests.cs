@@ -1,0 +1,106 @@
+using ExpenseTracker.Core.Accounts;
+
+namespace ExpenseTracker.UnitTests.Accounts;
+
+public sealed class AccountRulesTests
+{
+    // Copied from US-ACC-01/AC10 and US-ACC-05/AC5.
+    private const string NameRequiredMessage = "Name is required.";
+    private const string NameTooLongMessage = "Name can have at most 50 characters.";
+    private const string ProviderRequiredMessage = "Provider is required.";
+
+    // TC-ACC-019, boundary value analysis (1 and 50) and local letters.
+    [Theory]
+    [InlineData("a")]
+    [InlineData("12345678901234567890123456789012345678901234567890")]
+    [InlineData("Tekući račun – plata")]
+    public void Account_name_within_the_limits_is_accepted(string name)
+    {
+        Assert.Null(AccountRules.ValidateName(name));
+    }
+
+    // TC-ACC-019.
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Empty_account_name_is_rejected(string? name)
+    {
+        Assert.Equal(NameRequiredMessage, AccountRules.ValidateName(name));
+    }
+
+    // TC-ACC-019, boundary value analysis: surrounding spaces are not counted.
+    [Fact]
+    public void Spaces_around_a_name_of_50_characters_are_not_counted()
+    {
+        Assert.Null(AccountRules.ValidateName("  " + new string('a', 50) + "  "));
+    }
+
+    [Fact]
+    public void Name_of_51_characters_with_surrounding_spaces_is_rejected()
+    {
+        Assert.Equal(NameTooLongMessage, AccountRules.ValidateName("  " + new string('a', 51) + "  "));
+    }
+
+    // TC-ACC-019, boundary value analysis: 51.
+    [Fact]
+    public void Account_name_of_51_characters_is_rejected()
+    {
+        Assert.Equal(NameTooLongMessage, AccountRules.ValidateName(new string('a', 51)));
+    }
+
+    // US-ACC-01/AC14: names are compared without case and surrounding spaces.
+    [Fact]
+    public void Names_that_differ_only_in_case_and_surrounding_spaces_are_equal()
+    {
+        Assert.Equal(AccountRules.NormalizeName("PayPal - EUR"), AccountRules.NormalizeName("paypal - eur "));
+        Assert.Equal(AccountRules.NormalizeName("Štednja"), AccountRules.NormalizeName("štednja"));
+        Assert.NotEqual(AccountRules.NormalizeName("PayPal - EUR"), AccountRules.NormalizeName("PayPal - USD"));
+    }
+
+    // TC-ACC-068.
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Empty_provider_is_rejected(string? provider)
+    {
+        Assert.Equal(ProviderRequiredMessage, AccountRules.ValidateProvider(provider));
+    }
+
+    // TC-ACC-068, control.
+    [Fact]
+    public void Provider_name_is_accepted()
+    {
+        Assert.Null(AccountRules.ValidateProvider("PayPal"));
+    }
+
+    // US-ACC-01/AC15: exactly these four ISO codes.
+    [Fact]
+    public void Supported_currencies_are_BAM_EUR_USD_and_CAD()
+    {
+        Assert.Equal(["BAM", "EUR", "USD", "CAD"], AccountRules.Currencies);
+    }
+
+    // TC-ACC-023 (unit part): each supported code is accepted.
+    [Theory]
+    [InlineData("BAM")]
+    [InlineData("EUR")]
+    [InlineData("USD")]
+    [InlineData("CAD")]
+    public void Supported_currency_is_accepted(string currency)
+    {
+        Assert.Null(AccountRules.ValidateCurrency(currency));
+    }
+
+    // TC-ACC-023 (unit part): KM is a label, not a code.
+    [Theory]
+    [InlineData("KM")]
+    [InlineData("GBP")]
+    [InlineData("")]
+    [InlineData(null)]
+    public void Other_currency_is_rejected(string? currency)
+    {
+        Assert.NotNull(AccountRules.ValidateCurrency(currency));
+    }
+}

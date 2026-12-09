@@ -38,7 +38,7 @@
 - IBAN rules (length and position of the bank code per country) come from one source, the SWIFT IBAN Registry, for about 80 countries. Check digits are verified with mod 97 (ISO 7064).
 - The domestic BiH format has 16 digits and its own check digits. A BiH IBAN is `BA39` followed by the same 16 digits.
 - Test data uses invented account numbers with correct check digits and real bank codes from the public catalog (test plan, section 7).
-- Supported account currencies in Phase 1: KM (main currency and default), EUR, USD, CAD. More can be added later.
+- Supported account currencies in Phase 1: KM (main currency and default), EUR, USD, CAD. More can be added later. The API and the database use ISO 4217 codes (`BAM`, `EUR`, `USD`, `CAD`); the UI shows `BAM` as KM.
 - This story covers bank accounts. Online accounts (PayPal, AirCash...) are added with US-ACC-05.
 - AC11–AC16 were added after the review of the test cases (2026-12-08); their numbers follow AC10 (IDs are permanent).
 - AC8 and AC11: a tab and a non-breaking space count as a space. They appear when a number is copied from a PDF statement or a web page.
@@ -69,7 +69,7 @@
 
 **Risks:** R5, R2
 **Notes:**
-- The catalog is built from the official list of the Central Bank of Bosnia and Herzegovina. It covers banks from both entities, because each bank has its own code.
+- The Central Bank of Bosnia and Herzegovina keeps the bank codes but does not publish the full list. The catalog is built from public sources (the Central Bank, ministries, tax administrations and the banks' own sites), and each code names its source in the code. A code without a source is not added; the user types the bank name (AC2). It covers banks from both entities, because each bank has its own code.
 - The catalog is organized by country, so adding another country later is one new seed file.
 - Data-driven tests go over every code in the catalog, plus unknown codes.
 - Recognition works only for BiH numbers: a foreign IBAN whose bank code starts with the same digits (for example `DE78 338…`) is not recognized as a BiH bank.

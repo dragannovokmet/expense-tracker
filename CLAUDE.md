@@ -13,7 +13,7 @@ Owner: Dragan Novokmet, QA Engineer. He reviews and approves every change. **Nev
 - .NET 10 (pinned in `global.json`), C# everywhere
 - `src/ExpenseTracker.Api`: ASP.NET Core Web API (controllers), health check at `/health`
 - `src/ExpenseTracker.Web`: Blazor WebAssembly (standalone) calling the API
-- `src/ExpenseTracker.Core`: domain logic, no infrastructure dependencies
+- `src/ExpenseTracker.Core`: domain logic, no infrastructure dependencies (no database, network, file system or web framework, and no reference to Infrastructure; pure libraries such as IbanNet are fine)
 - `src/ExpenseTracker.Infrastructure`: EF Core + SQL Server (`AppDbContext`, migrations in `Persistence/Migrations`)
 - Database: SQL Server LocalDB locally (`(localdb)\MSSQLLocalDB`), SQL Server container in CI
 - NuGet: only nuget.org (`nuget.config` clears machine-level feeds on purpose)
