@@ -1,0 +1,14 @@
+@page "/accounts/new"
+@using ExpenseTracker.Web.Accounts
+@inject AccountsApi Api
+@inject NavigationManager Navigation
+
+<PageTitle>Add account - Expense Tracker</PageTitle>
+
+<h1 data-testid="new-account-title">Add account</h1>
+
+<AccountForm Save="Api.AddAsync" OnSaved="GoToList" />
+
+@code {
+    private void GoToList() => Navigation.NavigateTo("accounts");
+}

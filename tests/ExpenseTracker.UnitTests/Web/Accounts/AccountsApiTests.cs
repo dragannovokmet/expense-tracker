@@ -111,4 +111,94 @@ public sealed class AccountsApiTests
 
         Assert.Equal(LoadFailed, result.Error);
     }
+
+    // ---- Adding an account ---------------------------------------------------------------------------------
+
+    private static readonly AccountRequest Request =
+        new("Bank", "Tekući račun", "BAM", "3380001234567863", "BA", null, null);
+
+    [Fact]
+    public async Task Add_sends_the_account_to_the_API_and_reports_success()
+    {
+        var handler = FakeHandler.Always(() => FakeHandler.Json(HttpStatusCode.Created, "{}"));
+
+        var result = await Api(handler).AddAsync(Request);
+
+        Assert.True(result.Succeeded);
+        var sent = Assert.Single(handler.Requests);
+        Assert.Equal(HttpMethod.Post, sent.Method);
+        Assert.Equal("/api/accounts", sent.RequestUri!.AbsolutePath);
+        var body = await sent.Content!.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        Assert.Contains("\"currency\":\"BAM\"", body);
+        Assert.Contains("\"number\":\"3380001234567863\"", body);
+    }
+
+    [Fact]
+    public async Task Add_returns_a_message_for_each_field_the_API_names()
+    {
+        var api = Api(FakeHandler.Always(() => FakeHandler.Json(HttpStatusCode.Conflict,
+            """{"errors":{"number":["You already have an account with this number."],"name":["You already have an account with this name."]}}""",
+            "application/problem+json")));
+
+        var result = await api.AddAsync(Request);
+
+        Assert.False(result.Succeeded);
+        Assert.Equal("You already have an account with this number.", result.FieldErrors["number"]);
+        Assert.Equal("You already have an account with this name.", result.FieldErrors["name"]);
+        Assert.Null(result.Message);
+    }
+
+    // Keys that are no field of the form (the API could not read the body) must still reach the user.
+    [Fact]
+    public async Task Add_with_errors_for_no_field_of_the_form_returns_a_general_message()
+    {
+        var api = Api(FakeHandler.Always(() => FakeHandler.Json(HttpStatusCode.BadRequest,
+            """{"errors":{"$.number":["The JSON value could not be converted."]}}""", "application/problem+json")));
+
+        var result = await api.AddAsync(Request);
+
+        Assert.Empty(result.FieldErrors);
+        Assert.Equal("Something went wrong. Try again.", result.Message);
+    }
+
+    [Theory]
+    [InlineData("<html>Bad gateway</html>")]
+    [InlineData("[1,2]")]
+    [InlineData("")]
+    public async Task Add_with_an_answer_that_is_not_a_problem_returns_a_general_message(string body)
+    {
+        var api = Api(FakeHandler.Always(() => FakeHandler.Json(HttpStatusCode.BadGateway, body, "text/html")));
+
+        var result = await api.AddAsync(Request);
+
+        Assert.False(result.Succeeded);
+        Assert.Equal("Something went wrong. Try again.", result.Message);
+    }
+
+    [Fact]
+    public async Task Add_when_the_server_is_unreachable_returns_a_message()
+    {
+        var result = await Api(FakeHandler.Throwing(FakeHandler.Unreachable())).AddAsync(Request);
+
+        Assert.Equal("Could not reach the server. Try again.", result.Message);
+    }
+
+    // ---- Suggestions (own banks and providers) ---------------------------------------------------------------
+
+    [Fact]
+    public async Task Own_banks_are_the_names_of_the_answer()
+    {
+        var api = Api(FakeHandler.Always(() => FakeHandler.Json(HttpStatusCode.OK, """["Moja banka","Druga banka"]""")));
+
+        Assert.Equal(["Moja banka", "Druga banka"], await api.OwnBanksAsync());
+    }
+
+    // Suggestions are a convenience: whatever goes wrong, the form must still work, with an empty list.
+    [Fact]
+    public async Task Own_providers_are_empty_when_the_server_fails()
+    {
+        Assert.Empty(await Api(FakeHandler.Always(() => FakeHandler.Empty(HttpStatusCode.InternalServerError))).OwnProvidersAsync());
+        Assert.Empty(await Api(FakeHandler.Throwing(FakeHandler.Unreachable())).OwnProvidersAsync());
+        Assert.Empty(await Api(FakeHandler.Always(() => FakeHandler.Json(HttpStatusCode.OK, "<html/>", "text/html"))).OwnProvidersAsync());
+    }
 }

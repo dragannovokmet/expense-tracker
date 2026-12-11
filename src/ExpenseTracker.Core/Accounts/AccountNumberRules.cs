@@ -17,6 +17,9 @@ public sealed record AccountNumberResult(
     public bool IsValid => NumberError is null && CountryError is null;
 }
 
+/// <summary>A country in the country list: its two-letter code and its English name.</summary>
+public sealed record CountryOption(string Code, string Name);
+
 /// <summary>
 /// Rules for bank account numbers (US-ACC-01/AC2–AC8, AC11, AC13). IBAN rules per country
 /// (length, structure, check digits) come from the IbanNet library.
@@ -102,6 +105,29 @@ public static class AccountNumberRules
         }
 
         return new AccountNumberResult(cleaned, countryCode);
+    }
+
+    /// <summary>The countries with IBANs, by English name. The form offers them in the country list.</summary>
+    public static IReadOnlyList<CountryOption> Countries { get; } =
+    [
+        .. IbanRegistry.Default
+            .Select(country => new CountryOption(country.TwoLetterISORegionName, country.EnglishName))
+            .OrderBy(country => country.Name, StringComparer.Ordinal),
+    ];
+
+    /// <summary>
+    /// The country an IBAN is typed for: its first two letters, when they are the code of a country with IBANs.
+    /// <c>null</c> while there are no two letters yet, or when they are not a known country (the check then
+    /// reports it). A domestic number (digits only) has no country in it.
+    /// </summary>
+    public static string? DetectCountry(string? input)
+    {
+        var cleaned = RemoveSeparators(input);
+
+        return cleaned.Length >= 2 && char.IsAsciiLetter(cleaned[0]) && char.IsAsciiLetter(cleaned[1])
+               && FindCountry(cleaned[..2]) is not null
+            ? cleaned[..2]
+            : null;
     }
 
     /// <summary>Shows a stored number in groups of 4 (US-ACC-01/AC8).</summary>

@@ -1,0 +1,11 @@
+@* The message of one field of a form, under the field. Nothing is shown without a message. *@
+@if (Message is not null)
+{
+    <div class="text-danger" data-testid="@TestId">@Message</div>
+}
+
+@code {
+    [Parameter] public string? Message { get; set; }
+
+    [Parameter, EditorRequired] public string TestId { get; set; } = default!;
+}
