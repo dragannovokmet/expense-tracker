@@ -7,6 +7,10 @@
 
     <AuthorizeView>
         <Authorized>
+            <nav class="d-flex gap-3 me-auto ms-3" aria-label="Main">
+                <a class="text-light" href="expenses" data-testid="nav-expenses">Expenses</a>
+                <a class="text-light" href="accounts" data-testid="nav-accounts">Accounts</a>
+            </nav>
             <div class="d-flex align-items-center gap-3">
                 <span class="text-light" data-testid="current-user">@context.User.Identity?.Name</span>
                 <button type="button" class="btn btn-outline-light btn-sm" data-testid="sign-out" disabled="@signingOut" @onclick="SignOutAsync">Sign out</button>

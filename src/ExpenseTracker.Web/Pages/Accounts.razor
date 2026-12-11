@@ -1,0 +1,111 @@
+@page "/accounts"
+@using ExpenseTracker.Core.Accounts
+@using ExpenseTracker.Web.Accounts
+@inject AccountsApi Api
+
+<PageTitle>Accounts - Expense Tracker</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0" data-testid="accounts-title">Accounts</h1>
+    <a href="accounts/new" class="btn btn-primary" data-testid="add-account">Add account</a>
+</div>
+
+<div class="mb-3">
+    <label for="status-filter" class="form-label">Show</label>
+    <select id="status-filter" class="form-select w-auto" value="@filter" @onchange="FilterChangedAsync">
+        <option value="@AccountStatusFilter.Active">Active</option>
+        <option value="@AccountStatusFilter.Archived">Archived</option>
+        <option value="@AccountStatusFilter.All">All</option>
+    </select>
+</div>
+
+@if (loading)
+{
+    <p data-testid="accounts-loading">Loading...</p>
+}
+else if (error is not null)
+{
+    <div class="alert alert-danger" role="alert" data-testid="accounts-error">
+        @error
+        <button type="button" class="btn btn-link p-0 ms-2" data-testid="accounts-retry" @onclick="LoadAsync">Try again</button>
+    </div>
+}
+else if (accounts.Count == 0)
+{
+    @if (filter == AccountStatusFilter.Active)
+    {
+        <p data-testid="accounts-empty">No accounts yet.</p>
+    }
+    else
+    {
+        <p data-testid="accounts-empty">No accounts to show.</p>
+    }
+}
+else
+{
+    <ul class="list-group" data-testid="account-list">
+        @foreach (var account in accounts)
+        {
+            <li class="list-group-item" data-testid="account-row">
+                <div class="d-flex justify-content-between">
+                    <span data-testid="account-name">@account.Name</span>
+                    <span>
+                        @if (account.IsArchived)
+                        {
+                            <span class="badge text-bg-secondary me-1" data-testid="account-archived">Archived</span>
+                        }
+                        <span data-testid="account-currency">@CurrencyLabels.Display(account.Currency)</span>
+                    </span>
+                </div>
+                <div class="text-muted small">
+                    @* Online accounts have a provider and no number; bank accounts have a bank (may be empty) and a number. *@
+                    @if (account.Type == "Online")
+                    {
+                        <span data-testid="account-provider">@account.Provider</span>
+                    }
+                    else
+                    {
+                        <span data-testid="account-bank">@account.BankName</span>
+                        <span data-testid="account-number">****@account.NumberLast4</span>
+                    }
+                </div>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private AccountStatusFilter filter = AccountStatusFilter.Active;
+    private IReadOnlyList<AccountSummary> accounts = [];
+    private string? error;
+    private bool loading = true;
+
+    // Switching the filter quickly can leave two requests in flight. Only the newest answer may be shown.
+    private int latestRequest;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task FilterChangedAsync(ChangeEventArgs e)
+    {
+        filter = Enum.Parse<AccountStatusFilter>(e.Value?.ToString() ?? nameof(AccountStatusFilter.Active));
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var request = ++latestRequest;
+        loading = true;
+        error = null;
+
+        var result = await Api.ListAsync(filter);
+
+        if (request != latestRequest)
+        {
+            return;
+        }
+
+        accounts = result.Accounts;
+        error = result.Error;
+        loading = false;
+    }
+}

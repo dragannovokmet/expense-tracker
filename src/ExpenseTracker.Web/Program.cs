@@ -1,4 +1,5 @@
 using ExpenseTracker.Web;
+using ExpenseTracker.Web.Accounts;
 using ExpenseTracker.Web.Auth;
 
 using Microsoft.AspNetCore.Components.Authorization;
@@ -26,6 +27,7 @@ builder.Services.AddScoped(sp => new HttpClient(
 });
 
 builder.Services.AddScoped<AuthApi>();
+builder.Services.AddScoped<AccountsApi>();
 builder.Services.AddScoped<ApiAuthenticationStateProvider>();
 builder.Services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<ApiAuthenticationStateProvider>());
 builder.Services.AddAuthorizationCore();
