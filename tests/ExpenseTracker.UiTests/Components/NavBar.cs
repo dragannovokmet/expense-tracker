@@ -12,6 +12,7 @@ public sealed class NavBar(IPage page)
     public ILocator AppName => page.GetByTestId("app-name");
     public ILocator CurrentUser => page.GetByTestId("current-user");
     public ILocator SignOutButton => page.GetByTestId("sign-out");
+    public ILocator AccountsLink => page.GetByTestId("nav-accounts");
     public ILocator SignOutError => page.GetByTestId("sign-out-error");
 
     /// <summary>

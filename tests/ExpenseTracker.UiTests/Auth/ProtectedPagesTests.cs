@@ -29,13 +29,19 @@ public sealed class ProtectedPagesTests : UiTestBase
             .Distinct()
             .Order();
 
+    // Written down here: a route with a parameter needs data of its own to be opened. When a new one is added, this
+    // test fails until it is added here and in Fill, together with the setup of the data it needs.
+    private static readonly string[] RoutesWithParameters = ["/accounts/{Id:guid}"];
+
     [Test]
-    public void Every_route_of_the_app_is_a_plain_path_the_test_can_open()
+    public void Every_route_of_the_app_is_a_plain_path_or_one_the_test_knows_how_to_open()
     {
-        // A route with a parameter ("/accounts/{id}") cannot be opened without data: extend the test when the first one is added.
-        Assert.That(AllRoutes().Where(route => route.Contains('{')), Is.Empty);
+        Assert.That(AllRoutes().Where(route => route.Contains('{')), Is.SubsetOf(RoutesWithParameters));
         Assert.That(AllRoutes(), Is.SupersetOf(PublicRoutes), "The public pages must exist.");
     }
+
+    /// <summary>The address of a page: the route with the id of an account in place of its parameter.</summary>
+    private static string Fill(string route, Guid accountId) => route.Replace("{Id:guid}", accountId.ToString());
 
     [TestCaseSource(nameof(ProtectedRoutes))]
     [Property("TestCase", "TC-AUTH-027")]
@@ -43,14 +49,20 @@ public sealed class ProtectedPagesTests : UiTestBase
     {
         var login = new LoginPage(Page);
 
-        // Signed out: the sign-in page.
-        await Page.GotoAsync(route);
+        // Signed out: the sign-in page. A page of an account is asked for with an id that does not exist: signed-out
+        // users are sent away before anything is looked up.
+        await Page.GotoAsync(Fill(route, Guid.NewGuid()));
         await login.WaitUntilOpenAsync();
 
-        // Signed in: the page opens ("/" is the start page and leads on to the expense list).
+        // Signed in: the page opens ("/" is the start page and leads on to the expense list). A page of an account
+        // needs an account of this user, which is set up through the API.
         await CreateSignedInUserAsync();
-        await Page.GotoAsync(route);
-        var expected = route == "/" ? "/expenses" : route;
+        var accountId = route.Contains('{')
+            ? await new AccountsApi(Context.APIRequest).AddOnlineAccountAsync("AirCash - KM")
+            : Guid.Empty;
+        var address = Fill(route, accountId);
+        await Page.GotoAsync(address);
+        var expected = route == "/" ? "/expenses" : address;
         await Expect(Page).ToHaveURLAsync($"{TestSettings.WebBaseUrl}{expected}", new() { Timeout = Timeouts.AppLoad });
         await Expect(new NavBar(Page).CurrentUser).ToBeVisibleAsync(new() { Timeout = Timeouts.AppLoad });
         await Expect(login.Heading).ToHaveCountAsync(0);

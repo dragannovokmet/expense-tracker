@@ -20,7 +20,7 @@ flowchart TD
     Infra -.-> Core
 ```
 
-Solid arrows are calls at run time, dotted arrows are project references to the shared rules. `Core` holds the email, password and return-address rules. The web app uses them to show a problem at once; the API checks input again, because a client can be bypassed.
+Solid arrows are calls at run time, dotted arrows are project references to the shared rules. `Core` holds the rules that both sides use: email, password and return address, and for accounts the number rules (IBAN checks with the IbanNet library), the bank catalog, and the rules for names, providers, card digits and currencies. The web app uses them to show a problem at once; the API checks input again, because a client can be bypassed.
 
 ## One request: sign-in
 
@@ -51,6 +51,38 @@ sequenceDiagram
 
 On the web side the request goes through `Login.razor` → `AuthApi` → `UnauthorizedHandler` → `CredentialsHandler`. In the API it is handled by `AuthController` with Identity (`AppUserManager`, `SignInManager`).
 
+## Another request: adding an account
+
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant F as AccountForm (browser)
+    participant A as AccountsController
+    participant D as Database
+
+    U->>F: Name, number, "Save"
+    F->>F: AccountNumberRules.Check, BankCatalog.Recognize
+    Note over F: The country follows the IBAN and a recognized bank is filled in, before anything is sent
+    F->>A: POST /api/accounts
+    A->>A: Same rules again (a client can skip the form)
+    A->>D: Insert the account
+    alt Same number and currency, or same name, for this user
+        D-->>A: Unique index violated
+        A-->>F: 409 with the message on the field
+    else Saved
+        A-->>F: 201
+        F-->>U: Account list
+    end
+```
+
+- **Where the rules are:** in `Core`, once. The form shows the messages at once; the API sends the same messages for clients that skip the form.
+- **Duplicates** cannot be seen by the form, so the database decides: unique indexes on (user, number, currency) and (user, name). Two requests at the same moment cannot both win (integration tests).
+- **The bank** is not a table. `BankCatalog` is code, organized by country with a source for each code; a bank the user types is kept on their own accounts and offered to them only.
+- **Currency** is an ISO code in the API and the database (`BAM`); only the UI says KM (`CurrencyLabels`).
+- **Cards** belong to one account and are in the account details. Whether a card or an account has expenses is asked in one place (`AccountUsage`), which answers "no" until expenses exist; deleting is refused with 409 when it answers "yes".
+- **Web pieces:** pages `/accounts`, `/accounts/new`, `/accounts/{id}`; components `AccountForm`, `CardForm`, `ConfirmDialog`, `FieldError`; `AccountsApi` turns every answer or failure into a result the page can show.
+- **Only in the form:** the question about a card with the same last digits (the API accepts such cards), and the lock of the country while an IBAN is typed.
+
 ## Session
 
 - The cookie holds only a session key. The session itself is a row in `UserSessions` (`DbTicketStore`), so signing out deletes it and a copied cookie stops working. Other sessions of the same user stay.
@@ -72,8 +104,8 @@ The web app cannot read the cookie, so it asks `GET /api/auth/me` once and remem
 
 | Behavior | Level |
 |---|---|
-| Email, password and return-address rules | Unit |
+| Email, password and return-address rules; account number, bank catalog, names, card digits | Unit |
 | Web handling of API answers and failures | Unit (fake HTTP handler) |
-| Lockout timing, session store, database constraints, cookie attributes | Integration |
-| Status codes, protection of every endpoint | API |
-| User flows, redirects, messages | UI |
+| Lockout timing, session store, database constraints (unique indexes, cascade delete), cookie attributes | Integration |
+| Status codes, protection of every endpoint, access to another user's accounts and cards | API |
+| User flows, redirects, messages, forms (country follows the IBAN, question about a card) | UI |

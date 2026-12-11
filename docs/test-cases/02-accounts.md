@@ -111,6 +111,7 @@
 | TC-ACC-062 | Currency change that would create a duplicate | AC13, AC9 (US-ACC-01) | − | EG | API | `SP` in KM and `SP` in CAD, no expenses; change the CAD account to KM | 409 with "You already have an account with this number."; both accounts are unchanged. Positive counterpart: the control of TC-ACC-061 | R4 | Medium |
 | TC-ACC-063 | Empty account list | AC14 | + / − | – | UI | New user; control: a user with one account | New user: "No accounts yet." and an Add account button that opens the form. User with an account: the list, without the message | – | Medium |
 | TC-ACC-064 | Online and bank accounts in the list | AC15 | + / − | – | UI | Online account `PayPal - EUR` and bank account `UC` | PayPal is shown with its provider in place of the bank and without a number. `UC` is shown with its bank and masked number | – | Medium |
+| TC-ACC-080 | Account list that cannot be loaded | AC1 | − | EG | UI | The server answers the list request with an error (the request is intercepted in the test); then the request works again | The page shows "Could not load the accounts. Try again." and a Try again button, not an empty list and not a crash. After Try again, the list is shown and the message is gone. Positive counterpart: TC-ACC-049 | – | Medium |
 
 ## US-ACC-05: Add an online account
 
@@ -163,6 +164,7 @@ TC-AUTH-030 to TC-AUTH-032 are repeated for every new resource. For accounts and
 - **Existing tests that grow automatically:**
   - TC-AUTH-027 includes the new pages (`/accounts`, ...) through its route inventory.
   - TC-AUTH-028 includes the new endpoints through OpenAPI. It currently fails on path templates with `{`, so it must be extended together with the first endpoint that has an ID in its path (`/api/accounts/{id}`).
+- **TC-ACC-080** was added during the implementation of the list page (2026-12-11): a list that fails to load must not look like an empty list.
 - **TC-ACC-076 to 079** were added after the review, so they are listed under their story and their numbers do not follow the order of the table (IDs are permanent). For accounts, TC-ACC-018 and 021 also stop a double submit in the database; for cards, the form is the only protection.
 - **Online accounts share the rules of bank accounts** (US-ACC-05/AC6). The cases with expenses (TC-ACC-057, 060, 061) are tested once, on a bank account, because both types use the same rules. TC-ACC-070 checks the transitions for an online account. If the implementation ever branches by account type for these rules, the cases are repeated for online accounts.
 - **No smoke test in this area.** The smoke set in the test plan (section 5.1) is sign-in and adding an expense. An expense does not need an account, so none of these test cases is smoke, and TC-ACC-001 takes its priority from R4.

@@ -8,7 +8,9 @@ A personal expense tracking app, built as a **QA portfolio project**. The focus 
 
 ## What works today
 
-**Authentication** (phase 1a): registration, sign-in, sign-out, lockout after 5 failed attempts, server-side sessions in an `HttpOnly` cookie, and pages and API endpoints that are protected by default. Accounts, categories and expenses come next.
+**Authentication** (phase 1a): registration, sign-in, sign-out, lockout after 5 failed attempts, server-side sessions in an `HttpOnly` cookie, and pages and API endpoints that are protected by default.
+
+**Accounts and cards** (phase 1a): bank accounts (IBAN checks for about 80 countries, bank recognition for Bosnia and Herzegovina) and online accounts (PayPal, AirCash...), cards with their last 4 digits, archive and delete rules. Categories and expenses come next.
 
 ## QA documentation
 
@@ -18,7 +20,7 @@ A personal expense tracking app, built as a **QA portfolio project**. The focus 
 | [User stories](docs/user-stories/) | Requirements with acceptance criteria |
 | [Test cases](docs/test-cases/) | Test design: data, technique, level, expected result |
 | [Traceability matrix](docs/test-cases/traceability.md) | Acceptance criterion → test cases → automated tests |
-| [Architecture](docs/architecture.md) | Layers and the path of a sign-in request |
+| [Architecture](docs/architecture.md) | Layers and the path of a sign-in and an add-account request |
 
 ## Tech stack
 
