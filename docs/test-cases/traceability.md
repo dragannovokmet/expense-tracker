@@ -15,8 +15,8 @@ A positive test case listed for a negative AC is a **positive control**: it show
 
 | Area | ACs | ACs with + and − test cases | Automated | Status |
 |---|---|---|---|---|
-| Authentication | 29 | 29 | 24 | 24 passing in CI, 1 partial, 4 planned |
-| Accounts | 60 | 60 | 69 | 40 passing in CI, 29 automated (waiting for CI), 5 partial, 6 planned |
+| Authentication | 29 | 29 | 25 | 25 passing in CI, 1 partial, 4 planned |
+| Accounts | 60 | 60 | 69 | 69 passing in CI, 5 partial, 6 planned |
 | Categories | 21 | – | – | Test cases not written yet |
 | Expenses | 55 | – | – | Test cases not written yet |
 
@@ -50,7 +50,7 @@ A positive test case listed for a negative AC is a **positive control**: it show
 | US-AUTH-03/AC2 | R11 | TC-AUTH-025 (control: data visible before sign-out) | TC-AUTH-025 | UI | Partial |
 | US-AUTH-03/AC3 | R11 | TC-AUTH-026 (control: 200 before sign-out) | TC-AUTH-026 | API | Passing in CI |
 | US-AUTH-03/AC4 | R11 | TC-AUTH-037 (control: sign-out works when the server is available) | TC-AUTH-037 | UI, Unit | Passing in CI |
-| US-AUTH-04/AC1 | R11 | TC-AUTH-027 (signed in, every page opens) | TC-AUTH-027 | UI | Automated |
+| US-AUTH-04/AC1 | R11 | TC-AUTH-027 (signed in, every page opens) | TC-AUTH-027 | UI | Passing in CI |
 | US-AUTH-04/AC2 | R2 | TC-AUTH-028 (control: with a session), TC-AUTH-029 | TC-AUTH-028 | API | Passing in CI |
 | US-AUTH-04/AC3 | R2 | TC-AUTH-030, TC-ACC-072 | TC-AUTH-030, TC-ACC-072 | API | Planned |
 | US-AUTH-04/AC4 | R2 | TC-AUTH-031 (control: own expense), TC-ACC-073, TC-ACC-074 (control: own account and card) | TC-AUTH-031, TC-ACC-073, TC-ACC-074 | API, DB | Planned |
@@ -88,7 +88,7 @@ The level in front of a name is the test project (`tests/ExpenseTracker.UnitTest
 | TC-AUTH-024 | Passing in CI | UI: `SignOutTests.Signing_out_shows_the_sign_in_page_at_exactly_login` |  |
 | TC-AUTH-025 | Partial | UI: `SignOutTests.After_signing_out_the_back_button_and_a_direct_address_lead_to_sign_in` | There are no expenses yet: the placeholder page is checked, not that an expense disappears |
 | TC-AUTH-026 | Passing in CI | API: `SessionTests.Old_session_is_rejected_after_sign_out` |  |
-| TC-AUTH-027 | Automated | UI: `ProtectedPagesTests.Protected_page_needs_sign_in` | Covers every page that exists today, including `/accounts/{id}` (the test creates an account through the API); new pages are picked up automatically. Extended on 2026-12-11, waiting for CI |
+| TC-AUTH-027 | Passing in CI | UI: `ProtectedPagesTests.Protected_page_needs_sign_in` | Covers every page that exists today, including `/accounts/{id}` (the test creates an account through the API); new pages are picked up automatically. Extended on 2026-12-11, waiting for CI |
 | TC-AUTH-028 | Passing in CI | API: `EndpointProtectionTests.Every_endpoint_requires_a_session` |  |
 | TC-AUTH-029 | Passing in CI | API: `SessionTests.Public_endpoints_work_without_a_session` |  |
 | TC-AUTH-030 | Planned | – | Needs accounts, categories and expenses. The accounts part is TC-ACC-072 |
@@ -109,48 +109,48 @@ Where a test case of a neighboring AC is the positive or negative counterpart, i
 
 | AC | Risks | Positive test cases | Negative test cases | Levels | Status |
 |---|---|---|---|---|---|
-| US-ACC-01/AC1 | R4, R6 | TC-ACC-001, TC-ACC-023 | TC-ACC-023 | API, UI | Automated |
-| US-ACC-01/AC2 | R4 | TC-ACC-001, TC-ACC-003, TC-ACC-011 | TC-ACC-003, TC-ACC-011, TC-ACC-025 | Unit, API, UI, DB | Automated |
-| US-ACC-01/AC3 | R4 | TC-ACC-004, TC-ACC-012, TC-ACC-013 | TC-ACC-004, TC-ACC-012, TC-ACC-013 | Unit, API, UI, DB | Automated |
-| US-ACC-01/AC4 | R4 | TC-ACC-002, TC-ACC-004, TC-ACC-005, TC-ACC-012 | TC-ACC-004, TC-ACC-005, TC-ACC-012 | Unit, API, UI, DB | Automated |
-| US-ACC-01/AC5 | R4 | TC-ACC-003, TC-ACC-004, TC-ACC-005, TC-ACC-011, TC-ACC-001 (valid number saved on the form) | TC-ACC-003, TC-ACC-004, TC-ACC-005, TC-ACC-011, TC-ACC-024 | Unit, API, UI, DB | Automated |
+| US-ACC-01/AC1 | R4, R6 | TC-ACC-001, TC-ACC-023 | TC-ACC-023 | API, UI | Passing in CI |
+| US-ACC-01/AC2 | R4 | TC-ACC-001, TC-ACC-003, TC-ACC-011 | TC-ACC-003, TC-ACC-011, TC-ACC-025 | Unit, API, UI, DB | Passing in CI |
+| US-ACC-01/AC3 | R4 | TC-ACC-004, TC-ACC-012, TC-ACC-013 | TC-ACC-004, TC-ACC-012, TC-ACC-013 | Unit, API, UI, DB | Passing in CI |
+| US-ACC-01/AC4 | R4 | TC-ACC-002, TC-ACC-004, TC-ACC-005, TC-ACC-012 | TC-ACC-004, TC-ACC-005, TC-ACC-012 | Unit, API, UI, DB | Passing in CI |
+| US-ACC-01/AC5 | R4 | TC-ACC-003, TC-ACC-004, TC-ACC-005, TC-ACC-011, TC-ACC-001 (valid number saved on the form) | TC-ACC-003, TC-ACC-004, TC-ACC-005, TC-ACC-011, TC-ACC-024 | Unit, API, UI, DB | Passing in CI |
 | US-ACC-01/AC6 | R4 | TC-ACC-006, TC-ACC-011 | TC-ACC-006, TC-ACC-011 | Unit, API, DB | Passing in CI |
 | US-ACC-01/AC7 | R4 | TC-ACC-011, TC-ACC-004 (known country codes) | TC-ACC-007, TC-ACC-011 | Unit, API, DB | Passing in CI |
-| US-ACC-01/AC8 | R4 | TC-ACC-002, TC-ACC-009, TC-ACC-050 | TC-ACC-050, TC-ACC-010 (forbidden characters) | Unit, API, UI, DB | Automated |
-| US-ACC-01/AC9 | R4, R2, R17 | TC-ACC-014, TC-ACC-015, TC-ACC-016, TC-ACC-018 | TC-ACC-014, TC-ACC-015, TC-ACC-017, TC-ACC-018, TC-ACC-062 | Integration, API, DB | Automated |
-| US-ACC-01/AC10 | R6, R4 | TC-ACC-019, TC-ACC-001 (valid name saved on the form) | TC-ACC-019, TC-ACC-024 | Unit, API, UI | Automated |
+| US-ACC-01/AC8 | R4 | TC-ACC-002, TC-ACC-009, TC-ACC-050 | TC-ACC-050, TC-ACC-010 (forbidden characters) | Unit, API, UI, DB | Passing in CI |
+| US-ACC-01/AC9 | R4, R2, R17 | TC-ACC-014, TC-ACC-015, TC-ACC-016, TC-ACC-018 | TC-ACC-014, TC-ACC-015, TC-ACC-017, TC-ACC-018, TC-ACC-062 | Integration, API, DB | Passing in CI |
+| US-ACC-01/AC10 | R6, R4 | TC-ACC-019, TC-ACC-001 (valid name saved on the form) | TC-ACC-019, TC-ACC-024 | Unit, API, UI | Passing in CI |
 | US-ACC-01/AC11 | R4 | TC-ACC-003, TC-ACC-008, TC-ACC-011, TC-ACC-013 | TC-ACC-003, TC-ACC-008, TC-ACC-010, TC-ACC-011, TC-ACC-013 | Unit, API, DB | Passing in CI |
 | US-ACC-01/AC12 | R4 | TC-ACC-015 | TC-ACC-015 | API, DB | Passing in CI |
-| US-ACC-01/AC13 | R4, R6 | TC-ACC-011, TC-ACC-022, TC-ACC-001 (number entered on the form) | TC-ACC-011, TC-ACC-022, TC-ACC-024 | Unit, API, UI, DB | Automated |
+| US-ACC-01/AC13 | R4, R6 | TC-ACC-011, TC-ACC-022, TC-ACC-001 (number entered on the form) | TC-ACC-011, TC-ACC-022, TC-ACC-024 | Unit, API, UI, DB | Passing in CI |
 | US-ACC-01/AC14 | R6, R17 | TC-ACC-020, TC-ACC-021 | TC-ACC-020, TC-ACC-021 | Integration, API, DB | Passing in CI |
-| US-ACC-01/AC15 | R6 | TC-ACC-023 | TC-ACC-023 | API, UI | Automated |
-| US-ACC-01/AC16 | R17 | TC-ACC-076 | TC-ACC-076 | API, UI | Automated |
-| US-ACC-02/AC1 | R5 | TC-ACC-026, TC-ACC-027, TC-ACC-028, TC-ACC-001, TC-ACC-002 (bank recognized on the form and in the API) | TC-ACC-028, TC-ACC-029 | Unit, API, UI, DB | Automated |
-| US-ACC-02/AC2 | R5 | TC-ACC-030 | TC-ACC-030 | Unit, UI | Automated |
+| US-ACC-01/AC15 | R6 | TC-ACC-023 | TC-ACC-023 | API, UI | Passing in CI |
+| US-ACC-01/AC16 | R17 | TC-ACC-076 | TC-ACC-076 | API, UI | Passing in CI |
+| US-ACC-02/AC1 | R5 | TC-ACC-026, TC-ACC-027, TC-ACC-028, TC-ACC-001, TC-ACC-002 (bank recognized on the form and in the API) | TC-ACC-028, TC-ACC-029 | Unit, API, UI, DB | Passing in CI |
+| US-ACC-02/AC2 | R5 | TC-ACC-030 | TC-ACC-030 | Unit, UI | Passing in CI |
 | US-ACC-02/AC3 | R5 | TC-ACC-031 | TC-ACC-031 | Unit, API | Passing in CI |
-| US-ACC-02/AC4 | R5 | TC-ACC-032 | TC-ACC-032 | API, UI | Automated |
+| US-ACC-02/AC4 | R5 | TC-ACC-032 | TC-ACC-032 | API, UI | Passing in CI |
 | US-ACC-02/AC5 | R2 | TC-ACC-033 | TC-ACC-033 | API | Passing in CI |
 | US-ACC-02/AC6 | R6 | TC-ACC-078 | TC-ACC-078 | Unit, API | Passing in CI |
-| US-ACC-03/AC1 | R20 | TC-ACC-034, TC-ACC-035 | TC-ACC-034, TC-ACC-074 (no card on another user's account) | API, UI, DB | Automated |
+| US-ACC-03/AC1 | R20 | TC-ACC-034, TC-ACC-035 | TC-ACC-034, TC-ACC-074 (no card on another user's account) | API, UI, DB | Passing in CI |
 | US-ACC-03/AC2 | R6 | TC-ACC-036 | TC-ACC-036 | Unit, API | Passing in CI |
-| US-ACC-03/AC3 | R20, R6 | TC-ACC-034, TC-ACC-036 (4 digits accepted) | TC-ACC-034, TC-ACC-037 | Unit, API, UI, DB | Automated |
-| US-ACC-03/AC4 | R20 | TC-ACC-034, TC-ACC-035, TC-ACC-038 | TC-ACC-034, TC-ACC-038 | API, UI, DB | Automated |
-| US-ACC-03/AC5 | R20 | TC-ACC-034 | TC-ACC-034 | UI | Automated |
-| US-ACC-03/AC6 | R20 | TC-ACC-039 | TC-ACC-039, TC-ACC-074 (no card on another user's online account) | API, UI, DB | Automated |
-| US-ACC-03/AC7 | R20 | TC-ACC-039 | TC-ACC-039 | API, UI | Automated |
+| US-ACC-03/AC3 | R20, R6 | TC-ACC-034, TC-ACC-036 (4 digits accepted) | TC-ACC-034, TC-ACC-037 | Unit, API, UI, DB | Passing in CI |
+| US-ACC-03/AC4 | R20 | TC-ACC-034, TC-ACC-035, TC-ACC-038 | TC-ACC-034, TC-ACC-038 | API, UI, DB | Passing in CI |
+| US-ACC-03/AC5 | R20 | TC-ACC-034 | TC-ACC-034 | UI | Passing in CI |
+| US-ACC-03/AC6 | R20 | TC-ACC-039 | TC-ACC-039, TC-ACC-074 (no card on another user's online account) | API, UI, DB | Passing in CI |
+| US-ACC-03/AC7 | R20 | TC-ACC-039 | TC-ACC-039 | API, UI | Passing in CI |
 | US-ACC-03/AC8 | R20 | TC-ACC-040 | TC-ACC-040 | API, DB | Passing in CI |
-| US-ACC-03/AC9 | R6 | TC-ACC-041 | TC-ACC-041 | Unit, API | Automated |
-| US-ACC-03/AC10 | – | TC-ACC-042, TC-ACC-043 | TC-ACC-042, TC-ACC-043 | API, UI | Automated |
-| US-ACC-03/AC11 | R6 | TC-ACC-043, TC-ACC-044 | TC-ACC-043, TC-ACC-044 | API, UI, DB | Automated |
-| US-ACC-03/AC12 | R7 | TC-ACC-045 | TC-ACC-045 | API, DB | Automated |
+| US-ACC-03/AC9 | R6 | TC-ACC-041 | TC-ACC-041 | Unit, API | Passing in CI |
+| US-ACC-03/AC10 | – | TC-ACC-042, TC-ACC-043 | TC-ACC-042, TC-ACC-043 | API, UI | Passing in CI |
+| US-ACC-03/AC11 | R6 | TC-ACC-043, TC-ACC-044 | TC-ACC-043, TC-ACC-044 | API, UI, DB | Passing in CI |
+| US-ACC-03/AC12 | R7 | TC-ACC-045 | TC-ACC-045 | API, DB | Passing in CI |
 | US-ACC-03/AC13 | R7, R20 | TC-ACC-045, TC-ACC-046, TC-ACC-047, TC-ACC-048 | TC-ACC-045, TC-ACC-046, TC-ACC-047 | API, UI, DB | Planned |
 | US-ACC-03/AC14 | R7, R20 | TC-ACC-045, TC-ACC-047 | TC-ACC-045, TC-ACC-047 | API, UI, DB | Partial |
-| US-ACC-03/AC15 | R17 | TC-ACC-077 | TC-ACC-077 | API, UI | Automated |
-| US-ACC-04/AC1 | – | TC-ACC-049 | TC-ACC-049, TC-ACC-080 | API, UI | Automated |
-| US-ACC-04/AC2 | – | TC-ACC-049, TC-ACC-050 | TC-ACC-049, TC-ACC-050, TC-ACC-073 (another user's number is not revealed) | API, UI, DB | Automated |
+| US-ACC-03/AC15 | R17 | TC-ACC-077 | TC-ACC-077 | API, UI | Passing in CI |
+| US-ACC-04/AC1 | – | TC-ACC-049 | TC-ACC-049, TC-ACC-080 | API, UI | Passing in CI |
+| US-ACC-04/AC2 | – | TC-ACC-049, TC-ACC-050 | TC-ACC-049, TC-ACC-050, TC-ACC-073 (another user's number is not revealed) | API, UI, DB | Passing in CI |
 | US-ACC-04/AC3 | – | TC-ACC-051 | TC-ACC-052 (rename to an existing name) | API, UI | Partial |
 | US-ACC-04/AC4 | R7 | TC-ACC-053 | TC-ACC-053 | UI, DB | Planned |
-| US-ACC-04/AC5 | R7 | TC-ACC-056, TC-ACC-058 | TC-ACC-058 | API, DB | Automated |
+| US-ACC-04/AC5 | R7 | TC-ACC-056, TC-ACC-058 | TC-ACC-058 | API, DB | Passing in CI |
 | US-ACC-04/AC6 | R7 | TC-ACC-057 | TC-ACC-057 | API, UI, DB | Planned |
 | US-ACC-04/AC7 | R20 | TC-ACC-059 | TC-ACC-059 | API, UI | Partial |
 | US-ACC-04/AC8 | R7 | TC-ACC-060 | TC-ACC-059 (archived account not offered for new expenses) | API, UI | Planned |
@@ -159,26 +159,26 @@ Where a test case of a neighboring AC is the positive or negative counterpart, i
 | US-ACC-04/AC11 | R5 | TC-ACC-055 | TC-ACC-055 | API, UI | Partial |
 | US-ACC-04/AC12 | R7 | TC-ACC-053 | TC-ACC-053 | UI, DB | Planned |
 | US-ACC-04/AC13 | R13, R4 | TC-ACC-061 | TC-ACC-061, TC-ACC-062 | API, DB | Partial |
-| US-ACC-04/AC14 | – | TC-ACC-063 | TC-ACC-063 | UI | Automated |
-| US-ACC-04/AC15 | – | TC-ACC-064 | TC-ACC-064 | UI | Automated |
-| US-ACC-04/AC16 | – | TC-ACC-049 | TC-ACC-049 | API, UI | Automated |
+| US-ACC-04/AC14 | – | TC-ACC-063 | TC-ACC-063 | UI | Passing in CI |
+| US-ACC-04/AC15 | – | TC-ACC-064 | TC-ACC-064 | UI | Passing in CI |
+| US-ACC-04/AC16 | – | TC-ACC-049 | TC-ACC-049 | API, UI | Passing in CI |
 | US-ACC-04/AC17 | R6 | TC-ACC-052 | TC-ACC-052 | API | Passing in CI |
-| US-ACC-05/AC1 | – | TC-ACC-065 | TC-ACC-065 | UI | Automated |
-| US-ACC-05/AC2 | R6 | TC-ACC-065, TC-ACC-066 (online account without bank fields is stored) | TC-ACC-065, TC-ACC-067 | API, UI, DB | Automated |
-| US-ACC-05/AC3 | R6 | TC-ACC-066 | TC-ACC-067 (online account with bank fields is not saved) | API, UI, DB | Automated |
+| US-ACC-05/AC1 | – | TC-ACC-065 | TC-ACC-065 | UI | Passing in CI |
+| US-ACC-05/AC2 | R6 | TC-ACC-065, TC-ACC-066 (online account without bank fields is stored) | TC-ACC-065, TC-ACC-067 | API, UI, DB | Passing in CI |
+| US-ACC-05/AC3 | R6 | TC-ACC-066 | TC-ACC-067 (online account with bank fields is not saved) | API, UI, DB | Passing in CI |
 | US-ACC-05/AC4 | R2 | TC-ACC-069 | TC-ACC-069 | API, DB | Passing in CI |
-| US-ACC-05/AC5 | R6 | TC-ACC-068 | TC-ACC-068 | Unit, API | Automated |
+| US-ACC-05/AC5 | R6 | TC-ACC-068 | TC-ACC-068 | Unit, API | Passing in CI |
 | US-ACC-05/AC6 | R7 | TC-ACC-070 | TC-ACC-070 | API | Passing in CI |
-| US-ACC-05/AC7 | R6 | TC-ACC-071 | TC-ACC-071 | API, UI | Automated |
+| US-ACC-05/AC7 | R6 | TC-ACC-071 | TC-ACC-071 | API, UI | Passing in CI |
 | US-ACC-05/AC8 | R6 | TC-ACC-079 | TC-ACC-079 | Unit, API | Passing in CI |
 
 ### Automated tests per test case
 
-The level in front of a name is the test project. 69 of 80 test cases are automated, 5 are partial and 6 wait for later features or a decision. **Automated** means the tests are written and pass locally; they become **Passing in CI** after a green run. Test cases that depend on expenses are Planned or Partial (see the notes in `02-accounts.md`).
+The level in front of a name is the test project. 69 of 80 test cases are automated and passing in CI, 5 are partial and 6 wait for later features or a decision. **Automated** means the tests are written and pass locally; they become **Passing in CI** after a green run. Test cases that depend on expenses are Planned or Partial (see the notes in `02-accounts.md`).
 
 | Test case | Status | Automated tests | Note |
 |---|---|---|---|
-| TC-ACC-001 | Automated | UI: `AddBankAccountFormTests.Adding_a_bank_account_shows_it_in_the_list_with_its_bank_and_masked_number` |  |
+| TC-ACC-001 | Passing in CI | UI: `AddBankAccountFormTests.Adding_a_bank_account_shows_it_in_the_list_with_its_bank_and_masked_number` |  |
 | TC-ACC-002 | Passing in CI | API: `AddBankAccountTests.Adding_an_account_stores_exactly_one_row` |  |
 | TC-ACC-003 | Passing in CI | Unit: `AccountNumberRulesTests.Domestic_number_in_the_wrong_format_is_rejected`<br>Unit: `AccountNumberRulesTests.Domestic_number_with_wrong_check_digits_is_rejected`<br>Unit: `AccountNumberRulesTests.Valid_domestic_number_is_stored_as_an_IBAN` |  |
 | TC-ACC-004 | Passing in CI | Unit: `AccountNumberRulesTests.IBAN_with_wrong_check_digits_is_rejected`<br>Unit: `AccountNumberRulesTests.Valid_IBAN_is_accepted` |  |
@@ -189,9 +189,9 @@ The level in front of a name is the test project. 69 of 80 test cases are automa
 | TC-ACC-009 | Passing in CI | API: `AddBankAccountTests.Number_is_stored_without_separators_and_in_upper_case`<br>Unit: `AccountNumberRulesTests.Number_is_normalized_before_it_is_checked_and_stored` |  |
 | TC-ACC-010 | Passing in CI | API: `AddBankAccountTests.Number_with_a_forbidden_character_is_rejected`<br>Unit: `AccountNumberRulesTests.Number_with_other_characters_is_rejected` |  |
 | TC-ACC-011 | Passing in CI | API: `AddBankAccountTests.Validation_rules_are_wired_into_the_API` |  |
-| TC-ACC-012 | Automated | UI: `AddBankAccountFormTests.Country_follows_the_IBAN_and_is_locked_while_an_IBAN_is_typed` |  |
+| TC-ACC-012 | Passing in CI | UI: `AddBankAccountFormTests.Country_follows_the_IBAN_and_is_locked_while_an_IBAN_is_typed` |  |
 | TC-ACC-013 | Passing in CI | API: `AddBankAccountTests.Country_sent_to_the_API_must_match_the_number`<br>Unit: `AccountNumberRulesTests.Country_that_does_not_match_the_IBAN_is_a_country_error`<br>Unit: `AccountNumberRulesTests.Domestic_number_for_another_country_is_rejected` |  |
-| TC-ACC-014 | Automated | UI: `AddBankAccountFormTests.A_duplicate_number_in_the_same_currency_is_reported_next_to_the_number`<br>API: `AddBankAccountTests.Same_number_in_the_same_currency_is_rejected_in_every_form`<br>Integration: `AccountStorageTests.Database_rejects_the_same_number_in_the_same_currency` |  |
+| TC-ACC-014 | Passing in CI | UI: `AddBankAccountFormTests.A_duplicate_number_in_the_same_currency_is_reported_next_to_the_number`<br>API: `AddBankAccountTests.Same_number_in_the_same_currency_is_rejected_in_every_form`<br>Integration: `AccountStorageTests.Database_rejects_the_same_number_in_the_same_currency` |  |
 | TC-ACC-015 | Passing in CI | API: `AddBankAccountTests.Same_number_in_another_currency_is_a_separate_account`<br>Integration: `AccountStorageTests.Same_number_is_allowed_in_another_currency_and_for_another_user` |  |
 | TC-ACC-016 | Passing in CI | API: `AddBankAccountTests.Two_users_can_add_the_same_number`<br>Integration: `AccountStorageTests.Same_number_is_allowed_in_another_currency_and_for_another_user` |  |
 | TC-ACC-017 | Passing in CI | API: `AddBankAccountTests.Number_of_an_archived_account_is_still_a_duplicate` |  |
@@ -200,34 +200,34 @@ The level in front of a name is the test project. 69 of 80 test cases are automa
 | TC-ACC-020 | Passing in CI | API: `AddBankAccountTests.Account_name_is_unique_per_user`<br>Integration: `AccountStorageTests.Database_rejects_the_same_name_for_one_user` |  |
 | TC-ACC-021 | Passing in CI | Integration: `AccountConcurrencyTests.Same_name_sent_twice_at_the_same_moment_creates_one_account`<br>Integration: `AccountStorageTests.Database_rejects_the_same_name_for_one_user` |  |
 | TC-ACC-022 | Passing in CI | API: `AddBankAccountTests.Bank_account_without_a_number_is_rejected`<br>Unit: `AccountNumberRulesTests.Empty_number_is_rejected` |  |
-| TC-ACC-023 | Automated | UI: `AddBankAccountFormTests.Currency_list_offers_KM_EUR_USD_and_CAD_with_KM_selected`<br>API: `AddBankAccountTests.Supported_currency_code_is_stored`<br>Unit: `AccountRulesTests.Other_currency_is_rejected`<br>Unit: `AccountRulesTests.Supported_currency_is_accepted` |  |
-| TC-ACC-024 | Automated | UI: `AddBankAccountFormTests.Validation_messages_are_shown_next_to_their_fields_and_nothing_is_saved` |  |
-| TC-ACC-025 | Automated | UI: `AddBankAccountFormTests.An_account_name_with_HTML_is_shown_as_text` |  |
+| TC-ACC-023 | Passing in CI | UI: `AddBankAccountFormTests.Currency_list_offers_KM_EUR_USD_and_CAD_with_KM_selected`<br>API: `AddBankAccountTests.Supported_currency_code_is_stored`<br>Unit: `AccountRulesTests.Other_currency_is_rejected`<br>Unit: `AccountRulesTests.Supported_currency_is_accepted` |  |
+| TC-ACC-024 | Passing in CI | UI: `AddBankAccountFormTests.Validation_messages_are_shown_next_to_their_fields_and_nothing_is_saved` |  |
+| TC-ACC-025 | Passing in CI | UI: `AddBankAccountFormTests.An_account_name_with_HTML_is_shown_as_text` |  |
 | TC-ACC-026 | Passing in CI | Unit: `BankCatalogTests.Bank_is_recognized_from_both_forms_of_the_number` |  |
 | TC-ACC-027 | Passing in CI | Unit: `BankCatalogTests.Every_bank_code_in_the_catalog_is_recognized` |  |
 | TC-ACC-028 | Passing in CI | Unit: `BankCatalogTests.Catalog_contains_exactly_the_sourced_banks`<br>Unit: `BankCatalogTests.Every_bank_code_has_3_digits_and_is_unique` |  |
-| TC-ACC-029 | Automated | UI: `AddBankAccountFormTests.A_recognized_bank_is_shown_and_cannot_be_changed`<br>API: `BankRecognitionTests.Bank_name_cannot_be_sent_for_a_recognized_bank` |  |
-| TC-ACC-030 | Automated | UI: `AddBankAccountFormTests.An_unknown_bank_code_leaves_the_bank_to_the_user`<br>API: `BankRecognitionTests.Unknown_bank_code_is_saved_with_the_typed_name`<br>Unit: `BankCatalogTests.Unknown_bank_code_is_not_recognized` |  |
+| TC-ACC-029 | Passing in CI | UI: `AddBankAccountFormTests.A_recognized_bank_is_shown_and_cannot_be_changed`<br>API: `BankRecognitionTests.Bank_name_cannot_be_sent_for_a_recognized_bank` |  |
+| TC-ACC-030 | Passing in CI | UI: `AddBankAccountFormTests.An_unknown_bank_code_leaves_the_bank_to_the_user`<br>API: `BankRecognitionTests.Unknown_bank_code_is_saved_with_the_typed_name`<br>Unit: `BankCatalogTests.Unknown_bank_code_is_not_recognized` |  |
 | TC-ACC-031 | Passing in CI | API: `BankRecognitionTests.Bank_is_not_recognized_for_a_foreign_number`<br>Unit: `BankCatalogTests.Foreign_number_is_not_recognized` |  |
-| TC-ACC-032 | Automated | UI: `AddBankAccountFormTests.A_bank_name_typed_before_is_offered_again`<br>API: `BankRecognitionTests.Own_bank_name_is_offered_once_and_catalog_names_are_not` |  |
+| TC-ACC-032 | Passing in CI | UI: `AddBankAccountFormTests.A_bank_name_typed_before_is_offered_again`<br>API: `BankRecognitionTests.Own_bank_name_is_offered_once_and_catalog_names_are_not` |  |
 | TC-ACC-033 | Passing in CI | API: `BankRecognitionTests.Own_bank_name_is_not_offered_to_another_user` |  |
-| TC-ACC-034 | Automated | UI: `CardTests.Cards_are_added_through_the_form_and_shown_under_their_own_account`<br>API: `CardTests.Account_details_list_only_the_cards_of_that_account` |  |
+| TC-ACC-034 | Passing in CI | UI: `CardTests.Cards_are_added_through_the_form_and_shown_under_their_own_account`<br>API: `CardTests.Account_details_list_only_the_cards_of_that_account` |  |
 | TC-ACC-035 | Passing in CI | API: `CardTests.Added_card_is_stored_under_the_account_with_default_type` |  |
 | TC-ACC-036 | Passing in CI | API: `CardTests.Last_digits_that_are_four_digits_are_stored_as_they_are`<br>API: `CardTests.Last_digits_that_are_not_four_digits_are_rejected`<br>API: `CardTests.Missing_last_digits_are_rejected`<br>Unit: `CardRulesTests.Anything_but_four_digits_is_rejected`<br>Unit: `CardRulesTests.Four_digits_are_accepted` |  |
-| TC-ACC-037 | Automated | UI: `CardTests.A_full_card_number_cannot_be_typed_and_a_pasted_one_is_refused_whole`<br>API: `CardTests.Last_digits_that_are_not_four_digits_are_rejected`<br>Unit: `CardRulesTests.Anything_but_four_digits_is_rejected` |  |
+| TC-ACC-037 | Passing in CI | UI: `CardTests.A_full_card_number_cannot_be_typed_and_a_pasted_one_is_refused_whole`<br>API: `CardTests.Last_digits_that_are_not_four_digits_are_rejected`<br>Unit: `CardRulesTests.Anything_but_four_digits_is_rejected` |  |
 | TC-ACC-038 | Passing in CI | API: `CardTests.Card_type_is_stored_and_defaults_to_debit` |  |
-| TC-ACC-039 | Automated | UI: `CardTests.A_virtual_card_on_an_online_account_has_the_Virtual_label`<br>API: `CardTests.Virtual_and_physical_cards_can_be_added_to_an_online_account` |  |
+| TC-ACC-039 | Passing in CI | UI: `CardTests.A_virtual_card_on_an_online_account_has_the_Virtual_label`<br>API: `CardTests.Virtual_and_physical_cards_can_be_added_to_an_online_account` |  |
 | TC-ACC-040 | Passing in CI | API: `CardTests.Card_cannot_be_moved_to_another_account` |  |
-| TC-ACC-041 | Automated | UI: `CardTests.Card_validation_messages_are_shown_next_to_their_fields`<br>API: `CardTests.Card_name_within_the_limits_is_accepted_and_trimmed`<br>Unit: `CardRulesTests.Card_name_of_51_characters_is_rejected`<br>Unit: `CardRulesTests.Card_name_within_the_limits_is_accepted`<br>Unit: `CardRulesTests.Empty_card_name_is_rejected`<br>Unit: `CardRulesTests.Spaces_around_a_name_of_50_characters_are_not_counted` |  |
-| TC-ACC-042 | Automated | UI: `CardTests.Adding_a_card_with_the_digits_of_another_card_asks_first`<br>UI: `CardTests.The_question_says_so_when_the_card_with_the_same_digits_is_archived` | The API check ("still one card") is a step inside the UI test |
-| TC-ACC-043 | Automated | UI: `CardTests.Changing_a_card_to_the_digits_of_another_card_asks_but_renaming_does_not` |  |
+| TC-ACC-041 | Passing in CI | UI: `CardTests.Card_validation_messages_are_shown_next_to_their_fields`<br>API: `CardTests.Card_name_within_the_limits_is_accepted_and_trimmed`<br>Unit: `CardRulesTests.Card_name_of_51_characters_is_rejected`<br>Unit: `CardRulesTests.Card_name_within_the_limits_is_accepted`<br>Unit: `CardRulesTests.Empty_card_name_is_rejected`<br>Unit: `CardRulesTests.Spaces_around_a_name_of_50_characters_are_not_counted` |  |
+| TC-ACC-042 | Passing in CI | UI: `CardTests.Adding_a_card_with_the_digits_of_another_card_asks_first`<br>UI: `CardTests.The_question_says_so_when_the_card_with_the_same_digits_is_archived` | The API check ("still one card") is a step inside the UI test |
+| TC-ACC-043 | Passing in CI | UI: `CardTests.Changing_a_card_to_the_digits_of_another_card_asks_but_renaming_does_not` |  |
 | TC-ACC-044 | Passing in CI | API: `CardTests.Card_can_be_edited_and_invalid_values_leave_it_unchanged` |  |
-| TC-ACC-045 | Automated | UI: `CardTests.A_card_can_be_archived_restored_and_deleted_from_the_page`<br>API: `CardLifecycleTests.Card_can_be_archived_restored_and_deleted_from_either_state`<br>API: `CardLifecycleTests.Repeated_archive_and_restore_change_nothing_and_a_deleted_card_is_not_found` |  |
+| TC-ACC-045 | Passing in CI | UI: `CardTests.A_card_can_be_archived_restored_and_deleted_from_the_page`<br>API: `CardLifecycleTests.Card_can_be_archived_restored_and_deleted_from_either_state`<br>API: `CardLifecycleTests.Repeated_archive_and_restore_change_nothing_and_a_deleted_card_is_not_found` |  |
 | TC-ACC-046 | Planned | – | Needs expenses |
 | TC-ACC-047 | Partial | API: `CardLifecycleTests.Archived_card_and_cards_of_an_archived_account_are_not_offered_for_new_expenses`<br>API: `CardLifecycleTests.Cards_offered_for_new_expenses_belong_to_the_user` | The API part is automated; the UI part needs the expense form. UI part needs the expense form |
 | TC-ACC-048 | Planned | – | Needs expenses |
-| TC-ACC-049 | Automated | UI: `AccountListTests.The_list_shows_only_the_last_4_digits_of_a_number`<br>API: `ManageAccountTests.List_masks_the_number_and_details_show_it` |  |
-| TC-ACC-050 | Automated | UI: `AccountDetailsTests.The_full_number_is_shown_only_after_Reveal_and_always_in_groups_of_4`<br>UI: `AccountListTests.The_list_shows_only_the_last_4_digits_of_a_number` |  |
+| TC-ACC-049 | Passing in CI | UI: `AccountListTests.The_list_shows_only_the_last_4_digits_of_a_number`<br>API: `ManageAccountTests.List_masks_the_number_and_details_show_it` |  |
+| TC-ACC-050 | Passing in CI | UI: `AccountDetailsTests.The_full_number_is_shown_only_after_Reveal_and_always_in_groups_of_4`<br>UI: `AccountListTests.The_list_shows_only_the_last_4_digits_of_a_number` |  |
 | TC-ACC-051 | Partial | UI: `AccountDetailsTests.Renaming_an_account_shows_the_new_name_on_the_page_and_in_the_list`<br>API: `ManageAccountTests.Renamed_account_shows_the_new_name_and_keeps_its_other_data` | Expense part needs expenses |
 | TC-ACC-052 | Passing in CI | API: `ManageAccountTests.Rename_to_the_name_of_another_account_is_rejected` |  |
 | TC-ACC-053 | Planned | – | The number change without expenses is part of TC-ACC-055; the question for an account with expenses needs expenses. Part with expenses needs expenses |
@@ -235,26 +235,26 @@ The level in front of a name is the test project. 69 of 80 test cases are automa
 | TC-ACC-055 | Partial | UI: `AccountDetailsTests.The_bank_is_recognized_again_when_the_number_changes`<br>API: `ManageAccountTests.Bank_is_recognized_again_after_the_number_changes` | Expense part needs expenses |
 | TC-ACC-056 | Passing in CI | API: `CardLifecycleTests.Deleting_an_account_deletes_its_cards`<br>Integration: `AccountStorageTests.Deleting_an_account_deletes_its_cards` |  |
 | TC-ACC-057 | Planned | – | Needs expenses |
-| TC-ACC-058 | Automated | UI: `AccountDetailsTests.An_account_can_be_archived_restored_and_deleted_from_its_page`<br>API: `ManageAccountTests.Account_life_cycle_follows_the_state_transitions` |  |
+| TC-ACC-058 | Passing in CI | UI: `AccountDetailsTests.An_account_can_be_archived_restored_and_deleted_from_its_page`<br>API: `ManageAccountTests.Account_life_cycle_follows_the_state_transitions` |  |
 | TC-ACC-059 | Partial | UI: `AccountListTests.The_filter_shows_active_archived_or_all_accounts`<br>API: `ManageAccountTests.Archived_account_is_not_in_the_default_list_until_it_is_restored` | The list filter and the API part are automated; the offer on the expense form needs the expense form. UI part needs the expense form |
 | TC-ACC-060 | Planned | – | Needs expenses and reports (Phase 1b) |
 | TC-ACC-061 | Partial | API: `ManageAccountTests.Currency_can_change_while_the_account_has_no_expenses` | Part with an expense needs expenses |
 | TC-ACC-062 | Passing in CI | API: `ManageAccountTests.Currency_change_that_creates_a_duplicate_is_rejected` |  |
-| TC-ACC-063 | Automated | UI: `AccountListTests.An_empty_list_says_so_and_offers_to_add_an_account` |  |
-| TC-ACC-064 | Automated | UI: `AccountListTests.Online_and_bank_accounts_are_shown_with_what_belongs_to_them` |  |
-| TC-ACC-065 | Automated | UI: `OnlineAccountFormTests.The_account_type_switch_changes_the_fields_of_the_form` |  |
-| TC-ACC-066 | Automated | UI: `OnlineAccountFormTests.An_online_account_with_a_provider_from_the_list_is_added_without_a_number`<br>API: `OnlineAccountTests.Online_account_with_a_provider_from_the_list_is_stored` |  |
+| TC-ACC-063 | Passing in CI | UI: `AccountListTests.An_empty_list_says_so_and_offers_to_add_an_account` |  |
+| TC-ACC-064 | Passing in CI | UI: `AccountListTests.Online_and_bank_accounts_are_shown_with_what_belongs_to_them` |  |
+| TC-ACC-065 | Passing in CI | UI: `OnlineAccountFormTests.The_account_type_switch_changes_the_fields_of_the_form` |  |
+| TC-ACC-066 | Passing in CI | UI: `OnlineAccountFormTests.An_online_account_with_a_provider_from_the_list_is_added_without_a_number`<br>API: `OnlineAccountTests.Online_account_with_a_provider_from_the_list_is_stored` |  |
 | TC-ACC-067 | Passing in CI | API: `OnlineAccountTests.Online_account_with_bank_fields_is_rejected` |  |
-| TC-ACC-068 | Automated | UI: `OnlineAccountFormTests.A_provider_is_required_for_an_online_account`<br>API: `OnlineAccountTests.Online_account_without_a_provider_is_rejected`<br>Unit: `AccountRulesTests.Empty_provider_is_rejected`<br>Unit: `AccountRulesTests.Provider_name_is_accepted` |  |
+| TC-ACC-068 | Passing in CI | UI: `OnlineAccountFormTests.A_provider_is_required_for_an_online_account`<br>API: `OnlineAccountTests.Online_account_without_a_provider_is_rejected`<br>Unit: `AccountRulesTests.Empty_provider_is_rejected`<br>Unit: `AccountRulesTests.Provider_name_is_accepted` |  |
 | TC-ACC-069 | Passing in CI | API: `OnlineAccountTests.Own_provider_is_not_offered_to_another_user` |  |
 | TC-ACC-070 | Passing in CI | API: `OnlineAccountTests.Online_account_follows_the_same_rules_as_a_bank_account` |  |
-| TC-ACC-071 | Automated | UI: `AccountDetailsTests.The_edit_form_of_a_saved_account_has_no_type_switch`<br>API: `OnlineAccountTests.Account_type_cannot_be_changed` |  |
+| TC-ACC-071 | Passing in CI | UI: `AccountDetailsTests.The_edit_form_of_a_saved_account_has_no_type_switch`<br>API: `OnlineAccountTests.Account_type_cannot_be_changed` |  |
 | TC-ACC-072 | Passing in CI | API: `AccountAccessTests.List_contains_only_the_accounts_of_the_user`<br>API: `CardLifecycleTests.Cards_offered_for_new_expenses_belong_to_the_user` |  |
-| TC-ACC-073 | Automated | UI: `AccountDetailsTests.An_account_that_is_not_the_users_is_shown_as_not_found`<br>API: `AccountAccessTests.Another_users_account_cannot_be_read_or_changed`<br>API: `AccountAccessTests.Invalid_change_of_another_users_account_answers_404_without_field_errors` |  |
+| TC-ACC-073 | Passing in CI | UI: `AccountDetailsTests.An_account_that_is_not_the_users_is_shown_as_not_found`<br>API: `AccountAccessTests.Another_users_account_cannot_be_read_or_changed`<br>API: `AccountAccessTests.Invalid_change_of_another_users_account_answers_404_without_field_errors` |  |
 | TC-ACC-074 | Passing in CI | API: `CardAccessTests.Another_users_accounts_and_cards_cannot_be_used_for_cards`<br>API: `CardAccessTests.Invalid_card_requests_for_another_users_resources_answer_404_without_field_errors` |  |
 | TC-ACC-075 | Planned | – | Needs the axe package (not added yet) |
-| TC-ACC-076 | Automated | UI: `AddBankAccountFormTests.A_double_click_on_Save_creates_one_bank_account`<br>UI: `OnlineAccountFormTests.A_double_click_on_Save_creates_one_online_account` | The API check (one account) is a step inside the UI tests |
-| TC-ACC-077 | Automated | UI: `CardTests.A_double_click_on_Save_creates_one_card` | The API check (one card) is a step inside the UI test |
+| TC-ACC-076 | Passing in CI | UI: `AddBankAccountFormTests.A_double_click_on_Save_creates_one_bank_account`<br>UI: `OnlineAccountFormTests.A_double_click_on_Save_creates_one_online_account` | The API check (one account) is a step inside the UI tests |
+| TC-ACC-077 | Passing in CI | UI: `CardTests.A_double_click_on_Save_creates_one_card` | The API check (one card) is a step inside the UI test |
 | TC-ACC-078 | Passing in CI | API: `BankRecognitionTests.Typed_bank_name_is_limited_to_100_characters`<br>Unit: `AccountRulesTests.Bank_name_length_is_limited_to_100_characters`<br>Unit: `AccountRulesTests.Missing_bank_name_is_accepted` |  |
 | TC-ACC-079 | Passing in CI | API: `OnlineAccountTests.Provider_is_limited_to_50_characters`<br>Unit: `AccountRulesTests.Provider_length_is_limited_to_50_characters` |  |
-| TC-ACC-080 | Automated | UI: `AccountListTests.When_the_list_cannot_be_loaded_the_page_says_so_and_can_try_again` | Added during implementation; no acceptance criterion of its own (US-ACC-04/AC1 negative case) |
+| TC-ACC-080 | Passing in CI | UI: `AccountListTests.When_the_list_cannot_be_loaded_the_page_says_so_and_can_try_again` | Added during implementation; no acceptance criterion of its own (US-ACC-04/AC1 negative case) |
