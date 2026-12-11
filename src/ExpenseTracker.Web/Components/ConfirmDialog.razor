@@ -1,0 +1,31 @@
+@* A question the user must answer before anything happens. Nothing behind it can be used while it is open. *@
+<div class="modal d-block" tabindex="-1" role="alertdialog" aria-modal="true"
+     aria-labelledby="confirm-title" aria-describedby="confirm-message" data-testid="confirm-dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="confirm-title">@Title</h2>
+            </div>
+            <div class="modal-body" id="confirm-message" data-testid="confirm-message">@Message</div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-testid="confirm-cancel" @onclick="OnCancel">@CancelText</button>
+                <button type="button" class="btn btn-primary" data-testid="confirm-ok" @onclick="OnConfirm">@ConfirmText</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal-backdrop show"></div>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = default!;
+
+    [Parameter, EditorRequired] public string Message { get; set; } = default!;
+
+    [Parameter] public string ConfirmText { get; set; } = "OK";
+
+    [Parameter] public string CancelText { get; set; } = "Cancel";
+
+    [Parameter] public EventCallback OnConfirm { get; set; }
+
+    [Parameter] public EventCallback OnCancel { get; set; }
+}

@@ -1,0 +1,345 @@
+@page "/accounts/{Id:guid}"
+@using ExpenseTracker.Core.Accounts
+@using ExpenseTracker.Web.Accounts
+@inject AccountsApi Api
+@inject NavigationManager Navigation
+
+<PageTitle>@(account?.Name ?? "Account") - Expense Tracker</PageTitle>
+
+<p><a href="accounts" data-testid="back-to-accounts">&larr; Accounts</a></p>
+
+@if (loading)
+{
+    <p data-testid="account-loading">Loading...</p>
+}
+else if (notFound)
+{
+    @* The same page for an account that does not exist and for one of another user (US-AUTH-04/AC4). *@
+    <p data-testid="account-not-found">Account not found.</p>
+}
+else if (error is not null || account is null)
+{
+    <div class="alert alert-danger" role="alert" data-testid="account-error">
+        @error
+        <button type="button" class="btn btn-link p-0 ms-2" data-testid="account-retry" @onclick="LoadAsync">Try again</button>
+    </div>
+}
+else
+{
+    <div class="d-flex justify-content-between align-items-start mb-3">
+        <h1 class="mb-0" data-testid="account-title">@account.Name</h1>
+        @if (account.IsArchived)
+        {
+            <span class="badge text-bg-secondary" data-testid="account-archived">Archived</span>
+        }
+    </div>
+
+    @if (actionError is not null)
+    {
+        <div class="alert alert-danger" role="alert" data-testid="action-error">
+            @actionError
+            @if (offerArchive)
+            {
+                <button type="button" class="btn btn-link p-0 ms-2" data-testid="archive-instead" disabled="@busy" @onclick="ArchiveInsteadAsync">Archive it instead</button>
+            }
+        </div>
+    }
+
+    @if (editing)
+    {
+        <AccountForm Existing="account" Save="request => Api.ChangeAsync(Id, request)" OnSaved="EditedAsync" OnCancel="StopEditing" />
+    }
+    else
+    {
+        <dl data-testid="account-info">
+            <dt>Type</dt>
+            <dd data-testid="account-type">@(account.Type == "Online" ? "Online account" : "Bank account")</dd>
+            <dt>Currency</dt>
+            <dd data-testid="account-currency">@CurrencyLabels.Display(account.Currency)</dd>
+
+            @if (account.Type == "Online")
+            {
+                <dt>Provider</dt>
+                <dd data-testid="account-provider">@account.Provider</dd>
+            }
+            else
+            {
+                <dt>Bank</dt>
+                <dd data-testid="account-bank">@account.BankName</dd>
+                <dt>Country</dt>
+                <dd data-testid="account-country">@CountryName(account.Country)</dd>
+                <dt>Account number</dt>
+                <dd>
+                    @* The full number is in the page only after Reveal (US-ACC-04/AC2). *@
+                    @if (revealed && account.Number is not null)
+                    {
+                        <span data-testid="account-number">@AccountNumberRules.Format(account.Number)</span>
+                        <button type="button" class="btn btn-link btn-sm" data-testid="hide-number" @onclick="() => revealed = false">Hide</button>
+                    }
+                    else
+                    {
+                        <span data-testid="account-number">****@account.Number?[^4..]</span>
+                        <button type="button" class="btn btn-link btn-sm" data-testid="reveal-number" @onclick="() => revealed = true">Reveal</button>
+                    }
+                </dd>
+            }
+        </dl>
+
+        <div class="d-flex gap-2 mb-4">
+            <button type="button" class="btn btn-outline-primary" data-testid="edit-account" disabled="@busy" @onclick="StartEditing">Edit</button>
+            @if (account.IsArchived)
+            {
+                <button type="button" class="btn btn-outline-secondary" data-testid="restore-account" disabled="@busy" @onclick="RestoreAsync">Restore</button>
+            }
+            else
+            {
+                <button type="button" class="btn btn-outline-secondary" data-testid="archive-account" disabled="@busy" @onclick="ArchiveAsync">Archive</button>
+            }
+            <button type="button" class="btn btn-outline-danger" data-testid="delete-account" disabled="@busy" @onclick="() => confirmingDelete = true">Delete</button>
+        </div>
+    }
+
+    <h2 class="fs-4">Cards</h2>
+
+    @if (account.Cards.Count == 0)
+    {
+        <p data-testid="cards-empty">No cards yet.</p>
+    }
+    else
+    {
+        <ul class="list-group mb-3" data-testid="card-list">
+            @foreach (var card in account.Cards)
+            {
+                <li class="list-group-item" data-testid="card-row">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>
+                            <span data-testid="card-summary">@card.Name · @card.Type · ****@card.Last4</span>
+                            @if (card.IsVirtual)
+                            {
+                                <span class="badge text-bg-info ms-1" data-testid="card-virtual">Virtual</span>
+                            }
+                            @if (card.IsArchived)
+                            {
+                                <span class="badge text-bg-secondary ms-1" data-testid="card-archived">Archived</span>
+                            }
+                        </span>
+                        <span class="d-flex gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-testid="edit-card" disabled="@busy" @onclick="() => StartEditingCard(card)">Edit</button>
+                            @if (card.IsArchived)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-testid="restore-card" disabled="@busy" @onclick="() => RestoreCardAsync(card)">Restore</button>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-testid="archive-card" disabled="@busy" @onclick="() => ArchiveCardAsync(card)">Archive</button>
+                            }
+                            <button type="button" class="btn btn-sm btn-outline-danger" data-testid="delete-card" disabled="@busy" @onclick="() => cardToDelete = card">Delete</button>
+                        </span>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+
+    @if (cardFormOpen)
+    {
+        @* A new key for every card gives the form a fresh state when another card is chosen. *@
+        <CardForm @key="cardBeingEdited?.Id"
+                  Existing="cardBeingEdited"
+                  CardsOfAccount="account.Cards"
+                  Save="SaveCardAsync"
+                  OnSaved="CardSavedAsync"
+                  OnCancel="CloseCardForm" />
+    }
+    else
+    {
+        <button type="button" class="btn btn-outline-primary" data-testid="add-card" @onclick="StartAddingCard">Add card</button>
+    }
+
+    @if (confirmingDelete)
+    {
+        <ConfirmDialog Title="Delete account"
+                       Message="@($"Delete {account.Name} and its cards? This cannot be undone.")"
+                       ConfirmText="Delete" OnConfirm="DeleteAsync" OnCancel="() => confirmingDelete = false" />
+    }
+
+    @if (cardToDelete is not null)
+    {
+        <ConfirmDialog Title="Delete card"
+                       Message="@($"Delete the card {cardToDelete.Name}? This cannot be undone.")"
+                       ConfirmText="Delete" OnConfirm="DeleteCardAsync" OnCancel="() => cardToDelete = null" />
+    }
+}
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+
+    private AccountDetails? account;
+    private bool loading = true;
+    private bool notFound;
+    private string? error;
+
+    private bool revealed;
+    private bool editing;
+    private bool busy;
+    private string? actionError;
+    private bool offerArchive;
+
+    private bool confirmingDelete;
+    private CardDetails? cardToDelete;
+    private bool cardFormOpen;
+    private CardDetails? cardBeingEdited;
+
+    private Guid loadedId;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // The router reuses this page when only the id in the address changes. Nothing of the previous account
+        // may stay: an open form, a revealed number or a question about its card.
+        if (loadedId != Id)
+        {
+            loadedId = Id;
+            account = null;
+            revealed = editing = confirmingDelete = cardFormOpen = false;
+            cardToDelete = null;
+            cardBeingEdited = null;
+            actionError = null;
+            offerArchive = false;
+        }
+
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = account is null;
+        error = null;
+
+        var result = await Api.GetAsync(Id);
+
+        notFound = result.NotFound;
+        account = result.Account;
+        error = result.Error;
+        loading = false;
+    }
+
+    private static string CountryName(string? code) =>
+        AccountNumberRules.Countries.FirstOrDefault(c => c.Code == code)?.Name ?? code ?? string.Empty;
+
+    // ---- Account ------------------------------------------------------------------------------------------------
+
+    private void StartEditing()
+    {
+        actionError = null;
+        editing = true;
+    }
+
+    private void StopEditing() => editing = false;
+
+    private async Task EditedAsync()
+    {
+        editing = false;
+        revealed = false;
+        await LoadAsync();
+    }
+
+    private Task ArchiveAsync() => RunAsync(() => Api.ArchiveAsync(Id));
+
+    private Task RestoreAsync() => RunAsync(() => Api.RestoreAsync(Id));
+
+    private async Task ArchiveInsteadAsync()
+    {
+        confirmingDelete = false;
+        await RunAsync(() => Api.ArchiveAsync(Id));
+    }
+
+    private async Task DeleteAsync()
+    {
+        confirmingDelete = false;
+
+        if (await RunAsync(() => Api.DeleteAsync(Id), reload: false, offerArchiveOnFailure: true))
+        {
+            Navigation.NavigateTo("accounts");
+        }
+    }
+
+    // ---- Cards ----------------------------------------------------------------------------------------------------
+
+    private void StartAddingCard()
+    {
+        actionError = null;
+        cardBeingEdited = null;
+        cardFormOpen = true;
+    }
+
+    private void StartEditingCard(CardDetails card)
+    {
+        actionError = null;
+        cardBeingEdited = card;
+        cardFormOpen = true;
+    }
+
+    private void CloseCardForm() => cardFormOpen = false;
+
+    private Task<SaveResult> SaveCardAsync(CardRequest request) =>
+        cardBeingEdited is null ? Api.AddCardAsync(Id, request) : Api.ChangeCardAsync(cardBeingEdited.Id, request);
+
+    private async Task CardSavedAsync()
+    {
+        cardFormOpen = false;
+        await LoadAsync();
+    }
+
+    private Task ArchiveCardAsync(CardDetails card) => RunAsync(() => Api.ArchiveCardAsync(card.Id));
+
+    private Task RestoreCardAsync(CardDetails card) => RunAsync(() => Api.RestoreCardAsync(card.Id));
+
+    private async Task DeleteCardAsync()
+    {
+        var card = cardToDelete!;
+        cardToDelete = null;
+        await RunAsync(() => Api.DeleteCardAsync(card.Id));
+    }
+
+    // ---- Shared ---------------------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// Runs one change and shows what went wrong. While it runs the buttons are disabled, so a double click
+    /// cannot send it twice. Returns <c>true</c> when it worked.
+    /// </summary>
+    private async Task<bool> RunAsync(Func<Task<SaveResult>> change, bool reload = true, bool offerArchiveOnFailure = false)
+    {
+        if (busy)
+        {
+            return false;
+        }
+
+        busy = true;
+        actionError = null;
+        offerArchive = false;
+
+        try
+        {
+            var result = await change();
+
+            if (!result.Succeeded)
+            {
+                // A delete that the API refuses because of expenses offers archiving instead (US-ACC-04/AC6).
+                actionError = result.Message ?? string.Join(" ", result.FieldErrors.Values);
+                offerArchive = offerArchiveOnFailure && account is { IsArchived: false };
+                return false;
+            }
+
+            if (reload)
+            {
+                await LoadAsync();
+            }
+
+            return true;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

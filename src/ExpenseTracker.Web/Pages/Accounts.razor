@@ -48,7 +48,7 @@ else
         {
             <li class="list-group-item" data-testid="account-row">
                 <div class="d-flex justify-content-between">
-                    <span data-testid="account-name">@account.Name</span>
+                    <a href="accounts/@account.Id" data-testid="account-name">@account.Name</a>
                     <span>
                         @if (account.IsArchived)
                         {

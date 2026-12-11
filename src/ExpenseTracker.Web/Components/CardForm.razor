@@ -1,0 +1,177 @@
+@using ExpenseTracker.Core.Accounts
+@using ExpenseTracker.Web.Accounts
+
+<form @onsubmit="SubmitAsync" novalidate data-testid="card-form">
+    <div class="mb-3">
+        <label for="card-name" class="form-label">Card name</label>
+        <input id="card-name" class="form-control" autocomplete="off" @bind="name" @bind:event="oninput" />
+        <FieldError Message="@errors.GetValueOrDefault("name")" TestId="card-name-error" />
+    </div>
+
+    <div class="mb-3">
+        <label for="card-last4" class="form-label">Last 4 digits</label>
+        @* data-typed-max stops typing after 4 characters (see index.html). It does not use maxlength, because a
+           browser cuts a pasted number to its first 4 digits, and those are not the last 4 (US-ACC-03/AC3). *@
+        <input id="card-last4" class="form-control" inputmode="numeric" autocomplete="off" data-typed-max="4"
+               @bind="last4" @bind:event="oninput" />
+        <FieldError Message="@errors.GetValueOrDefault("last4")" TestId="card-last4-error" />
+    </div>
+
+    <div class="mb-3">
+        <label for="card-type" class="form-label">Card type</label>
+        <select id="card-type" class="form-select" @bind="type">
+            @foreach (var cardType in Types)
+            {
+                <option value="@cardType">@cardType</option>
+            }
+        </select>
+        <FieldError Message="@errors.GetValueOrDefault("type")" TestId="card-type-error" />
+    </div>
+
+    <div class="form-check mb-3">
+        <input id="card-virtual" type="checkbox" class="form-check-input" @bind="isVirtual" />
+        <label for="card-virtual" class="form-check-label">Virtual card</label>
+    </div>
+
+    @if (formError is not null)
+    {
+        <div class="alert alert-danger" role="alert" data-testid="card-form-error">@formError</div>
+    }
+
+    <button type="submit" class="btn btn-primary" data-testid="card-save" disabled="@busy">Save card</button>
+    <button type="button" class="btn btn-link" data-testid="card-cancel" @onclick="OnCancel">Cancel</button>
+</form>
+
+@if (askToAddAnyway)
+{
+    <ConfirmDialog Title="Same last digits"
+                   Message="@SameDigitsQuestion"
+                   ConfirmText="@(Existing is null ? "Add" : "Save")"
+                   OnConfirm="ConfirmedAsync" OnCancel="DeclinedAsync" />
+}
+
+@code {
+    private static readonly string[] Types = [nameof(CardType.Debit), nameof(CardType.Credit), nameof(CardType.Charge), nameof(CardType.Prepaid)];
+
+    /// <summary>The card being changed, or <c>null</c> for a new card.</summary>
+    [Parameter] public CardDetails? Existing { get; set; }
+
+    /// <summary>All cards of the account, to ask when the digits are those of another card (US-ACC-03/AC10).</summary>
+    [Parameter] public IReadOnlyList<CardDetails> CardsOfAccount { get; set; } = [];
+
+    [Parameter, EditorRequired] public Func<CardRequest, Task<SaveResult>> Save { get; set; } = default!;
+
+    [Parameter] public EventCallback OnSaved { get; set; }
+
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private string name = string.Empty;
+    private string last4 = string.Empty;
+    private string type = nameof(CardType.Debit);
+    private bool isVirtual;
+
+    private Dictionary<string, string> errors = new(StringComparer.OrdinalIgnoreCase);
+    private string? formError;
+    private bool busy;
+    private bool askToAddAnyway;
+
+    protected override void OnInitialized()
+    {
+        if (Existing is not null)
+        {
+            name = Existing.Name;
+            last4 = Existing.Last4;
+            type = Existing.Type;
+            isVirtual = Existing.IsVirtual;
+        }
+    }
+
+    // Says whether the card with the same digits is archived, because the user may have replaced it with this one.
+    // When there are both an active and an archived card with these digits, the active one is named.
+    private string SameDigitsQuestion
+    {
+        get
+        {
+            var digits = last4.Trim();
+            var sameDigits = CardsOfAccount.Where(c => c.Id != Existing?.Id && c.Last4 == digits).ToList();
+            var kind = sameDigits.Any(c => !c.IsArchived) ? "a card" : "an archived card";
+
+            // The question ends with the word of the button: "Add it anyway?" for a new card, "Save it anyway?" for a change.
+            return $"This account already has {kind} ending in {digits}. {(Existing is null ? "Add" : "Save")} it anyway?";
+        }
+    }
+
+    private async Task SubmitAsync()
+    {
+        // Set before the first await, so a second click finds it set (US-ACC-03/AC15). The API cannot stop a
+        // repeat: two cards with the same digits are allowed, so this form is the only protection.
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        formError = null;
+        errors = Validate();
+
+        if (errors.Count > 0)
+        {
+            busy = false;
+            return;
+        }
+
+        // Another card of this account (not this one) with the same digits: ask first (AC10, AC11).
+        if (CardsOfAccount.Any(c => c.Id != Existing?.Id && c.Last4 == last4.Trim()))
+        {
+            askToAddAnyway = true;
+            return;
+        }
+
+        await SendAsync();
+    }
+
+    private async Task ConfirmedAsync()
+    {
+        askToAddAnyway = false;
+        await SendAsync();
+    }
+
+    private void DeclinedAsync()
+    {
+        askToAddAnyway = false;
+        busy = false;
+    }
+
+    private async Task SendAsync()
+    {
+        var result = await Save(new CardRequest(name.Trim(), last4.Trim(), type, isVirtual));
+
+        if (result.Succeeded)
+        {
+            await OnSaved.InvokeAsync();
+            return;
+        }
+
+        errors = new Dictionary<string, string>(result.FieldErrors, StringComparer.OrdinalIgnoreCase);
+        formError = result.Message;
+        busy = false;
+    }
+
+    // The same rules as the API (from Core), so the user sees problems at once. The API checks them again.
+    private Dictionary<string, string> Validate()
+    {
+        var found = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        if (CardRules.ValidateName(name) is { } nameError)
+        {
+            found["name"] = nameError;
+        }
+
+        if (CardRules.ValidateLastDigits(last4) is { } digitsError)
+        {
+            found["last4"] = digitsError;
+        }
+
+        return found;
+    }
+}

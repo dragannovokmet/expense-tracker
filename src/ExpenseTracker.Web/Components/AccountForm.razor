@@ -3,13 +3,17 @@
 @inject AccountsApi Api
 
 <form @onsubmit="SubmitAsync" novalidate data-testid="account-form">
-    <div class="mb-3">
-        <label for="account-type" class="form-label">Account type</label>
-        <select id="account-type" class="form-select" value="@type" @onchange="TypeChanged">
-            <option value="@BankType">Bank account</option>
-            <option value="@OnlineType">Online account</option>
-        </select>
-    </div>
+    @* The type of a saved account cannot change (US-ACC-05/AC7), so the switch is only on the new account form. *@
+    @if (Existing is null)
+    {
+        <div class="mb-3">
+            <label for="account-type" class="form-label">Account type</label>
+            <select id="account-type" class="form-select" value="@type" @onchange="TypeChanged">
+                <option value="@BankType">Bank account</option>
+                <option value="@OnlineType">Online account</option>
+            </select>
+        </div>
+    }
 
     <div class="mb-3">
         <label for="account-name" class="form-label">Name</label>
@@ -86,7 +90,14 @@
     }
 
     <button type="submit" class="btn btn-primary" data-testid="save" disabled="@busy">Save</button>
-    <a href="accounts" class="btn btn-link" data-testid="cancel">Cancel</a>
+    @if (OnCancel.HasDelegate)
+    {
+        <button type="button" class="btn btn-link" data-testid="cancel" @onclick="OnCancel">Cancel</button>
+    }
+    else
+    {
+        <a href="accounts" class="btn btn-link" data-testid="cancel">Cancel</a>
+    }
 </form>
 
 @code {
@@ -94,7 +105,13 @@
     private const string OnlineType = "Online";
 
     /// <summary>Sends the account; the page decides what saving means (add or change).</summary>
-    [Parameter, EditorRequired] public Func<AccountRequest, Task<AccountSaveResult>> Save { get; set; } = default!;
+    [Parameter, EditorRequired] public Func<AccountRequest, Task<SaveResult>> Save { get; set; } = default!;
+
+    /// <summary>The account being changed, or <c>null</c> for a new account.</summary>
+    [Parameter] public AccountDetails? Existing { get; set; }
+
+    /// <summary>When set, Cancel calls it instead of going to the list.</summary>
+    [Parameter] public EventCallback OnCancel { get; set; }
 
     /// <summary>Called when the account was saved.</summary>
     [Parameter] public EventCallback OnSaved { get; set; }
@@ -137,6 +154,19 @@
 
     protected override async Task OnInitializedAsync()
     {
+        if (Existing is not null)
+        {
+            type = Existing.Type;
+            name = Existing.Name;
+            currency = Existing.Currency;
+            // The number is shown the way it is always shown: in groups of 4 (US-ACC-01/AC8).
+            number = Existing.Number is null ? string.Empty : AccountNumberRules.Format(Existing.Number);
+            selectedCountry = Existing.Country ?? AccountNumberRules.DefaultCountryCode;
+            // A recognized bank follows the number; only a typed bank name is kept in the field.
+            bankName = Existing.BankCode is null ? Existing.BankName ?? string.Empty : string.Empty;
+            provider = Existing.Provider ?? string.Empty;
+        }
+
         // The suggestions come while the user starts typing; the form does not wait for them.
         var banks = Api.OwnBanksAsync();
         var providers = Api.OwnProvidersAsync();

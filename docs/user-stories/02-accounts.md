@@ -103,7 +103,7 @@
 | AC7 | I am adding a card | I mark it as virtual | The card is saved as virtual and shown with a "Virtual" label |
 | AC8 | A card is saved under one account | I look for a way to link it to a second account | It is not possible: a card belongs to exactly one account. One account can have several cards |
 | AC9 | I am adding a card | I leave the card name empty, or enter a name longer than 50 characters | Saving fails with "Card name is required." or "Card name can have at most 50 characters." |
-| AC10 | The account already has a card ending in 4821 | I add another card ending in 4821 | The form asks "This account already has a card ending in 4821. Add it anyway?" Cancel saves nothing; Add saves the card |
+| AC10 | The account already has a card ending in 4821 | I add another card ending in 4821 | The form asks "This account already has a card ending in 4821. Add it anyway?" If the card with these digits is archived, the question says "an archived card" instead of "a card". Cancel saves nothing; Add saves the card |
 | AC11 | I have a card | I change its name, type, virtual flag or last 4 digits and save | The card is saved. The rules for adding apply (AC2, AC9), and AC10 applies when the new digits are those of another card on the account |
 | AC12 | A card has no expenses | I delete it | The card is deleted |
 | AC13 | A card has expenses | I try to delete it | Deleting is not allowed; I am offered to archive it instead. An archived card is not offered for new expenses, and old expenses still show it |
@@ -122,6 +122,8 @@
 - A virtual card is a card without a physical plastic (for example an AirCash or Revolut virtual card), used for online payments. "Virtual" is a yes/no flag, separate from the card type, because a virtual card can be debit or prepaid.
 - In Phase 1 the card type is only a label, with no logic. A credit card is added under the current account it is repaid from.
 - AC9–AC15 were added after the review of the test cases (2026-12-08). AC15 depends on the form alone: the API accepts two cards with the same digits (AC10), so it cannot recognize the second request as a repeat. A card expires every few years and is replaced by a new one, while old expenses keep the old card; that is why cards have the same lifecycle as accounts (active ⇄ archived, deleted only without expenses).
+- AC10 when a card is changed (AC11): the question ends with "Save it anyway?" and its button is Save, as the button of the form; when a card is added, it ends with "Add it anyway?" and its button is Add.
+- AC10: the question names an archived card because a replacement card often keeps the digits of the expired one, which is archived; the user then knows why the question appears. If the account has both an active and an archived card with these digits, the active one is named.
 - AC10 is a warning on the form only. Two cards with the same last 4 digits on one account are possible (a replacement card can keep them), so the API accepts them.
 - **Messages that only API clients see** (the form prevents these cases), as errors on the named field:
   - `type`: "Card type must be Debit, Credit, Charge or Prepaid." A missing type is Debit only when adding a card (AC4). Changing a card requires the type, so a request that leaves it out cannot turn a Credit card into Debit. An empty or unknown type is rejected.

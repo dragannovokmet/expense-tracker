@@ -28,6 +28,17 @@
         <a href="." class="reload">Reload</a>
         <span class="dismiss">&#x2715;</span>
     </div>
+    <script>
+        // A field with data-typed-max accepts at most that many typed characters. A pasted value is not cut: it
+        // reaches the form whole, and the form rejects it (a pasted card number must not become its first 4 digits).
+        document.addEventListener('beforeinput', function (e) {
+            var max = parseInt(e.target.dataset && e.target.dataset.typedMax, 10);
+            if (max && e.inputType === 'insertText' && e.target.selectionStart === e.target.selectionEnd
+                && e.target.value.length >= max) {
+                e.preventDefault();
+            }
+        });
+    </script>
     <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
 </body>
 
