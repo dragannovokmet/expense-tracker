@@ -72,7 +72,12 @@ public sealed class AccountsController(AppDbContext db, AccountUsage usage) : Co
     {
         var account = await FindAsync(id);
 
-        return account is null ? NotFound() : Ok(ToDetails(account));
+        if (account is null)
+        {
+            return NotFound();
+        }
+
+        return Ok(ToDetails(account, await CardsOfAsync(account.Id)));
     }
 
     /// <summary>Adds an account (US-ACC-01, US-ACC-05).</summary>
@@ -103,7 +108,7 @@ public sealed class AccountsController(AppDbContext db, AccountUsage usage) : Co
             return conflict;
         }
 
-        return CreatedAtAction(nameof(Get), new { id = account.Id }, ToDetails(account));
+        return CreatedAtAction(nameof(Get), new { id = account.Id }, ToDetails(account, []));
     }
 
     /// <summary>Changes an account. The type cannot change (US-ACC-05/AC7).</summary>
@@ -147,7 +152,7 @@ public sealed class AccountsController(AppDbContext db, AccountUsage usage) : Co
             return conflict;
         }
 
-        return Ok(ToDetails(account));
+        return Ok(ToDetails(account, await CardsOfAsync(account.Id)));
     }
 
     /// <summary>Archives an account. Archiving an archived account changes nothing.</summary>
@@ -369,9 +374,17 @@ public sealed class AccountsController(AppDbContext db, AccountUsage usage) : Co
         a.Id, a.Type.ToString(), a.Name, a.Currency, a.Country, a.BankName, a.Provider,
         a.Number is null ? null : a.Number[^4..], a.IsArchived);
 
-    private static AccountDetails ToDetails(Account a) => new(
+    /// <summary>The cards of an account, active and archived, by name.</summary>
+    private async Task<List<CardResponse>> CardsOfAsync(Guid accountId)
+    {
+        var cards = await db.Cards.Where(c => c.AccountId == accountId).OrderBy(c => c.Name).ToListAsync();
+
+        return [.. cards.Select(CardsController.ToResponse)];
+    }
+
+    private static AccountDetails ToDetails(Account a, IReadOnlyList<CardResponse> cards) => new(
         a.Id, a.Type.ToString(), a.Name, a.Currency, a.Number, a.Country, a.BankCode, a.BankName, a.Provider,
-        a.IsArchived);
+        a.IsArchived, cards);
 
     private sealed record ValidAccount(
         AccountType Type,

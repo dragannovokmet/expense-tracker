@@ -123,6 +123,11 @@
 - In Phase 1 the card type is only a label, with no logic. A credit card is added under the current account it is repaid from.
 - AC9–AC15 were added after the review of the test cases (2026-12-08). AC15 depends on the form alone: the API accepts two cards with the same digits (AC10), so it cannot recognize the second request as a repeat. A card expires every few years and is replaced by a new one, while old expenses keep the old card; that is why cards have the same lifecycle as accounts (active ⇄ archived, deleted only without expenses).
 - AC10 is a warning on the form only. Two cards with the same last 4 digits on one account are possible (a replacement card can keep them), so the API accepts them.
+- **Messages that only API clients see** (the form prevents these cases), as errors on the named field:
+  - `type`: "Card type must be Debit, Credit, Charge or Prepaid." A missing type is Debit only when adding a card (AC4). Changing a card requires the type, so a request that leaves it out cannot turn a Credit card into Debit. An empty or unknown type is rejected.
+  - `accountId`: "A card cannot be moved to another account." (AC8). Sending the card's own account is not a move.
+- A card can be added to an archived account. No AC forbids it, and the account can be restored; the card is not offered for new expenses while the account is archived (AC13).
+- The cards of an account are in the account details. Cards that can be chosen for a new expense (active cards of active accounts, AC13 and AC14) are listed by `GET /api/cards/for-new-expense`.
 - A missing card type in an API request means Debit, the same default as on the form.
 - The cards of an archived account are not offered for new expenses, because the account is not offered.
 - **API status codes** for cards follow the accounts (US-ACC-04 notes):

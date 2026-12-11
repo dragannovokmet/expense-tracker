@@ -36,6 +36,7 @@ public sealed record AccountDetails(
     string? BankCode,
     string? BankName,
     string? Provider,
-    bool IsArchived);
+    bool IsArchived,
+    IReadOnlyList<CardResponse> Cards);
 
 public sealed record BankResponse(string Code, string Name);
