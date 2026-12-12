@@ -53,6 +53,41 @@ public sealed class AccessibilityTests : AccountsUiTestBase
         await details.CardForm.SaveButton.ClickAsync();
         await Expect(details.Dialog.Message).ToBeVisibleAsync();
         await AssertNoViolationsAsync("duplicate card question");
+        await details.Dialog.CancelButton.ClickAsync();
+        await Expect(details.Dialog.Dialog).ToHaveCountAsync(0);
+
+        await details.CardRow("Visa · Debit · ****4821").GetByTestId("delete-card").ClickAsync();
+        await Expect(details.Dialog.Message).ToBeVisibleAsync();
+        await AssertNoViolationsAsync("delete card question");
+        await details.Dialog.CancelButton.ClickAsync();
+        await Expect(details.Dialog.Dialog).ToHaveCountAsync(0);
+
+        await details.DeleteButton.ClickAsync();
+        await Expect(details.Dialog.Message).ToBeVisibleAsync();
+        await AssertNoViolationsAsync("delete account question");
+
+        // An account with expenses cannot be deleted (US-ACC-04/AC6). Expenses do not exist yet, so the answer of the
+        // API is replaced here; the page shown is the real one. The text is the message of the API.
+        await Page.RouteAsync($"**/api/accounts/{id}", async route =>
+        {
+            if (route.Request.Method == "DELETE")
+            {
+                await route.FulfillAsync(new()
+                {
+                    Status = 409,
+                    ContentType = "application/problem+json",
+                    Body = "{\"detail\":\"This account has expenses. Archive it instead.\"}",
+                });
+            }
+            else
+            {
+                await route.ContinueAsync();
+            }
+        });
+        await details.Dialog.ConfirmButton.ClickAsync();
+        await Expect(details.ActionError).ToContainTextAsync("This account has expenses. Archive it instead.");
+        await Expect(details.ArchiveInsteadButton).ToBeVisibleAsync();
+        await AssertNoViolationsAsync("account that cannot be deleted");
     }
 
     private async Task AssertNoViolationsAsync(string state)
@@ -60,7 +95,7 @@ public sealed class AccessibilityTests : AccountsUiTestBase
         var result = await Page.RunAxe(new AxeRunOptions { RunOnly = new RunOnlyOptions { Type = "tag", Values = [.. Wcag21AaTags] } });
 
         var report = result.Violations
-            .Select(v => $"{v.Id} ({v.Impact}): {v.Help}; elements: {string.Join(" | ", v.Nodes.Select(n => n.Html))}");
+            .Select(v => $"{v.Id} ({v.Impact}): {v.Help}; elements: {string.Join(" | ", v.Nodes.Select(n => $"{n.Html} {n.Any.FirstOrDefault()?.Message}"))}");
         Assert.That(report, Is.Empty, $"Accessibility violations on: {state}");
     }
 }

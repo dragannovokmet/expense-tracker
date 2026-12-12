@@ -140,7 +140,7 @@ TC-AUTH-030 to TC-AUTH-032 are repeated for every new resource. For accounts and
 
 | ID | Title | Covers | Type | Technique | Level | Test data | Expected result | Risk | Priority |
 |---|---|---|---|---|---|---|---|---|---|
-| TC-ACC-075 | Account pages pass the automatic accessibility check | – (test plan, R12) | + | – | UI | Account list, new account form (bank and online), account details with a card, the duplicate card question | No axe violations of the WCAG 2.1 AA rules (test plan, 5.1). Every form field has a label | R12 | Low |
+| TC-ACC-075 | Account pages pass the automatic accessibility check | – (test plan, R12) | + | – | UI | Account list, new account form (bank and online), account details with a card (number hidden and revealed), the duplicate card question, the question before deleting a card and before deleting an account, an account that cannot be deleted (answer of the API replaced, because expenses do not exist yet) | No axe violations of the WCAG 2.1 AA rules (test plan, 5.1). Every form field has a label | R12 | Low |
 
 **Notes:**
 - **Lowest level first.** The account number rules (TC-ACC-003 to 010) are checked with many values as unit tests. The API (TC-ACC-011) and the form (TC-ACC-024) check one value per rule to prove that the rule is wired in.
