@@ -16,7 +16,7 @@ A positive test case listed for a negative AC is a **positive control**: it show
 | Area | ACs | ACs with + and − test cases | Automated | Status |
 |---|---|---|---|---|
 | Authentication | 29 | 29 | 25 | 25 passing in CI, 1 partial, 4 planned |
-| Accounts | 60 | 60 | 69 | 69 passing in CI, 5 partial, 6 planned |
+| Accounts | 60 | 60 | 70 | 69 passing in CI, 1 automated (waiting for CI), 5 partial, 5 planned |
 | Categories | 21 | – | – | Test cases not written yet |
 | Expenses | 55 | – | – | Test cases not written yet |
 
@@ -174,7 +174,7 @@ Where a test case of a neighboring AC is the positive or negative counterpart, i
 
 ### Automated tests per test case
 
-The level in front of a name is the test project. 69 of 80 test cases are automated and passing in CI, 5 are partial and 6 wait for later features or a decision. **Automated** means the tests are written and pass locally; they become **Passing in CI** after a green run. Test cases that depend on expenses are Planned or Partial (see the notes in `02-accounts.md`).
+The level in front of a name is the test project. 70 of 80 test cases are automated (69 of them passing in CI), 5 are partial and 5 wait for later features or a decision. **Automated** means the tests are written and pass locally; they become **Passing in CI** after a green run. Test cases that depend on expenses are Planned or Partial (see the notes in `02-accounts.md`).
 
 | Test case | Status | Automated tests | Note |
 |---|---|---|---|
@@ -252,7 +252,7 @@ The level in front of a name is the test project. 69 of 80 test cases are automa
 | TC-ACC-072 | Passing in CI | API: `AccountAccessTests.List_contains_only_the_accounts_of_the_user`<br>API: `CardLifecycleTests.Cards_offered_for_new_expenses_belong_to_the_user` |  |
 | TC-ACC-073 | Passing in CI | UI: `AccountDetailsTests.An_account_that_is_not_the_users_is_shown_as_not_found`<br>API: `AccountAccessTests.Another_users_account_cannot_be_read_or_changed`<br>API: `AccountAccessTests.Invalid_change_of_another_users_account_answers_404_without_field_errors` |  |
 | TC-ACC-074 | Passing in CI | API: `CardAccessTests.Another_users_accounts_and_cards_cannot_be_used_for_cards`<br>API: `CardAccessTests.Invalid_card_requests_for_another_users_resources_answer_404_without_field_errors` |  |
-| TC-ACC-075 | Planned | – | Needs the axe package (not added yet) |
+| TC-ACC-075 | Automated | UI: `AccessibilityTests.Account_pages_have_no_WCAG_2_1_AA_violations` | One test goes through the seven states of the pages (list, both new account forms, the form with errors, details with a card, number revealed, duplicate card question) |
 | TC-ACC-076 | Passing in CI | UI: `AddBankAccountFormTests.A_double_click_on_Save_creates_one_bank_account`<br>UI: `OnlineAccountFormTests.A_double_click_on_Save_creates_one_online_account` | The API check (one account) is a step inside the UI tests |
 | TC-ACC-077 | Passing in CI | UI: `CardTests.A_double_click_on_Save_creates_one_card` | The API check (one card) is a step inside the UI test |
 | TC-ACC-078 | Passing in CI | API: `BankRecognitionTests.Typed_bank_name_is_limited_to_100_characters`<br>Unit: `AccountRulesTests.Bank_name_length_is_limited_to_100_characters`<br>Unit: `AccountRulesTests.Missing_bank_name_is_accepted` |  |
