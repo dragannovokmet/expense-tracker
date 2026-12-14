@@ -269,7 +269,7 @@ The level in front of a name is the test project. 70 of 82 test cases are automa
 
 | AC | Risks | Positive test cases | Negative test cases | Levels | Status |
 |---|---|---|---|---|---|
-| US-CAT-01/AC1 | R16 | TC-CAT-001, TC-CAT-004 | TC-CAT-004 | Integration, API, UI, DB | Planned |
+| US-CAT-01/AC1 | R16 | TC-CAT-001, TC-CAT-004 | TC-CAT-001, TC-CAT-004 | Integration, API, UI, DB | Planned |
 | US-CAT-01/AC2 | R2 | TC-CAT-002 | TC-CAT-002 | API | Planned |
 | US-CAT-01/AC3 | – | TC-CAT-003 | TC-CAT-003 | Unit, API | Planned |
 | US-CAT-02/AC1 | – | TC-CAT-005 | TC-CAT-006 (duplicate name rejected) | Unit, API, UI, DB | Planned |

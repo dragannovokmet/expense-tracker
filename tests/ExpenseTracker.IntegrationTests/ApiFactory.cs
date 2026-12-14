@@ -48,6 +48,12 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         });
     }
 
+    /// <summary>The same app on a test's own database.</summary>
+    public WebApplicationFactory<Program> WithDatabase(MigrationDatabase database) =>
+        // Set after the settings above, so this connection string wins. It must be a setting:
+        // the app reads it while it registers its services.
+        WithWebHostBuilder(builder => builder.UseSetting("ConnectionStrings:Default", database.ConnectionString));
+
     /// <summary>A unique email for one test, so tests never share data and can run in parallel.</summary>
     public static string UniqueEmail() => $"ana+{Guid.NewGuid():N}@example.com";
 

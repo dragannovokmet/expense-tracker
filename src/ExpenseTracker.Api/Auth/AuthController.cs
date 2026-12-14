@@ -1,7 +1,9 @@
 using System.Globalization;
 
 using ExpenseTracker.Core.Users;
+using ExpenseTracker.Infrastructure.Categories;
 using ExpenseTracker.Infrastructure.Identity;
+using ExpenseTracker.Infrastructure.Persistence;
 
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -21,6 +23,7 @@ namespace ExpenseTracker.Api.Auth;
 public sealed class AuthController(
     AppUserManager userManager,
     SignInManager<AppUser> signInManager,
+    AppDbContext db,
     TimeProvider timeProvider) : ControllerBase
 {
     public const string DuplicateEmailMessage = "An account with this email already exists.";
@@ -57,7 +60,7 @@ public sealed class AuthController(
         IdentityResult result;
         try
         {
-            result = await userManager.CreateAsync(user, request.Password!);
+            result = await CreateWithCategoriesAsync(user, request.Password!);
         }
         catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
         {
@@ -136,6 +139,26 @@ public sealed class AuthController(
     {
         var user = await userManager.GetUserAsync(User);
         return user is null ? Unauthorized() : Ok(new CurrentUserResponse(user.Email!));
+    }
+
+    /// <summary>
+    /// The user and their predefined categories (US-CAT-01/AC1) are saved together: a user is never
+    /// left without categories. Identity saves through the same context, so it joins the transaction.
+    /// </summary>
+    private async Task<IdentityResult> CreateWithCategoriesAsync(AppUser user, string password)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync();
+
+        var result = await userManager.CreateAsync(user, password);
+        if (result.Succeeded)
+        {
+            db.Categories.AddRange(Category.PredefinedFor(user.Id));
+            await db.SaveChangesAsync();
+            await transaction.CommitAsync();
+        }
+
+        // Without a commit, disposing the transaction rolls it back.
+        return result;
     }
 
     private IActionResult DuplicateEmail()
