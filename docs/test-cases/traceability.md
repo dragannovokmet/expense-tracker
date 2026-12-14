@@ -5,7 +5,7 @@ Links every acceptance criterion to the test cases that check it, the automated 
 - **Is every acceptance criterion tested?** Each row needs at least one positive and one negative test case.
 - **What is affected when something changes?** A changed AC shows which test cases and automated tests must be updated.
 
-The method names of the automated tests are listed once per test case, in the second table of each area, so they are not repeated for every AC. **Status** follows the README. The status of an AC is the weakest status of its test cases.
+The method names of the automated tests are listed once per test case, in the second table of each area, so they are not repeated for every AC. **Status** follows the README. The status of an AC is the weakest status of its test cases. A control borrowed from a feature that is not built yet (for example TC-EXP-038 in US-ACC-04/AC5) does not lower the status of an AC that its own test cases already cover.
 
 **The control is on the same level as the test it controls.** A UI negative test is paired with a UI positive test, and an API negative test with an API positive test. A row with several levels has a pair on each level.
 
@@ -13,12 +13,14 @@ A positive test case listed for a negative AC is a **positive control**: it show
 
 ## Coverage summary
 
-| Area | ACs | ACs with + and − test cases | Automated | Status |
-|---|---|---|---|---|
-| Authentication | 29 | 29 | 25 | 25 passing in CI, 1 partial, 4 planned |
-| Accounts | 60 | 60 | 70 | 70 passing in CI, 5 partial, 5 planned |
-| Categories | 21 | – | – | Test cases not written yet |
-| Expenses | 55 | – | – | Test cases not written yet |
+The first two columns count acceptance criteria; the others count test cases (the second table of each area).
+
+| Area | ACs | ACs with + and − test cases | Test cases | Passing in CI | Partial | Planned |
+|---|---|---|---|---|---|---|
+| Authentication | 29 | 29 | 38 | 33 | 1 | 4 |
+| Accounts | 62 | 62 | 81 | 70 | 5 | 6 |
+| Categories | 29 | 29 | 33 | 0 | 0 | 33 |
+| Expenses | 68 | 68 | 60 | 0 | 0 | 60 |
 
 ## Authentication
 
@@ -52,8 +54,8 @@ A positive test case listed for a negative AC is a **positive control**: it show
 | US-AUTH-03/AC4 | R11 | TC-AUTH-037 (control: sign-out works when the server is available) | TC-AUTH-037 | UI, Unit | Passing in CI |
 | US-AUTH-04/AC1 | R11 | TC-AUTH-027 (signed in, every page opens) | TC-AUTH-027 | UI | Passing in CI |
 | US-AUTH-04/AC2 | R2 | TC-AUTH-028 (control: with a session), TC-AUTH-029 | TC-AUTH-028 | API | Passing in CI |
-| US-AUTH-04/AC3 | R2 | TC-AUTH-030, TC-ACC-072 | TC-AUTH-030, TC-ACC-072 | API | Planned |
-| US-AUTH-04/AC4 | R2 | TC-AUTH-031 (control: own expense), TC-ACC-073, TC-ACC-074 (control: own account and card) | TC-AUTH-031, TC-ACC-073, TC-ACC-074 | API, DB | Planned |
+| US-AUTH-04/AC3 | R2 | TC-AUTH-030, TC-ACC-072, TC-CAT-031 | TC-AUTH-030, TC-ACC-072, TC-CAT-031 | API | Planned |
+| US-AUTH-04/AC4 | R2 | TC-AUTH-031 (control: own expense), TC-ACC-073, TC-ACC-074 (control: own account and card), TC-CAT-032 (control: own category) | TC-AUTH-031, TC-ACC-073, TC-ACC-074, TC-CAT-032 | API, DB | Planned |
 | US-AUTH-04/AC5 | R2 | TC-AUTH-032 (own account and category) | TC-AUTH-032 | API, DB | Planned |
 
 ### Automated tests per test case
@@ -91,8 +93,8 @@ The level in front of a name is the test project (`tests/ExpenseTracker.UnitTest
 | TC-AUTH-027 | Passing in CI | UI: `ProtectedPagesTests.Protected_page_needs_sign_in` | Covers every page that exists today, including `/accounts/{id}` (the test creates an account through the API); new pages are picked up automatically. Extended on 2026-12-11, waiting for CI |
 | TC-AUTH-028 | Passing in CI | API: `EndpointProtectionTests.Every_endpoint_requires_a_session` |  |
 | TC-AUTH-029 | Passing in CI | API: `SessionTests.Public_endpoints_work_without_a_session` |  |
-| TC-AUTH-030 | Planned | – | Needs accounts, categories and expenses. The accounts part is TC-ACC-072 |
-| TC-AUTH-031 | Planned | – | Needs expenses. The same check for accounts and cards is TC-ACC-073 and 074 |
+| TC-AUTH-030 | Planned | – | Needs accounts, categories and expenses. The accounts part is TC-ACC-072, the categories part TC-CAT-031 |
+| TC-AUTH-031 | Planned | – | Needs expenses. The same check for accounts and cards is TC-ACC-073 and 074, for categories TC-CAT-032 |
 | TC-AUTH-032 | Planned | – | Needs accounts, categories and expenses |
 | TC-AUTH-033 | Passing in CI | Integration: `RegistrationTests.Two_registrations_with_the_same_email_at_the_same_moment_create_one_user`<br>Integration: `UserStorageTests.Database_rejects_a_second_user_with_the_same_email`<br>Integration: `DatabaseSchemaTests.Email_index_is_unique` |  |
 | TC-AUTH-034 | Passing in CI | API: `RegisterTests.Password_is_not_trimmed`<br>Unit: `PasswordRulesTests.Password_is_not_trimmed` |  |
@@ -122,7 +124,7 @@ Where a test case of a neighboring AC is the positive or negative counterpart, i
 | US-ACC-01/AC11 | R4 | TC-ACC-003, TC-ACC-008, TC-ACC-011, TC-ACC-013 | TC-ACC-003, TC-ACC-008, TC-ACC-010, TC-ACC-011, TC-ACC-013 | Unit, API, DB | Passing in CI |
 | US-ACC-01/AC12 | R4 | TC-ACC-015 | TC-ACC-015 | API, DB | Passing in CI |
 | US-ACC-01/AC13 | R4, R6 | TC-ACC-011, TC-ACC-022, TC-ACC-001 (number entered on the form) | TC-ACC-011, TC-ACC-022, TC-ACC-024 | Unit, API, UI, DB | Passing in CI |
-| US-ACC-01/AC14 | R6, R17 | TC-ACC-020, TC-ACC-021 | TC-ACC-020, TC-ACC-021 | Integration, API, DB | Passing in CI |
+| US-ACC-01/AC14 | R6, R17 | TC-ACC-020, TC-ACC-021, TC-ACC-081 | TC-ACC-020, TC-ACC-021, TC-ACC-081 | Unit, Integration, API, DB | Planned |
 | US-ACC-01/AC15 | R6 | TC-ACC-023 | TC-ACC-023 | API, UI | Passing in CI |
 | US-ACC-01/AC16 | R17 | TC-ACC-076 | TC-ACC-076 | API, UI | Passing in CI |
 | US-ACC-02/AC1 | R5 | TC-ACC-026, TC-ACC-027, TC-ACC-028, TC-ACC-001, TC-ACC-002 (bank recognized on the form and in the API) | TC-ACC-028, TC-ACC-029 | Unit, API, UI, DB | Passing in CI |
@@ -150,8 +152,8 @@ Where a test case of a neighboring AC is the positive or negative counterpart, i
 | US-ACC-04/AC2 | – | TC-ACC-049, TC-ACC-050 | TC-ACC-049, TC-ACC-050, TC-ACC-073 (another user's number is not revealed) | API, UI, DB | Passing in CI |
 | US-ACC-04/AC3 | – | TC-ACC-051 | TC-ACC-052 (rename to an existing name) | API, UI | Partial |
 | US-ACC-04/AC4 | R7 | TC-ACC-053 | TC-ACC-053 | UI, DB | Planned |
-| US-ACC-04/AC5 | R7 | TC-ACC-056, TC-ACC-058 | TC-ACC-058 | API, DB | Passing in CI |
-| US-ACC-04/AC6 | R7 | TC-ACC-057 | TC-ACC-057 | API, UI, DB | Planned |
+| US-ACC-04/AC5 | R7 | TC-ACC-056, TC-ACC-058, TC-EXP-038 (deleted after its last expense is deleted) | TC-ACC-058 | API, DB | Passing in CI |
+| US-ACC-04/AC6 | R7 | TC-ACC-057 | TC-ACC-057, TC-EXP-038 (409 while it still has an expense) | API, UI, DB | Planned |
 | US-ACC-04/AC7 | R20 | TC-ACC-059 | TC-ACC-059 | API, UI | Partial |
 | US-ACC-04/AC8 | R7 | TC-ACC-060 | TC-ACC-059 (archived account not offered for new expenses) | API, UI | Planned |
 | US-ACC-04/AC9 | R7, R20 | TC-ACC-058, TC-ACC-059 | TC-ACC-058, TC-ACC-059 | API, UI | Partial |
@@ -162,7 +164,7 @@ Where a test case of a neighboring AC is the positive or negative counterpart, i
 | US-ACC-04/AC14 | – | TC-ACC-063 | TC-ACC-063 | UI | Passing in CI |
 | US-ACC-04/AC15 | – | TC-ACC-064 | TC-ACC-064 | UI | Passing in CI |
 | US-ACC-04/AC16 | – | TC-ACC-049 | TC-ACC-049 | API, UI | Passing in CI |
-| US-ACC-04/AC17 | R6 | TC-ACC-052 | TC-ACC-052 | API | Passing in CI |
+| US-ACC-04/AC17 | R6 | TC-ACC-052, TC-ACC-081 | TC-ACC-052, TC-ACC-081 | Unit, API, DB | Planned |
 | US-ACC-05/AC1 | – | TC-ACC-065 | TC-ACC-065 | UI | Passing in CI |
 | US-ACC-05/AC2 | R6 | TC-ACC-065, TC-ACC-066 (online account without bank fields is stored) | TC-ACC-065, TC-ACC-067 | API, UI, DB | Passing in CI |
 | US-ACC-05/AC3 | R6 | TC-ACC-066 | TC-ACC-067 (online account with bank fields is not saved) | API, UI, DB | Passing in CI |
@@ -174,7 +176,7 @@ Where a test case of a neighboring AC is the positive or negative counterpart, i
 
 ### Automated tests per test case
 
-The level in front of a name is the test project. 70 of 80 test cases are automated and passing in CI, 5 are partial and 5 wait for later features or a decision. **Automated** means the tests are written and pass locally; they become **Passing in CI** after a green run. Test cases that depend on expenses are Planned or Partial (see the notes in `02-accounts.md`).
+The level in front of a name is the test project. 70 of 81 test cases are automated and passing in CI, 5 are partial and 6 wait for later features or a decision. **Automated** means the tests are written and pass locally; they become **Passing in CI** after a green run. Test cases that depend on expenses are Planned or Partial (see the notes in `02-accounts.md`).
 
 | Test case | Status | Automated tests | Note |
 |---|---|---|---|
@@ -258,3 +260,222 @@ The level in front of a name is the test project. 70 of 80 test cases are automa
 | TC-ACC-078 | Passing in CI | API: `BankRecognitionTests.Typed_bank_name_is_limited_to_100_characters`<br>Unit: `AccountRulesTests.Bank_name_length_is_limited_to_100_characters`<br>Unit: `AccountRulesTests.Missing_bank_name_is_accepted` |  |
 | TC-ACC-079 | Passing in CI | API: `OnlineAccountTests.Provider_is_limited_to_50_characters`<br>Unit: `AccountRulesTests.Provider_length_is_limited_to_50_characters` |  |
 | TC-ACC-080 | Passing in CI | UI: `AccountListTests.When_the_list_cannot_be_loaded_the_page_says_so_and_can_try_again` | Added during implementation; no acceptance criterion of its own (US-ACC-04/AC1 negative case) |
+| TC-ACC-081 | Planned | – | Added on 2026-12-13: account names compared without diacritics, implemented with categories |
+
+## Categories
+
+### Acceptance criteria
+
+| AC | Risks | Positive test cases | Negative test cases | Levels | Status |
+|---|---|---|---|---|---|
+| US-CAT-01/AC1 | R16 | TC-CAT-001, TC-CAT-004 | TC-CAT-004 | Integration, API, UI, DB | Planned |
+| US-CAT-01/AC2 | R2 | TC-CAT-002 | TC-CAT-002 | API | Planned |
+| US-CAT-01/AC3 | – | TC-CAT-003 | TC-CAT-003 | Unit, API | Planned |
+| US-CAT-02/AC1 | – | TC-CAT-005 | TC-CAT-006 (duplicate name rejected) | Unit, API, UI, DB | Planned |
+| US-CAT-02/AC2 | R6, R17 | TC-CAT-006, TC-CAT-012, TC-CAT-015 | TC-CAT-006, TC-CAT-012, TC-CAT-015 | Unit, Integration, API, UI, DB | Planned |
+| US-CAT-02/AC3 | R2 | TC-CAT-007 | TC-CAT-006 (same name for the same user rejected) | Unit, API, UI | Planned |
+| US-CAT-02/AC4 | R6 | TC-CAT-008, TC-CAT-015 | TC-CAT-008, TC-CAT-015 | Unit, API, UI | Planned |
+| US-CAT-02/AC5 | R6 | TC-CAT-008 | TC-CAT-008 | Unit, API, UI | Planned |
+| US-CAT-02/AC6 | R6 | TC-CAT-008, TC-CAT-015 | TC-CAT-008, TC-CAT-015 | Unit, API, UI | Planned |
+| US-CAT-02/AC7 | R6 | TC-CAT-009 | TC-CAT-008 (name over the limit rejected) | Unit, API, UI, DB | Planned |
+| US-CAT-02/AC8 | – | TC-CAT-010 | TC-CAT-010 | Unit, API | Planned |
+| US-CAT-02/AC9 | R6 | TC-CAT-011 | TC-CAT-011 | Unit, API | Planned |
+| US-CAT-02/AC10 | R17 | TC-CAT-013 | TC-CAT-013 | API, UI | Planned |
+| US-CAT-03/AC1 | R6 | TC-CAT-014, TC-CAT-015 | TC-CAT-015 | API, UI | Planned |
+| US-CAT-03/AC2 | – | TC-CAT-020 | TC-CAT-020 | API, UI | Planned |
+| US-CAT-03/AC3 | R7 | TC-CAT-021 | TC-CAT-020 (archived category not offered for new expenses) | API, UI | Planned |
+| US-CAT-03/AC4 | R7 | TC-CAT-022 | TC-CAT-022 | API, UI | Planned |
+| US-CAT-03/AC5 | R7 | TC-CAT-018, TC-CAT-020 | TC-CAT-018, TC-CAT-020 | API, UI, DB | Planned |
+| US-CAT-03/AC6 | R7 | TC-CAT-018, TC-EXP-038 (deleted after its last expense is deleted) | TC-CAT-018 | API, DB | Planned |
+| US-CAT-03/AC7 | R6, R7 | TC-CAT-019 | TC-CAT-019, TC-CAT-028, TC-EXP-038 (409 while it still has an expense) | API, UI, DB | Planned |
+| US-CAT-03/AC8 | R6 | TC-CAT-023 | TC-CAT-023, TC-CAT-025 | Integration, API, UI, DB | Planned |
+| US-CAT-03/AC9 | R6 | TC-CAT-024 | TC-CAT-024, TC-CAT-028 | API, UI | Planned |
+| US-CAT-03/AC10 | – | TC-CAT-026 | TC-CAT-027 (archived name still blocks) | API, UI | Planned |
+| US-CAT-03/AC11 | R6 | TC-CAT-027 | TC-CAT-027 | API, UI | Planned |
+| US-CAT-03/AC12 | R6 | TC-CAT-017 | TC-CAT-017 | API, UI | Planned |
+| US-CAT-03/AC13 | R7 | TC-CAT-029 | TC-CAT-029 | UI | Planned |
+| US-CAT-03/AC14 | – | TC-CAT-030 | TC-CAT-030 | API, UI | Planned |
+| US-CAT-03/AC15 | R6 | TC-CAT-015 (rename to a free name and to its own name) | TC-CAT-016 | API, UI | Planned |
+| US-CAT-03/AC16 | R6 | TC-CAT-023, TC-CAT-024 | TC-CAT-023, TC-CAT-024, TC-CAT-028 | API, UI | Planned |
+
+### Automated tests per test case
+
+The level in front of a name is the test project. All 33 test cases are planned; TC-CAT-014, 019, 021 and 022 also need expenses.
+
+| Test case | Status | Automated tests | Note |
+|---|---|---|---|
+| TC-CAT-001 | Planned | – |  |
+| TC-CAT-002 | Planned | – |  |
+| TC-CAT-003 | Planned | – |  |
+| TC-CAT-004 | Planned | – |  |
+| TC-CAT-005 | Planned | – |  |
+| TC-CAT-006 | Planned | – |  |
+| TC-CAT-007 | Planned | – |  |
+| TC-CAT-008 | Planned | – |  |
+| TC-CAT-009 | Planned | – |  |
+| TC-CAT-010 | Planned | – |  |
+| TC-CAT-011 | Planned | – |  |
+| TC-CAT-012 | Planned | – |  |
+| TC-CAT-013 | Planned | – |  |
+| TC-CAT-014 | Planned | – |  |
+| TC-CAT-015 | Planned | – |  |
+| TC-CAT-016 | Planned | – |  |
+| TC-CAT-017 | Planned | – |  |
+| TC-CAT-018 | Planned | – |  |
+| TC-CAT-019 | Planned | – |  |
+| TC-CAT-020 | Planned | – |  |
+| TC-CAT-021 | Planned | – |  |
+| TC-CAT-022 | Planned | – |  |
+| TC-CAT-023 | Planned | – |  |
+| TC-CAT-024 | Planned | – |  |
+| TC-CAT-025 | Planned | – |  |
+| TC-CAT-026 | Planned | – |  |
+| TC-CAT-027 | Planned | – |  |
+| TC-CAT-028 | Planned | – |  |
+| TC-CAT-029 | Planned | – |  |
+| TC-CAT-030 | Planned | – |  |
+| TC-CAT-031 | Planned | – |  |
+| TC-CAT-032 | Planned | – |  |
+| TC-CAT-033 | Planned | – | No acceptance criterion of its own: it checks the accessibility rule of the test plan (R12), as TC-ACC-075 |
+
+## Expenses
+
+### Acceptance criteria
+
+| AC | Risks | Positive test cases | Negative test cases | Levels | Status |
+|---|---|---|---|---|---|
+| US-EXP-01/AC1 | – | TC-EXP-002 | TC-EXP-011 (the defaults alone are not a valid expense: no category) | API, UI | Planned |
+| US-EXP-01/AC2 | R1 | TC-EXP-001 | TC-EXP-011 (no category) | API, UI, DB | Planned |
+| US-EXP-01/AC3 | R20 | TC-EXP-003 | TC-EXP-012 (text over the limit) | Unit, API, UI, DB | Planned |
+| US-EXP-01/AC4 | R1 | TC-EXP-004 | TC-EXP-004 | Unit, API, UI | Planned |
+| US-EXP-01/AC5 | R1 | TC-EXP-004 | TC-EXP-004 | Unit, API, UI | Planned |
+| US-EXP-01/AC6 | R1 | TC-EXP-004 | TC-EXP-004 | Unit, API, UI | Planned |
+| US-EXP-01/AC7 | R1 | TC-EXP-004 | TC-EXP-004 | Unit, API, UI | Planned |
+| US-EXP-01/AC8 | R19 | TC-EXP-005 | TC-EXP-005 | Unit, API, DB | Planned |
+| US-EXP-01/AC9 | R3 | TC-EXP-006, TC-EXP-007, TC-EXP-008 | TC-EXP-006, TC-EXP-007, TC-EXP-008 | Unit, Integration | Planned |
+| US-EXP-01/AC10 | R3 | TC-EXP-006, TC-EXP-007, TC-EXP-008, TC-EXP-010 | TC-EXP-006, TC-EXP-007, TC-EXP-008, TC-EXP-010 | Unit, Integration, API | Planned |
+| US-EXP-01/AC11 | R6 | TC-EXP-011 | TC-EXP-011 | API, UI | Planned |
+| US-EXP-01/AC12 | R6 | TC-EXP-012 | TC-EXP-012 | Unit, API, UI | Planned |
+| US-EXP-01/AC13 | R17 | TC-EXP-013 | TC-EXP-013 | API, UI | Planned |
+| US-EXP-01/AC14 | R13 | TC-EXP-014 | TC-EXP-014 | API, UI, DB | Planned |
+| US-EXP-01/AC15 | R19 | TC-EXP-015 | TC-EXP-015 | Unit, UI, DB | Planned |
+| US-EXP-01/AC16 | R19 | TC-EXP-015 (two decimals accepted) | TC-EXP-016 | Unit, UI, DB | Planned |
+| US-EXP-01/AC17 | R19 | TC-EXP-017 | TC-EXP-017 | API, UI | Planned |
+| US-EXP-01/AC18 | R19 | TC-EXP-015 (amounts without a thousands separator accepted) | TC-EXP-018 | Unit, UI, DB | Planned |
+| US-EXP-01/AC19 | R3 | TC-EXP-006 | TC-EXP-006 | Unit, Integration | Planned |
+| US-EXP-01/AC20 | R3 | TC-EXP-009 | TC-EXP-009 | Unit, API, DB | Planned |
+| US-EXP-01/AC21 | R19 | TC-EXP-015 (valid amounts accepted) | TC-EXP-019 | Unit, UI, DB | Planned |
+| US-EXP-01/AC22 | R6 | TC-EXP-020 | TC-EXP-020 | API | Planned |
+| US-EXP-01/AC23 | R20 | TC-EXP-021 | TC-EXP-021 | API | Planned |
+| US-EXP-02/AC1 | R20 | TC-EXP-022, TC-EXP-031 | TC-EXP-022, TC-EXP-031 | Unit, API, UI, DB | Planned |
+| US-EXP-02/AC2 | R20 | TC-EXP-023, TC-EXP-031 | TC-EXP-023, TC-EXP-031 | Unit, API, UI | Planned |
+| US-EXP-02/AC3 | R20 | TC-EXP-024, TC-EXP-031 | TC-EXP-031 | Unit, API, UI | Planned |
+| US-EXP-02/AC4 | R20 | TC-EXP-025, TC-EXP-031 | TC-EXP-031 | Unit, API | Planned |
+| US-EXP-02/AC5 | R20 | TC-EXP-022 | TC-EXP-022 | API, UI, DB | Planned |
+| US-EXP-02/AC6 | R20 | TC-ACC-059 (archived account not offered for new expenses), TC-ACC-047 (archived card not offered for new expenses) | TC-ACC-059 (archived account not offered for new expenses), TC-ACC-047 (archived card not offered for new expenses) | API, UI | Planned |
+| US-EXP-02/AC7 | R20 | TC-EXP-026, TC-EXP-031 | TC-EXP-031 | Unit, API | Planned |
+| US-EXP-02/AC8 | R20 | TC-EXP-027, TC-EXP-031 | TC-EXP-027, TC-EXP-031 | Unit, API, UI | Planned |
+| US-EXP-02/AC9 | R20 | TC-EXP-028, TC-EXP-031 | TC-EXP-031 | Unit, API | Planned |
+| US-EXP-02/AC10 | R20 | TC-EXP-029, TC-EXP-031 | TC-EXP-031 | Unit, API, UI, DB | Planned |
+| US-EXP-02/AC11 | R20 | TC-EXP-031 | TC-EXP-030, TC-EXP-031 | Unit, API, DB | Planned |
+| US-EXP-02/AC12 | R20 | TC-EXP-024 | TC-EXP-030 (a wrong card is rejected, the account is never changed to fit it) | API, UI, DB | Planned |
+| US-EXP-02/AC13 | R20 | TC-EXP-029, TC-EXP-031 | TC-EXP-031 | Unit, API, UI, DB | Planned |
+| US-EXP-02/AC14 | R20 | TC-EXP-022, TC-EXP-027, TC-EXP-031 | TC-EXP-022, TC-EXP-027, TC-EXP-031 | Unit, API, UI, DB | Planned |
+| US-EXP-03/AC1 | R1 | TC-EXP-032 | TC-EXP-033 (invalid values rejected) | API, UI, DB | Planned |
+| US-EXP-03/AC2 | R6 | TC-EXP-032 (valid edit saved) | TC-EXP-033 | API, UI, DB | Planned |
+| US-EXP-03/AC3 | R7 | TC-EXP-034, TC-EXP-038 | TC-EXP-034, TC-EXP-038 | API, UI, DB | Planned |
+| US-EXP-03/AC4 | – | TC-EXP-034 | TC-EXP-034 | API, UI, DB | Planned |
+| US-EXP-03/AC5 | R20 | TC-EXP-035 | TC-EXP-035 | API, UI | Planned |
+| US-EXP-03/AC6 | R18 | TC-EXP-036 | TC-EXP-036 | API, UI, DB | Planned |
+| US-EXP-03/AC7 | R18 | TC-EXP-037 | TC-EXP-037 | API, UI | Planned |
+| US-EXP-03/AC8 | R20 | TC-EXP-035, TC-CAT-022 (keeping its archived category works) | TC-EXP-035, TC-CAT-022 (a change to another archived category is rejected) | API, UI | Planned |
+| US-EXP-03/AC9 | R18 | TC-EXP-039 | TC-EXP-036 (an edit with an old version is rejected) | API, UI, DB | Planned |
+| US-EXP-04/AC1 | R8 | TC-EXP-040 | TC-EXP-042 (a page size other than 20, 50 or 100 is rejected) | API, UI | Planned |
+| US-EXP-04/AC2 | R8 | TC-EXP-041 | TC-EXP-041 | API, UI | Planned |
+| US-EXP-04/AC3 | R8 | TC-EXP-041 | TC-EXP-041 | API, UI | Planned |
+| US-EXP-04/AC4 | R8 | TC-EXP-042 | TC-EXP-042 | API, UI | Planned |
+| US-EXP-04/AC5 | R3 | TC-EXP-043 | TC-EXP-043 | API | Planned |
+| US-EXP-04/AC6 | R8 | TC-EXP-044 | TC-EXP-044 | API, UI | Planned |
+| US-EXP-04/AC7 | R8 | TC-EXP-045 | TC-EXP-045 | API | Planned |
+| US-EXP-04/AC8 | R8 | TC-EXP-046 | TC-EXP-046 | API | Planned |
+| US-EXP-04/AC9 | R8 | TC-EXP-047 | TC-EXP-047 | API, UI | Planned |
+| US-EXP-04/AC10 | R8 | TC-EXP-048 | TC-EXP-048 | Unit, API | Planned |
+| US-EXP-04/AC11 | R8 | TC-EXP-050 | TC-EXP-050 | API | Planned |
+| US-EXP-04/AC12 | R8 | TC-EXP-051 | TC-EXP-051 | API | Planned |
+| US-EXP-04/AC13 | R8 | TC-EXP-052 | TC-EXP-052 | UI | Planned |
+| US-EXP-04/AC14 | R13 | TC-EXP-053 | TC-EXP-053 | API, UI | Planned |
+| US-EXP-04/AC15 | R8 | TC-EXP-054 | TC-EXP-054 | API, UI | Planned |
+| US-EXP-04/AC16 | R8 | TC-EXP-055 | TC-EXP-055 | API, UI | Planned |
+| US-EXP-04/AC17 | R8 | TC-EXP-056 | TC-EXP-056 | UI | Planned |
+| US-EXP-04/AC18 | R2 | TC-EXP-057 | TC-EXP-057 | API | Planned |
+| US-EXP-04/AC19 | R3, R8 | TC-EXP-042, TC-EXP-043, TC-EXP-046, TC-EXP-047 | TC-EXP-042, TC-EXP-043, TC-EXP-046, TC-EXP-047 | API, UI | Planned |
+| US-EXP-04/AC20 | R8 | TC-EXP-049 | TC-EXP-049 | API | Planned |
+| US-EXP-04/AC21 | R8 | TC-EXP-059 | TC-EXP-059 | UI | Planned |
+| US-EXP-04/AC22 | R8 | TC-EXP-058 | TC-EXP-058 | UI | Planned |
+
+### Automated tests per test case
+
+The level in front of a name is the test project. All 60 test cases are planned.
+
+| Test case | Status | Automated tests | Note |
+|---|---|---|---|
+| TC-EXP-001 | Planned | – |  |
+| TC-EXP-002 | Planned | – |  |
+| TC-EXP-003 | Planned | – |  |
+| TC-EXP-004 | Planned | – |  |
+| TC-EXP-005 | Planned | – |  |
+| TC-EXP-006 | Planned | – |  |
+| TC-EXP-007 | Planned | – |  |
+| TC-EXP-008 | Planned | – |  |
+| TC-EXP-009 | Planned | – |  |
+| TC-EXP-010 | Planned | – |  |
+| TC-EXP-011 | Planned | – |  |
+| TC-EXP-012 | Planned | – |  |
+| TC-EXP-013 | Planned | – |  |
+| TC-EXP-014 | Planned | – |  |
+| TC-EXP-015 | Planned | – |  |
+| TC-EXP-016 | Planned | – |  |
+| TC-EXP-017 | Planned | – |  |
+| TC-EXP-018 | Planned | – |  |
+| TC-EXP-019 | Planned | – |  |
+| TC-EXP-020 | Planned | – |  |
+| TC-EXP-021 | Planned | – |  |
+| TC-EXP-022 | Planned | – |  |
+| TC-EXP-023 | Planned | – |  |
+| TC-EXP-024 | Planned | – |  |
+| TC-EXP-025 | Planned | – |  |
+| TC-EXP-026 | Planned | – |  |
+| TC-EXP-027 | Planned | – |  |
+| TC-EXP-028 | Planned | – |  |
+| TC-EXP-029 | Planned | – |  |
+| TC-EXP-030 | Planned | – |  |
+| TC-EXP-031 | Planned | – |  |
+| TC-EXP-032 | Planned | – |  |
+| TC-EXP-033 | Planned | – |  |
+| TC-EXP-034 | Planned | – |  |
+| TC-EXP-035 | Planned | – |  |
+| TC-EXP-036 | Planned | – |  |
+| TC-EXP-037 | Planned | – |  |
+| TC-EXP-038 | Planned | – |  |
+| TC-EXP-039 | Planned | – |  |
+| TC-EXP-040 | Planned | – |  |
+| TC-EXP-041 | Planned | – |  |
+| TC-EXP-042 | Planned | – |  |
+| TC-EXP-043 | Planned | – |  |
+| TC-EXP-044 | Planned | – |  |
+| TC-EXP-045 | Planned | – |  |
+| TC-EXP-046 | Planned | – |  |
+| TC-EXP-047 | Planned | – |  |
+| TC-EXP-048 | Planned | – |  |
+| TC-EXP-049 | Planned | – |  |
+| TC-EXP-050 | Planned | – |  |
+| TC-EXP-051 | Planned | – |  |
+| TC-EXP-052 | Planned | – |  |
+| TC-EXP-053 | Planned | – |  |
+| TC-EXP-054 | Planned | – |  |
+| TC-EXP-055 | Planned | – |  |
+| TC-EXP-056 | Planned | – |  |
+| TC-EXP-057 | Planned | – |  |
+| TC-EXP-058 | Planned | – |  |
+| TC-EXP-059 | Planned | – |  |
+| TC-EXP-060 | Planned | – | No acceptance criterion of its own: it checks the accessibility rule of the test plan (R12), as TC-ACC-075 |

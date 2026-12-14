@@ -2,7 +2,7 @@
 
 **Phase:** 1a
 **Status:** Reviewed
-**Related risks:** R1 (money), R2 (data of another user), R3 (dates), R6 (validation gaps), R8 (list results), R13 (currencies), R17 (double submit), R18 (concurrent edits), R19 (amount input), R20 (wrong account or card)
+**Related risks:** R1 (money), R2 (data of another user), R3 (dates), R6 (validation gaps), R7 (deleting a category or account), R8 (list results), R13 (currencies), R17 (double submit), R18 (concurrent edits), R19 (amount input), R20 (wrong account or card)
 
 ---
 
@@ -34,12 +34,23 @@
 | AC16 | I am on the new expense form | I try to type a third decimal (`10.55` then `9`) | The field does not accept the third decimal; `10.55` stays visible |
 | AC17 | I am on the new expense form | I paste `10.555` into the amount field | The form shows "Amount can have at most 2 decimals." and does not save until the amount is corrected |
 | AC18 | I am on the new expense form | I enter `1.234` or `1,234` (meant as a thousands separator) | It is rejected with "Amount can have at most 2 decimals." It is never saved as 1234 or as 1.23 |
+| AC19 | It is 10:00 on 30 November in my time zone | I save an expense dated 30 November at 15:00 | It is accepted: the rule is about the date, not the time of day |
+| AC20 | – | I save an expense at a local time that does not exist (02:30 on the day summer time starts) or that happens twice (02:30 on the day winter time starts) | A time that does not exist is rejected with "This time does not exist in your time zone because of the daylight saving time change." A time that happens twice is saved as the first of the two (summer time) |
+| AC21 | I am on the new expense form | I leave the amount empty, or enter text that is not a number (`35 KM`, `35..5`, `1e3`, `abc`) | Saving fails with "Amount is required." or "Amount is not a valid number." Nothing is sent to the server |
+| AC22 | – | An API request creates an expense without amount, currency, date, category or payment method | It is rejected with status 400 and "<Field> is required." (for example "Payment method is required."). The API never fills in the form defaults |
+| AC23 | – | An API request creates an expense with an archived category, account or card | It is rejected with status 400 and "This category is archived.", "This account is archived." or "This card is archived." |
 
-**Risks:** R1, R3, R6, R13, R17, R19
+**Risks:** R1, R3, R6, R13, R17, R19, R20
 **Notes:**
+- AC19–AC23 were added after the review of the test cases (2026-12-13).
+- AC12 messages: "Merchant can have at most 100 characters.", "Description can have at most 100 characters.", "Note can have at most 1000 characters." Text of spaces only is stored as empty.
+- AC8: a trailing zero is not a third decimal. `35.580` has the value 35.58 and is accepted; `10.555` is rejected.
+- AC20: the date is stored with its offset (`datetimeoffset`, for example `2026-11-30 23:59 +01:00`). For a time that happens twice, the first one is chosen explicitly, because .NET picks the second one by default.
+- AC21: the amount field is a text field, not a number field, because a decimal comma must be accepted (AC15) and browsers treat a comma in a number field differently. A number field would also accept `1e3` as 1000. The API receives the amount as a number, so AC21 exists only on the form.
+- AC22: the defaults of AC1 are a form feature. Account, card, merchant, description and note are optional. A value the API does not know is rejected with status 400: "Currency is not supported." (for example `GBP`) or "Payment method is not valid."
 - Money is stored as `decimal` with 2 decimals.
 - AC8, AC16 and AC17: the amount is never truncated or rounded silently. Truncating `10.555` to `10.55` would hide a typo (the user may have meant `105.55`). The UI stops a third decimal from being typed (AC16), and the API still rejects it (AC8), because the API can be called without the UI (Postman, tests, the Android app). AC17 covers pasting, which a typing mask often misses.
-- AC15: in BiH the decimal separator is a comma, so both `35,58` and `35.58` are accepted. The amount is stored as a number (`decimal`), without any separator.
+- AC15: in BiH the decimal separator is a comma, so both `35,58` and `35.58` are accepted. Spaces before and after the amount are ignored (` 35,58 ` is 35.58); a space inside the number is not (AC18). The amount is stored as a number (`decimal`), without any separator.
 - AC18: a thousands separator is not supported in Phase 1. `1.234` means one thousand two hundred thirty-four in BiH, but one point two three four in English. Both `1.234` and `1,234` have three decimals, so the AC8 rule rejects them and the amount is never misread. The user enters `1234,56` or `1234.56`.
 - Localization (Phase 5) changes only how amounts are displayed and read: `35,58` for Serbian, Bosnian and Croatian, `35.58` for English. The format follows the chosen language and region (en-US `1,234.56`, de-DE `1.234,56`, fr-FR `1 234,56`), not the currency. The stored value never changes, so reports, the API and CSV export always work with the same number.
 - "Now" and "today" are based on the user's time zone, through `TimeProvider` (test plan, section 6). The server and CI run in UTC.
@@ -71,6 +82,8 @@
 | AC10 | Payment method is Card, Mobile wallet or Online account | I choose a card first, without choosing an account | The account of that card is set automatically, because a card belongs to exactly one account (US-ACC-03/AC8) |
 | AC11 | – | An API request saves an expense with a card that does not belong to the chosen account | It is rejected with status 400 and "The card does not belong to the selected account." |
 | AC12 | I save an expense paid by card without choosing an account or a card | I open it later, or edit another field and save | It still has no account and no card; the app never assigns an account by guessing (for example "the current account") |
+| AC13 | – | An API request saves an expense with a card but without an account | It is accepted, and the account of the card is stored, as on the form (AC10) |
+| AC14 | – | An API request saves a combination the form does not allow: Cash with an account or a card; Bank transfer with an online account or a card | It is rejected with status 400 and "A cash expense cannot have an account or a card." or "A bank transfer must be from a bank account and cannot have a card." |
 
 **Risks:** R6, R20
 **Notes:**
@@ -80,7 +93,9 @@
 - "Card" means any card of mine: debit, credit, charge or prepaid, physical or virtual. The card type does not change the rules on this form.
 - AC3 and AC10: account and card are optional, but never inconsistent. If a card is chosen, its account is always known, because every card belongs to one account. If neither is chosen, the expense is recorded only as "paid by card". This allows a quick entry, and recording expenses before any accounts are added.
 - AC12: an expense without an account is counted correctly everywhere; only the information *which* account is missing. An account is set only when I choose it, when I choose a card (AC10), or, from Phase 4, when I confirm a match with a bank statement line.
-- AC1–AC12 form a decision table: payment method × account type (none, bank, online) × card chosen.
+- AC1–AC14 form a decision table: payment method × account type (none, bank, online) × card (none, of the account, of another account). The table is in `docs/test-cases/04-expenses.md`.
+- AC13 and AC14 were added after the review of the test cases (2026-12-13). The API applies the same rules as the form, because it can be called without the form.
+- An expense can be in a different currency than its account (a card payment abroad, US-EXP-01 notes).
 
 ---
 
@@ -101,14 +116,18 @@
 | AC5 | An expense is paid from an account that is now archived | I edit the expense (for example its amount) and save | The archived account stays on the expense and saving works (same rule as US-CAT-03/AC4 for categories) |
 | AC6 | The same expense is open in two tabs | I change the amount in the first tab and save, then change the description in the second tab and save | The second save is rejected with "This expense was changed in the meantime. Reload it." (status 409); the change from the first tab is kept |
 | AC7 | An expense was deleted in another tab | I try to delete it again | I see "This expense no longer exists." and the list is refreshed; there is no server error |
+| AC8 | An expense has an archived category, account or card | I edit it and choose a different category, account or card that is archived | Saving fails with the US-EXP-01/AC23 message. If I keep the archived one it already has, saving works (AC5) |
+| AC9 | The same expense is open in two tabs, and I saved a change in the first | I delete it in the second tab and confirm | The expense is deleted. Delete does not check whether it was changed in the meantime |
 
-**Risks:** R1, R6, R2, R18, R20
+**Risks:** R1, R6, R2, R7, R18, R20
 **Notes:**
 - Editing or deleting another user's expense returns 404 (US-AUTH-04/AC4). It is listed here because of risk R2.
 - AC5: a common bug is a form that does not find the archived account in its list and clears it silently on save.
-- AC6: without this rule the second save silently overwrites the first change (a *lost update*). It is implemented with a row version column (optimistic concurrency).
+- AC6: without this rule the second save silently overwrites the first change (a *lost update*). It is implemented with a row version column (optimistic concurrency): the form sends the version it loaded, and a different version in the database means 409. An edit without a version is rejected with 400.
+- AC9: an expense is one row in the database; the version is only a stamp on that row, changed by every save, and no history is kept. Delete removes the whole expense with its current values. The user confirmed the delete, so there is nothing to lose silently.
+- AC8 and AC9 were added after the review of the test cases (2026-12-13).
 - After the last expense of a category or an account is deleted, the category or account can be deleted, not only archived (US-CAT-03/AC6, US-ACC-04/AC5). This is a good end-to-end test across three stories.
-- **Open question (Phase 4):** can the amount of an expense confirmed by a bank statement still be changed? Decided in Phase 4.
+- **Open question (Phase 4):** can the amount of an expense confirmed by a bank statement still be changed? Current leaning: no. The statement is the bank's record and cannot be changed, so the amount it confirmed is locked as well. Final decision, together with the other fields the statement confirms (date, account), in Phase 4.
 
 ---
 
@@ -140,10 +159,18 @@
 | AC16 | I have expenses paid from several accounts | I filter by one or more accounts | Only expenses paid from those accounts are shown |
 | AC17 | I am on page 3 of the list | I change a filter, the search or the sorting | The list goes back to page 1, so I never see an empty page or miss results |
 | AC18 | User B has expenses that match my filters | I (user A) open the list or search | Only my own expenses are shown, and totals include only my expenses |
+| AC19 | – | An API request asks for a page size other than 20, 50 or 100, page 0, a period that ends before it starts, an amount range whose minimum is greater than its maximum, or a search longer than 100 characters | It is rejected with status 400 and "Page size must be 20, 50 or 100.", "Page must be 1 or greater.", "The start of the period cannot be after its end.", "The minimum amount cannot be greater than the maximum amount." or "Search can have at most 100 characters." A page after the last one is not an error: it is empty and the total count is correct |
+| AC20 | I have expenses with merchants `Popust 50%`, `Popust 500`, `a_b`, `axb` and `O'Brien` | I search for `50%`, `a_b` or `O'Brien` | Only the expense with exactly that text is found. Special characters are searched as text |
+| AC21 | I have 21 expenses and I am on page 2 | I delete the only expense on page 2 | The list moves to page 1 with 20 expenses; I never see an empty page while I have expenses |
+| AC22 | The server cannot return the list (an error or no connection) | I open the expense list | I see "Could not load the expenses. Try again." and a Try again button, not "No expenses found." After Try again, the list is shown |
 
-**Risks:** R8, R13, R2
+**Risks:** R8, R3, R13, R2
 **Notes:**
 - Filter combinations are tested with pairwise selection (test plan, section 5.2).
+- AC19–AC22 were added after the review of the test cases (2026-12-13, AC22 on 2026-12-14). AC22 is the same behavior as the account list (TC-ACC-080).
+- AC20: in SQL Server `LIKE`, `%` means any text, `_` any one character, and `[ ]` a set of characters, so they are escaped. The search term is always sent as a parameter, so `'` is only an apostrophe.
+- AC10: the same normalization (lower case, no diacritics, `đ` → `d`, `dj` → `d`) is used for category and account names (US-CAT-02/AC2, US-ACC-01/AC14). A side effect: a real `dj` also matches `d`; it only adds results and never hides one.
+- AC6 and AC16: archived categories and accounts are offered in the filters, marked as archived, so their expenses can still be found (US-CAT-03/AC3, US-ACC-04/AC8).
 - AC15: reports by account (Phase 1b) show these expenses in their own "No account" group; this is repeated as an AC in the report stories.
 - AC11: with the same date or amount, a second sort key (creation order) keeps the order stable, so paging never shows the same expense twice or skips one.
 - AC10: search without diacritics finds words with diacritics, because on a phone it is easier to type without them. `đ` is matched by both `d` and `dj` (`Djurdjevak` and `Đurđevak`). A plain SQL `LIKE` does not do this by itself, so this needs its own tests.

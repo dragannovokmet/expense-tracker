@@ -29,7 +29,7 @@
 | AC11 | I am on the new account form | I enter an account number with a character other than digits, letters, spaces and hyphens (for example `/` or `.`), or a number that does not match the format of its country (a BiH number of 15 or 17 digits, a letter in a BiH number) | Saving fails with "Account number format is not valid for <country>." |
 | AC12 | I have an account in KM | I add an account with the same number in CAD | The account is saved as a separate account. One bank account number can hold several currencies |
 | AC13 | Account type is Bank account | I leave the account number empty | Saving fails with "Account number is required." |
-| AC14 | I already have an account named `PayPal - EUR` (active or archived) | I add an account named `paypal - eur ` | Saving fails with "You already have an account with this name." Names are compared without case and surrounding spaces |
+| AC14 | I already have an account named `PayPal - EUR` (active or archived) | I add an account named `paypal - eur ` | Saving fails with "You already have an account with this name." Names are compared without case, diacritics and surrounding spaces (`Stednja` = `Štednja`) |
 | AC15 | I am on the new account form | I open the currency list | KM, EUR, USD and CAD are offered. The API rejects any other currency |
 | AC16 | I am on the new account form | I click Save twice quickly | Only one account is created |
 
@@ -43,6 +43,7 @@
 - AC11–AC16 were added after the review of the test cases (2026-12-08); their numbers follow AC10 (IDs are permanent). US-ACC-02/AC6 and US-ACC-05/AC8 (maximum length of a typed bank name and provider) were added on 2026-12-09, when the database columns were defined.
 - AC8 and AC11: a tab and a non-breaking space count as a space. They appear when a number is copied from a PDF statement or a web page.
 - AC9 and AC12: banks in BiH do it in two ways. Some give a foreign currency account its own number, separate from the KM account (for example UniCredit and Intesa). Others have one multi-currency account, where one number (IBAN) holds several currencies (for example Sparkasse with KM and CAD). Both cases work the same way in the app: each currency is added as its own account, so a duplicate is the same number **and** the same currency. Statement lines in Phase 4 are matched by number and currency.
+- AC14: since 2026-12-12, names are compared without diacritics too, with the same normalization as category names and the expense search (US-CAT-02/AC2, US-EXP-04/AC10), so the rule is the same on every screen. Before that change, `Stednja` and `Štednja` were two different names.
 - AC14: an account is chosen by its name on the expense form, so two accounts with the same name could not be told apart. Several currencies of one PayPal account are added as `PayPal - EUR` and `PayPal - USD`. Grouping them under one account (sub-accounts) is planned for Phase 5, together with account balances.
 - A BiH domestic number is stored in its IBAN form (`BA39` followed by the 16 digits), so the two forms of one number are one account (AC9) and are shown the same way (AC8).
 - Country: the country is taken from the IBAN and cannot be changed while an IBAN is entered. The domestic 16-digit format is accepted only for Bosnia and Herzegovina. The API rejects a country that does not match the IBAN.

@@ -8,9 +8,9 @@ Test cases turn the acceptance criteria from `docs/user-stories/` into concrete 
 |---|---|---|---|
 | [01-authentication.md](01-authentication.md) | Registration, sign-in, sign-out, access control | 1a | Reviewed |
 | [02-accounts.md](02-accounts.md) | Bank and online accounts, account number validation, bank recognition, cards | 1a | Draft |
+| [03-categories.md](03-categories.md) | Predefined and custom categories, colors, archive and delete rules | 1a | Draft |
+| [04-expenses.md](04-expenses.md) | Expenses, amounts and dates, payment method, edit and delete, list with filters, search, sorting and paging | 1a | Draft |
 | [traceability.md](traceability.md) | Acceptance criterion → test cases → automated tests → risks | 1a | Reviewed |
-
-Test cases for categories and expenses are added before each of those features is implemented.
 
 ## Test case format
 
@@ -20,9 +20,9 @@ Each story has one table:
 |---|---|
 | **ID** | `TC-<AREA>-NNN`, for example `TC-AUTH-005`. Permanent, never renumbered |
 | **Title** | What is checked, as a short behavior |
-| **Covers** | The acceptance criteria it checks (`AC4`, or `AC5, AC6`) |
+| **Covers** | The acceptance criteria it checks (`AC4`, or `AC5, AC6`). An AC of another story has its story in front, each one separately: `AC2, US-ACC-01/AC8, US-ACC-01/AC9`. A test case that checks a rule of the test plan instead of an AC says so: `– (test plan, R12)` |
 | **Type** | `+` positive (valid input, expected success), `−` negative (invalid input, expected rejection), or `+ / −` when one test case checks both, often with a positive control step |
-| **Technique** | ISTQB technique used to choose the data: EP (equivalence partitioning), BVA (boundary value analysis), DT (decision table), ST (state transition), EG (error guessing), or – for a plain functional check |
+| **Technique** | ISTQB technique used to choose the data: EP (equivalence partitioning), BVA (boundary value analysis), DT (decision table), ST (state transition), EG (error guessing), EP (pairwise) for combinations chosen with pairwise testing, or – for a plain functional check |
 | **Level** | Unit, Integration, API, UI, plus DB when the database is checked directly |
 | **Test data** | The concrete values. Several rows of data mean a data-driven test |
 | **Expected result** | What must happen, including the message and the status code |
@@ -40,7 +40,7 @@ Preconditions and steps come from the Given and When of the acceptance criterion
   - High: risk score 6
   - Medium: risk score 4
   - Low: risk score 3 or lower
-  - **Smoke tests are always High**, whatever their risk, because every other test depends on them.
+  - **Smoke tests are always High**, whatever their risk, because every other test depends on them. They are marked `High (Smoke)`.
   - **A test case without a risk from the table is Medium.**
 - **Priority is never changed by hand.** If a test case seems more or less important than its priority, the risk rating in the test plan is reviewed instead.
 - **The risk description must cover the test case.** When test cases for an area are written, each risk is checked against the description in the test plan. If it does not cover the test case:
@@ -49,4 +49,5 @@ Preconditions and steps come from the Given and When of the acceptance criterion
 
   The question that decides is: *would the score change?* Extending a description must never hide a risk that deserves a higher priority. Risk IDs are never changed. Every change raises the test plan version, gets a row in its revision history, and is committed separately from the test cases.
 - **Test data is synthetic.** Emails use the reserved domain `example.com` (or a subdomain of it), and other sites use the reserved top-level domain `.example` (for example `evil.example`). These names can never belong to a real person or company. Automated tests make every email unique (for example `ana+<guid>@example.com`), so tests can run in parallel. The tables show the readable form.
+- **Decision tables** (technique DT) that do not fit into the test case row are written below the tables of the file, so the expected result of every combination can be reviewed (for example the payment method table in `04-expenses.md`). A small table, such as own versus another user's record × each operation, stays in the test case.
 - **Status** of a test case (in the traceability matrix): Planned → Automated → Passing in CI. A test case that is automated only in part, because a later feature is missing, is marked Partial. A test case that stays manual is marked Manual.
