@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Document version** | 0.6 (draft) |
+| **Document version** | 0.7 (draft) |
 | **Author / QA owner** | Dragan Novokmet |
 | **Status** | Draft, under review |
-| **Last updated** | 2026-12-09 |
+| **Last updated** | 2026-12-14 |
 
 ## 1. Purpose
 
@@ -23,8 +23,8 @@ The plan is a living document. It is updated when scope, risks or the approach c
 |---|---|
 | Authentication | Registration, sign-in, sign-out, access to protected pages and endpoints |
 | Accounts | Bank accounts: create, view, edit, archive, restore and delete; country selection; account number and IBAN validation; bank recognition for Bosnia and Herzegovina; user-defined banks; changing the account number with a confirmation. Online accounts (PayPal, AirCash, Revolut and similar) with a provider instead of an account number. Cards on bank and online accounts: name, last 4 digits, card type, virtual flag; edit, archive, restore and delete. One account number can be added once per currency |
-| Categories | Predefined categories (a copy per user); create, rename, archive, restore and delete custom categories; at least one active category |
-| Expenses | Create, view, edit and delete expenses, including description, note and currency (KM, EUR, USD, CAD); payment method and the account and card it was paid from; amounts with a decimal comma or point; list with filters (including "No account"), search that ignores diacritics, sorting and paging; input validation; concurrent edits |
+| Categories | Predefined categories (a copy per user, sorted by name with Other last); create, rename, recolor (fixed palette), archive, restore and delete custom categories; names unique without case and diacritics; at least one active category |
+| Expenses | Create, view, edit and delete expenses, including description, note and currency (KM, EUR, USD, CAD); payment method and the account and card it was paid from; amounts with a decimal comma or point; list with filters (including "No account"), search that ignores diacritics and treats special characters as text, sorting and paging; input validation; the date rule by local day, including daylight saving time changes; concurrent edits |
 
 **Phase 1b: reports and budget**
 
@@ -87,12 +87,12 @@ Testing effort is driven by risk. Each risk is rated for likelihood (L) and impa
 |---|---|---|---|---|---|
 | R1 | Money is calculated or rounded incorrectly (totals, budget percentages, remaining amount) | 2 | 3 | **6** | Unit tests with boundary values and decimal edge cases; API and SQL checks that stored amounts match what was entered |
 | R2 | A user can see or change another user's data (accounts, expenses, categories, banks): through a missing authorization check, or by getting into another user's account (weak sign-in protection, duplicate accounts, an exposed password, a redirect to a fake site) | 2 | 3 | **6** | Dedicated API tests for every endpoint with two users; unauthenticated requests rejected (401); foreign resources not found (404); tests for wrong credentials, lockout, duplicate emails, password storage and return addresses |
-| R3 | Report periods are wrong at boundaries (week start, month end, leap year, year change, time of day, daylight saving time) | 3 | 2 | **6** | Controlled clock (`TimeProvider`); boundary value tests on period start and end; decision table for period × date; days when daylight saving time starts and ends; just after local midnight, when the local and the UTC date differ |
+| R3 | Report periods or date rules are wrong at boundaries (week start, month end, leap year, year change, time of day, daylight saving time, a local time that does not exist or happens twice) | 3 | 2 | **6** | Controlled clock (`TimeProvider`); boundary value tests on period start and end; decision table for period × date; days when daylight saving time starts and ends; just after local midnight, when the local and the UTC date differ |
 | R4 | Invalid account numbers are accepted or valid ones rejected (check digits, length, country format) | 2 | 2 | 4 | Data-driven tests with valid and invalid IBANs and BBANs; equivalence partitions per country; mod 97 boundary cases |
 | R5 | Bank is recognized incorrectly from the account number | 2 | 2 | 4 | Data-driven tests over the bank code catalog; unknown codes fall back to manual entry |
-| R6 | Validation gaps let invalid data into the database (registration: email and password rules; accounts and cards: names, duplicate names, last 4 digits, a full card number, provider, account type; expenses: zero or negative amounts, future dates, too-long text) | 2 | 2 | 4 | Boundary values and equivalence partitions at API and UI level; database checks |
+| R6 | Validation gaps let invalid data into the database (registration: email and password rules; accounts and cards: names, duplicate names, last 4 digits, a full card number, provider, account type; categories: names, duplicate names, colors, the last active category; expenses: zero or negative amounts, future dates, too-long text, missing required fields) | 2 | 2 | 4 | Boundary values and equivalence partitions at API and UI level; database checks |
 | R7 | Deleting or archiving a category, account or card corrupts or hides related expenses | 2 | 3 | **6** | State transition tests for categories and accounts; checks that history and reports stay correct |
-| R8 | Filters, search, sorting or paging return wrong or incomplete results | 2 | 2 | 4 | Combination tests with pairwise selection; boundaries of page size and last page; search with and without diacritics and in different letter case; return to page 1 after a filter change |
+| R8 | Filters, search, sorting or paging return wrong or incomplete results | 2 | 2 | 4 | Combination tests with pairwise selection; boundaries of page size and last page; search with and without diacritics, in different letter case and with special characters; return to page 1 after a filter change |
 | R9 | CSV export is wrong or unsafe (decimal separator, encoding of local characters such as č, ć, š, đ, ž; formula injection through text fields) | 2 | 2 | 4 | Content checks of the exported file; values starting with `=`, `+`, `-`, `@` are neutralized |
 | R10 | Budget warnings appear at the wrong moment or not at all | 2 | 2 | 4 | Boundary values around 80% and 100% (just below, exactly at, just above) |
 | R11 | Sign-in and session problems: sign-in does not behave as described, the user stays signed in after sign-out, or protected pages are reachable without signing in | 1 | 3 | 3 | UI and API tests for sign-out and for direct navigation to protected URLs |
@@ -101,7 +101,7 @@ Testing effort is driven by risk. Each risk is rated for likelihood (L) and impa
 | R14 | Copying a plan to the next month produces wrong dates or duplicates, or changes a closed month | 2 | 3 | **6** | Boundary values on day 28–31, leap year and December → January; copying into a month that already has a plan changes nothing; decision table for month type × operation × paid or unpaid item |
 | R15 | A group total differs from the sum of its expenses, or planned amounts are counted as spent | 2 | 3 | **6** | Invariant checks after adding, editing and deleting expenses in a group; reports checked with planned and paid items in the same month |
 | R16 | A database migration loses or corrupts existing data | 1 | 3 | 3 | Migrations applied to a database that already contains data; row counts and key values checked before and after |
-| R17 | A double click or double submit creates the same expense or another record (an account, a card) twice | 2 | 2 | 4 | UI test with a double click on save; API test with the same request sent twice |
+| R17 | A double click or double submit creates the same expense or another record (an account, a card, a category) twice | 2 | 2 | 4 | UI test with a double click on save; API test with the same request sent twice |
 | R18 | Two edits of the same expense overwrite each other (lost update) | 1 | 3 | 3 | Edit the same expense in two browser contexts; the second save is rejected (409) and the first change is kept; repeated delete of the same expense |
 | R19 | An amount is read differently from what the user meant (decimal comma or point, thousands separator, pasted value, third decimal) | 2 | 3 | **6** | Equivalence partitions of input formats; boundary values on the number of decimals; UI tests for typing and pasting; API tests that reject three decimals; database check of the stored amount |
 | R20 | An expense is linked to the wrong account or card (a card of another account, an account guessed by the app, an archived account cleared on edit) | 2 | 2 | 4 | Decision table payment method × account type × card; API test with a card that does not belong to the account; edit of an expense with an archived account |
@@ -183,7 +183,7 @@ The health check alone is not a smoke test. It only shows that the API is runnin
 
 | Kind | How it is created | Example |
 |---|---|---|
-| Reference data | Seeded by migrations, or part of the code; read-only for tests | Predefined categories (migrations), BiH bank catalog (code) |
+| Reference data | Seeded by migrations, or part of the code; read-only for tests | Predefined categories (code, copied to each user at registration; a migration copied them once for existing users), BiH bank catalog (code) |
 | Per-test data | Created by each test through builders, the API or the seeding endpoint, with unique values | A unique user per test class with its own accounts and expenses |
 | Synthetic bulk data | Generated with Bogus for paging, filtering and report tests and for exploratory sessions | Three months of invented expenses |
 
@@ -279,3 +279,4 @@ Defects found are also tracked by severity and by the level where they were foun
 | 0.4 | 2026-11-25 | Risk descriptions aligned with the authentication test cases:<br>- R2 also covers getting into another user's account (sign-in protection, duplicate accounts, password storage)<br>- R6 covers all input validation, including registration, not only expenses<br>- R11 also covers sign-in behavior<br>Scores are unchanged |
 | 0.5 | 2026-12-08 | Aligned with the accounts and cards test cases:<br>- R6 also covers account and card input<br>- R7 also covers cards<br>- R13 also covers a currency change of an account with expenses<br>- R17 covers any record created twice (accounts and cards), not only expenses<br>- added card lifecycle and "one number per currency" to the accounts scope, and the card lifecycle to state transition testing<br>- moved sub-accounts (Phase 5) and bank accounts in countries without IBAN out of scope<br>Scores are unchanged |
 | 0.6 | 2026-12-09 | Reference data can also be part of the code: the BiH bank catalog is not a database table, so there is one copy of it |
+| 0.7 | 2026-12-14 | Aligned with the categories and expenses test cases:<br>- categories scope: sort order, fixed color palette, names unique without diacritics<br>- expenses scope: special characters in search, the date rule by local day<br>- R3 also covers expense date rules and local times that do not exist or happen twice<br>- R6 also covers category input, the last active category and missing required fields<br>- R8 also covers special characters in search<br>- R17 also covers categories<br>- predefined categories are part of the code and copied at registration, not seeded by migrations<br>Scores are unchanged |
