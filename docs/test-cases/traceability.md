@@ -15,12 +15,12 @@ A positive test case listed for a negative AC is a **positive control**: it show
 
 The first two columns count acceptance criteria; the others count test cases (the second table of each area).
 
-| Area | ACs | ACs with + and − test cases | Test cases | Passing in CI | Partial | Planned |
-|---|---|---|---|---|---|---|
-| Authentication | 29 | 29 | 38 | 33 | 1 | 4 |
-| Accounts | 62 | 62 | 81 | 70 | 5 | 6 |
-| Categories | 29 | 29 | 33 | 0 | 0 | 33 |
-| Expenses | 68 | 68 | 60 | 0 | 0 | 60 |
+| Area | ACs | ACs with + and − test cases | Test cases | Passing in CI | Automated | Partial | Planned |
+|---|---|---|---|---|---|---|---|
+| Authentication | 29 | 29 | 38 | 33 | 0 | 1 | 4 |
+| Accounts | 62 | 62 | 82 | 70 | 1 | 5 | 6 |
+| Categories | 31 | 31 | 33 | 0 | 0 | 0 | 33 |
+| Expenses | 68 | 68 | 60 | 0 | 0 | 0 | 60 |
 
 ## Authentication
 
@@ -120,7 +120,7 @@ Where a test case of a neighboring AC is the positive or negative counterpart, i
 | US-ACC-01/AC7 | R4 | TC-ACC-011, TC-ACC-004 (known country codes) | TC-ACC-007, TC-ACC-011 | Unit, API, DB | Passing in CI |
 | US-ACC-01/AC8 | R4 | TC-ACC-002, TC-ACC-009, TC-ACC-050 | TC-ACC-050, TC-ACC-010 (forbidden characters) | Unit, API, UI, DB | Passing in CI |
 | US-ACC-01/AC9 | R4, R2, R17 | TC-ACC-014, TC-ACC-015, TC-ACC-016, TC-ACC-018 | TC-ACC-014, TC-ACC-015, TC-ACC-017, TC-ACC-018, TC-ACC-062 | Integration, API, DB | Passing in CI |
-| US-ACC-01/AC10 | R6, R4 | TC-ACC-019, TC-ACC-001 (valid name saved on the form) | TC-ACC-019, TC-ACC-024 | Unit, API, UI | Passing in CI |
+| US-ACC-01/AC10 | R6, R4 | TC-ACC-019, TC-ACC-001 (valid name saved on the form), TC-ACC-082 | TC-ACC-019, TC-ACC-024, TC-ACC-082 | Unit, API, UI | Automated |
 | US-ACC-01/AC11 | R4 | TC-ACC-003, TC-ACC-008, TC-ACC-011, TC-ACC-013 | TC-ACC-003, TC-ACC-008, TC-ACC-010, TC-ACC-011, TC-ACC-013 | Unit, API, DB | Passing in CI |
 | US-ACC-01/AC12 | R4 | TC-ACC-015 | TC-ACC-015 | API, DB | Passing in CI |
 | US-ACC-01/AC13 | R4, R6 | TC-ACC-011, TC-ACC-022, TC-ACC-001 (number entered on the form) | TC-ACC-011, TC-ACC-022, TC-ACC-024 | Unit, API, UI, DB | Passing in CI |
@@ -132,9 +132,9 @@ Where a test case of a neighboring AC is the positive or negative counterpart, i
 | US-ACC-02/AC3 | R5 | TC-ACC-031 | TC-ACC-031 | Unit, API | Passing in CI |
 | US-ACC-02/AC4 | R5 | TC-ACC-032 | TC-ACC-032 | API, UI | Passing in CI |
 | US-ACC-02/AC5 | R2 | TC-ACC-033 | TC-ACC-033 | API | Passing in CI |
-| US-ACC-02/AC6 | R6 | TC-ACC-078 | TC-ACC-078 | Unit, API | Passing in CI |
+| US-ACC-02/AC6 | R6 | TC-ACC-078, TC-ACC-082 | TC-ACC-078, TC-ACC-082 | Unit, API | Automated |
 | US-ACC-03/AC1 | R20 | TC-ACC-034, TC-ACC-035 | TC-ACC-034, TC-ACC-074 (no card on another user's account) | API, UI, DB | Passing in CI |
-| US-ACC-03/AC2 | R6 | TC-ACC-036 | TC-ACC-036 | Unit, API | Passing in CI |
+| US-ACC-03/AC2 | R6 | TC-ACC-036, TC-ACC-082 | TC-ACC-036, TC-ACC-082 | Unit, API | Automated |
 | US-ACC-03/AC3 | R20, R6 | TC-ACC-034, TC-ACC-036 (4 digits accepted) | TC-ACC-034, TC-ACC-037 | Unit, API, UI, DB | Passing in CI |
 | US-ACC-03/AC4 | R20 | TC-ACC-034, TC-ACC-035, TC-ACC-038 | TC-ACC-034, TC-ACC-038 | API, UI, DB | Passing in CI |
 | US-ACC-03/AC5 | R20 | TC-ACC-034 | TC-ACC-034 | UI | Passing in CI |
@@ -169,14 +169,14 @@ Where a test case of a neighboring AC is the positive or negative counterpart, i
 | US-ACC-05/AC2 | R6 | TC-ACC-065, TC-ACC-066 (online account without bank fields is stored) | TC-ACC-065, TC-ACC-067 | API, UI, DB | Passing in CI |
 | US-ACC-05/AC3 | R6 | TC-ACC-066 | TC-ACC-067 (online account with bank fields is not saved) | API, UI, DB | Passing in CI |
 | US-ACC-05/AC4 | R2 | TC-ACC-069 | TC-ACC-069 | API, DB | Passing in CI |
-| US-ACC-05/AC5 | R6 | TC-ACC-068 | TC-ACC-068 | Unit, API | Passing in CI |
+| US-ACC-05/AC5 | R6 | TC-ACC-068, TC-ACC-082 | TC-ACC-068, TC-ACC-082 | Unit, API | Automated |
 | US-ACC-05/AC6 | R7 | TC-ACC-070 | TC-ACC-070 | API | Passing in CI |
 | US-ACC-05/AC7 | R6 | TC-ACC-071 | TC-ACC-071 | API, UI | Passing in CI |
 | US-ACC-05/AC8 | R6 | TC-ACC-079 | TC-ACC-079 | Unit, API | Passing in CI |
 
 ### Automated tests per test case
 
-The level in front of a name is the test project. 70 of 81 test cases are automated and passing in CI, 5 are partial and 6 wait for later features or a decision. **Automated** means the tests are written and pass locally; they become **Passing in CI** after a green run. Test cases that depend on expenses are Planned or Partial (see the notes in `02-accounts.md`).
+The level in front of a name is the test project. 70 of 82 test cases are automated and passing in CI, 1 is automated and passes only locally, 5 are partial and 6 wait for later features or a decision. **Automated** means the tests are written and pass locally; they become **Passing in CI** after a green run. Test cases that depend on expenses are Planned or Partial (see the notes in `02-accounts.md`).
 
 | Test case | Status | Automated tests | Note |
 |---|---|---|---|
@@ -261,6 +261,7 @@ The level in front of a name is the test project. 70 of 81 test cases are automa
 | TC-ACC-079 | Passing in CI | API: `OnlineAccountTests.Provider_is_limited_to_50_characters`<br>Unit: `AccountRulesTests.Provider_length_is_limited_to_50_characters` |  |
 | TC-ACC-080 | Passing in CI | UI: `AccountListTests.When_the_list_cannot_be_loaded_the_page_says_so_and_can_try_again` | Added during implementation; no acceptance criterion of its own (US-ACC-04/AC1 negative case) |
 | TC-ACC-081 | Planned | – | Added on 2026-12-13: account names compared without diacritics, implemented with categories |
+| TC-ACC-082 | Automated | API: `AddBankAccountTests.Invisible_character_in_a_name_is_rejected`<br>API: `AddBankAccountTests.Line_break_or_tab_in_a_name_or_bank_name_is_rejected`<br>API: `CardTests.Line_break_or_tab_in_a_card_name_is_rejected`<br>API: `OnlineAccountTests.Line_break_or_tab_in_a_provider_is_rejected`<br>Unit: `AccountRulesTests.Bank_name_of_only_invisible_characters_is_rejected`<br>Unit: `AccountRulesTests.Name_provider_and_bank_name_with_a_control_character_inside_are_rejected`<br>Unit: `AccountRulesTests.Name_provider_and_bank_name_with_an_invisible_character_are_rejected`<br>Unit: `CardRulesTests.Card_name_with_a_line_break_or_tab_inside_is_rejected`<br>Unit: `CardRulesTests.Card_name_with_an_invisible_character_is_rejected`<br>Unit: `TextRulesTests.Control_or_invisible_character_is_rejected`<br>Unit: `TextRulesTests.Emoji_and_letters_with_marks_are_accepted`<br>Unit: `TextRulesTests.Line_break_or_tab_inside_is_rejected`<br>Unit: `TextRulesTests.Text_of_only_invisible_characters_is_empty` | Added on 2026-12-14: names are one line of visible text |
 
 ## Categories
 
@@ -281,6 +282,8 @@ The level in front of a name is the test project. 70 of 81 test cases are automa
 | US-CAT-02/AC8 | – | TC-CAT-010 | TC-CAT-010 | Unit, API | Planned |
 | US-CAT-02/AC9 | R6 | TC-CAT-011 | TC-CAT-011 | Unit, API | Planned |
 | US-CAT-02/AC10 | R17 | TC-CAT-013 | TC-CAT-013 | API, UI | Planned |
+| US-CAT-02/AC11 | R6 | TC-CAT-008 | TC-CAT-008 | Unit, API, UI | Planned |
+| US-CAT-02/AC12 | R6 | TC-CAT-008 | TC-CAT-008 | Unit, API, UI | Planned |
 | US-CAT-03/AC1 | R6 | TC-CAT-014, TC-CAT-015 | TC-CAT-015 | API, UI | Planned |
 | US-CAT-03/AC2 | – | TC-CAT-020 | TC-CAT-020 | API, UI | Planned |
 | US-CAT-03/AC3 | R7 | TC-CAT-021 | TC-CAT-020 (archived category not offered for new expenses) | API, UI | Planned |

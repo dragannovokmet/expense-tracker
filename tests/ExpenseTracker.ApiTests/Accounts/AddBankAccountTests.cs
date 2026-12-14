@@ -235,6 +235,8 @@ public sealed class AddBankAccountTests : AccountApiTestBase
 
     [TestCase("KM")]
     [TestCase("GBP")]
+    [TestCase("eur")]
+    [TestCase(" EUR")]
     [TestCase(null)]
     public async Task Other_currency_is_rejected(string? currency)
     {
@@ -254,5 +256,40 @@ public sealed class AddBankAccountTests : AccountApiTestBase
 
         Assert.That(response.Status, Is.EqualTo(400));
         Assert.That(await FieldErrorAsync(response, "type"), Is.EqualTo("Account type must be Bank or Online."));
+    }
+
+    // TC-ACC-082: the account name and the typed bank name are one line of text.
+    [TestCase("\n")]
+    [TestCase("\t")]
+    public async Task Line_break_or_tab_in_a_name_or_bank_name_is_rejected(string character)
+    {
+        const string foreignIban = "DE89370400440532013000";
+
+        var name = await AddAsync(Me, Bank("My" + character + "money", UcDomestic));
+        var bankName = await AddAsync(Me, Bank(UniqueName(), foreignIban, "EUR", bankName: "My" + character + "bank"));
+
+        Assert.That(name.Status, Is.EqualTo(400));
+        Assert.That(await FieldErrorAsync(name, "name"), Is.EqualTo("Name cannot contain line breaks or tabs."));
+        Assert.That(bankName.Status, Is.EqualTo(400));
+        Assert.That(
+            await FieldErrorAsync(bankName, "bankName"), Is.EqualTo("Bank name cannot contain line breaks or tabs."));
+        Assert.That(await CountAccountsAsync(Me), Is.EqualTo(0));
+
+        var control = await AddAsync(Me, Bank("My money", foreignIban, "EUR", bankName: "My bank"));
+        Assert.That(control.Status, Is.EqualTo(201), "Control");
+    }
+
+    // TC-ACC-082: an invisible character would get around the duplicate check.
+    [Test]
+    public async Task Invisible_character_in_a_name_is_rejected()
+    {
+        var name = UniqueName();
+        Assert.That((await AddAsync(Me, Bank(name, UcDomestic))).Status, Is.EqualTo(201), "Control");
+
+        var response = await AddAsync(Me, Bank(name.Insert(2, "\u200B"), UcDomestic, "EUR"));
+
+        Assert.That(response.Status, Is.EqualTo(400));
+        Assert.That(await FieldErrorAsync(response, "name"), Is.EqualTo("Name cannot contain invisible characters."));
+        Assert.That(await CountAccountsAsync(Me), Is.EqualTo(1));
     }
 }

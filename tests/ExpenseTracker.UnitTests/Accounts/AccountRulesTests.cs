@@ -38,6 +38,7 @@ public sealed class AccountRulesTests
         Assert.Null(AccountRules.ValidateName("  " + new string('a', 50) + "  "));
     }
 
+    // TC-ACC-019, boundary value analysis: 51 without the surrounding spaces.
     [Fact]
     public void Name_of_51_characters_with_surrounding_spaces_is_rejected()
     {
@@ -49,6 +50,16 @@ public sealed class AccountRulesTests
     public void Account_name_of_51_characters_is_rejected()
     {
         Assert.Equal(NameTooLongMessage, AccountRules.ValidateName(new string('a', 51)));
+    }
+
+    // TC-ACC-081, equivalence partitioning: names are compared without diacritics.
+    [Theory]
+    [InlineData("Štednja", "stednja")]
+    [InlineData("Štednja", "Stednja")]
+    [InlineData("Đački račun", "Djacki racun")]
+    public void Names_that_differ_only_in_diacritics_are_equal(string existing, string entered)
+    {
+        Assert.Equal(AccountRules.NormalizeName(existing), AccountRules.NormalizeName(entered));
     }
 
     // US-ACC-01/AC14: names are compared without case and surrounding spaces.
@@ -131,10 +142,44 @@ public sealed class AccountRulesTests
     [Theory]
     [InlineData("KM")]
     [InlineData("GBP")]
+    [InlineData("eur")]
+    [InlineData(" EUR")]
     [InlineData("")]
     [InlineData(null)]
     public void Other_currency_is_rejected(string? currency)
     {
         Assert.NotNull(AccountRules.ValidateCurrency(currency));
+    }
+
+    // TC-ACC-082: names are one line of text.
+    [Theory]
+    [InlineData("\n")]
+    [InlineData("\t")]
+    [InlineData("\u2029")]
+    public void Name_provider_and_bank_name_with_a_control_character_inside_are_rejected(string character)
+    {
+        var text = "My" + character + "money";
+
+        Assert.Equal("Name cannot contain line breaks or tabs.", AccountRules.ValidateName(text));
+        Assert.Equal("Provider cannot contain line breaks or tabs.", AccountRules.ValidateProvider(text));
+        Assert.Equal("Bank name cannot contain line breaks or tabs.", AccountRules.ValidateBankName(text));
+    }
+
+    // TC-ACC-082: names are visible text.
+    [Fact]
+    public void Name_provider_and_bank_name_with_an_invisible_character_are_rejected()
+    {
+        const string text = "My\u200Bmoney";
+
+        Assert.Equal("Name cannot contain invisible characters.", AccountRules.ValidateName(text));
+        Assert.Equal("Provider cannot contain invisible characters.", AccountRules.ValidateProvider(text));
+        Assert.Equal("Bank name cannot contain invisible characters.", AccountRules.ValidateBankName(text));
+    }
+
+    // TC-ACC-082: an optional bank name of only invisible characters is not stored as a name.
+    [Fact]
+    public void Bank_name_of_only_invisible_characters_is_rejected()
+    {
+        Assert.Equal("Bank name cannot contain invisible characters.", AccountRules.ValidateBankName("\u200B"));
     }
 }

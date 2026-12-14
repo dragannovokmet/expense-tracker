@@ -267,4 +267,22 @@ public sealed class CardTests : AccountApiTestBase
         Assert.That(await CardPropertiesAsync(details, "type"), Is.EquivalentTo(new[] { "Credit", "Debit" }));
         Assert.That(text, Does.Not.Contain("9999"));
     }
+
+    // TC-ACC-082: a card name is one line of text.
+    [TestCase("\n")]
+    [TestCase("\t")]
+    public async Task Line_break_or_tab_in_a_card_name_is_rejected(string character)
+    {
+        var account = await AddOkAsync(Me, Online(UniqueName()));
+
+        var response = await AddCardAsync(Me, account, Card("Visa" + character + "Debit", "1234"));
+
+        Assert.That(response.Status, Is.EqualTo(400));
+        Assert.That(
+            await FieldErrorAsync(response, "name"), Is.EqualTo("Card name cannot contain line breaks or tabs."));
+        Assert.That(await CountCardsAsync(account), Is.EqualTo(0));
+
+        var control = await AddCardAsync(Me, account, Card("Visa Debit", "1234"));
+        Assert.That(control.Status, Is.EqualTo(201), "Control");
+    }
 }

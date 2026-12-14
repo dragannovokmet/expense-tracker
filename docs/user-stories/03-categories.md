@@ -48,12 +48,18 @@
 | AC8 | I am on the new category form | I do not choose a color | The first palette color I do not use yet is assigned; when I use all of them, the one I use least |
 | AC9 | – | An API request creates or changes a category with a color that is not in the palette (for example `#FFFFFF`) | It is rejected with status 400 and "Color is not valid." |
 | AC10 | I am on the new category form | I click Save twice quickly | Only one category is created |
+| AC11 | – | A category is created or changed with a tab or line break inside its name | Saving fails with "Name cannot contain line breaks or tabs." |
+| AC12 | – | A category is created or changed with another control or invisible character anywhere in its name (for example a zero width space) | Saving fails with "Name cannot contain invisible characters." |
 
 **Risks:** R6, R2, R17
 **Notes:**
 - Colors come from a fixed palette of 12 colors (listed in `docs/test-cases/03-categories.md`), each with a contrast of at least 3:1 against white. Colors do not have to be unique: with more than 12 categories they repeat. The color is a visual aid; the name identifies the category. The form offers only palette colors, each with its name, so AC9 can happen only through the API.
 - AC2: names are compared with the same normalization as the expense search (US-EXP-04/AC10): without case and diacritics, and `đ` matches both `d` and `dj`. People often type without diacritics, so otherwise `Caj` and `Čaj` would become two categories that look the same in filters and reports. The name is stored and shown as entered, without the spaces around it (AC7).
 - AC4–AC7: spaces before and after the name are removed before it is checked and saved, so a name of 30 characters with spaces around it is accepted. Everything between them is stored exactly as entered (AC7).
+- AC4–AC6: the length is counted as the browser counts it (UTF-16 code units), so an emoji usually counts as 2 characters: 15 emoji are accepted and 16 are not.
+- AC11 (added on 2026-12-14): a name is one line of text. Tabs and line breaks around it are removed, like spaces. The same rules (AC11, AC12) apply to account, card, bank and provider names.
+- AC12 (added on 2026-12-14): an invisible character would make `Fuel` pass as a second category next to `Fuel` (AC2). The characters that build an emoji (a joiner between symbols, the tags of a flag) are allowed. A name of only invisible characters is empty (AC4).
+- AC12, known limitation: a few characters look blank but Unicode counts them as letters or symbols (for example U+3164 Hangul filler and U+2800 blank Braille pattern). They are accepted, in category, account, card, bank and provider names.
 - AC8: a color counts as used by my active and archived categories; a deleted category no longer uses its color. When several colors are used equally little, the first of them in palette order is assigned.
 - AC9: a color is sent as `#RRGGBB`, in any letter case, and stored in upper case (`#2e7d32` is stored as `#2E7D32`). A request without a color gets the default color (AC8); an empty text is not a color and is rejected with "Color is not valid."
 

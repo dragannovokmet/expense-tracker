@@ -139,4 +139,20 @@ public sealed class OnlineAccountTests : AccountApiTestBase
         Assert.That((await StoredAsync(online))!.Type, Is.EqualTo("Online"));
         Assert.That(control.Status, Is.EqualTo(200));
     }
+
+    // TC-ACC-082: a typed provider is one line of text.
+    [TestCase("\n")]
+    [TestCase("\t")]
+    public async Task Line_break_or_tab_in_a_provider_is_rejected(string character)
+    {
+        var response = await AddAsync(Me, Online(UniqueName(), "My" + character + "wallet"));
+
+        Assert.That(response.Status, Is.EqualTo(400));
+        Assert.That(
+            await FieldErrorAsync(response, "provider"), Is.EqualTo("Provider cannot contain line breaks or tabs."));
+        Assert.That(await CountAccountsAsync(Me), Is.EqualTo(0));
+
+        var control = await AddAsync(Me, Online(UniqueName(), "My wallet"));
+        Assert.That(control.Status, Is.EqualTo(201), "Control");
+    }
 }

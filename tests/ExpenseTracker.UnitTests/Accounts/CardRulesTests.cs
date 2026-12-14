@@ -74,4 +74,20 @@ public sealed class CardRulesTests
     {
         Assert.Equal(NameTooLongMessage, CardRules.ValidateName(new string('a', 51)));
     }
+
+    // TC-ACC-082: a card name is one line of text.
+    [Theory]
+    [InlineData("Visa\nDebit")]
+    [InlineData("Visa\tDebit")]
+    public void Card_name_with_a_line_break_or_tab_inside_is_rejected(string name)
+    {
+        Assert.Equal("Card name cannot contain line breaks or tabs.", CardRules.ValidateName(name));
+    }
+
+    // TC-ACC-082: a card name is visible text.
+    [Fact]
+    public void Card_name_with_an_invisible_character_is_rejected()
+    {
+        Assert.Equal("Card name cannot contain invisible characters.", CardRules.ValidateName("Visa\u200BDebit"));
+    }
 }
