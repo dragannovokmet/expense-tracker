@@ -19,7 +19,7 @@ The first two columns count acceptance criteria; the others count test cases (th
 |---|---|---|---|---|---|---|---|
 | Authentication | 29 | 29 | 38 | 34 | 0 | 1 | 3 |
 | Accounts | 62 | 62 | 82 | 72 | 0 | 5 | 5 |
-| Categories | 31 | 31 | 33 | 23 | 0 | 4 | 5 |
+| Categories | 31 | 31 | 33 | 24 | 0 | 4 | 5 |
 | Expenses | 68 | 68 | 60 | 0 | 0 | 0 | 60 |
 
 ## Authentication
@@ -303,7 +303,7 @@ The level in front of a name is the test project. 72 of 82 test cases are automa
 
 ### Automated tests per test case
 
-The level in front of a name is the test project. 23 of the 33 test cases are passing in CI and 4 are Partial (TC-CAT-005, 017, 020 and 033). TC-CAT-014, 019, 021, 022 and 028 are planned: they need expenses.
+The level in front of a name is the test project. 24 of the 33 test cases are passing in CI and 4 are Partial (TC-CAT-005, 017, 020 and 033). TC-CAT-014, 019, 021, 022 and 028 are planned: they need expenses.
 
 | Test case | Status | Automated tests | Note |
 |---|---|---|---|
