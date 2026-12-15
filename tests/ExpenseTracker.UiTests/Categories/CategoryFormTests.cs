@@ -29,6 +29,24 @@ public sealed class CategoryFormTests : CategoriesUiTestBase
         Assert.That((await Categories.ListAsync()).Select(c => c.Name), Does.Contain("Fuel 2"));
     }
 
+    // EP: local letters are saved and shown exactly as typed; only the comparison ignores diacritics.
+    [TestCase("Čišćenje i održavanje")]
+    [TestCase("Đački dom")]
+    [Property("TestCase", "TC-CAT-009")]
+    public async Task Local_characters_are_kept_exactly_in_the_list_and_in_the_stored_name(string name)
+    {
+        var form = new CategoryFormPage(Page);
+        var list = new CategoriesPage(Page);
+        await form.GotoAsync();
+
+        await form.Name.FillAsync(name);
+        await form.SaveButton.ClickAsync();
+
+        await Expect(Page).ToHaveURLAsync($"{TestSettings.WebBaseUrl}/categories", new() { Timeout = Timeouts.AppLoad });
+        await Expect(list.Row(name)).ToHaveCountAsync(1);
+        Assert.That((await Categories.ListAsync()).Select(c => c.Name), Does.Contain(name));
+    }
+
     // BVA: the form stops typing at 30 characters (the limit of the API is TC-CAT-008's API part).
     [Test]
     [Property("TestCase", "TC-CAT-008")]

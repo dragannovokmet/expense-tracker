@@ -19,7 +19,7 @@ The first two columns count acceptance criteria; the others count test cases (th
 |---|---|---|---|---|---|---|---|
 | Authentication | 29 | 29 | 38 | 34 | 0 | 1 | 3 |
 | Accounts | 62 | 62 | 82 | 72 | 0 | 5 | 5 |
-| Categories | 31 | 31 | 33 | 23 | 0 | 5 | 5 |
+| Categories | 31 | 31 | 33 | 22 | 1 | 4 | 5 |
 | Expenses | 68 | 68 | 60 | 0 | 0 | 0 | 60 |
 
 ## Authentication
@@ -278,7 +278,7 @@ The level in front of a name is the test project. 72 of 82 test cases are automa
 | US-CAT-02/AC4 | R6 | TC-CAT-008, TC-CAT-015 | TC-CAT-008, TC-CAT-015 | Unit, API, UI | Passing in CI |
 | US-CAT-02/AC5 | R6 | TC-CAT-008 | TC-CAT-008 | Unit, API, UI | Passing in CI |
 | US-CAT-02/AC6 | R6 | TC-CAT-008, TC-CAT-015 | TC-CAT-008, TC-CAT-015 | Unit, API, UI | Passing in CI |
-| US-CAT-02/AC7 | R6 | TC-CAT-009 | TC-CAT-008 (name over the limit rejected) | Unit, API, UI, DB | Partial |
+| US-CAT-02/AC7 | R6 | TC-CAT-009 | TC-CAT-008 (name over the limit rejected) | Unit, API, UI, DB | Automated |
 | US-CAT-02/AC8 | – | TC-CAT-010 | TC-CAT-010 | Unit, API | Passing in CI |
 | US-CAT-02/AC9 | R6 | TC-CAT-011 | TC-CAT-011 | Unit, API | Passing in CI |
 | US-CAT-02/AC10 | R17 | TC-CAT-013 | TC-CAT-013 | API, UI | Passing in CI |
@@ -303,7 +303,7 @@ The level in front of a name is the test project. 72 of 82 test cases are automa
 
 ### Automated tests per test case
 
-The level in front of a name is the test project. 23 of the 33 test cases are passing in CI and 5 are Partial (TC-CAT-005, 009, 017, 020 and 033). TC-CAT-014, 019, 021, 022 and 028 are planned: they need expenses.
+The level in front of a name is the test project. 22 of the 33 test cases are passing in CI, 1 is automated and passes only locally (TC-CAT-009) and 4 are Partial (TC-CAT-005, 017, 020 and 033). TC-CAT-014, 019, 021, 022 and 028 are planned: they need expenses.
 
 | Test case | Status | Automated tests | Note |
 |---|---|---|---|
@@ -315,7 +315,7 @@ The level in front of a name is the test project. 23 of the 33 test cases are pa
 | TC-CAT-006 | Passing in CI | Unit: `CategoryRulesTests.Names_that_differ_only_in_case_diacritics_and_spaces_are_duplicates`<br>Unit: `CategoryRulesTests.Different_names_are_not_duplicates`<br>Unit: `TextNormalizerTests.Texts_that_differ_only_in_diacritics_are_equal`<br>Unit: `TextNormalizerTests.Dj_in_a_word_matches_d`<br>API: `CreateCategoryTests.Duplicate_name_is_rejected_regardless_of_case_diacritics_and_spaces`<br>API: `CreateCategoryTests.Different_name_is_accepted`<br>UI: `CategoryFormTests.A_name_that_only_differs_by_case_and_spaces_is_rejected_and_a_different_name_is_saved` |  |
 | TC-CAT-007 | Passing in CI | API: `CreateCategoryTests.Same_name_is_allowed_for_another_user`<br>Integration: `CategoryStorageTests.Same_name_is_allowed_for_another_user` |  |
 | TC-CAT-008 | Passing in CI | Unit: `CategoryRulesTests.Name_within_the_limits_is_accepted`<br>Unit: `CategoryRulesTests.Empty_name_is_rejected`<br>Unit: `CategoryRulesTests.Name_of_31_characters_is_rejected`<br>Unit: `CategoryRulesTests.Name_that_is_not_one_line_of_visible_text_is_rejected`<br>API: `CreateCategoryTests.Name_of_30_characters_is_accepted_and_spaces_around_it_are_not_stored`<br>API: `CreateCategoryTests.Invalid_name_is_rejected`<br>UI: `CategoryFormTests.Name_is_required_and_the_form_stops_typing_at_30_characters` |  |
-| TC-CAT-009 | Partial | API: `CreateCategoryTests.Local_characters_are_kept_exactly` | The UI part is not automated yet |
+| TC-CAT-009 | Automated | API: `CreateCategoryTests.Local_characters_are_kept_exactly`<br>UI: `CategoryFormTests.Local_characters_are_kept_exactly_in_the_list_and_in_the_stored_name` | The stored text is read back through the API |
 | TC-CAT-010 | Passing in CI | Unit: `CategoryRulesTests.Default_color_is_the_first_unused_one`<br>Unit: `CategoryRulesTests.Default_color_without_any_category_is_the_first_one`<br>Unit: `CategoryRulesTests.Color_that_no_category_uses_anymore_is_offered_again`<br>Unit: `CategoryRulesTests.Default_colors_fill_the_palette_and_then_start_again`<br>Unit: `CategoryRulesTests.Least_used_color_is_chosen_when_all_are_used`<br>Unit: `CategoryRulesTests.Stored_color_in_lower_case_counts_as_used`<br>API: `CreateCategoryTests.Category_without_a_color_gets_the_first_unused_and_then_the_least_used_one` |  |
 | TC-CAT-011 | Passing in CI | Unit: `CategoryRulesTests.Palette_color_or_no_color_is_accepted`<br>Unit: `CategoryRulesTests.Color_outside_the_palette_is_rejected`<br>Unit: `CategoryRulesTests.Color_is_stored_in_upper_case`<br>API: `CreateCategoryTests.Color_in_lower_case_is_stored_in_upper_case`<br>API: `CreateCategoryTests.Color_outside_the_palette_is_rejected` |  |
 | TC-CAT-012 | Passing in CI | Integration: `CategoryConcurrencyTests.Same_name_sent_twice_at_the_same_moment_creates_one_category`<br>Integration: `CategoryStorageTests.Database_rejects_the_same_name_for_one_user` |  |

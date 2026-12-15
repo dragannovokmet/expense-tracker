@@ -107,7 +107,6 @@
 - **Dependencies on expenses (US-EXP):**
   - Planned: TC-CAT-014, 019, 021, 022 and 028.
   - Part with expenses later: TC-CAT-005 and 020 (the expense form) and TC-CAT-017 ("its expenses too").
-  - UI part of TC-CAT-009 is not automated yet.
   - Until expenses exist, TC-CAT-033 shows the state "a category that cannot be deleted" with a replaced API answer (the request is intercepted in the test), as TC-ACC-075 does.
 - **Existing tests that grow automatically:** TC-AUTH-027 (the `/categories` page) and TC-AUTH-028 (the new endpoints, including `{id}`). TC-AUTH-013 (a new user gets exactly the predefined categories) is automated with this feature. TC-AUTH-032 (an expense with another user's category) is automated with expenses.
 - **No smoke test in this area.** The smoke set is sign-in and adding an expense. Adding an expense needs a category, so TC-CAT-001 is checked indirectly by the smoke test of adding an expense.
