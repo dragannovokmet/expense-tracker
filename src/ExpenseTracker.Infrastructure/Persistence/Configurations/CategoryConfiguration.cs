@@ -14,7 +14,11 @@ public sealed class CategoryConfiguration : IEntityTypeConfiguration<Category>
         builder.ToTable("Categories");
 
         builder.Property(c => c.Name).HasMaxLength(CategoryRules.NameMaxLength);
-        builder.Property(c => c.NormalizedName).HasMaxLength(CategoryRules.NameMaxLength);
+        // Compared byte by byte: the name is already normalized in code. The collation of the database would
+        // also treat different emoji as equal, so "Lunch 🍔" and "Lunch 🍕" would be one name.
+        builder.Property(c => c.NormalizedName)
+            .HasMaxLength(CategoryRules.NameMaxLength)
+            .UseCollation("Latin1_General_100_BIN2");
         builder.Property(c => c.Color).HasMaxLength(7).IsFixedLength().IsUnicode(false);
 
         // Deleting a user deletes their categories.

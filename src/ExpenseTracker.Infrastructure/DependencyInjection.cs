@@ -1,4 +1,5 @@
 using ExpenseTracker.Infrastructure.Accounts;
+using ExpenseTracker.Infrastructure.Categories;
 using ExpenseTracker.Infrastructure.Identity;
 using ExpenseTracker.Infrastructure.Persistence;
 
@@ -45,6 +46,7 @@ public static class DependencyInjection
         services.AddScoped<IPasswordValidator<AppUser>, CorePasswordValidator>();
 
         services.AddScoped<AccountUsage>();
+        services.AddScoped<CategoryUsage>();
 
         services.AddSingleton<DbTicketStore>();
 

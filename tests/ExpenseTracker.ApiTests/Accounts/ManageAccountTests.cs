@@ -180,4 +180,26 @@ public sealed class ManageAccountTests : AccountApiTestBase
         Assert.That(await FieldErrorAsync(response, "number"), Is.EqualTo(DuplicateNumberMessage));
         Assert.That((await StoredAsync(cad))!.Currency, Is.EqualTo("CAD"));
     }
+
+    // TC-ACC-081 (API part).
+    [Test]
+    public async Task Account_names_are_compared_without_diacritics()
+    {
+        var savings = await AddOkAsync(Me, Online("Štednja"));
+        var student = await AddOkAsync(Me, Online("Đački račun"));
+
+        var first = await AddAsync(Me, Online("stednja"));
+        var second = await AddAsync(Me, Online("Djacki racun"));
+        var third = await ChangeAsync(Me, student, Online("STEDNJA"));
+        var ownName = await ChangeAsync(Me, savings, Online("Stednja"));
+
+        foreach (var rejected in new[] { first, second, third })
+        {
+            Assert.That(rejected.Status, Is.EqualTo(409));
+            Assert.That(await FieldErrorAsync(rejected, "name"), Is.EqualTo("You already have an account with this name."));
+        }
+
+        Assert.That(ownName.Status, Is.EqualTo(200), "control: its own name");
+        Assert.That((await StoredAsync(savings))!.Name, Is.EqualTo("Stednja"));
+    }
 }

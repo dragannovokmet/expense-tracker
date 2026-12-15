@@ -61,7 +61,7 @@
 - AC12 (added on 2026-12-14): an invisible character would make `Fuel` pass as a second category next to `Fuel` (AC2). The characters that build an emoji (a joiner between symbols, the tags of a flag) are allowed. A name of only invisible characters is empty (AC4).
 - AC12, known limitation: a few characters look blank but Unicode counts them as letters or symbols (for example U+3164 Hangul filler and U+2800 blank Braille pattern). They are accepted, in category, account, card, bank and provider names.
 - AC8: a color counts as used by my active and archived categories; a deleted category no longer uses its color. When several colors are used equally little, the first of them in palette order is assigned.
-- AC9: a color is sent as `#RRGGBB`, in any letter case, and stored in upper case (`#2e7d32` is stored as `#2E7D32`). A request without a color gets the default color (AC8); an empty text is not a color and is rejected with "Color is not valid."
+- AC9: a color is sent as `#RRGGBB`, in any letter case, and stored in upper case (`#2e7d32` is stored as `#2E7D32`). A request without a color gets the default color (AC8); an empty text is not a color and is rejected with "Color is not valid." A change (of name or color) must send the color: without it, it is rejected with the same message, so a color never changes by omission.
 
 ---
 
