@@ -20,7 +20,7 @@ The first two columns count acceptance criteria; the others count test cases (th
 | Authentication | 29 | 29 | 38 | 34 | 0 | 1 | 3 |
 | Accounts | 62 | 62 | 82 | 72 | 0 | 5 | 5 |
 | Categories | 31 | 31 | 33 | 24 | 0 | 4 | 5 |
-| Expenses | 68 | 68 | 60 | 0 | 0 | 0 | 60 |
+| Expenses | 69 | 69 | 61 | 0 | 0 | 0 | 61 |
 
 ## Authentication
 
@@ -415,10 +415,11 @@ The level in front of a name is the test project. 24 of the 33 test cases are pa
 | US-EXP-04/AC20 | R8 | TC-EXP-049 | TC-EXP-049 | API | Planned |
 | US-EXP-04/AC21 | R8 | TC-EXP-059 | TC-EXP-059 | UI | Planned |
 | US-EXP-04/AC22 | R8 | TC-EXP-058 | TC-EXP-058 | UI | Planned |
+| US-EXP-04/AC23 | R8 | TC-EXP-061 | TC-EXP-061 | UI | Planned |
 
 ### Automated tests per test case
 
-The level in front of a name is the test project. All 60 test cases are planned.
+The level in front of a name is the test project. All 61 test cases are planned.
 
 | Test case | Status | Automated tests | Note |
 |---|---|---|---|
@@ -482,3 +483,4 @@ The level in front of a name is the test project. All 60 test cases are planned.
 | TC-EXP-058 | Planned | – |  |
 | TC-EXP-059 | Planned | – |  |
 | TC-EXP-060 | Planned | – | No acceptance criterion of its own: it checks the accessibility rule of the test plan (R12), as TC-ACC-075 |
+| TC-EXP-061 | Planned | – | Same text is already checked as a step in TC-AUTH-001 (registration ends on an empty list) |

@@ -48,6 +48,7 @@
 - AC20: the date is stored with its offset (`datetimeoffset`, for example `2026-11-30 23:59 +01:00`). For a time that happens twice, the first one is chosen explicitly, because .NET picks the second one by default.
 - AC21: the amount field is a text field, not a number field, because a decimal comma must be accepted (AC15) and browsers treat a comma in a number field differently. A number field would also accept `1e3` as 1000. The API receives the amount as a number, so AC21 exists only on the form.
 - AC22: the defaults of AC1 are a form feature. Account, card, merchant, description and note are optional. A value the API does not know is rejected with status 400: "Currency is not supported." (for example `GBP`) or "Payment method is not valid."
+- AC20: in the API the date is local time **without an offset** (`2026-03-29T02:30`). The server reads it in `Europe/Sarajevo` and alone decides about a time that does not exist or happens twice; the client never computes an offset. A value with an offset (`2026-03-29T02:30+02:00`) or text that is not a date is rejected with status 400 and "Date is not valid." The response contains the date with its offset (`2026-03-29T03:00:00+02:00`). Decided 2026-12-14.
 - Money is stored as `decimal` with 2 decimals.
 - AC8, AC16 and AC17: the amount is never truncated or rounded silently. Truncating `10.555` to `10.55` would hide a typo (the user may have meant `105.55`). The UI stops a third decimal from being typed (AC16), and the API still rejects it (AC8), because the API can be called without the UI (Postman, tests, the Android app). AC17 covers pasting, which a typing mask often misses.
 - AC15: in BiH the decimal separator is a comma, so both `35,58` and `35.58` are accepted. Spaces before and after the amount are ignored (` 35,58 ` is 35.58); a space inside the number is not (AC18). The amount is stored as a number (`decimal`), without any separator.
@@ -163,11 +164,13 @@
 | AC20 | I have expenses with merchants `Popust 50%`, `Popust 500`, `a_b`, `axb` and `O'Brien` | I search for `50%`, `a_b` or `O'Brien` | Only the expense with exactly that text is found. Special characters are searched as text |
 | AC21 | I have 21 expenses and I am on page 2 | I delete the only expense on page 2 | The list moves to page 1 with 20 expenses; I never see an empty page while I have expenses |
 | AC22 | The server cannot return the list (an error or no connection) | I open the expense list | I see "Could not load the expenses. Try again." and a Try again button, not "No expenses found." After Try again, the list is shown |
+| AC23 | I have no expenses at all | I open the expense list | I see "No expenses yet." and an Add expense button, not "No expenses found." (that message is only for filters without results, AC13) |
 
 **Risks:** R8, R3, R13, R2
 **Notes:**
 - Filter combinations are tested with pairwise selection (test plan, section 5.2).
 - AC19–AC22 were added after the review of the test cases (2026-12-13, AC22 on 2026-12-14). AC22 is the same behavior as the account list (TC-ACC-080).
+- AC23: added 2026-12-14, same behavior as the account list (US-ACC-04/AC14). The text already exists on the page and is checked by TC-AUTH-001; TC-EXP-061 now owns it.
 - AC20: in SQL Server `LIKE`, `%` means any text, `_` any one character, and `[ ]` a set of characters, so they are escaped. The search term is always sent as a parameter, so `'` is only an apostrophe.
 - AC10: the same normalization (lower case, no diacritics, `đ` → `d`, `dj` → `d`) is used for category and account names (US-CAT-02/AC2, US-ACC-01/AC14). A side effect: a real `dj` also matches `d`; it only adds results and never hides one.
 - AC6 and AC16: archived categories and accounts are offered in the filters, marked as archived, so their expenses can still be found (US-CAT-03/AC3, US-ACC-04/AC8).
