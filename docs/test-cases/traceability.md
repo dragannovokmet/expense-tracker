@@ -17,9 +17,9 @@ The first two columns count acceptance criteria; the others count test cases (th
 
 | Area | ACs | ACs with + and − test cases | Test cases | Passing in CI | Automated | Partial | Planned |
 |---|---|---|---|---|---|---|---|
-| Authentication | 29 | 29 | 38 | 33 | 1 | 1 | 3 |
-| Accounts | 62 | 62 | 82 | 70 | 2 | 5 | 5 |
-| Categories | 31 | 31 | 33 | 0 | 23 | 5 | 5 |
+| Authentication | 29 | 29 | 38 | 34 | 0 | 1 | 3 |
+| Accounts | 62 | 62 | 82 | 72 | 0 | 5 | 5 |
+| Categories | 31 | 31 | 33 | 23 | 0 | 5 | 5 |
 | Expenses | 68 | 68 | 60 | 0 | 0 | 0 | 60 |
 
 ## Authentication
@@ -37,7 +37,7 @@ The first two columns count acceptance criteria; the others count test cases (th
 | US-AUTH-01/AC7 | R6 | TC-AUTH-008 | TC-AUTH-008 | Unit | Passing in CI |
 | US-AUTH-01/AC8 | R6 | TC-AUTH-001 (matching confirmation) | TC-AUTH-010 | UI, API (confirmation is not sent to the API) | Passing in CI |
 | US-AUTH-01/AC9 | R2 | TC-AUTH-012 (user can sign in) | TC-AUTH-012 (plain password not stored, password and hash not returned) | Integration, DB | Passing in CI |
-| US-AUTH-01/AC10 | R2 | TC-AUTH-013 | TC-AUTH-013 (no changes of another user copied) | API | Automated |
+| US-AUTH-01/AC10 | R2 | TC-AUTH-013 | TC-AUTH-013 (no changes of another user copied) | API | Passing in CI |
 | US-AUTH-02/AC1 | R11 | TC-AUTH-014 (UI), TC-AUTH-016 (API control) | TC-AUTH-036 (UI), TC-AUTH-016 (API) | UI, API | Passing in CI |
 | US-AUTH-02/AC2 | R11 | TC-AUTH-015 | TC-AUTH-015 (one character different) | API | Passing in CI |
 | US-AUTH-02/AC3 | R2, R11 | TC-AUTH-016 (control: correct password), TC-AUTH-014 (UI) | TC-AUTH-016, TC-AUTH-036 (UI) | API, UI | Passing in CI |
@@ -60,7 +60,7 @@ The first two columns count acceptance criteria; the others count test cases (th
 
 ### Automated tests per test case
 
-The level in front of a name is the test project (`tests/ExpenseTracker.UnitTests`, `IntegrationTests`, `ApiTests`, `UiTests`). 33 test cases are passing in CI, 1 is automated and passes only locally, 1 is partial and 3 wait for later features.
+The level in front of a name is the test project (`tests/ExpenseTracker.UnitTests`, `IntegrationTests`, `ApiTests`, `UiTests`). 34 test cases are passing in CI, 1 is partial and 3 wait for later features.
 
 | Test case | Status | Automated tests | Note |
 |---|---|---|---|
@@ -76,7 +76,7 @@ The level in front of a name is the test project (`tests/ExpenseTracker.UnitTest
 | TC-AUTH-010 | Passing in CI | UI: `RegisterTests.Different_password_confirmation_is_rejected_and_no_user_is_created` |  |
 | TC-AUTH-011 | Passing in CI | UI: `RegisterTests.Validation_messages_are_shown_next_to_the_fields_and_nothing_is_sent_until_fixed` |  |
 | TC-AUTH-012 | Passing in CI | Integration: `RegistrationTests.Registration_response_contains_neither_the_password_nor_the_hash`<br>Integration: `UserStorageTests.Password_is_stored_only_as_a_hash` |  |
-| TC-AUTH-013 | Automated | API: `PredefinedCategoryTests.User_registered_later_gets_exactly_the_predefined_categories` |  |
+| TC-AUTH-013 | Passing in CI | API: `PredefinedCategoryTests.User_registered_later_gets_exactly_the_predefined_categories` |  |
 | TC-AUTH-014 | Passing in CI | UI: `SignInTests.Signing_in_through_the_form_shows_the_expense_list` |  |
 | TC-AUTH-015 | Passing in CI | API: `SignInTests.Email_case_and_surrounding_spaces_are_ignored_at_sign_in` |  |
 | TC-AUTH-016 | Passing in CI | API: `SignInTests.Wrong_password_is_rejected` |  |
@@ -90,7 +90,7 @@ The level in front of a name is the test project (`tests/ExpenseTracker.UnitTest
 | TC-AUTH-024 | Passing in CI | UI: `SignOutTests.Signing_out_shows_the_sign_in_page_at_exactly_login` |  |
 | TC-AUTH-025 | Partial | UI: `SignOutTests.After_signing_out_the_back_button_and_a_direct_address_lead_to_sign_in` | There are no expenses yet: the placeholder page is checked, not that an expense disappears |
 | TC-AUTH-026 | Passing in CI | API: `SessionTests.Old_session_is_rejected_after_sign_out` |  |
-| TC-AUTH-027 | Passing in CI | UI: `ProtectedPagesTests.Protected_page_needs_sign_in` | Covers every page that exists today, including `/accounts/{id}` and `/categories/{id}` (the test creates an account or a category through the API); new pages are picked up automatically. Extended on 2026-12-11, waiting for CI |
+| TC-AUTH-027 | Passing in CI | UI: `ProtectedPagesTests.Protected_page_needs_sign_in` | Covers every page that exists today, including `/accounts/{id}` and `/categories/{id}` (the test creates an account or a category through the API); new pages are picked up automatically. Extended on 2026-12-11 and 2026-12-15 |
 | TC-AUTH-028 | Passing in CI | API: `EndpointProtectionTests.Every_endpoint_requires_a_session` |  |
 | TC-AUTH-029 | Passing in CI | API: `SessionTests.Public_endpoints_work_without_a_session` |  |
 | TC-AUTH-030 | Planned | – | Needs accounts, categories and expenses. The accounts part is TC-ACC-072, the categories part TC-CAT-031 |
@@ -120,11 +120,11 @@ Where a test case of a neighboring AC is the positive or negative counterpart, i
 | US-ACC-01/AC7 | R4 | TC-ACC-011, TC-ACC-004 (known country codes) | TC-ACC-007, TC-ACC-011 | Unit, API, DB | Passing in CI |
 | US-ACC-01/AC8 | R4 | TC-ACC-002, TC-ACC-009, TC-ACC-050 | TC-ACC-050, TC-ACC-010 (forbidden characters) | Unit, API, UI, DB | Passing in CI |
 | US-ACC-01/AC9 | R4, R2, R17 | TC-ACC-014, TC-ACC-015, TC-ACC-016, TC-ACC-018 | TC-ACC-014, TC-ACC-015, TC-ACC-017, TC-ACC-018, TC-ACC-062 | Integration, API, DB | Passing in CI |
-| US-ACC-01/AC10 | R6, R4 | TC-ACC-019, TC-ACC-001 (valid name saved on the form), TC-ACC-082 | TC-ACC-019, TC-ACC-024, TC-ACC-082 | Unit, API, UI | Automated |
+| US-ACC-01/AC10 | R6, R4 | TC-ACC-019, TC-ACC-001 (valid name saved on the form), TC-ACC-082 | TC-ACC-019, TC-ACC-024, TC-ACC-082 | Unit, API, UI | Passing in CI |
 | US-ACC-01/AC11 | R4 | TC-ACC-003, TC-ACC-008, TC-ACC-011, TC-ACC-013 | TC-ACC-003, TC-ACC-008, TC-ACC-010, TC-ACC-011, TC-ACC-013 | Unit, API, DB | Passing in CI |
 | US-ACC-01/AC12 | R4 | TC-ACC-015 | TC-ACC-015 | API, DB | Passing in CI |
 | US-ACC-01/AC13 | R4, R6 | TC-ACC-011, TC-ACC-022, TC-ACC-001 (number entered on the form) | TC-ACC-011, TC-ACC-022, TC-ACC-024 | Unit, API, UI, DB | Passing in CI |
-| US-ACC-01/AC14 | R6, R17 | TC-ACC-020, TC-ACC-021, TC-ACC-081 | TC-ACC-020, TC-ACC-021, TC-ACC-081 | Unit, Integration, API, DB | Automated |
+| US-ACC-01/AC14 | R6, R17 | TC-ACC-020, TC-ACC-021, TC-ACC-081 | TC-ACC-020, TC-ACC-021, TC-ACC-081 | Unit, Integration, API, DB | Passing in CI |
 | US-ACC-01/AC15 | R6 | TC-ACC-023 | TC-ACC-023 | API, UI | Passing in CI |
 | US-ACC-01/AC16 | R17 | TC-ACC-076 | TC-ACC-076 | API, UI | Passing in CI |
 | US-ACC-02/AC1 | R5 | TC-ACC-026, TC-ACC-027, TC-ACC-028, TC-ACC-001, TC-ACC-002 (bank recognized on the form and in the API) | TC-ACC-028, TC-ACC-029 | Unit, API, UI, DB | Passing in CI |
@@ -132,9 +132,9 @@ Where a test case of a neighboring AC is the positive or negative counterpart, i
 | US-ACC-02/AC3 | R5 | TC-ACC-031 | TC-ACC-031 | Unit, API | Passing in CI |
 | US-ACC-02/AC4 | R5 | TC-ACC-032 | TC-ACC-032 | API, UI | Passing in CI |
 | US-ACC-02/AC5 | R2 | TC-ACC-033 | TC-ACC-033 | API | Passing in CI |
-| US-ACC-02/AC6 | R6 | TC-ACC-078, TC-ACC-082 | TC-ACC-078, TC-ACC-082 | Unit, API | Automated |
+| US-ACC-02/AC6 | R6 | TC-ACC-078, TC-ACC-082 | TC-ACC-078, TC-ACC-082 | Unit, API | Passing in CI |
 | US-ACC-03/AC1 | R20 | TC-ACC-034, TC-ACC-035 | TC-ACC-034, TC-ACC-074 (no card on another user's account) | API, UI, DB | Passing in CI |
-| US-ACC-03/AC2 | R6 | TC-ACC-036, TC-ACC-082 | TC-ACC-036, TC-ACC-082 | Unit, API | Automated |
+| US-ACC-03/AC2 | R6 | TC-ACC-036, TC-ACC-082 | TC-ACC-036, TC-ACC-082 | Unit, API | Passing in CI |
 | US-ACC-03/AC3 | R20, R6 | TC-ACC-034, TC-ACC-036 (4 digits accepted) | TC-ACC-034, TC-ACC-037 | Unit, API, UI, DB | Passing in CI |
 | US-ACC-03/AC4 | R20 | TC-ACC-034, TC-ACC-035, TC-ACC-038 | TC-ACC-034, TC-ACC-038 | API, UI, DB | Passing in CI |
 | US-ACC-03/AC5 | R20 | TC-ACC-034 | TC-ACC-034 | UI | Passing in CI |
@@ -164,19 +164,19 @@ Where a test case of a neighboring AC is the positive or negative counterpart, i
 | US-ACC-04/AC14 | – | TC-ACC-063 | TC-ACC-063 | UI | Passing in CI |
 | US-ACC-04/AC15 | – | TC-ACC-064 | TC-ACC-064 | UI | Passing in CI |
 | US-ACC-04/AC16 | – | TC-ACC-049 | TC-ACC-049 | API, UI | Passing in CI |
-| US-ACC-04/AC17 | R6 | TC-ACC-052, TC-ACC-081 | TC-ACC-052, TC-ACC-081 | Unit, API, DB | Automated |
+| US-ACC-04/AC17 | R6 | TC-ACC-052, TC-ACC-081 | TC-ACC-052, TC-ACC-081 | Unit, API, DB | Passing in CI |
 | US-ACC-05/AC1 | – | TC-ACC-065 | TC-ACC-065 | UI | Passing in CI |
 | US-ACC-05/AC2 | R6 | TC-ACC-065, TC-ACC-066 (online account without bank fields is stored) | TC-ACC-065, TC-ACC-067 | API, UI, DB | Passing in CI |
 | US-ACC-05/AC3 | R6 | TC-ACC-066 | TC-ACC-067 (online account with bank fields is not saved) | API, UI, DB | Passing in CI |
 | US-ACC-05/AC4 | R2 | TC-ACC-069 | TC-ACC-069 | API, DB | Passing in CI |
-| US-ACC-05/AC5 | R6 | TC-ACC-068, TC-ACC-082 | TC-ACC-068, TC-ACC-082 | Unit, API | Automated |
+| US-ACC-05/AC5 | R6 | TC-ACC-068, TC-ACC-082 | TC-ACC-068, TC-ACC-082 | Unit, API | Passing in CI |
 | US-ACC-05/AC6 | R7 | TC-ACC-070 | TC-ACC-070 | API | Passing in CI |
 | US-ACC-05/AC7 | R6 | TC-ACC-071 | TC-ACC-071 | API, UI | Passing in CI |
 | US-ACC-05/AC8 | R6 | TC-ACC-079 | TC-ACC-079 | Unit, API | Passing in CI |
 
 ### Automated tests per test case
 
-The level in front of a name is the test project. 70 of 82 test cases are automated and passing in CI, 2 are automated and pass only locally, 5 are partial and 5 wait for later features or a decision. **Automated** means the tests are written and pass locally; they become **Passing in CI** after a green run. Test cases that depend on expenses are Planned or Partial (see the notes in `02-accounts.md`).
+The level in front of a name is the test project. 72 of 82 test cases are automated and passing in CI, 5 are partial and 5 wait for later features or a decision. **Automated** means the tests are written and pass locally; they become **Passing in CI** after a green run. Test cases that depend on expenses are Planned or Partial (see the notes in `02-accounts.md`).
 
 | Test case | Status | Automated tests | Note |
 |---|---|---|---|
@@ -260,8 +260,8 @@ The level in front of a name is the test project. 70 of 82 test cases are automa
 | TC-ACC-078 | Passing in CI | API: `BankRecognitionTests.Typed_bank_name_is_limited_to_100_characters`<br>Unit: `AccountRulesTests.Bank_name_length_is_limited_to_100_characters`<br>Unit: `AccountRulesTests.Missing_bank_name_is_accepted` |  |
 | TC-ACC-079 | Passing in CI | API: `OnlineAccountTests.Provider_is_limited_to_50_characters`<br>Unit: `AccountRulesTests.Provider_length_is_limited_to_50_characters` |  |
 | TC-ACC-080 | Passing in CI | UI: `AccountListTests.When_the_list_cannot_be_loaded_the_page_says_so_and_can_try_again` | Added during implementation; no acceptance criterion of its own (US-ACC-04/AC1 negative case) |
-| TC-ACC-081 | Automated | Unit: `AccountRulesTests.Names_that_differ_only_in_diacritics_are_equal`<br>API: `ManageAccountTests.Account_names_are_compared_without_diacritics`<br>API: `ManageAccountTests.Names_that_differ_only_in_the_emoji_are_different_names`<br>Integration: `AccountNameMigrationTests.Stored_names_are_normalized_like_new_ones`<br>Integration: `AccountNameMigrationTests.Migration_stops_and_changes_nothing_when_two_names_become_the_same` | Added on 2026-12-13: account names compared without diacritics, implemented with categories |
-| TC-ACC-082 | Automated | API: `AddBankAccountTests.Invisible_character_in_a_name_is_rejected`<br>API: `AddBankAccountTests.Line_break_or_tab_in_a_name_or_bank_name_is_rejected`<br>API: `CardTests.Line_break_or_tab_in_a_card_name_is_rejected`<br>API: `OnlineAccountTests.Line_break_or_tab_in_a_provider_is_rejected`<br>Unit: `AccountRulesTests.Bank_name_of_only_invisible_characters_is_rejected`<br>Unit: `AccountRulesTests.Name_provider_and_bank_name_with_a_control_character_inside_are_rejected`<br>Unit: `AccountRulesTests.Name_provider_and_bank_name_with_an_invisible_character_are_rejected`<br>Unit: `CardRulesTests.Card_name_with_a_line_break_or_tab_inside_is_rejected`<br>Unit: `CardRulesTests.Card_name_with_an_invisible_character_is_rejected`<br>Unit: `TextRulesTests.Control_or_invisible_character_is_rejected`<br>Unit: `TextRulesTests.Emoji_and_letters_with_marks_are_accepted`<br>Unit: `TextRulesTests.Line_break_or_tab_inside_is_rejected`<br>Unit: `TextRulesTests.Text_of_only_invisible_characters_is_empty` | Added on 2026-12-14: names are one line of visible text |
+| TC-ACC-081 | Passing in CI | Unit: `AccountRulesTests.Names_that_differ_only_in_diacritics_are_equal`<br>API: `ManageAccountTests.Account_names_are_compared_without_diacritics`<br>API: `ManageAccountTests.Names_that_differ_only_in_the_emoji_are_different_names`<br>Integration: `AccountNameMigrationTests.Stored_names_are_normalized_like_new_ones`<br>Integration: `AccountNameMigrationTests.Migration_stops_and_changes_nothing_when_two_names_become_the_same` | Added on 2026-12-13: account names compared without diacritics, implemented with categories |
+| TC-ACC-082 | Passing in CI | API: `AddBankAccountTests.Invisible_character_in_a_name_is_rejected`<br>API: `AddBankAccountTests.Line_break_or_tab_in_a_name_or_bank_name_is_rejected`<br>API: `CardTests.Line_break_or_tab_in_a_card_name_is_rejected`<br>API: `OnlineAccountTests.Line_break_or_tab_in_a_provider_is_rejected`<br>Unit: `AccountRulesTests.Bank_name_of_only_invisible_characters_is_rejected`<br>Unit: `AccountRulesTests.Name_provider_and_bank_name_with_a_control_character_inside_are_rejected`<br>Unit: `AccountRulesTests.Name_provider_and_bank_name_with_an_invisible_character_are_rejected`<br>Unit: `CardRulesTests.Card_name_with_a_line_break_or_tab_inside_is_rejected`<br>Unit: `CardRulesTests.Card_name_with_an_invisible_character_is_rejected`<br>Unit: `TextRulesTests.Control_or_invisible_character_is_rejected`<br>Unit: `TextRulesTests.Emoji_and_letters_with_marks_are_accepted`<br>Unit: `TextRulesTests.Line_break_or_tab_inside_is_rejected`<br>Unit: `TextRulesTests.Text_of_only_invisible_characters_is_empty` | Added on 2026-12-14: names are one line of visible text |
 
 ## Categories
 
@@ -269,76 +269,76 @@ The level in front of a name is the test project. 70 of 82 test cases are automa
 
 | AC | Risks | Positive test cases | Negative test cases | Levels | Status |
 |---|---|---|---|---|---|
-| US-CAT-01/AC1 | R16 | TC-CAT-001, TC-CAT-004 | TC-CAT-001, TC-CAT-004 | Integration, API, UI, DB | Automated |
-| US-CAT-01/AC2 | R2 | TC-CAT-002 | TC-CAT-002 | API | Automated |
-| US-CAT-01/AC3 | – | TC-CAT-003 | TC-CAT-003 | Unit, API | Automated |
+| US-CAT-01/AC1 | R16 | TC-CAT-001, TC-CAT-004 | TC-CAT-001, TC-CAT-004 | Integration, API, UI, DB | Passing in CI |
+| US-CAT-01/AC2 | R2 | TC-CAT-002 | TC-CAT-002 | API | Passing in CI |
+| US-CAT-01/AC3 | – | TC-CAT-003 | TC-CAT-003 | Unit, API | Passing in CI |
 | US-CAT-02/AC1 | – | TC-CAT-005 | TC-CAT-006 (duplicate name rejected) | Unit, API, UI, DB | Partial |
-| US-CAT-02/AC2 | R6, R17 | TC-CAT-006, TC-CAT-012, TC-CAT-015 | TC-CAT-006, TC-CAT-012, TC-CAT-015 | Unit, Integration, API, UI, DB | Automated |
-| US-CAT-02/AC3 | R2 | TC-CAT-007 | TC-CAT-006 (same name for the same user rejected) | Unit, API, UI | Automated |
-| US-CAT-02/AC4 | R6 | TC-CAT-008, TC-CAT-015 | TC-CAT-008, TC-CAT-015 | Unit, API, UI | Automated |
-| US-CAT-02/AC5 | R6 | TC-CAT-008 | TC-CAT-008 | Unit, API, UI | Automated |
-| US-CAT-02/AC6 | R6 | TC-CAT-008, TC-CAT-015 | TC-CAT-008, TC-CAT-015 | Unit, API, UI | Automated |
+| US-CAT-02/AC2 | R6, R17 | TC-CAT-006, TC-CAT-012, TC-CAT-015 | TC-CAT-006, TC-CAT-012, TC-CAT-015 | Unit, Integration, API, UI, DB | Passing in CI |
+| US-CAT-02/AC3 | R2 | TC-CAT-007 | TC-CAT-006 (same name for the same user rejected) | Unit, API, UI | Passing in CI |
+| US-CAT-02/AC4 | R6 | TC-CAT-008, TC-CAT-015 | TC-CAT-008, TC-CAT-015 | Unit, API, UI | Passing in CI |
+| US-CAT-02/AC5 | R6 | TC-CAT-008 | TC-CAT-008 | Unit, API, UI | Passing in CI |
+| US-CAT-02/AC6 | R6 | TC-CAT-008, TC-CAT-015 | TC-CAT-008, TC-CAT-015 | Unit, API, UI | Passing in CI |
 | US-CAT-02/AC7 | R6 | TC-CAT-009 | TC-CAT-008 (name over the limit rejected) | Unit, API, UI, DB | Partial |
-| US-CAT-02/AC8 | – | TC-CAT-010 | TC-CAT-010 | Unit, API | Automated |
-| US-CAT-02/AC9 | R6 | TC-CAT-011 | TC-CAT-011 | Unit, API | Automated |
-| US-CAT-02/AC10 | R17 | TC-CAT-013 | TC-CAT-013 | API, UI | Automated |
-| US-CAT-02/AC11 | R6 | TC-CAT-008 | TC-CAT-008 | Unit, API, UI | Automated |
-| US-CAT-02/AC12 | R6 | TC-CAT-008 | TC-CAT-008 | Unit, API, UI | Automated |
+| US-CAT-02/AC8 | – | TC-CAT-010 | TC-CAT-010 | Unit, API | Passing in CI |
+| US-CAT-02/AC9 | R6 | TC-CAT-011 | TC-CAT-011 | Unit, API | Passing in CI |
+| US-CAT-02/AC10 | R17 | TC-CAT-013 | TC-CAT-013 | API, UI | Passing in CI |
+| US-CAT-02/AC11 | R6 | TC-CAT-008 | TC-CAT-008 | Unit, API, UI | Passing in CI |
+| US-CAT-02/AC12 | R6 | TC-CAT-008 | TC-CAT-008 | Unit, API, UI | Passing in CI |
 | US-CAT-03/AC1 | R6 | TC-CAT-014, TC-CAT-015 | TC-CAT-015 | API, UI | Planned |
 | US-CAT-03/AC2 | – | TC-CAT-020 | TC-CAT-020 | API, UI | Partial |
 | US-CAT-03/AC3 | R7 | TC-CAT-021 | TC-CAT-020 (archived category not offered for new expenses) | API, UI | Planned |
 | US-CAT-03/AC4 | R7 | TC-CAT-022 | TC-CAT-022 | API, UI | Planned |
 | US-CAT-03/AC5 | R7 | TC-CAT-018, TC-CAT-020 | TC-CAT-018, TC-CAT-020 | API, UI, DB | Partial |
-| US-CAT-03/AC6 | R7 | TC-CAT-018, TC-EXP-038 (deleted after its last expense is deleted) | TC-CAT-018 | API, DB | Automated |
+| US-CAT-03/AC6 | R7 | TC-CAT-018, TC-EXP-038 (deleted after its last expense is deleted) | TC-CAT-018 | API, DB | Passing in CI |
 | US-CAT-03/AC7 | R6, R7 | TC-CAT-019 | TC-CAT-019, TC-CAT-028, TC-EXP-038 (409 while it still has an expense) | API, UI, DB | Planned |
-| US-CAT-03/AC8 | R6 | TC-CAT-023 | TC-CAT-023, TC-CAT-025 | Integration, API, UI, DB | Automated |
+| US-CAT-03/AC8 | R6 | TC-CAT-023 | TC-CAT-023, TC-CAT-025 | Integration, API, UI, DB | Passing in CI |
 | US-CAT-03/AC9 | R6 | TC-CAT-024 | TC-CAT-024, TC-CAT-028 | API, UI | Planned |
-| US-CAT-03/AC10 | – | TC-CAT-026 | TC-CAT-027 (archived name still blocks) | API, UI | Automated |
-| US-CAT-03/AC11 | R6 | TC-CAT-027 | TC-CAT-027 | API, UI | Automated |
+| US-CAT-03/AC10 | – | TC-CAT-026 | TC-CAT-027 (archived name still blocks) | API, UI | Passing in CI |
+| US-CAT-03/AC11 | R6 | TC-CAT-027 | TC-CAT-027 | API, UI | Passing in CI |
 | US-CAT-03/AC12 | R6 | TC-CAT-017 | TC-CAT-017 | API, UI | Partial |
-| US-CAT-03/AC13 | R7 | TC-CAT-029 | TC-CAT-029 | UI | Automated |
-| US-CAT-03/AC14 | – | TC-CAT-030 | TC-CAT-030 | API, UI | Automated |
-| US-CAT-03/AC15 | R6 | TC-CAT-015 (rename to a free name and to its own name) | TC-CAT-016 | API, UI | Automated |
+| US-CAT-03/AC13 | R7 | TC-CAT-029 | TC-CAT-029 | UI | Passing in CI |
+| US-CAT-03/AC14 | – | TC-CAT-030 | TC-CAT-030 | API, UI | Passing in CI |
+| US-CAT-03/AC15 | R6 | TC-CAT-015 (rename to a free name and to its own name) | TC-CAT-016 | API, UI | Passing in CI |
 | US-CAT-03/AC16 | R6 | TC-CAT-023, TC-CAT-024 | TC-CAT-023, TC-CAT-024, TC-CAT-028 | API, UI | Planned |
 
 ### Automated tests per test case
 
-The level in front of a name is the test project. 23 of the 33 test cases are automated and 5 are Partial (TC-CAT-005, 009, 017, 020 and 033). TC-CAT-014, 019, 021, 022 and 028 are planned: they need expenses.
+The level in front of a name is the test project. 23 of the 33 test cases are passing in CI and 5 are Partial (TC-CAT-005, 009, 017, 020 and 033). TC-CAT-014, 019, 021, 022 and 028 are planned: they need expenses.
 
 | Test case | Status | Automated tests | Note |
 |---|---|---|---|
-| TC-CAT-001 | Automated | Unit: `CategoryCatalogTests.There_are_9_predefined_categories_with_their_colors`<br>Unit: `CategoryOrderTests.Predefined_categories_are_in_the_documented_order`<br>Integration: `CategoryRegistrationTests.No_user_is_created_when_the_categories_cannot_be_saved`<br>API: `PredefinedCategoryTests.New_user_gets_the_predefined_categories_with_their_colors_in_order`<br>UI: `CategoryListTests.New_user_sees_the_predefined_categories_in_order_with_a_color_swatch_each` |  |
-| TC-CAT-002 | Automated | API: `PredefinedCategoryTests.A_change_by_one_user_does_not_affect_another_user` |  |
-| TC-CAT-003 | Automated | Unit: `CategoryOrderTests.Names_are_sorted_without_regard_to_case_and_diacritics_with_Other_last`<br>Unit: `CategoryOrderTests.Renamed_Other_takes_its_place_in_the_alphabet`<br>Unit: `CategoryOrderTests.Category_named_other_is_last_in_any_case`<br>Unit: `CategoryOrderTests.Dj_is_sorted_as_written`<br>API: `PredefinedCategoryTests.Categories_are_sorted_by_name_with_Other_last` |  |
-| TC-CAT-004 | Automated | Integration: `CategoryMigrationTests.Existing_users_get_the_predefined_categories_once` |  |
+| TC-CAT-001 | Passing in CI | Unit: `CategoryCatalogTests.There_are_9_predefined_categories_with_their_colors`<br>Unit: `CategoryOrderTests.Predefined_categories_are_in_the_documented_order`<br>Integration: `CategoryRegistrationTests.No_user_is_created_when_the_categories_cannot_be_saved`<br>API: `PredefinedCategoryTests.New_user_gets_the_predefined_categories_with_their_colors_in_order`<br>UI: `CategoryListTests.New_user_sees_the_predefined_categories_in_order_with_a_color_swatch_each` |  |
+| TC-CAT-002 | Passing in CI | API: `PredefinedCategoryTests.A_change_by_one_user_does_not_affect_another_user` |  |
+| TC-CAT-003 | Passing in CI | Unit: `CategoryOrderTests.Names_are_sorted_without_regard_to_case_and_diacritics_with_Other_last`<br>Unit: `CategoryOrderTests.Renamed_Other_takes_its_place_in_the_alphabet`<br>Unit: `CategoryOrderTests.Category_named_other_is_last_in_any_case`<br>Unit: `CategoryOrderTests.Dj_is_sorted_as_written`<br>API: `PredefinedCategoryTests.Categories_are_sorted_by_name_with_Other_last` |  |
+| TC-CAT-004 | Passing in CI | Integration: `CategoryMigrationTests.Existing_users_get_the_predefined_categories_once` |  |
 | TC-CAT-005 | Partial | API: `CreateCategoryTests.Custom_category_is_stored_and_listed_in_its_place` | The UI part comes with the expense form (a new category is offered there) |
-| TC-CAT-006 | Automated | Unit: `CategoryRulesTests.Names_that_differ_only_in_case_diacritics_and_spaces_are_duplicates`<br>Unit: `CategoryRulesTests.Different_names_are_not_duplicates`<br>Unit: `TextNormalizerTests.Texts_that_differ_only_in_diacritics_are_equal`<br>Unit: `TextNormalizerTests.Dj_in_a_word_matches_d`<br>API: `CreateCategoryTests.Duplicate_name_is_rejected_regardless_of_case_diacritics_and_spaces`<br>API: `CreateCategoryTests.Different_name_is_accepted`<br>UI: `CategoryFormTests.A_name_that_only_differs_by_case_and_spaces_is_rejected_and_a_different_name_is_saved` |  |
-| TC-CAT-007 | Automated | API: `CreateCategoryTests.Same_name_is_allowed_for_another_user`<br>Integration: `CategoryStorageTests.Same_name_is_allowed_for_another_user` |  |
-| TC-CAT-008 | Automated | Unit: `CategoryRulesTests.Name_within_the_limits_is_accepted`<br>Unit: `CategoryRulesTests.Empty_name_is_rejected`<br>Unit: `CategoryRulesTests.Name_of_31_characters_is_rejected`<br>Unit: `CategoryRulesTests.Name_that_is_not_one_line_of_visible_text_is_rejected`<br>API: `CreateCategoryTests.Name_of_30_characters_is_accepted_and_spaces_around_it_are_not_stored`<br>API: `CreateCategoryTests.Invalid_name_is_rejected`<br>UI: `CategoryFormTests.Name_is_required_and_the_form_stops_typing_at_30_characters` |  |
+| TC-CAT-006 | Passing in CI | Unit: `CategoryRulesTests.Names_that_differ_only_in_case_diacritics_and_spaces_are_duplicates`<br>Unit: `CategoryRulesTests.Different_names_are_not_duplicates`<br>Unit: `TextNormalizerTests.Texts_that_differ_only_in_diacritics_are_equal`<br>Unit: `TextNormalizerTests.Dj_in_a_word_matches_d`<br>API: `CreateCategoryTests.Duplicate_name_is_rejected_regardless_of_case_diacritics_and_spaces`<br>API: `CreateCategoryTests.Different_name_is_accepted`<br>UI: `CategoryFormTests.A_name_that_only_differs_by_case_and_spaces_is_rejected_and_a_different_name_is_saved` |  |
+| TC-CAT-007 | Passing in CI | API: `CreateCategoryTests.Same_name_is_allowed_for_another_user`<br>Integration: `CategoryStorageTests.Same_name_is_allowed_for_another_user` |  |
+| TC-CAT-008 | Passing in CI | Unit: `CategoryRulesTests.Name_within_the_limits_is_accepted`<br>Unit: `CategoryRulesTests.Empty_name_is_rejected`<br>Unit: `CategoryRulesTests.Name_of_31_characters_is_rejected`<br>Unit: `CategoryRulesTests.Name_that_is_not_one_line_of_visible_text_is_rejected`<br>API: `CreateCategoryTests.Name_of_30_characters_is_accepted_and_spaces_around_it_are_not_stored`<br>API: `CreateCategoryTests.Invalid_name_is_rejected`<br>UI: `CategoryFormTests.Name_is_required_and_the_form_stops_typing_at_30_characters` |  |
 | TC-CAT-009 | Partial | API: `CreateCategoryTests.Local_characters_are_kept_exactly` | The UI part is not automated yet |
-| TC-CAT-010 | Automated | Unit: `CategoryRulesTests.Default_color_is_the_first_unused_one`<br>Unit: `CategoryRulesTests.Default_color_without_any_category_is_the_first_one`<br>Unit: `CategoryRulesTests.Color_that_no_category_uses_anymore_is_offered_again`<br>Unit: `CategoryRulesTests.Default_colors_fill_the_palette_and_then_start_again`<br>Unit: `CategoryRulesTests.Least_used_color_is_chosen_when_all_are_used`<br>Unit: `CategoryRulesTests.Stored_color_in_lower_case_counts_as_used`<br>API: `CreateCategoryTests.Category_without_a_color_gets_the_first_unused_and_then_the_least_used_one` |  |
-| TC-CAT-011 | Automated | Unit: `CategoryRulesTests.Palette_color_or_no_color_is_accepted`<br>Unit: `CategoryRulesTests.Color_outside_the_palette_is_rejected`<br>Unit: `CategoryRulesTests.Color_is_stored_in_upper_case`<br>API: `CreateCategoryTests.Color_in_lower_case_is_stored_in_upper_case`<br>API: `CreateCategoryTests.Color_outside_the_palette_is_rejected` |  |
-| TC-CAT-012 | Automated | Integration: `CategoryConcurrencyTests.Same_name_sent_twice_at_the_same_moment_creates_one_category`<br>Integration: `CategoryStorageTests.Database_rejects_the_same_name_for_one_user` |  |
-| TC-CAT-013 | Automated | UI: `CategoryFormTests.Double_click_on_Save_creates_one_category` | The API check (one category) is a step inside the UI test |
+| TC-CAT-010 | Passing in CI | Unit: `CategoryRulesTests.Default_color_is_the_first_unused_one`<br>Unit: `CategoryRulesTests.Default_color_without_any_category_is_the_first_one`<br>Unit: `CategoryRulesTests.Color_that_no_category_uses_anymore_is_offered_again`<br>Unit: `CategoryRulesTests.Default_colors_fill_the_palette_and_then_start_again`<br>Unit: `CategoryRulesTests.Least_used_color_is_chosen_when_all_are_used`<br>Unit: `CategoryRulesTests.Stored_color_in_lower_case_counts_as_used`<br>API: `CreateCategoryTests.Category_without_a_color_gets_the_first_unused_and_then_the_least_used_one` |  |
+| TC-CAT-011 | Passing in CI | Unit: `CategoryRulesTests.Palette_color_or_no_color_is_accepted`<br>Unit: `CategoryRulesTests.Color_outside_the_palette_is_rejected`<br>Unit: `CategoryRulesTests.Color_is_stored_in_upper_case`<br>API: `CreateCategoryTests.Color_in_lower_case_is_stored_in_upper_case`<br>API: `CreateCategoryTests.Color_outside_the_palette_is_rejected` |  |
+| TC-CAT-012 | Passing in CI | Integration: `CategoryConcurrencyTests.Same_name_sent_twice_at_the_same_moment_creates_one_category`<br>Integration: `CategoryStorageTests.Database_rejects_the_same_name_for_one_user` |  |
+| TC-CAT-013 | Passing in CI | UI: `CategoryFormTests.Double_click_on_Save_creates_one_category` | The API check (one category) is a step inside the UI test |
 | TC-CAT-014 | Planned | – |  |
-| TC-CAT-015 | Automated | API: `ManageCategoryTests.Rename_follows_the_create_rules`<br>API: `ManageCategoryTests.Own_name_is_not_a_duplicate` |  |
-| TC-CAT-016 | Automated | API: `ManageCategoryTests.Rename_to_the_name_of_an_archived_category_offers_no_restore`<br>UI: `CategoryDetailsTests.Renaming_to_the_name_of_an_archived_category_is_rejected_without_an_offer_to_restore` |  |
+| TC-CAT-015 | Passing in CI | API: `ManageCategoryTests.Rename_follows_the_create_rules`<br>API: `ManageCategoryTests.Own_name_is_not_a_duplicate` |  |
+| TC-CAT-016 | Passing in CI | API: `ManageCategoryTests.Rename_to_the_name_of_an_archived_category_offers_no_restore`<br>UI: `CategoryDetailsTests.Renaming_to_the_name_of_an_archived_category_is_rejected_without_an_offer_to_restore` |  |
 | TC-CAT-017 | Partial | API: `ManageCategoryTests.Color_can_be_changed_to_another_palette_color_only`<br>UI: `CategoryDetailsTests.Changing_the_color_shows_the_new_color_in_the_list` | The part "its expenses too" comes with the expenses. `#FFFFFF` cannot be chosen in the form, so it is checked in the API test only |
-| TC-CAT-018 | Automated | API: `ManageCategoryTests.Category_without_expenses_goes_through_its_life_cycle` |  |
+| TC-CAT-018 | Passing in CI | API: `ManageCategoryTests.Category_without_expenses_goes_through_its_life_cycle` |  |
 | TC-CAT-019 | Planned | – |  |
 | TC-CAT-020 | Partial | API: `ManageCategoryTests.Archived_category_is_not_in_the_active_list_until_it_is_restored` | The list for a new expense and its UI part come with the expense form |
 | TC-CAT-021 | Planned | – |  |
 | TC-CAT-022 | Planned | – |  |
-| TC-CAT-023 | Automated | API: `ManageCategoryTests.Last_active_category_cannot_be_archived`<br>UI: `CategoryDetailsTests.The_last_active_category_cannot_be_archived` |  |
-| TC-CAT-024 | Automated | API: `ManageCategoryTests.Last_active_category_cannot_be_deleted_but_an_archived_one_can`<br>UI: `CategoryDetailsTests.The_last_active_category_cannot_be_deleted_but_an_archived_one_can` |  |
-| TC-CAT-025 | Automated | Integration: `CategoryConcurrencyTests.Last_two_active_categories_archived_at_the_same_moment_leave_one_active` |  |
-| TC-CAT-026 | Automated | API: `ManageCategoryTests.Deleted_category_does_not_block_its_name` |  |
-| TC-CAT-027 | Automated | API: `ManageCategoryTests.Archived_category_blocks_its_name_and_is_offered_for_restore`<br>UI: `CategoryFormTests.An_archived_name_is_offered_for_restore_and_restore_brings_back_the_original_category` |  |
+| TC-CAT-023 | Passing in CI | API: `ManageCategoryTests.Last_active_category_cannot_be_archived`<br>UI: `CategoryDetailsTests.The_last_active_category_cannot_be_archived` |  |
+| TC-CAT-024 | Passing in CI | API: `ManageCategoryTests.Last_active_category_cannot_be_deleted_but_an_archived_one_can`<br>UI: `CategoryDetailsTests.The_last_active_category_cannot_be_deleted_but_an_archived_one_can` |  |
+| TC-CAT-025 | Passing in CI | Integration: `CategoryConcurrencyTests.Last_two_active_categories_archived_at_the_same_moment_leave_one_active` |  |
+| TC-CAT-026 | Passing in CI | API: `ManageCategoryTests.Deleted_category_does_not_block_its_name` |  |
+| TC-CAT-027 | Passing in CI | API: `ManageCategoryTests.Archived_category_blocks_its_name_and_is_offered_for_restore`<br>UI: `CategoryFormTests.An_archived_name_is_offered_for_restore_and_restore_brings_back_the_original_category` |  |
 | TC-CAT-028 | Planned | – |  |
-| TC-CAT-029 | Automated | UI: `CategoryDetailsTests.Delete_asks_for_confirmation_and_cancel_keeps_the_category` |  |
-| TC-CAT-030 | Automated | API: `ManageCategoryTests.List_is_filtered_by_status`<br>API: `ManageCategoryTests.Unknown_status_is_rejected`<br>UI: `CategoryListTests.Status_filter_shows_active_archived_or_all_categories_and_marks_the_archived_one` |  |
-| TC-CAT-031 | Automated | API: `CategoryAccessTests.List_contains_only_the_users_own_categories` |  |
-| TC-CAT-032 | Automated | API: `CategoryAccessTests.Another_users_category_cannot_be_changed` |  |
+| TC-CAT-029 | Passing in CI | UI: `CategoryDetailsTests.Delete_asks_for_confirmation_and_cancel_keeps_the_category` |  |
+| TC-CAT-030 | Passing in CI | API: `ManageCategoryTests.List_is_filtered_by_status`<br>API: `ManageCategoryTests.Unknown_status_is_rejected`<br>UI: `CategoryListTests.Status_filter_shows_active_archived_or_all_categories_and_marks_the_archived_one` |  |
+| TC-CAT-031 | Passing in CI | API: `CategoryAccessTests.List_contains_only_the_users_own_categories` |  |
+| TC-CAT-032 | Passing in CI | API: `CategoryAccessTests.Another_users_category_cannot_be_changed` |  |
 | TC-CAT-033 | Partial | UI: `AccessibilityTests.Category_pages_have_no_WCAG_2_1_AA_violations` | No acceptance criterion of its own: it checks the accessibility rule of the test plan (R12), as TC-ACC-075. The state "a category that cannot be deleted" uses a replaced API answer until expenses exist |
 
 ## Expenses
