@@ -43,10 +43,10 @@
 **Risks:** R1, R3, R6, R13, R17, R19, R20
 **Notes:**
 - AC19–AC23 were added after the review of the test cases (2026-12-13).
-- AC12 messages: "Merchant can have at most 100 characters.", "Description can have at most 100 characters.", "Note can have at most 1000 characters." Text of spaces only is stored as empty.
+- AC12 messages: "Merchant can have at most 100 characters.", "Description can have at most 100 characters.", "Note can have at most 1000 characters." Text of spaces only is stored as empty. Merchant, description and note may contain any characters, including line breaks and tabs: only the length is limited (unlike names of categories and accounts, US-CAT-02/AC11). Decided 2026-12-15.
 - AC8: a trailing zero is not a third decimal. `35.580` has the value 35.58 and is accepted; `10.555` is rejected.
 - AC20: the date is stored with its offset (`datetimeoffset`, for example `2026-11-30 23:59 +01:00`). For a time that happens twice, the first one is chosen explicitly, because .NET picks the second one by default.
-- AC21: the amount field is a text field, not a number field, because a decimal comma must be accepted (AC15) and browsers treat a comma in a number field differently. A number field would also accept `1e3` as 1000. The API receives the amount as a number, so AC21 exists only on the form.
+- AC21: the amount field is a text field, not a number field, because a decimal comma must be accepted (AC15) and browsers treat a comma in a number field differently. A number field would also accept `1e3` as 1000. The API receives the amount as a number, so AC21 exists only on the form. A number without digits before or after the separator (`.5`, `35.`) is not a valid number either; the user types `0.5` and `35`. Decided 2026-12-15.
 - AC22: the defaults of AC1 are a form feature. Account, card, merchant, description and note are optional. A value the API does not know is rejected with status 400: "Currency is not supported." (for example `GBP`) or "Payment method is not valid."
 - AC20: in the API the date is local time **without an offset** (`2026-03-29T02:30`). The server reads it in `Europe/Sarajevo` and alone decides about a time that does not exist or happens twice; the client never computes an offset. A value with an offset (`2026-03-29T02:30+02:00`) or text that is not a date is rejected with status 400 and "Date is not valid." The response contains the date with its offset (`2026-03-29T03:00:00+02:00`). Decided 2026-12-14.
 - Money is stored as `decimal` with 2 decimals.
