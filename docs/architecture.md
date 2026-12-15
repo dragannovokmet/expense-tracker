@@ -83,6 +83,20 @@ sequenceDiagram
 - **Web pieces:** pages `/accounts`, `/accounts/new`, `/accounts/{id}`; components `AccountForm`, `CardForm`, `ConfirmDialog`, `FieldError`; `AccountsApi` turns every answer or failure into a result the page can show.
 - **Only in the form:** the question about a card with the same last digits (the API accepts such cards), and the lock of the country while an IBAN is typed.
 
+## Categories
+
+Every user has their own list of categories. They get the 9 predefined ones when they register, and users that existed before categories got them from a migration.
+
+- **Predefined categories are code, not seed data.** The list is in `Core` (`CategoryCatalog`) and is copied to the user in the same transaction as the registration, so a failed copy means no user (integration test). The migration copies it once for existing users and skips a name the user already has.
+- **A name is unique per user among active and archived categories**, compared without case, diacritics and surrounding spaces. The name is stored as typed and its normalized form next to it (`NormalizedName`); the unique index is on (user, normalized name). The column has a binary collation (`Latin1_General_100_BIN2`), because the default collation of SQL Server treats different emoji, and also `ß` and `ss`, as equal. The normalization is done in code, so the database only compares bytes. Account names work the same way.
+- **The last active category** cannot be archived or deleted. The check runs in a transaction that locks the user's categories (`UPDLOCK, HOLDLOCK` on the unique index), so two requests at the same moment cannot both pass (integration test, repeated 20 times).
+- **Colors** come from a fixed palette of 12 (`CategoryPalette`), stored as upper case hex. A new category without a color gets the first unused one, then the least used one. The form shows every color with its name, so the choice does not depend on color alone.
+- **Archive and restore** are idempotent. A name typed for a new category that belongs to an archived one is answered with 409 and the id of the archived category, so the form can offer to restore it. Renaming onto an archived name is refused without that offer.
+- **Delete** is refused with 409 when the category has expenses (`CategoryUsage`, which answers "no" until expenses exist), as for accounts.
+- **The list** is sorted in the API (`CategoryOrder`, culture independent, `Other` last), not in SQL, so the same rule can be unit tested.
+- **Web pieces:** pages `/categories`, `/categories/new`, `/categories/{id}`; components `CategoryForm`, `ColorSwatch`, `ConfirmDialog`, `FieldError`; `CategoriesApi`. The API has no "get one category" endpoint yet, so the details page finds the category in the list.
+- **Field errors** are tied to their field (`aria-invalid`, `aria-describedby`) in every form of the app.
+
 ## Session
 
 - The cookie holds only a session key. The session itself is a row in `UserSessions` (`DbTicketStore`), so signing out deletes it and a copied cookie stops working. Other sessions of the same user stay.
@@ -104,8 +118,8 @@ The web app cannot read the cookie, so it asks `GET /api/auth/me` once and remem
 
 | Behavior | Level |
 |---|---|
-| Email, password and return-address rules; account number, bank catalog, names, card digits | Unit |
+| Email, password and return-address rules; account number, bank catalog, names, card digits; category names, colors, default color and sort order | Unit |
 | Web handling of API answers and failures | Unit (fake HTTP handler) |
-| Lockout timing, session store, database constraints (unique indexes, cascade delete), cookie attributes | Integration |
-| Status codes, protection of every endpoint, access to another user's accounts and cards | API |
-| User flows, redirects, messages, forms (country follows the IBAN, question about a card) | UI |
+| Lockout timing, session store, database constraints (unique indexes, cascade delete), cookie attributes; two requests at the same moment (same category name, last two active categories); migrations | Integration |
+| Status codes, protection of every endpoint, access to another user's accounts, cards and categories | API |
+| User flows, redirects, messages, forms (country follows the IBAN, question about a card, restore of an archived category), accessibility (axe) | UI |
