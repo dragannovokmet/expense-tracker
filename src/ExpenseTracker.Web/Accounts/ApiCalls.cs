@@ -13,7 +13,7 @@ internal static class ApiCalls
     // Only these keys are fields of the forms. Others ("request", "$.number") come from a body the API could not
     // read; no field can show them, so they get the general message.
     private static readonly HashSet<string> FormFields = new(
-        ["type", "name", "currency", "number", "country", "bankName", "provider", "last4", "accountId"],
+        ["type", "name", "currency", "number", "country", "bankName", "provider", "last4", "accountId", "color"],
         StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
@@ -79,8 +79,11 @@ internal static class ApiCalls
 
             var detail = root.TryGetProperty("detail", out var d) && d.ValueKind == JsonValueKind.String ? d.GetString() : null;
 
+            var archivedId = root.TryGetProperty("archivedCategoryId", out var a)
+                && a.ValueKind == JsonValueKind.String && a.TryGetGuid(out var guid) ? guid : (Guid?)null;
+
             return fieldErrors.Count > 0
-                ? new SaveResult(false, fieldErrors, null)
+                ? new SaveResult(false, fieldErrors, null, archivedId)
                 : SaveResult.Failure(detail ?? UnexpectedErrorMessage);
         }
         catch (JsonException)

@@ -1,0 +1,14 @@
+@page "/categories/new"
+@using ExpenseTracker.Web.Categories
+@inject CategoriesApi Api
+@inject NavigationManager Navigation
+
+<PageTitle>Add category - Expense Tracker</PageTitle>
+
+<h1 data-testid="new-category-title">Add category</h1>
+
+<CategoryForm Save="Api.AddAsync" OnSaved="GoToList" />
+
+@code {
+    private void GoToList() => Navigation.NavigateTo("categories");
+}

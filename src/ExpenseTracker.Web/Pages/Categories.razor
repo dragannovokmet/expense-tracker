@@ -1,0 +1,89 @@
+@page "/categories"
+@using ExpenseTracker.Web.Categories
+@inject CategoriesApi Api
+
+<PageTitle>Categories - Expense Tracker</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0" data-testid="categories-title">Categories</h1>
+    <a href="categories/new" class="btn btn-primary" data-testid="add-category">Add category</a>
+</div>
+
+<div class="mb-3">
+    <label for="status-filter" class="form-label">Show</label>
+    <select id="status-filter" class="form-select w-auto" value="@filter" @onchange="FilterChangedAsync">
+        <option value="@CategoryStatusFilter.Active">Active</option>
+        <option value="@CategoryStatusFilter.Archived">Archived</option>
+        <option value="@CategoryStatusFilter.All">All</option>
+    </select>
+</div>
+
+@if (loading)
+{
+    <p data-testid="categories-loading">Loading...</p>
+}
+else if (error is not null)
+{
+    <div class="alert alert-danger" role="alert" data-testid="categories-error">
+        @error
+        <button type="button" class="btn btn-link p-0 ms-2" data-testid="categories-retry" @onclick="LoadAsync">Try again</button>
+    </div>
+}
+else if (categories.Count == 0)
+{
+    <p data-testid="categories-empty">No categories to show.</p>
+}
+else
+{
+    <ul class="list-group" data-testid="category-list">
+        @foreach (var category in categories)
+        {
+            <li class="list-group-item d-flex justify-content-between align-items-center" data-testid="category-row">
+                <span>
+                    <ColorSwatch Color="@category.Color" />
+                    <a href="categories/@category.Id" class="ms-1" data-testid="category-name">@category.Name</a>
+                </span>
+                @if (category.IsArchived)
+                {
+                    <span class="badge text-bg-secondary" data-testid="category-archived">Archived</span>
+                }
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private CategoryStatusFilter filter = CategoryStatusFilter.Active;
+    private IReadOnlyList<CategorySummary> categories = [];
+    private string? error;
+    private bool loading = true;
+
+    // Switching the filter quickly can leave two requests in flight. Only the newest answer may be shown.
+    private int latestRequest;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task FilterChangedAsync(ChangeEventArgs e)
+    {
+        filter = Enum.Parse<CategoryStatusFilter>(e.Value?.ToString() ?? nameof(CategoryStatusFilter.Active));
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var request = ++latestRequest;
+        loading = true;
+        error = null;
+
+        var result = await Api.ListAsync(filter);
+
+        if (request != latestRequest)
+        {
+            return;
+        }
+
+        categories = result.Categories;
+        error = result.Error;
+        loading = false;
+    }
+}
