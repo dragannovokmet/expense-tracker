@@ -12,28 +12,28 @@
 <form @onsubmit="SubmitAsync" novalidate data-testid="register-form">
     <div class="mb-3">
         <label for="email" class="form-label">Email</label>
-        <input id="email" type="email" class="form-control" autocomplete="username" @bind="email" @bind:event="oninput" />
+        <input id="email" type="email" class="form-control" aria-invalid="@(emailError is not null ? "true" : null)" aria-describedby="@(emailError is not null ? "email-error" : null)" autocomplete="username" @bind="email" @bind:event="oninput" />
         @if (emailError is not null)
         {
-            <div class="text-danger" data-testid="email-error">@emailError</div>
+            <div class="text-danger" id="email-error" data-testid="email-error">@emailError</div>
         }
     </div>
 
     <div class="mb-3">
         <label for="password" class="form-label">Password</label>
-        <input id="password" type="password" class="form-control" autocomplete="new-password" @bind="password" @bind:event="oninput" />
+        <input id="password" type="password" class="form-control" aria-invalid="@(passwordError is not null ? "true" : null)" aria-describedby="@(passwordError is not null ? "password-error" : null)" autocomplete="new-password" @bind="password" @bind:event="oninput" />
         @if (passwordError is not null)
         {
-            <div class="text-danger" data-testid="password-error">@passwordError</div>
+            <div class="text-danger" id="password-error" data-testid="password-error">@passwordError</div>
         }
     </div>
 
     <div class="mb-3">
         <label for="confirm-password" class="form-label">Confirm password</label>
-        <input id="confirm-password" type="password" class="form-control" autocomplete="new-password" @bind="confirmPassword" @bind:event="oninput" />
+        <input id="confirm-password" type="password" class="form-control" aria-invalid="@(confirmError is not null ? "true" : null)" aria-describedby="@(confirmError is not null ? "confirm-password-error" : null)" autocomplete="new-password" @bind="confirmPassword" @bind:event="oninput" />
         @if (confirmError is not null)
         {
-            <div class="text-danger" data-testid="confirm-password-error">@confirmError</div>
+            <div class="text-danger" id="confirm-password-error" data-testid="confirm-password-error">@confirmError</div>
         }
     </div>
 

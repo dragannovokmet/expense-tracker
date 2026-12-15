@@ -17,34 +17,34 @@
 
     <div class="mb-3">
         <label for="account-name" class="form-label">Name</label>
-        <input id="account-name" class="form-control" @bind="name" @bind:event="oninput" />
-        <FieldError Message="@errors.GetValueOrDefault("name")" TestId="name-error" />
+        <input id="account-name" class="form-control" aria-invalid="@(errors.ContainsKey("name") ? "true" : null)" aria-describedby="@(errors.ContainsKey("name") ? "account-name-error" : null)" @bind="name" @bind:event="oninput" />
+        <FieldError Message="@errors.GetValueOrDefault("name")" TestId="name-error" Id="account-name-error" />
     </div>
 
     @if (type == BankType)
     {
         <div class="mb-3">
             <label for="account-number" class="form-label">Account number</label>
-            <input id="account-number" class="form-control" autocomplete="off" @bind="number" @bind:event="oninput" />
-            <FieldError Message="@errors.GetValueOrDefault("number")" TestId="number-error" />
+            <input id="account-number" class="form-control" aria-invalid="@(errors.ContainsKey("number") ? "true" : null)" aria-describedby="@(errors.ContainsKey("number") ? "account-number-error" : null)" autocomplete="off" @bind="number" @bind:event="oninput" />
+            <FieldError Message="@errors.GetValueOrDefault("number")" TestId="number-error" Id="account-number-error" />
         </div>
 
         <div class="mb-3">
             <label for="account-country" class="form-label">Country</label>
             @* The number decides the country while it starts with a country code (US-ACC-01/AC3). *@
-            <select id="account-country" class="form-select" value="@EffectiveCountry" disabled="@(detectedCountry is not null)" @onchange="CountryChanged">
+            <select id="account-country" class="form-select" aria-invalid="@(errors.ContainsKey("country") ? "true" : null)" aria-describedby="@(errors.ContainsKey("country") ? "account-country-error" : null)" value="@EffectiveCountry" disabled="@(detectedCountry is not null)" @onchange="CountryChanged">
                 @foreach (var country in AccountNumberRules.Countries)
                 {
                     <option value="@country.Code">@country.Name</option>
                 }
             </select>
-            <FieldError Message="@errors.GetValueOrDefault("country")" TestId="country-error" />
+            <FieldError Message="@errors.GetValueOrDefault("country")" TestId="country-error" Id="account-country-error" />
         </div>
 
         <div class="mb-3">
             <label for="account-bank" class="form-label">Bank</label>
             @* A recognized bank is shown and cannot be changed (US-ACC-02/AC1); otherwise the user types it (AC2, AC3). *@
-            <input id="account-bank" class="form-control" list="own-banks" autocomplete="off"
+            <input id="account-bank" class="form-control" aria-invalid="@(errors.ContainsKey("bankName") ? "true" : null)" aria-describedby="@(errors.ContainsKey("bankName") ? "account-bank-error" : null)" list="own-banks" autocomplete="off"
                    readonly="@(recognizedBank is not null)"
                    value="@(recognizedBank?.Name ?? bankName)" @oninput="BankNameTyped" />
             <datalist id="own-banks">
@@ -53,33 +53,33 @@
                     <option value="@bank"></option>
                 }
             </datalist>
-            <FieldError Message="@errors.GetValueOrDefault("bankName")" TestId="bank-error" />
+            <FieldError Message="@errors.GetValueOrDefault("bankName")" TestId="bank-error" Id="account-bank-error" />
         </div>
     }
     else
     {
         <div class="mb-3">
             <label for="account-provider" class="form-label">Provider</label>
-            <input id="account-provider" class="form-control" list="providers" autocomplete="off" @bind="provider" @bind:event="oninput" />
+            <input id="account-provider" class="form-control" aria-invalid="@(errors.ContainsKey("provider") ? "true" : null)" aria-describedby="@(errors.ContainsKey("provider") ? "account-provider-error" : null)" list="providers" autocomplete="off" @bind="provider" @bind:event="oninput" />
             <datalist id="providers">
                 @foreach (var name in providerSuggestions)
                 {
                     <option value="@name"></option>
                 }
             </datalist>
-            <FieldError Message="@errors.GetValueOrDefault("provider")" TestId="provider-error" />
+            <FieldError Message="@errors.GetValueOrDefault("provider")" TestId="provider-error" Id="account-provider-error" />
         </div>
     }
 
     <div class="mb-3">
         <label for="account-currency" class="form-label">Currency</label>
-        <select id="account-currency" class="form-select" @bind="currency">
+        <select id="account-currency" class="form-select" aria-invalid="@(errors.ContainsKey("currency") ? "true" : null)" aria-describedby="@(errors.ContainsKey("currency") ? "account-currency-error" : null)" @bind="currency">
             @foreach (var currencyCode in AccountRules.Currencies)
             {
                 <option value="@currencyCode">@CurrencyLabels.Display(currencyCode)</option>
             }
         </select>
-        <FieldError Message="@errors.GetValueOrDefault("currency")" TestId="currency-error" />
+        <FieldError Message="@errors.GetValueOrDefault("currency")" TestId="currency-error" Id="account-currency-error" />
     </div>
 
     <FieldError Message="@errors.GetValueOrDefault("type")" TestId="type-error" />

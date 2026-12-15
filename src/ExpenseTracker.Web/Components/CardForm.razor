@@ -4,28 +4,28 @@
 <form @onsubmit="SubmitAsync" novalidate data-testid="card-form">
     <div class="mb-3">
         <label for="card-name" class="form-label">Card name</label>
-        <input id="card-name" class="form-control" autocomplete="off" @bind="name" @bind:event="oninput" />
-        <FieldError Message="@errors.GetValueOrDefault("name")" TestId="card-name-error" />
+        <input id="card-name" class="form-control" aria-invalid="@(errors.ContainsKey("name") ? "true" : null)" aria-describedby="@(errors.ContainsKey("name") ? "card-name-error" : null)" autocomplete="off" @bind="name" @bind:event="oninput" />
+        <FieldError Message="@errors.GetValueOrDefault("name")" TestId="card-name-error" Id="card-name-error" />
     </div>
 
     <div class="mb-3">
         <label for="card-last4" class="form-label">Last 4 digits</label>
         @* data-typed-max stops typing after 4 characters (see index.html). It does not use maxlength, because a
            browser cuts a pasted number to its first 4 digits, and those are not the last 4 (US-ACC-03/AC3). *@
-        <input id="card-last4" class="form-control" inputmode="numeric" autocomplete="off" data-typed-max="4"
+        <input id="card-last4" class="form-control" aria-invalid="@(errors.ContainsKey("last4") ? "true" : null)" aria-describedby="@(errors.ContainsKey("last4") ? "card-last4-error" : null)" inputmode="numeric" autocomplete="off" data-typed-max="4"
                @bind="last4" @bind:event="oninput" />
-        <FieldError Message="@errors.GetValueOrDefault("last4")" TestId="card-last4-error" />
+        <FieldError Message="@errors.GetValueOrDefault("last4")" TestId="card-last4-error" Id="card-last4-error" />
     </div>
 
     <div class="mb-3">
         <label for="card-type" class="form-label">Card type</label>
-        <select id="card-type" class="form-select" @bind="type">
+        <select id="card-type" class="form-select" aria-invalid="@(errors.ContainsKey("type") ? "true" : null)" aria-describedby="@(errors.ContainsKey("type") ? "card-type-error" : null)" @bind="type">
             @foreach (var cardType in Types)
             {
                 <option value="@cardType">@cardType</option>
             }
         </select>
-        <FieldError Message="@errors.GetValueOrDefault("type")" TestId="card-type-error" />
+        <FieldError Message="@errors.GetValueOrDefault("type")" TestId="card-type-error" Id="card-type-error" />
     </div>
 
     <div class="form-check mb-3">
