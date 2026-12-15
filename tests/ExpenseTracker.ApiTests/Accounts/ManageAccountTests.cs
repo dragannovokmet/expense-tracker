@@ -202,4 +202,15 @@ public sealed class ManageAccountTests : AccountApiTestBase
         Assert.That(ownName.Status, Is.EqualTo(200), "control: its own name");
         Assert.That((await StoredAsync(savings))!.Name, Is.EqualTo("Stednja"));
     }
+
+    // TC-ACC-081 (control). The database must not treat different emoji as the same name.
+    [Test]
+    public async Task Names_that_differ_only_in_the_emoji_are_different_names()
+    {
+        await AddOkAsync(Me, Online("Lunch 🍔"));
+
+        var response = await AddAsync(Me, Online("Lunch 🍕"));
+
+        Assert.That(response.Status, Is.EqualTo(201), await response.TextAsync());
+    }
 }

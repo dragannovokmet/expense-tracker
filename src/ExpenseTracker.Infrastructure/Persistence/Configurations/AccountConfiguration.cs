@@ -16,7 +16,11 @@ public sealed class AccountConfiguration : IEntityTypeConfiguration<Account>
         // Enums are stored as text, so the database can be read without the code.
         builder.Property(a => a.Type).HasConversion<string>().HasMaxLength(10);
         builder.Property(a => a.Name).HasMaxLength(AccountRules.NameMaxLength);
-        builder.Property(a => a.NormalizedName).HasMaxLength(AccountRules.NameMaxLength);
+        // Compared byte by byte: the name is already normalized in code. The collation of the database would
+        // also treat different emoji as equal, so "Lunch 🍔" and "Lunch 🍕" would be one name.
+        builder.Property(a => a.NormalizedName)
+            .HasMaxLength(AccountRules.NameMaxLength)
+            .UseCollation("Latin1_General_100_BIN2");
         builder.Property(a => a.Currency).HasMaxLength(3).IsFixedLength().IsUnicode(false);
         builder.Property(a => a.Number).HasMaxLength(34).IsUnicode(false); // the longest IBAN
         builder.Property(a => a.Country).HasMaxLength(2).IsFixedLength().IsUnicode(false);
