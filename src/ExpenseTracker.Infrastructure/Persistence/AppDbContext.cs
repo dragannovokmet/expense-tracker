@@ -1,5 +1,6 @@
 using ExpenseTracker.Infrastructure.Accounts;
 using ExpenseTracker.Infrastructure.Categories;
+using ExpenseTracker.Infrastructure.Expenses;
 using ExpenseTracker.Infrastructure.Identity;
 
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -25,6 +26,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
     public DbSet<Card> Cards => Set<Card>();
 
     public DbSet<Category> Categories => Set<Category>();
+
+    public DbSet<Expense> Expenses => Set<Expense>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

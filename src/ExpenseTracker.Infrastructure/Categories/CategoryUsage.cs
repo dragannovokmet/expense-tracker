@@ -1,15 +1,18 @@
+using ExpenseTracker.Infrastructure.Persistence;
+
+using Microsoft.EntityFrameworkCore;
+
 namespace ExpenseTracker.Infrastructure.Categories;
 
 /// <summary>
-/// Tells whether a category has expenses (US-CAT-03/AC7). The rule that depends on it (no delete) is
-/// written and used already, and it gets its answer here.
+/// Tells whether a category has expenses (US-CAT-03/AC7). The rule that depends on it (no delete) asks here.
 /// </summary>
 /// <remarks>
-/// There is no expense table yet, so no category has expenses. When expenses are added, only this
-/// query changes; the rule and its caller stay as they are.
+/// It uses the request's own <see cref="AppDbContext"/>, so inside a transaction it sees the same data as the
+/// code around it.
 /// </remarks>
-public sealed class CategoryUsage
+public sealed class CategoryUsage(AppDbContext db)
 {
     public Task<bool> HasExpensesAsync(Guid categoryId, CancellationToken cancellationToken = default) =>
-        Task.FromResult(false);
+        db.Expenses.AnyAsync(e => e.CategoryId == categoryId, cancellationToken);
 }
