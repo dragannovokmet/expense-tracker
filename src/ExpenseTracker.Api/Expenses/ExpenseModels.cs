@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Mvc;
+
 namespace ExpenseTracker.Api.Expenses;
 
 /// <summary>
@@ -35,3 +37,63 @@ public sealed record ExpenseResponse(
     string Description,
     string Note,
     byte[] Version);
+
+/// <summary>
+/// Parameters of the expense list (US-EXP-04). Every filter is optional; filters are combined with "and".
+/// Repeat <c>categoryId</c>, <c>paymentMethod</c> and <c>accountId</c> for several values. <c>noAccount=true</c> adds the
+/// expenses without an account to the chosen accounts. <c>from</c> and <c>to</c> are local dates and include both
+/// days. <c>sort</c> is <c>date</c> (default) or <c>amount</c>; <c>direction</c> is <c>desc</c> (default) or <c>asc</c>.
+/// <c>pageSize</c> is 20 (default), 50 or 100.
+/// </summary>
+public sealed class ExpenseListQuery
+{
+    [FromQuery(Name = "from")]
+    public DateOnly? From { get; init; }
+
+    [FromQuery(Name = "to")]
+    public DateOnly? To { get; init; }
+
+    [FromQuery(Name = "categoryId")]
+    public Guid[] CategoryIds { get; init; } = [];
+
+    [FromQuery(Name = "paymentMethod")]
+    public string[] PaymentMethods { get; init; } = [];
+
+    [FromQuery(Name = "accountId")]
+    public Guid[] AccountIds { get; init; } = [];
+
+    [FromQuery(Name = "noAccount")]
+    public bool NoAccount { get; init; }
+
+    [FromQuery(Name = "minAmount")]
+    public decimal? MinAmount { get; init; }
+
+    [FromQuery(Name = "maxAmount")]
+    public decimal? MaxAmount { get; init; }
+
+    [FromQuery(Name = "search")]
+    public string? Search { get; init; }
+
+    [FromQuery(Name = "sort")]
+    public string Sort { get; init; } = "date";
+
+    [FromQuery(Name = "direction")]
+    public string Direction { get; init; } = "desc";
+
+    [FromQuery(Name = "page")]
+    public int Page { get; init; } = 1;
+
+    [FromQuery(Name = "pageSize")]
+    public int PageSize { get; init; } = 20;
+}
+
+/// <param name="TotalCount">All expenses that match the filters, not only this page.</param>
+/// <param name="Totals">The sum per currency of all expenses that match the filters; currencies are never added together.</param>
+public sealed record ExpenseListResponse(
+    IReadOnlyList<ExpenseResponse> Items,
+    int TotalCount,
+    int Page,
+    int PageSize,
+    IReadOnlyList<CurrencyTotal> Totals);
+
+public sealed record CurrencyTotal(string Currency, decimal Amount);

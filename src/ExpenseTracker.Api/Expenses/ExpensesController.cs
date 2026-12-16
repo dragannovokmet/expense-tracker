@@ -23,8 +23,129 @@ public sealed class ExpensesController(AppDbContext db, TimeProvider clock) : Co
     public const string CategoryNotValidMessage = "Category is not valid.";
     public const string AccountNotValidMessage = "Account is not valid.";
     public const string CardNotValidMessage = "Card is not valid.";
+    public const string SortMessage = "Sort must be date or amount.";
+    public const string DirectionMessage = "Direction must be asc or desc.";
 
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+
+    /// <summary>
+    /// The user's expenses with filters, search, sorting and paging (US-EXP-04). The totals are over all expenses that
+    /// match, not only the page. Equal dates or amounts are ordered by creation, in the direction of the sort, so paging
+    /// never shows an expense twice or skips one. A page after the last is empty, not an error.
+    /// </summary>
+    [HttpGet]
+    [ProducesResponseType<ExpenseListResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> List([FromQuery] ExpenseListQuery query)
+    {
+        AddError("pageSize", ExpenseListRules.ValidatePageSize(query.PageSize));
+        AddError("page", ExpenseListRules.ValidatePage(query.Page));
+        AddError("period", ExpenseListRules.ValidatePeriod(query.From, query.To));
+        AddError("amount", ExpenseListRules.ValidateAmountRange(query.MinAmount, query.MaxAmount));
+        AddError("search", ExpenseListRules.ValidateSearch(query.Search));
+        if (query.Sort is not ("date" or "amount"))
+        {
+            AddError("sort", SortMessage);
+        }
+
+        if (query.Direction is not ("asc" or "desc"))
+        {
+            AddError("direction", DirectionMessage);
+        }
+
+        var methods = new List<PaymentMethod>();
+        foreach (var text in query.PaymentMethods)
+        {
+            if (PaymentRules.TryParse(text, out var method))
+            {
+                methods.Add(method);
+            }
+            else
+            {
+                AddError("paymentMethod", PaymentRules.NotValidMessage);
+            }
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return ValidationProblem(ModelState);
+        }
+
+        var expenses = db.Expenses.Where(e => e.UserId == UserId);
+
+        // The period is by local date: the date part of the stored local time, not the UTC date.
+        if (query.From is { } from)
+        {
+            var start = from.ToDateTime(TimeOnly.MinValue);
+            expenses = expenses.Where(e => e.Date.Date >= start);
+        }
+
+        if (query.To is { } to)
+        {
+            var end = to.ToDateTime(TimeOnly.MinValue);
+            expenses = expenses.Where(e => e.Date.Date <= end);
+        }
+
+        if (query.CategoryIds.Length > 0)
+        {
+            var categoryIds = query.CategoryIds;
+            expenses = expenses.Where(e => categoryIds.Contains(e.CategoryId));
+        }
+
+        if (methods.Count > 0)
+        {
+            expenses = expenses.Where(e => methods.Contains(e.PaymentMethod));
+        }
+
+        if (query.AccountIds.Length > 0 || query.NoAccount)
+        {
+            var accountIds = query.AccountIds.Select(id => (Guid?)id).ToList();
+            var noAccount = query.NoAccount;
+            expenses = expenses.Where(e => accountIds.Contains(e.AccountId) || (noAccount && e.AccountId == null));
+        }
+
+        if (query.MinAmount is { } min)
+        {
+            expenses = expenses.Where(e => e.Amount >= min);
+        }
+
+        if (query.MaxAmount is { } max)
+        {
+            expenses = expenses.Where(e => e.Amount <= max);
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.Search))
+        {
+            var pattern = SearchPattern.ToLikePattern(query.Search);
+            expenses = expenses.Where(e => EF.Functions.Like(e.SearchText, pattern, SearchPattern.Escape.ToString()));
+        }
+
+        var ascending = query.Direction == "asc";
+        var ordered = (query.Sort, ascending) switch
+        {
+            ("amount", true) => expenses.OrderBy(e => e.Amount).ThenBy(e => e.Sequence),
+            ("amount", false) => expenses.OrderByDescending(e => e.Amount).ThenByDescending(e => e.Sequence),
+            (_, true) => expenses.OrderBy(e => e.Date).ThenBy(e => e.Sequence),
+            _ => expenses.OrderByDescending(e => e.Date).ThenByDescending(e => e.Sequence),
+        };
+
+        // Three separate reads (count, page, totals): for one user they cannot differ unless the same user changes
+        // an expense between them, and then the next request shows the new state.
+        var totalCount = await expenses.CountAsync();
+
+        // The offset is computed in long: a huge page number must give an empty page, not an overflow.
+        var skip = ((long)query.Page - 1) * query.PageSize;
+        var items = skip >= totalCount
+            ? []
+            : await ordered.Skip((int)skip).Take(query.PageSize).ToListAsync();
+        var totals = await expenses
+            .GroupBy(e => e.Currency)
+            .OrderBy(g => g.Key)
+            .Select(g => new CurrencyTotal(g.Key, g.Sum(e => e.Amount)))
+            .ToListAsync();
+
+        return Ok(new ExpenseListResponse(items.Select(ToResponse).ToList(), totalCount, query.Page, query.PageSize, totals));
+    }
 
     [HttpGet("{id:guid}")]
     [ProducesResponseType<ExpenseResponse>(StatusCodes.Status200OK)]

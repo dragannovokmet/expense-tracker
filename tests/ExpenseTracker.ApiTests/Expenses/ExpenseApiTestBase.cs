@@ -104,6 +104,44 @@ public abstract class ExpenseApiTestBase : AccountApiTestBase
         Assert.That((await ErrorsAsync(response)).GetValueOrDefault(field), Is.EqualTo(new[] { message }));
     }
 
+    /// <summary>The expense list with a query string such as <c>pageSize=50&amp;sort=amount</c>.</summary>
+    protected static Task<IAPIResponse> ListAsync(TestUser user, string query = "") =>
+        user.Api.GetAsync("/api/expenses" + (query.Length == 0 ? string.Empty : "?" + query));
+
+    /// <summary>Reads a 200 answer of the list.</summary>
+    protected static async Task<ExpenseList> ReadListAsync(IAPIResponse response)
+    {
+        Assert.That(response.Status, Is.EqualTo(200), await response.TextAsync());
+        using var json = JsonDocument.Parse(await response.TextAsync());
+        var root = json.RootElement;
+
+        return new ExpenseList(
+            [.. root.GetProperty("items").EnumerateArray().Select(e => new ListedExpense(
+                e.GetProperty("id").GetString()!,
+                e.GetProperty("amount").GetDecimal(),
+                e.GetProperty("currency").GetString()!,
+                e.GetProperty("merchant").GetString()!))],
+            root.GetProperty("totalCount").GetInt32(),
+            root.GetProperty("page").GetInt32(),
+            root.GetProperty("pageSize").GetInt32(),
+            root.GetProperty("totals").EnumerateArray()
+                .ToDictionary(t => t.GetProperty("currency").GetString()!, t => t.GetProperty("amount").GetDecimal()));
+    }
+
+    /// <summary>The IDs of the expenses on the answered page, in order.</summary>
+    protected static async Task<List<string>> ListedIdsAsync(TestUser user, string query) =>
+        (await ReadListAsync(await ListAsync(user, query))).Items.Select(i => i.Id).ToList();
+
+    protected sealed record ListedExpense(string Id, decimal Amount, string Currency, string Merchant);
+
+    protected sealed record ExpenseList(
+        List<ListedExpense> Items, int TotalCount, int Page, int PageSize, Dictionary<string, decimal> Totals);
+
+    /// <summary>A date of the test: day <paramref name="day"/> of November 2026, at noon (always in the past).</summary>
+    protected static string November(int day) => $"2026-11-{day:00}T12:00";
+
+    protected static string Enc(string text) => Uri.EscapeDataString(text);
+
     /// <summary>The number of expenses of the user in the database.</summary>
     protected static async Task<int> CountExpensesAsync(TestUser user)
     {
