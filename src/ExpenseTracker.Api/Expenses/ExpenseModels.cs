@@ -9,6 +9,8 @@ namespace ExpenseTracker.Api.Expenses;
 /// <c>Date</c> is local time without an offset, for example <c>2026-03-29T03:00</c>; the server reads it in the
 /// user's time zone. <c>PaymentMethod</c> is <c>Cash</c>, <c>Card</c>, <c>MobileWallet</c>, <c>OnlineAccount</c>,
 /// <c>BankTransfer</c> or <c>Other</c>. Account, card, merchant, description and note are optional.
+/// <para>When changing an expense (<c>PUT</c>) every field is sent again, with the <c>Version</c> that was read with
+/// the expense; a request without it is rejected. <c>Version</c> is ignored when adding an expense.</para>
 /// </summary>
 public sealed record ExpenseRequest(
     decimal? Amount,
@@ -20,7 +22,8 @@ public sealed record ExpenseRequest(
     Guid? CardId,
     string? Merchant,
     string? Description,
-    string? Note);
+    string? Note,
+    byte[]? Version = null);
 
 /// <param name="Date">With its offset, for example <c>2026-03-29T03:00:00+02:00</c>.</param>
 /// <param name="Version">Changes with every save; it is sent back when the expense is changed.</param>

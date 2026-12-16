@@ -23,6 +23,7 @@ public sealed class ExpensesController(AppDbContext db, TimeProvider clock) : Co
     public const string CategoryNotValidMessage = "Category is not valid.";
     public const string AccountNotValidMessage = "Account is not valid.";
     public const string CardNotValidMessage = "Card is not valid.";
+    public const string ChangedMessage = "This expense was changed in the meantime. Reload it.";
     public const string SortMessage = "Sort must be date or amount.";
     public const string DirectionMessage = "Direction must be asc or desc.";
 
@@ -163,7 +164,7 @@ public sealed class ExpensesController(AppDbContext db, TimeProvider clock) : Co
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Add(ExpenseRequest request)
     {
-        if (await ValidateAsync(request) is not { } valid)
+        if (await ValidateAsync(request, existing: null) is not { } valid)
         {
             return ValidationProblem(ModelState);
         }
@@ -191,6 +192,79 @@ public sealed class ExpensesController(AppDbContext db, TimeProvider clock) : Co
         return CreatedAtAction(nameof(Get), new { id = expense.Id }, ToResponse(expense));
     }
 
+    /// <summary>
+    /// Changes an expense (US-EXP-03). The same rules as for a new expense apply, except that an archived category,
+    /// account or card the expense already has may stay. The version read with the expense must be sent: a save made
+    /// with an old version is a lost update and is refused with 409 (US-EXP-03/AC6).
+    /// </summary>
+    [HttpPut("{id:guid}")]
+    [ProducesResponseType<ExpenseResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Change(Guid id, ExpenseRequest request)
+    {
+        var expense = await db.Expenses.SingleOrDefaultAsync(e => e.Id == id && e.UserId == UserId);
+        if (expense is null)
+        {
+            return NotFound();
+        }
+
+        if (request.Version is not { Length: > 0 })
+        {
+            AddError("version", ExpenseTextRules.RequiredMessage("Version"));
+        }
+
+        if (await ValidateAsync(request, expense) is not { } valid)
+        {
+            return ValidationProblem(ModelState);
+        }
+
+        expense.Amount = valid.Amount;
+        expense.Currency = valid.Currency;
+        expense.Date = valid.Date;
+        expense.CategoryId = valid.CategoryId;
+        expense.AccountId = valid.AccountId;
+        expense.CardId = valid.CardId;
+        expense.PaymentMethod = valid.PaymentMethod;
+        expense.Merchant = valid.Merchant;
+        expense.Description = valid.Description;
+        expense.Note = valid.Note;
+        expense.SearchText = SearchPattern.BuildSearchText(valid.Merchant, valid.Description, valid.Note);
+
+        // The save works only if the row still has the version the client read.
+        db.Entry(expense).Property(e => e.Version).OriginalValue = request.Version!;
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // Changed by someone else, or deleted in the meantime.
+            db.ChangeTracker.Clear();
+
+            return await db.Expenses.AnyAsync(e => e.Id == id && e.UserId == UserId)
+                ? Problem(detail: ChangedMessage, statusCode: StatusCodes.Status409Conflict)
+                : NotFound();
+        }
+
+        return Ok(ToResponse(expense));
+    }
+
+    /// <summary>
+    /// Deletes an expense (US-EXP-03/AC3, AC9). It does not check the version: an expense is one row, and the user
+    /// confirmed the delete. A second delete of the same expense is 404, not an error.
+    /// </summary>
+    [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Delete(Guid id)
+    {
+        var deleted = await db.Expenses.Where(e => e.Id == id && e.UserId == UserId).ExecuteDeleteAsync();
+
+        return deleted == 0 ? NotFound() : NoContent();
+    }
+
     internal static ExpenseResponse ToResponse(Expense e) => new(
         e.Id,
         e.Amount,
@@ -210,7 +284,10 @@ public sealed class ExpensesController(AppDbContext db, TimeProvider clock) : Co
     /// The order: required fields and formats first, then the records the request points to, then the payment rules,
     /// then archived records. A record of another user is "not valid", like one that does not exist.
     /// </summary>
-    private async Task<ValidExpense?> ValidateAsync(ExpenseRequest request)
+    /// <param name="request">The request.</param>
+    /// <param name="existing">The expense that is changed, or <c>null</c> for a new one. An archived category, account
+    /// or card that the expense already has is not an error (US-EXP-03/AC5, AC8).</param>
+    private async Task<ValidExpense?> ValidateAsync(ExpenseRequest request, Expense? existing)
     {
         // Amount
         decimal amount = default;
@@ -304,17 +381,17 @@ public sealed class ExpensesController(AppDbContext db, TimeProvider clock) : Co
         }
 
         // Archived records cannot be used for a new expense (US-EXP-01/AC23).
-        if (category is { IsArchived: true })
+        if (category is { IsArchived: true } && category.Id != existing?.CategoryId)
         {
             AddError("categoryId", ExpenseTextRules.CategoryArchivedMessage);
         }
 
-        if (account is { IsArchived: true })
+        if (account is { IsArchived: true } && account.Id != existing?.AccountId)
         {
             AddError("accountId", ExpenseTextRules.AccountArchivedMessage);
         }
 
-        if (card is { IsArchived: true })
+        if (card is { IsArchived: true } && card.Id != existing?.CardId)
         {
             AddError("cardId", ExpenseTextRules.CardArchivedMessage);
         }

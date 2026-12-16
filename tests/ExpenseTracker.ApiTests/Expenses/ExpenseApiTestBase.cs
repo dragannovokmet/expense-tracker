@@ -74,6 +74,43 @@ public abstract class ExpenseApiTestBase : AccountApiTestBase
         return await IdAsync(response);
     }
 
+    protected static Task<IAPIResponse> ChangeExpenseAsync(TestUser user, string id, object body) =>
+        user.Api.PutAsync($"/api/expenses/{id}", new() { DataObject = body });
+
+    protected static Task<IAPIResponse> DeleteExpenseAsync(TestUser user, string id) =>
+        user.Api.DeleteAsync($"/api/expenses/{id}");
+
+    /// <summary>The version of an expense, as it is sent back when the expense is changed.</summary>
+    protected static async Task<string> VersionAsync(IAPIResponse response)
+    {
+        using var json = JsonDocument.Parse(await response.TextAsync());
+
+        return json.RootElement.GetProperty("version").GetString()!;
+    }
+
+    /// <summary>The current version of an expense, read with GET.</summary>
+    protected static async Task<string> CurrentVersionAsync(TestUser user, string id) =>
+        await VersionAsync(await GetExpenseAsync(user, id));
+
+    /// <summary>A request body to change an expense: the same fields as <see cref="Body"/> and the version.</summary>
+    protected static Dictionary<string, object?> ChangeBody(
+        string categoryId,
+        string? version,
+        object? amount = null,
+        string date = PastDate,
+        string paymentMethod = "Card",
+        string? accountId = null,
+        string? cardId = null,
+        string? merchant = null,
+        string? description = null,
+        string? note = null)
+    {
+        var body = Body(categoryId, amount, "BAM", date, paymentMethod, accountId, cardId, merchant, description, note);
+        body["version"] = version;
+
+        return body;
+    }
+
     /// <summary>The ID of one of the user's categories, for example a predefined one such as "Food".</summary>
     protected static async Task<string> CategoryIdAsync(TestUser user, string name)
     {
