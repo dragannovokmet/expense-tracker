@@ -70,6 +70,9 @@ public sealed record AccountListResult(IReadOnlyList<AccountSummary> Accounts, s
     public static AccountListResult Failure(string message) => new([], message);
 }
 
+/// <summary>The outcome of loading cards. <c>Succeeded</c> is false when they could not be loaded (an empty list is also a valid answer).</summary>
+public sealed record CardListResult(IReadOnlyList<CardDetails> Cards, bool Succeeded);
+
 /// <summary>The outcome of loading one account: the account, or a message. <c>NotFound</c> means it does not exist.</summary>
 public sealed record AccountDetailsResult(AccountDetails? Account, string? Error, bool NotFound = false)
 {

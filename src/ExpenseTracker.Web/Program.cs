@@ -2,6 +2,7 @@ using ExpenseTracker.Web;
 using ExpenseTracker.Web.Accounts;
 using ExpenseTracker.Web.Auth;
 using ExpenseTracker.Web.Categories;
+using ExpenseTracker.Web.Expenses;
 
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Web;
@@ -30,6 +31,10 @@ builder.Services.AddScoped(sp => new HttpClient(
 builder.Services.AddScoped<AuthApi>();
 builder.Services.AddScoped<AccountsApi>();
 builder.Services.AddScoped<CategoriesApi>();
+builder.Services.AddScoped<ExpensesApi>();
+
+// The form needs "now" for its defaults and the date check; tests of Core use a fake one.
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ApiAuthenticationStateProvider>();
 builder.Services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<ApiAuthenticationStateProvider>());
 builder.Services.AddAuthorizationCore();

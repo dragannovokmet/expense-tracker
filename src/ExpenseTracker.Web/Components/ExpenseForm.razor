@@ -1,0 +1,454 @@
+@using System.Globalization
+@using ExpenseTracker.Core.Accounts
+@using ExpenseTracker.Core.Expenses
+@using ExpenseTracker.Web.Accounts
+@using ExpenseTracker.Web.Categories
+@using ExpenseTracker.Web.Expenses
+@implements IAsyncDisposable
+@inject AccountsApi AccountsApi
+@inject CategoriesApi CategoriesApi
+@inject TimeProvider Clock
+@inject IJSRuntime Js
+
+@if (loading)
+{
+    <p data-testid="expense-form-loading">Loading...</p>
+}
+else if (loadError)
+{
+    <div class="alert alert-danger" role="alert" data-testid="expense-form-load-error">
+        Could not load the data for the form. Try again.
+        <button type="button" class="btn btn-link p-0 ms-2" data-testid="expense-form-retry" @onclick="LoadOptionsAsync">Try again</button>
+    </div>
+}
+else
+{
+    <form @onsubmit="SubmitAsync" novalidate data-testid="expense-form">
+        <div class="row">
+            <div class="col-sm-8 mb-3">
+                <label for="expense-amount" class="form-label">Amount</label>
+                @* A text field, not a number field: a decimal comma must be accepted, and a number field would accept 1e3 (US-EXP-01/AC21). *@
+                <input @ref="amountInput" id="expense-amount" class="form-control" inputmode="decimal" autocomplete="off"
+                       aria-invalid="@Invalid("amount")" aria-describedby="@Described("amount")"
+                       @bind="amountText" @bind:event="oninput" />
+                <FieldError Message="@errors.GetValueOrDefault("amount")" TestId="amount-error" Id="expense-amount-error" />
+            </div>
+            <div class="col-sm-4 mb-3">
+                <label for="expense-currency" class="form-label">Currency</label>
+                <select id="expense-currency" class="form-select" aria-invalid="@Invalid("currency")" aria-describedby="@Described("currency")" @bind="currency">
+                    @foreach (var currencyCode in AccountRules.Currencies)
+                    {
+                        <option value="@currencyCode">@CurrencyLabels.Display(currencyCode)</option>
+                    }
+                </select>
+                <FieldError Message="@errors.GetValueOrDefault("currency")" TestId="currency-error" Id="expense-currency-error" />
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label for="expense-date" class="form-label">Date and time</label>
+            <input id="expense-date" type="datetime-local" class="form-control"
+                   aria-invalid="@Invalid("date")" aria-describedby="@Described("date")"
+                   value="@dateText" @oninput="e => dateText = e.Value?.ToString() ?? string.Empty" />
+            <FieldError Message="@errors.GetValueOrDefault("date")" TestId="date-error" Id="expense-date-error" />
+        </div>
+
+        <div class="mb-3">
+            <label for="expense-category" class="form-label">Category</label>
+            <select id="expense-category" class="form-select" aria-invalid="@Invalid("categoryId")" aria-describedby="@Described("categoryId")" @bind="categoryId">
+                <option value="">Choose a category</option>
+                @foreach (var category in CategoryOptions)
+                {
+                    <option value="@category.Id">@category.Name@(category.IsArchived ? " (archived)" : "")</option>
+                }
+            </select>
+            <FieldError Message="@errors.GetValueOrDefault("categoryId")" TestId="category-error" Id="expense-categoryId-error" />
+        </div>
+
+        <div class="mb-3">
+            <label for="expense-method" class="form-label">Payment method</label>
+            <select id="expense-method" class="form-select" aria-invalid="@Invalid("paymentMethod")" aria-describedby="@Described("paymentMethod")"
+                    value="@method" @onchange="MethodChanged">
+                @foreach (var option in Enum.GetValues<PaymentMethod>())
+                {
+                    <option value="@option">@PaymentMethodLabels.Display(option)</option>
+                }
+            </select>
+            <FieldError Message="@errors.GetValueOrDefault("paymentMethod")" TestId="payment-method-error" Id="expense-paymentMethod-error" />
+        </div>
+
+        @* A cash expense has no account and no card (US-EXP-02/AC1): the fields stay, but empty and disabled. *@
+        <div class="mb-3">
+            <label for="expense-account" class="form-label">Account</label>
+            <select id="expense-account" class="form-select" aria-invalid="@Invalid("accountId")" aria-describedby="@Described("accountId")"
+                    disabled="@IsCash" value="@accountId" @onchange="AccountChanged">
+                <option value="">@(IsCash ? "No account" : "Not chosen")</option>
+                @foreach (var account in AccountOptions)
+                {
+                    <option value="@account.Id">@account.Name@(account.IsArchived ? " (archived)" : "")</option>
+                }
+            </select>
+            <FieldError Message="@errors.GetValueOrDefault("accountId")" TestId="account-error" Id="expense-accountId-error" />
+        </div>
+
+        @* A bank transfer is made from a bank account, not with a card (US-EXP-02/AC8): there is no card field. *@
+        @if (method != PaymentMethod.BankTransfer.ToString())
+        {
+            <div class="mb-3">
+                <label for="expense-card" class="form-label">Card</label>
+                <select id="expense-card" class="form-select" aria-invalid="@Invalid("cardId")" aria-describedby="@Described("cardId")"
+                        disabled="@IsCash" value="@cardId" @onchange="CardChanged">
+                    <option value="">@(IsCash ? "No card" : "Not chosen")</option>
+                    @foreach (var card in CardOptions)
+                    {
+                        <option value="@card.Id">@card.Name (@card.Last4)@(card.IsArchived ? " (archived)" : "")</option>
+                    }
+                </select>
+                <FieldError Message="@errors.GetValueOrDefault("cardId")" TestId="card-error" Id="expense-cardId-error" />
+            </div>
+        }
+
+        <div class="mb-3">
+            <label for="expense-merchant" class="form-label">Merchant</label>
+            <input id="expense-merchant" class="form-control" maxlength="@ExpenseTextRules.MerchantMaxLength" autocomplete="off"
+                   aria-invalid="@Invalid("merchant")" aria-describedby="@Described("merchant")" @bind="merchant" @bind:event="oninput" />
+            <FieldError Message="@errors.GetValueOrDefault("merchant")" TestId="merchant-error" Id="expense-merchant-error" />
+        </div>
+
+        <div class="mb-3">
+            <label for="expense-description" class="form-label">Description</label>
+            <input id="expense-description" class="form-control" maxlength="@ExpenseTextRules.DescriptionMaxLength" autocomplete="off"
+                   aria-invalid="@Invalid("description")" aria-describedby="@Described("description")" @bind="description" @bind:event="oninput" />
+            <FieldError Message="@errors.GetValueOrDefault("description")" TestId="description-error" Id="expense-description-error" />
+        </div>
+
+        <div class="mb-3">
+            <label for="expense-note" class="form-label">Note</label>
+            <textarea id="expense-note" class="form-control" rows="4" maxlength="@ExpenseTextRules.NoteMaxLength"
+                      aria-invalid="@Invalid("note")" aria-describedby="@Described("note")" @bind="note" @bind:event="oninput"></textarea>
+            <FieldError Message="@errors.GetValueOrDefault("note")" TestId="note-error" Id="expense-note-error" />
+        </div>
+
+        <FieldError Message="@errors.GetValueOrDefault("version")" TestId="version-error" />
+
+        @if (formError is not null)
+        {
+            <div class="alert alert-danger" role="alert" data-testid="form-error">
+                @formError
+                @if (formError == ExpensesApi.ChangedMessage && OnReload.HasDelegate)
+                {
+                    <button type="button" class="btn btn-link p-0 ms-2" data-testid="reload" @onclick="OnReload">Reload</button>
+                }
+            </div>
+        }
+
+        <button type="submit" class="btn btn-primary" data-testid="save" disabled="@busy">Save</button>
+        <a href="expenses" class="btn btn-link" data-testid="cancel">Cancel</a>
+    </form>
+}
+
+@code {
+    private static readonly string Cash = PaymentMethod.Cash.ToString();
+
+    /// <summary>Sends the expense; the page decides what saving means (add or change).</summary>
+    [Parameter, EditorRequired] public Func<ExpenseRequest, Task<SaveResult>> Save { get; set; } = default!;
+
+    /// <summary>The expense being changed, or <c>null</c> for a new expense.</summary>
+    [Parameter] public ExpenseDetails? Existing { get; set; }
+
+    /// <summary>Called when the expense was saved.</summary>
+    [Parameter] public EventCallback OnSaved { get; set; }
+
+    /// <summary>Called when the user asks to read the expense again after a change made elsewhere (409).</summary>
+    [Parameter] public EventCallback OnReload { get; set; }
+
+    private IReadOnlyList<CategorySummary> categories = [];
+    private IReadOnlyList<AccountSummary> accounts = [];
+    private IReadOnlyList<CardDetails> cards = [];
+    private bool loading = true;
+    private bool loadError;
+
+    private string amountText = string.Empty;
+    private string currency = AccountRules.Currencies[0];
+    private string dateText = string.Empty;
+    private string categoryId = string.Empty;
+    private string method = PaymentMethod.Card.ToString();
+    private string accountId = string.Empty;
+    private string cardId = string.Empty;
+    private string merchant = string.Empty;
+    private string description = string.Empty;
+    private string note = string.Empty;
+
+    private Dictionary<string, string> errors = new(StringComparer.OrdinalIgnoreCase);
+    private string? formError;
+    private bool busy;
+
+    private ElementReference amountInput;
+    private IJSObjectReference? module;
+    private IJSObjectReference? amountGuard;
+    private bool guardStarted;
+    private bool disposed;
+
+    private bool IsCash => method == Cash;
+
+    // An archived category, account or card stays offered while the expense being changed has it, so the form shows
+    // it as selected and saving does not clear it (US-EXP-03/AC5). A new expense is offered only active ones.
+    private IEnumerable<CategorySummary> CategoryOptions =>
+        categories.Where(c => !c.IsArchived || c.Id == Existing?.CategoryId);
+
+    private IEnumerable<AccountSummary> AccountOptions =>
+        accounts.Where(a => (!a.IsArchived || a.Id == Existing?.AccountId)
+            && (method != PaymentMethod.BankTransfer.ToString() || a.Type == nameof(AccountType.Bank)));
+
+    private IEnumerable<CardDetails> CardOptions =>
+        cards.Where(c => accountId.Length == 0 || c.AccountId.ToString() == accountId);
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Existing is not null)
+        {
+            amountText = Existing.Amount.ToString("0.00", CultureInfo.InvariantCulture);
+            currency = Existing.Currency;
+            // The expense keeps its local time; the form shows seconds only when the expense has them.
+            dateText = Existing.Date.DateTime.ToString(
+                Existing.Date.Second == 0 ? "yyyy-MM-dd'T'HH:mm" : "yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
+            categoryId = Existing.CategoryId.ToString();
+            method = Existing.PaymentMethod;
+            accountId = Existing.AccountId?.ToString() ?? string.Empty;
+            cardId = Existing.CardId?.ToString() ?? string.Empty;
+            merchant = Existing.Merchant;
+            description = Existing.Description;
+            note = Existing.Note;
+        }
+        else
+        {
+            dateText = ExpenseDateRules.Now(Clock).ToString("yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture);
+        }
+
+        await LoadOptionsAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // The amount field exists only after the options are loaded, so the guard is started once, then.
+        if (guardStarted || loading || loadError)
+        {
+            return;
+        }
+
+        guardStarted = true;
+        module = await Js.InvokeAsync<IJSObjectReference>("import", "./Components/ExpenseForm.razor.js");
+
+        if (disposed)
+        {
+            await module.DisposeAsync();
+            return;
+        }
+
+        var started = await module.InvokeAsync<IJSObjectReference>("limitDecimals", amountInput);
+
+        if (disposed)
+        {
+            await started.InvokeVoidAsync("dispose");
+            await started.DisposeAsync();
+            return;
+        }
+
+        amountGuard = started;
+    }
+
+    private async Task LoadOptionsAsync()
+    {
+        loading = true;
+        loadError = false;
+
+        var categoryList = CategoriesApi.ListAsync(CategoryStatusFilter.All);
+        var accountList = AccountsApi.ListAsync(AccountStatusFilter.All);
+        var cardList = AccountsApi.CardsForNewExpenseAsync();
+
+        var categoryResult = await categoryList;
+        var accountResult = await accountList;
+        var cardResult = await cardList;
+
+        if (!categoryResult.Succeeded || !accountResult.Succeeded || !cardResult.Succeeded)
+        {
+            loadError = true;
+            loading = false;
+            return;
+        }
+
+        var allCards = cardResult.Cards.ToList();
+
+        // The card of the expense may be archived, or its account may be: then it is not among the cards for a new expense.
+        if (Existing?.CardId is { } existingCardId && allCards.All(c => c.Id != existingCardId) && Existing.AccountId is { } existingAccountId)
+        {
+            var account = await AccountsApi.GetAsync(existingAccountId);
+
+            if (!account.Succeeded)
+            {
+                loadError = true;
+                loading = false;
+                return;
+            }
+
+            allCards.AddRange(account.Account!.Cards.Where(c => c.Id == existingCardId));
+        }
+
+        categories = categoryResult.Categories;
+        accounts = accountResult.Accounts;
+        cards = allCards;
+        loading = false;
+    }
+
+    private void MethodChanged(ChangeEventArgs e)
+    {
+        method = e.Value?.ToString() ?? method;
+
+        if (IsCash)
+        {
+            accountId = string.Empty;
+            cardId = string.Empty;
+        }
+        else if (method == PaymentMethod.BankTransfer.ToString())
+        {
+            cardId = string.Empty;
+
+            // Only bank accounts are offered for a bank transfer, so an online account cannot stay chosen.
+            if (accounts.FirstOrDefault(a => a.Id.ToString() == accountId)?.Type != nameof(AccountType.Bank))
+            {
+                accountId = string.Empty;
+            }
+        }
+    }
+
+    private void AccountChanged(ChangeEventArgs e)
+    {
+        accountId = e.Value?.ToString() ?? string.Empty;
+
+        // A card belongs to one account, so a card of another account cannot stay chosen.
+        if (cardId.Length > 0 && cards.FirstOrDefault(c => c.Id.ToString() == cardId)?.AccountId.ToString() != accountId)
+        {
+            cardId = string.Empty;
+        }
+    }
+
+    private void CardChanged(ChangeEventArgs e)
+    {
+        cardId = e.Value?.ToString() ?? string.Empty;
+
+        // Choosing a card first sets its account (US-EXP-02/AC10).
+        if (cards.FirstOrDefault(c => c.Id.ToString() == cardId) is { } card)
+        {
+            accountId = card.AccountId.ToString();
+        }
+    }
+
+    private async Task SubmitAsync()
+    {
+        // The flag is set before the first await, so a second click that arrives while the first request is still
+        // running finds it set (US-EXP-01/AC13). It stays set after a success: the page is left.
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        formError = null;
+
+        var request = Validate(out var found);
+        errors = found;
+
+        if (request is null)
+        {
+            busy = false;
+            return;
+        }
+
+        var result = await Save(request);
+
+        if (result.Succeeded)
+        {
+            await OnSaved.InvokeAsync();
+            return;
+        }
+
+        errors = new Dictionary<string, string>(result.FieldErrors, StringComparer.OrdinalIgnoreCase);
+        formError = result.Message;
+        busy = false;
+    }
+
+    // The same rules as the API (from Core), so the user sees problems at once. The API checks them again.
+    private ExpenseRequest? Validate(out Dictionary<string, string> found)
+    {
+        var problems = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        found = problems;
+
+        void Add(string field, string? message)
+        {
+            if (message is not null)
+            {
+                problems[field] = message;
+            }
+        }
+
+        var amount = AmountRules.Parse(amountText);
+        Add("amount", amount.Error);
+
+        var date = ExpenseDateRules.Parse(dateText, Clock);
+        Add("date", date.Error);
+
+        Guid? category = Guid.TryParse(categoryId, out var parsedCategory) ? parsedCategory : null;
+        if (category is null)
+        {
+            Add("categoryId", ExpenseTextRules.RequiredMessage("Category"));
+        }
+
+        Add("merchant", ExpenseTextRules.ValidateMerchant(merchant));
+        Add("description", ExpenseTextRules.ValidateDescription(description));
+        Add("note", ExpenseTextRules.ValidateNote(note));
+
+        Guid? account = Guid.TryParse(accountId, out var parsedAccount) ? parsedAccount : null;
+        Guid? card = Guid.TryParse(cardId, out var parsedCard) ? parsedCard : null;
+        var chosenAccount = accounts.FirstOrDefault(a => a.Id == account);
+        var chosenCard = cards.FirstOrDefault(c => c.Id == card);
+
+        if (Enum.TryParse<PaymentMethod>(method, out var paymentMethod))
+        {
+            var check = PaymentRules.Check(new PaymentSelection(
+                paymentMethod,
+                chosenAccount is null ? null : Enum.Parse<AccountType>(chosenAccount.Type),
+                card is not null,
+                chosenCard is null || chosenCard.AccountId == account));
+            Add("paymentMethod", check.Error);
+        }
+
+        if (problems.Count > 0)
+        {
+            return null;
+        }
+
+        return new ExpenseRequest(
+            amount.Amount!.Value, currency, dateText, category!.Value, method, account, card,
+            merchant, description, note, Existing?.Version);
+    }
+
+    private string? Invalid(string field) => errors.ContainsKey(field) ? "true" : null;
+
+    private string? Described(string field) => errors.ContainsKey(field) ? $"expense-{field}-error" : null;
+
+    public async ValueTask DisposeAsync()
+    {
+        disposed = true;
+
+        if (amountGuard is not null)
+        {
+            await amountGuard.InvokeVoidAsync("dispose");
+            await amountGuard.DisposeAsync();
+        }
+
+        if (module is not null)
+        {
+            await module.DisposeAsync();
+        }
+    }
+}

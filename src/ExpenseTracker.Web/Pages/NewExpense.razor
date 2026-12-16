@@ -1,0 +1,14 @@
+@page "/expenses/new"
+@using ExpenseTracker.Web.Expenses
+@inject ExpensesApi Api
+@inject NavigationManager Navigation
+
+<PageTitle>Add expense - Expense Tracker</PageTitle>
+
+<h1 data-testid="new-expense-title">Add expense</h1>
+
+<ExpenseForm Save="Api.AddAsync" OnSaved="GoToList" />
+
+@code {
+    private void GoToList() => Navigation.NavigateTo("expenses");
+}

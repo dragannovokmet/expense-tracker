@@ -1,0 +1,151 @@
+@page "/expenses/{Id:guid}"
+@using ExpenseTracker.Web.Accounts
+@using ExpenseTracker.Web.Expenses
+@inject ExpensesApi Api
+@inject NavigationManager Navigation
+
+<PageTitle>Expense - Expense Tracker</PageTitle>
+
+<p><a href="expenses" data-testid="back-to-expenses">&larr; Expenses</a></p>
+
+@if (loading)
+{
+    <p data-testid="expense-loading">Loading...</p>
+}
+else if (notFound)
+{
+    @* The same page for an expense that does not exist and for one of another user (US-AUTH-04/AC4). *@
+    <p data-testid="expense-not-found">Expense not found.</p>
+}
+else if (gone)
+{
+    @* The expense was deleted in another tab (US-EXP-03/AC7). The form would only offer to change something that is not there. *@
+    <div class="alert alert-warning" role="alert" data-testid="action-error">@ExpensesApi.NoLongerExistsMessage</div>
+}
+else if (error is not null || expense is null)
+{
+    <div class="alert alert-danger" role="alert" data-testid="expense-error">
+        @error
+        <button type="button" class="btn btn-link p-0 ms-2" data-testid="expense-retry" @onclick="LoadAsync">Try again</button>
+    </div>
+}
+else
+{
+    <h1 data-testid="expense-title">Expense</h1>
+
+    @if (actionError is not null)
+    {
+        <div class="alert alert-danger" role="alert" data-testid="action-error">@actionError</div>
+    }
+
+    @* A new key gives the form the values read again (after a reload). *@
+    <ExpenseForm @key="formKey" Existing="expense" Save="request => Api.ChangeAsync(Id, request)" OnSaved="GoToList" OnReload="ReloadAsync" />
+
+    <div class="mt-4">
+        <button type="button" class="btn btn-outline-danger" data-testid="delete-expense" disabled="@busy" @onclick="() => confirmingDelete = true">Delete</button>
+    </div>
+
+    @if (confirmingDelete)
+    {
+        <ConfirmDialog Title="Delete expense"
+                       Message="Delete this expense? This cannot be undone."
+                       ConfirmText="Delete" OnConfirm="DeleteAsync" OnCancel="() => confirmingDelete = false" />
+    }
+}
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+
+    private ExpenseDetails? expense;
+    private bool loading = true;
+    private bool notFound;
+    private bool gone;
+    private string? error;
+
+    private bool busy;
+    private string? actionError;
+    private bool confirmingDelete;
+    private Guid formKey = Guid.NewGuid();
+    private Guid loadedId;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // The router reuses this page when only the id in the address changes. Nothing of the previous
+        // expense may stay.
+        if (loadedId != Id)
+        {
+            loadedId = Id;
+            expense = null;
+            formKey = Guid.NewGuid();
+            confirmingDelete = false;
+            actionError = null;
+            gone = false;
+        }
+
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = expense is null;
+        error = null;
+
+        var result = await Api.GetAsync(Id);
+
+        notFound = result.NotFound;
+        expense = result.Expense;
+        error = result.Error;
+        loading = false;
+    }
+
+    private async Task ReloadAsync()
+    {
+        formKey = Guid.NewGuid();
+        await LoadAsync();
+
+        // Deleted between the conflict and the click on Reload: the same answer as for a delete of a deleted expense.
+        if (notFound)
+        {
+            notFound = false;
+            gone = true;
+        }
+    }
+
+    private void GoToList() => Navigation.NavigateTo("expenses");
+
+    private async Task DeleteAsync()
+    {
+        confirmingDelete = false;
+
+        if (busy)
+        {
+            return;
+        }
+
+        // The dialog is gone before the request starts, so Escape cannot cancel a delete that is already running.
+        busy = true;
+        actionError = null;
+
+        try
+        {
+            var result = await Api.DeleteAsync(Id);
+
+            if (result.Succeeded)
+            {
+                Navigation.NavigateTo("expenses");
+            }
+            else if (result.Message == ExpensesApi.NoLongerExistsMessage)
+            {
+                gone = true;
+            }
+            else
+            {
+                actionError = result.Message ?? string.Join(" ", result.FieldErrors.Values);
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

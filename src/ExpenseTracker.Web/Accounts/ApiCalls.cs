@@ -13,14 +13,17 @@ internal static class ApiCalls
     // Only these keys are fields of the forms. Others ("request", "$.number") come from a body the API could not
     // read; no field can show them, so they get the general message.
     private static readonly HashSet<string> FormFields = new(
-        ["type", "name", "currency", "number", "country", "bankName", "provider", "last4", "accountId", "color"],
+        ["type", "name", "currency", "number", "country", "bankName", "provider", "last4", "accountId", "color",
+         "amount", "date", "categoryId", "paymentMethod", "cardId", "merchant", "description", "note", "version"],
         StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// Sends a request that changes something and reports how it went. A 401 has already been handled by
     /// <see cref="Auth.UnauthorizedHandler"/> (the user is sent to the sign-in page).
+    /// <paramref name="notFoundMessage"/> is what a 404 says; each kind of item can name itself.
     /// </summary>
-    public static async Task<SaveResult> ChangeAsync(Func<Task<HttpResponseMessage>> send)
+    public static async Task<SaveResult> ChangeAsync(
+        Func<Task<HttpResponseMessage>> send, string notFoundMessage = NotFoundMessage)
     {
         try
         {
@@ -32,7 +35,7 @@ internal static class ApiCalls
             }
 
             return response.StatusCode == HttpStatusCode.NotFound
-                ? SaveResult.Failure(NotFoundMessage)
+                ? SaveResult.Failure(notFoundMessage)
                 : await ReadFailureAsync(response);
         }
         catch (Exception ex) when (IsCommunicationFailure(ex))

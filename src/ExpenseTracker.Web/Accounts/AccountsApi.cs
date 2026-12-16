@@ -90,6 +90,23 @@ public sealed class AccountsApi(HttpClient http)
     public Task<SaveResult> DeleteCardAsync(Guid cardId) =>
         ApiCalls.ChangeAsync(() => http.DeleteAsync($"api/cards/{cardId}"));
 
+    /// <summary>Active cards of active accounts: the ones that can be chosen for a new expense (US-ACC-03/AC13). Empty when they cannot be loaded.</summary>
+    public async Task<CardListResult> CardsForNewExpenseAsync()
+    {
+        try
+        {
+            using var response = await http.GetAsync("api/cards/for-new-expense");
+
+            var cards = response.IsSuccessStatusCode ? await response.Content.ReadFromJsonAsync<List<CardDetails>>() : null;
+
+            return cards is null ? new CardListResult([], false) : new CardListResult(cards, true);
+        }
+        catch (Exception ex) when (ApiCalls.IsCommunicationFailure(ex))
+        {
+            return new CardListResult([], false);
+        }
+    }
+
     /// <summary>Bank names the user typed before, to offer them again. Empty when they cannot be loaded.</summary>
     public Task<IReadOnlyList<string>> OwnBanksAsync() => ListOfNamesAsync("api/accounts/banks");
 
