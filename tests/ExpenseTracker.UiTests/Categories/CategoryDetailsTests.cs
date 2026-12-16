@@ -118,4 +118,34 @@ public sealed class CategoryDetailsTests : CategoriesUiTestBase
         await Expect(Page).ToHaveURLAsync($"{TestSettings.WebBaseUrl}/categories", new() { Timeout = Timeouts.AppLoad });
         Assert.That((await Categories.ListAsync("all")).Select(c => c.Name), Does.Not.Contain("Kindergarten"));
     }
+
+    // The confirm dialog is shared by accounts, cards, categories and (from ET11) expenses, so its keyboard
+    // behaviour is checked once here. It closes a known limitation from ET7 and has no TC of its own.
+    [Test]
+    public async Task The_confirm_dialog_keeps_focus_inside_closes_with_Escape_and_returns_focus_to_its_opener()
+    {
+        var kindergarten = await Categories.AddAsync("Kindergarten");
+        var details = new CategoryDetailsPage(Page);
+        await details.GotoAsync(kindergarten);
+
+        await details.DeleteButton.FocusAsync();
+        await Page.Keyboard.PressAsync("Enter");
+
+        // Focus moved into the dialog, and Tab goes round between its two buttons without leaving it.
+        await Expect(details.Dialog.Dialog).ToBeFocusedAsync();
+        await Page.Keyboard.PressAsync("Tab");
+        await Expect(details.Dialog.CancelButton).ToBeFocusedAsync();
+        await Page.Keyboard.PressAsync("Tab");
+        await Expect(details.Dialog.ConfirmButton).ToBeFocusedAsync();
+        await Page.Keyboard.PressAsync("Tab");
+        await Expect(details.Dialog.CancelButton).ToBeFocusedAsync();
+        await Page.Keyboard.PressAsync("Shift+Tab");
+        await Expect(details.Dialog.ConfirmButton).ToBeFocusedAsync();
+
+        // Escape is the same as Cancel: the category stays, and the focus is back on the Delete button.
+        await Page.Keyboard.PressAsync("Escape");
+        await Expect(details.Dialog.Dialog).ToHaveCountAsync(0);
+        await Expect(details.DeleteButton).ToBeFocusedAsync();
+        Assert.That((await Categories.ListAsync()).Select(c => c.Name), Does.Contain("Kindergarten"));
+    }
 }

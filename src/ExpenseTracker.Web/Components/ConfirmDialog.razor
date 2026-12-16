@@ -1,5 +1,12 @@
-@* A question the user must answer before anything happens. Nothing behind it can be used while it is open. *@
-<div class="modal d-block" tabindex="-1" role="alertdialog" aria-modal="true"
+@* A question the user must answer before anything happens. Nothing behind it can be used while it is open.
+   Keyboard: focus moves into the dialog, Tab stays inside, Escape cancels, and focus returns to the opener.
+   Escape is the same as Cancel, so a page must take the dialog away BEFORE it starts the work (every page does),
+   otherwise Escape could cancel something already running.
+   Known limit: the opener is read when the script has loaded, not at the click. A browser that does not focus a
+   button on mouse click (Safari) gives no opener then, and the focus stays where it is. *@
+@implements IAsyncDisposable
+@inject IJSRuntime Js
+<div @ref="dialog" class="modal d-block" tabindex="-1" role="alertdialog" aria-modal="true"
      aria-labelledby="confirm-title" aria-describedby="confirm-message" data-testid="confirm-dialog">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -28,4 +35,62 @@
     [Parameter] public EventCallback OnConfirm { get; set; }
 
     [Parameter] public EventCallback OnCancel { get; set; }
+
+    private ElementReference dialog;
+    private IJSObjectReference? module;
+    private IJSObjectReference? session;
+    private DotNetObjectReference<ConfirmDialog>? self;
+
+    private bool disposed;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        // The dialog may be removed while the script loads or opens. After every await, check that it is still
+        // here, and if not, undo what was just done so no listener stays on the document.
+        module = await Js.InvokeAsync<IJSObjectReference>("import", "./Components/ConfirmDialog.razor.js");
+
+        if (disposed)
+        {
+            await module.DisposeAsync();
+            return;
+        }
+
+        self = DotNetObjectReference.Create(this);
+        var opened = await module.InvokeAsync<IJSObjectReference>("open", dialog, self);
+
+        if (disposed)
+        {
+            await opened.InvokeVoidAsync("dispose");
+            await opened.DisposeAsync();
+            return;
+        }
+
+        session = opened;
+    }
+
+    [JSInvokable]
+    public Task CancelFromKeyboard() => OnCancel.InvokeAsync();
+
+    public async ValueTask DisposeAsync()
+    {
+        disposed = true;
+
+        if (session is not null)
+        {
+            await session.InvokeVoidAsync("dispose");
+            await session.DisposeAsync();
+        }
+
+        if (module is not null)
+        {
+            await module.DisposeAsync();
+        }
+
+        self?.Dispose();
+    }
 }
