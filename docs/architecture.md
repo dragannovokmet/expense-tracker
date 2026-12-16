@@ -79,7 +79,7 @@ sequenceDiagram
 - **Duplicates** cannot be seen by the form, so the database decides: unique indexes on (user, number, currency) and (user, name). Two requests at the same moment cannot both win (integration tests).
 - **The bank** is not a table. `BankCatalog` is code, organized by country with a source for each code; a bank the user types is kept on their own accounts and offered to them only.
 - **Currency** is an ISO code in the API and the database (`BAM`); only the UI says KM (`CurrencyLabels`).
-- **Cards** belong to one account and are in the account details. Whether a card or an account has expenses is asked in one place (`AccountUsage`), which answers "no" until expenses exist; deleting is refused with 409 when it answers "yes".
+- **Cards** belong to one account and are in the account details. Whether a card or an account has expenses is asked in one place (`AccountUsage`, a query on `Expenses`); deleting is refused with 409 when it answers "yes", and the database refuses it as well (foreign key without cascade).
 - **Web pieces:** pages `/accounts`, `/accounts/new`, `/accounts/{id}`; components `AccountForm`, `CardForm`, `ConfirmDialog`, `FieldError`; `AccountsApi` turns every answer or failure into a result the page can show.
 - **Only in the form:** the question about a card with the same last digits (the API accepts such cards), and the lock of the country while an IBAN is typed.
 
@@ -92,10 +92,27 @@ Every user has their own list of categories. They get the 9 predefined ones when
 - **The last active category** cannot be archived or deleted. The check runs in a transaction that locks the user's categories (`UPDLOCK, HOLDLOCK` on the unique index), so two requests at the same moment cannot both pass (integration test, repeated 20 times).
 - **Colors** come from a fixed palette of 12 (`CategoryPalette`), stored as upper case hex. A new category without a color gets the first unused one, then the least used one. The form shows every color with its name, so the choice does not depend on color alone.
 - **Archive and restore** are idempotent. A name typed for a new category that belongs to an archived one is answered with 409 and the id of the archived category, so the form can offer to restore it. Renaming onto an archived name is refused without that offer.
-- **Delete** is refused with 409 when the category has expenses (`CategoryUsage`, which answers "no" until expenses exist), as for accounts.
+- **Delete** is refused with 409 when the category has expenses (`CategoryUsage`, a query on `Expenses`), as for accounts; the foreign key without cascade is the second guard.
 - **The list** is sorted in the API (`CategoryOrder`, culture independent, `Other` last), not in SQL, so the same rule can be unit tested.
 - **Web pieces:** pages `/categories`, `/categories/new`, `/categories/{id}`; components `CategoryForm`, `ColorSwatch`, `ConfirmDialog`, `FieldError`; `CategoriesApi`. The API has no "get one category" endpoint yet, so the details page finds the category in the list.
 - **Field errors** are tied to their field (`aria-invalid`, `aria-describedby`) in every form of the app.
+
+## Expenses
+
+An expense belongs to one user and points to a category and, optionally, to an account and a card. This is the path of **adding an expense** (`POST /api/expenses`):
+
+1. The session cookie identifies the user (every endpoint is protected by default).
+2. `ExpensesController` reads the request and checks everything at once; every problem is reported under the name of its field. The rules are in `Core/Expenses` and have no database or clock of their own: `AmountRules`, `ExpenseDateRules`, `PaymentRules`, `ExpenseTextRules`.
+3. The category, account and card must be the user's own. A record of another user and one that does not exist get the same 400, so the answer never tells that another user's record exists.
+4. `PaymentRules` decides which combinations of payment method, account and card are allowed (a decision table, tested row by row as a unit test). A card without an account gives the expense the account of the card.
+5. The expense is saved with its normalized search text; the database makes the version (`rowversion`) and the creation order (`Sequence`).
+
+- **Money** is `decimal(18,2)`. The API receives a JSON number, the form sends the text and `AmountRules` reads it (decimal comma or point; never rounded; a third decimal is an error).
+- **Time.** The user types a local time; `ExpenseDateRules` is the only place where it becomes a moment with an offset, in `Europe/Sarajevo` (a time that does not exist is rejected, a time that happens twice is the first one), and where "today" is decided (the local date, from the injected `TimeProvider`, never the UTC date). The date is stored as `datetimeoffset`, so the list sorts by the moment and filters by the local date (`CAST(Date AS date)`). Everything the system records itself (creation time, sessions) is UTC.
+- **Changing** an expense (`PUT`) sends all fields and the version read with the expense. A missing version is 400, an old one is 409 ("changed in the meantime"); the checks of the values come first, so an invalid request with an old version is 400. An archived category, account or card that the expense already has may stay. **Deleting** does not check the version, and uses `ExecuteDelete`, so a change made in the meantime cannot turn the delete into an error.
+- **The list** (`GET /api/expenses`) filters by local period, categories, payment methods, accounts (and "No account"), amount range and a search, and sorts by date or amount. Equal values are ordered by creation, in the direction of the sort, so paging never repeats or skips an expense. The answer carries the total count and **the totals per currency over all filtered expenses**, never one mixed total. A page after the last is empty, not an error.
+- **Search.** The text of merchant, description and note is normalized once when the expense is saved (`SearchText`, binary collation, the same normalization as category and account names), and the search term the same way; `%`, `_`, `[` and `\` are escaped, so they are searched as text.
+- **The list answers in three reads** (count, page, totals). For one user they cannot differ unless that user changes an expense between them.
 
 ## Session
 
@@ -118,8 +135,8 @@ The web app cannot read the cookie, so it asks `GET /api/auth/me` once and remem
 
 | Behavior | Level |
 |---|---|
-| Email, password and return-address rules; account number, bank catalog, names, card digits; category names, colors, default color and sort order | Unit |
+| Email, password and return-address rules; account number, bank catalog, names, card digits; category names, colors, default color and sort order; expense amount, date and daylight saving time, payment method × account × card, text lengths, list parameters, search pattern | Unit |
 | Web handling of API answers and failures | Unit (fake HTTP handler) |
-| Lockout timing, session store, database constraints (unique indexes, cascade delete), cookie attributes; two requests at the same moment (same category name, last two active categories); migrations | Integration |
-| Status codes, protection of every endpoint, access to another user's accounts, cards and categories | API |
+| Lockout timing, session store, database constraints (unique indexes, foreign keys, cascade delete), cookie attributes; two requests at the same moment (same category name, last two active categories, two changes of one expense); the date rules of an expense with a fake clock; how the database stores amounts, offsets and versions; migrations | Integration |
+| Status codes, protection of every endpoint, access to another user's accounts, cards, categories and expenses; expense filters, search, sorting, paging and totals; what expenses mean for categories, accounts and cards | API |
 | User flows, redirects, messages, forms (country follows the IBAN, question about a card, restore of an archived category), accessibility (axe) | UI |

@@ -120,6 +120,23 @@ public sealed class ChangeExpenseTests : ExpenseApiTestBase
         Assert.That((await StoredExpenseAsync(second))!.CardId, Is.Null);
     }
 
+    // TC-EXP-030 (change part): a card of another account is rejected on change too; nothing changes.
+    [Test]
+    public async Task A_card_of_another_account_is_rejected_when_changing_an_expense()
+    {
+        var uc = await AddOkAsync(Me, Bank(UniqueName(), UcDomestic));
+        var inAccount = await AddOkAsync(Me, Bank(UniqueName(), InDomestic));
+        var inCard = await AddCardOkAsync(Me, inAccount, Card("IN card", "1234"));
+        var (id, version) = await AddAsync(Body(_food, accountId: uc));
+
+        var response = await ChangeExpenseAsync(Me, id, ChangeBody(_food, version, accountId: uc, cardId: inCard));
+
+        await AssertRejectedAsync(response, "paymentMethod", CardMismatchMessage);
+        var stored = (await StoredExpenseAsync(id))!;
+        Assert.That(stored.CardId, Is.Null);
+        Assert.That(stored.AccountId?.ToString(), Is.EqualTo(uc));
+    }
+
     // TC-EXP-036 (API and database part): the second save with the old version is refused and the first change is kept.
     [Test]
     public async Task A_save_with_an_old_version_is_refused_and_the_first_change_is_kept()

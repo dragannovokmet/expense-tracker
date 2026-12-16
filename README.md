@@ -12,7 +12,9 @@ A personal expense tracking app, built as a **QA portfolio project**. The focus 
 
 **Accounts and cards** (phase 1a): bank accounts (IBAN checks for about 80 countries, bank recognition for Bosnia and Herzegovina) and online accounts (PayPal, AirCash...), cards with their last 4 digits, archive and delete rules.
 
-**Categories** (phase 1a): 9 predefined categories per user, own categories with a fixed color palette, names unique without case and diacritics, archive, restore and delete, and at least one category always stays active. Expenses come next.
+**Categories** (phase 1a): 9 predefined categories per user, own categories with a fixed color palette, names unique without case and diacritics, archive, restore and delete, and at least one category always stays active.
+
+**Expenses** (phase 1a, backend): add, change, delete and list expenses through the API, with amounts that are never rounded, local-time dates with daylight saving rules, payment method × account × card rules, filters, diacritic-insensitive search, sorting, paging, totals per currency and protection against lost updates. The expense pages come next.
 
 ## QA documentation
 
