@@ -55,6 +55,15 @@ dotnet test --project tests/ExpenseTracker.IntegrationTests   # uses LocalDB Exp
 
 ### 2. Use the app by hand
 
+One command starts the API and the web app in the background (builds first, waits until both answer) and another stops exactly those two:
+
+```powershell
+powershell -File scripts/start-app.ps1 -Open    # -Open opens http://localhost:5190; -NoBuild skips the build
+powershell -File scripts/stop-app.ps1
+```
+
+It uses your own database `ExpenseTracker` (the `http` profile). Or start them yourself, in two terminals:
+
 ```bash
 dotnet run --project src/ExpenseTracker.Api --launch-profile http   # http://localhost:5180, database ExpenseTracker
 dotnet run --project src/ExpenseTracker.Web --launch-profile http   # http://localhost:5190

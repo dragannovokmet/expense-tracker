@@ -10,6 +10,10 @@
   <Folder Name="/Solution Items/.github/workflows/">
     <File Path=".github/workflows/ci.yml" />
   </Folder>
+  <Folder Name="/Solution Items/scripts/">
+    <File Path="scripts/start-app.ps1" />
+    <File Path="scripts/stop-app.ps1" />
+  </Folder>
   <Folder Name="/Solution Items/docs/">
     <File Path="docs/architecture.md" />
     <File Path="docs/test-plan.md" />
