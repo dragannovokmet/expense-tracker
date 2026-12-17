@@ -20,7 +20,7 @@ The first two columns count acceptance criteria; the others count test cases (th
 | Authentication | 29 | 29 | 38 | 37 | 0 | 1 | 0 |
 | Accounts | 62 | 62 | 82 | 73 | 0 | 7 | 2 |
 | Categories | 31 | 31 | 33 | 24 | 0 | 9 | 0 |
-| Expenses | 69 | 69 | 61 | 23 | 0 | 28 | 10 |
+| Expenses | 72 | 72 | 64 | 23 | 3 | 28 | 10 |
 
 ## Authentication
 
@@ -416,10 +416,13 @@ The level in front of a name is the test project. 24 of the 33 test cases are pa
 | US-EXP-04/AC21 | R8 | TC-EXP-059 | TC-EXP-059 | UI | Planned |
 | US-EXP-04/AC22 | R8 | TC-EXP-058 | TC-EXP-058 | UI | Planned |
 | US-EXP-04/AC23 | R8 | TC-EXP-061 | TC-EXP-061 | UI | Planned |
+| US-EXP-04/AC24 | R19 | TC-EXP-062 | TC-EXP-062 | Unit, UI | Automated |
+| US-EXP-04/AC25 | R12 | TC-EXP-063 | TC-EXP-063 | UI | Automated |
+| US-EXP-04/AC26 | R11 | TC-EXP-064 | TC-EXP-064 | UI | Automated |
 
 ### Automated tests per test case
 
-The level in front of a name is the test project. The expense endpoints, rules and storage are passing in CI; the test cases with a UI part are Partial until the expense pages exist (ET11), and the UI-only test cases are Planned.
+The level in front of a name is the test project. The expense endpoints, rules and storage are passing in CI; the test cases with a UI part are Partial until the expense pages exist (ET11), and the UI-only test cases are Planned, except TC-EXP-062, TC-EXP-063 and TC-EXP-064 (the review of the expense list), which are Automated: written and passing locally, not yet run in CI.
 
 | Test case | Status | Automated tests | Note |
 |---|---|---|---|
@@ -427,7 +430,7 @@ The level in front of a name is the test project. The expense endpoints, rules a
 | TC-EXP-002 | Planned | – | UI test case, written with the expense pages (ET11) |
 | TC-EXP-003 | Partial | Unit: `ExpenseTextRulesTests.Line_breaks_inside_a_note_are_kept`<br>Integration: `ExpenseStorageTests.All_fields_are_stored_and_enums_are_text`<br>API: `CreateExpenseTests.All_fields_are_stored_exactly` | The UI part needs the expense pages (ET11) |
 | TC-EXP-004 | Partial | Unit: `AmountRulesTests.Amount_inside_the_limits_is_accepted_and_kept_exactly`, `AmountRulesTests.Amount_outside_the_limits_is_rejected_with_its_message`, `AmountRulesTests.Api_amount_at_the_limits_is_accepted`<br>API: `CreateExpenseTests.Amount_at_the_limits_is_accepted_and_stored_exactly` | The UI part needs the expense pages (ET11) |
-| TC-EXP-005 | Passing in CI | Unit: `AmountRulesTests.A_third_decimal_is_rejected_not_rounded`, `AmountRulesTests.A_trailing_zero_is_not_a_third_decimal`<br>Integration: `ExpenseStorageTests.Amount_is_stored_with_exactly_two_decimals`<br>API: `CreateExpenseTests.A_third_decimal_is_rejected_never_rounded`, `CreateExpenseTests.Two_decimals_and_a_trailing_zero_are_accepted` |  |
+| TC-EXP-005 | Passing in CI | Unit: `AmountRulesTests.A_third_decimal_is_rejected_not_rounded`, `AmountRulesTests.A_trailing_zero_of_an_api_number_is_not_a_third_decimal`<br>Integration: `ExpenseStorageTests.Amount_is_stored_with_exactly_two_decimals`<br>API: `CreateExpenseTests.A_third_decimal_is_rejected_never_rounded`, `CreateExpenseTests.Two_decimals_and_a_trailing_zero_are_accepted` |  |
 | TC-EXP-006 | Passing in CI | Unit: `ExpenseDateRulesTests.At_23_59_the_same_local_day_is_accepted_and_the_next_one_is_not`, `ExpenseDateRulesTests.A_later_time_on_the_same_local_day_is_accepted`<br>Integration: `ExpenseDateClockTests.At_the_end_of_a_local_day_the_same_day_is_accepted_and_the_next_one_is_not`, `ExpenseDateClockTests.A_later_time_on_the_same_local_day_is_accepted` | Unit rules and the API with a fake clock (Integration) |
 | TC-EXP-007 | Passing in CI | Unit: `ExpenseDateRulesTests.Just_after_local_midnight_the_local_date_decides_not_the_utc_date`<br>Integration: `ExpenseDateClockTests.Just_after_local_midnight_the_local_date_decides` |  |
 | TC-EXP-008 | Passing in CI | Unit: `ExpenseDateRulesTests.On_the_days_the_clocks_change_the_same_day_is_accepted_and_the_next_is_not`<br>Integration: `ExpenseDateClockTests.On_the_days_the_clocks_change_the_same_day_is_accepted_and_the_next_is_not` |  |
@@ -484,3 +487,6 @@ The level in front of a name is the test project. The expense endpoints, rules a
 | TC-EXP-059 | Planned | – | UI test case, written with the expense pages (ET11) |
 | TC-EXP-060 | Planned | – | No acceptance criterion of its own: it checks the accessibility rule of the test plan (R12), as TC-ACC-075 |
 | TC-EXP-061 | Planned | – | Same text is already checked as a step in TC-AUTH-001 (registration ends on an empty list); UI test case, written with the expense pages (ET11) |
+| TC-EXP-062 | Automated | Unit: `ExpenseListRulesTests.A_filter_amount_accepts_a_decimal_comma_or_point`, `ExpenseListRulesTests.An_empty_filter_amount_means_no_limit`, `ExpenseListRulesTests.A_filter_amount_that_could_be_misread_is_rejected`. UI: `ExpenseListStateTests.A_filter_amount_that_could_be_misread_is_reported`, `ExpenseListStateTests.A_filter_amount_with_a_decimal_comma_filters_the_list` | Not yet run in CI |
+| TC-EXP-063 | Automated | UI: `ExpenseListStateTests.The_focus_stays_on_the_Next_button_when_the_next_page_loads`, `ExpenseListStateTests.A_double_click_on_Next_moves_one_page_only` | Not yet run in CI |
+| TC-EXP-064 | Automated | UI: `ExpenseListStateTests.A_user_who_signs_in_after_the_session_ended_does_not_inherit_the_previous_filters` | Not yet run in CI |

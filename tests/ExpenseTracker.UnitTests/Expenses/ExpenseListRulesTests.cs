@@ -11,6 +11,54 @@ public sealed class ExpenseListRulesTests
     private const string AmountRange = "The minimum amount cannot be greater than the maximum amount.";
     private const string SearchTooLong = "Search can have at most 100 characters.";
 
+    // TC-EXP-062: the amount text of the filter follows the rules of the form (US-EXP-01/AC15, AC18), equivalence partitioning.
+    // 1,000 is rejected and never read as 1 or as 1000. The filter may be 0 and empty means no limit.
+    [Theory]
+    [InlineData("10", "10")]
+    [InlineData("10,5", "10.5")]
+    [InlineData("10.55", "10.55")]
+    [InlineData(" 10,55 ", "10.55")]
+    [InlineData("0", "0")]
+    [InlineData("9999999", "9999999")]
+    public void A_filter_amount_accepts_a_decimal_comma_or_point(string text, string expected)
+    {
+        var result = ExpenseListRules.ParseAmountFilter(text);
+
+        Assert.Null(result.Error);
+        Assert.Equal(decimal.Parse(expected, System.Globalization.CultureInfo.InvariantCulture), result.Amount);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData(null)]
+    public void An_empty_filter_amount_means_no_limit(string? text)
+    {
+        var result = ExpenseListRules.ParseAmountFilter(text);
+
+        Assert.Null(result.Error);
+        Assert.Null(result.Amount);
+    }
+
+    [Theory]
+    [InlineData("1,000", "Amount can have at most 2 decimals.")]
+    [InlineData("1.000", "Amount can have at most 2 decimals.")]
+    [InlineData("10.555", "Amount can have at most 2 decimals.")]
+    [InlineData("1.234,56", "Amount is not a valid number.")]
+    [InlineData("1 000", "Amount is not a valid number.")]
+    [InlineData("abc", "Amount is not a valid number.")]
+    [InlineData("-5", "Amount is not a valid number.")]
+    [InlineData("1e3", "Amount is not a valid number.")]
+    [InlineData(".5", "Amount is not a valid number.")]
+    [InlineData("٣٥", "Amount is not a valid number.")]
+    public void A_filter_amount_that_could_be_misread_is_rejected(string text, string message)
+    {
+        var result = ExpenseListRules.ParseAmountFilter(text);
+
+        Assert.Equal(message, result.Error);
+        Assert.Null(result.Amount);
+    }
+
     // TC-EXP-042, equivalence partitioning and boundaries around the allowed sizes.
     [Theory]
     [InlineData(20, null)]

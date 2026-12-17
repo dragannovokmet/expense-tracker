@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 
@@ -8,6 +9,7 @@ namespace ExpenseTracker.Web.Expenses;
 /// <summary>Calls the expense endpoints of the API (/api/expenses).</summary>
 public sealed class ExpensesApi(HttpClient http)
 {
+    public const string LoadFailedMessage = "Could not load the expenses. Try again.";
     public const string LoadOneFailedMessage = "Could not load the expense. Try again.";
 
     /// <summary>The answer for a change or a delete of an expense that was deleted in the meantime (US-EXP-03/AC7).</summary>
@@ -15,6 +17,88 @@ public sealed class ExpensesApi(HttpClient http)
 
     /// <summary>The message of the API for a save with an old version (US-EXP-03/AC6).</summary>
     public const string ChangedMessage = "This expense was changed in the meantime. Reload it.";
+
+    public async Task<ExpenseListResult> ListAsync(ExpenseListQuery query)
+    {
+        try
+        {
+            using var response = await http.GetAsync($"api/expenses?{BuildQuery(query)}");
+
+            // A 401 has already been handled by UnauthorizedHandler (the user is sent to the sign-in page).
+            if (!response.IsSuccessStatusCode)
+            {
+                return new ExpenseListResult(null, LoadFailedMessage);
+            }
+
+            var list = await response.Content.ReadFromJsonAsync<ExpenseListResponse>();
+
+            return list is null ? new ExpenseListResult(null, LoadFailedMessage) : new ExpenseListResult(list, null);
+        }
+        catch (Exception ex) when (ApiCalls.IsCommunicationFailure(ex))
+        {
+            return new ExpenseListResult(null, LoadFailedMessage);
+        }
+    }
+
+    // The parameters of the list as the API names them (US-EXP-04 notes). Values that are texts are escaped.
+    private static string BuildQuery(ExpenseListQuery query)
+    {
+        var parts = new List<string>();
+
+        void Add(string name, string value) => parts.Add($"{name}={Uri.EscapeDataString(value)}");
+
+        if (query.From is { } from)
+        {
+            Add("from", from.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        }
+
+        if (query.To is { } to)
+        {
+            Add("to", to.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        }
+
+        foreach (var id in query.CategoryIds)
+        {
+            Add("categoryId", id.ToString());
+        }
+
+        foreach (var method in query.PaymentMethods)
+        {
+            Add("paymentMethod", method);
+        }
+
+        foreach (var id in query.AccountIds)
+        {
+            Add("accountId", id.ToString());
+        }
+
+        if (query.NoAccount)
+        {
+            Add("noAccount", "true");
+        }
+
+        if (query.MinAmount is { } min)
+        {
+            Add("minAmount", min.ToString(CultureInfo.InvariantCulture));
+        }
+
+        if (query.MaxAmount is { } max)
+        {
+            Add("maxAmount", max.ToString(CultureInfo.InvariantCulture));
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.Search))
+        {
+            Add("search", query.Search.Trim());
+        }
+
+        Add("sort", query.Sort);
+        Add("direction", query.Direction);
+        Add("page", query.Page.ToString(CultureInfo.InvariantCulture));
+        Add("pageSize", query.PageSize.ToString(CultureInfo.InvariantCulture));
+
+        return string.Join('&', parts);
+    }
 
     public async Task<ExpenseResult> GetAsync(Guid id)
     {

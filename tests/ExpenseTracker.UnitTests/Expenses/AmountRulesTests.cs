@@ -76,14 +76,11 @@ public sealed class AmountRulesTests
             AmountRules.Validate(decimal.Parse(text, System.Globalization.CultureInfo.InvariantCulture)));
     }
 
-    // TC-EXP-005 control: 35.580 has the value 35.58.
+    // TC-EXP-005 control: the number 35.580 received through the API has the value 35.58.
+    // The text 35.580 typed in the form is different: it has three digits after the separator (AC18, TC-EXP-018).
     [Fact]
-    public void A_trailing_zero_is_not_a_third_decimal()
+    public void A_trailing_zero_of_an_api_number_is_not_a_third_decimal()
     {
-        var parsed = AmountRules.Parse("35.580");
-
-        Assert.Null(parsed.Error);
-        Assert.Equal(35.58m, parsed.Amount);
         Assert.Null(AmountRules.Validate(35.580m));
     }
 
@@ -94,6 +91,7 @@ public sealed class AmountRulesTests
     [InlineData(" 35,58 ", "35.58")]
     [InlineData("35,5", "35.50")]
     [InlineData("35", "35.00")]
+    [InlineData("1000", "1000.00")]
     public void Decimal_comma_and_point_are_both_accepted(string text, string expected)
     {
         var result = AmountRules.Parse(text);
@@ -107,9 +105,13 @@ public sealed class AmountRulesTests
     [Theory]
     [InlineData("1.234", TooManyDecimals)]
     [InlineData("1,234", TooManyDecimals)]
+    [InlineData("1,000", TooManyDecimals)]
+    [InlineData("1.000", TooManyDecimals)]
+    [InlineData("35.580", TooManyDecimals)]
     [InlineData("1.234,56", NotValid)]
     [InlineData("1,234.56", NotValid)]
     [InlineData("1 234,56", NotValid)]
+    [InlineData("1 000", NotValid)]
     public void A_thousands_separator_is_rejected_and_never_misread(string text, string message)
     {
         var result = AmountRules.Parse(text);

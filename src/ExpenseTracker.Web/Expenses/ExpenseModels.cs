@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Components.Authorization;
+
 namespace ExpenseTracker.Web.Expenses;
 
 /// <summary>
@@ -35,3 +37,74 @@ public sealed record ExpenseDetails(
 
 /// <summary>The outcome of loading one expense: the expense, or a message. <c>NotFound</c> means it does not exist.</summary>
 public sealed record ExpenseResult(ExpenseDetails? Expense, string? Error, bool NotFound = false);
+
+/// <summary>One sum of the filtered expenses in one currency; currencies are never added together.</summary>
+public sealed record CurrencyTotal(string Currency, decimal Amount);
+
+/// <summary>One page of the expense list, with the count and the sums of all expenses that match the filters.</summary>
+public sealed record ExpenseListResponse(
+    IReadOnlyList<ExpenseDetails> Items,
+    int TotalCount,
+    int Page,
+    int PageSize,
+    IReadOnlyList<CurrencyTotal> Totals);
+
+/// <summary>The outcome of loading a page of the list: the page, or a message the page can show.</summary>
+public sealed record ExpenseListResult(ExpenseListResponse? List, string? Error);
+
+/// <summary>
+/// What the list asks for: the filters, the order, and the page. <c>Sort</c> is <c>date</c> or <c>amount</c>,
+/// <c>Direction</c> is <c>desc</c> or <c>asc</c>, as the API names them.
+/// </summary>
+public sealed record ExpenseListQuery(
+    DateOnly? From,
+    DateOnly? To,
+    IReadOnlyList<Guid> CategoryIds,
+    IReadOnlyList<string> PaymentMethods,
+    IReadOnlyList<Guid> AccountIds,
+    bool NoAccount,
+    decimal? MinAmount,
+    decimal? MaxAmount,
+    string Search,
+    string Sort,
+    string Direction,
+    int Page,
+    int PageSize)
+{
+    public static ExpenseListQuery Default { get; } =
+        new(null, null, [], [], [], false, null, null, string.Empty, "date", "desc", 1, 20);
+
+    /// <summary>Sorting and the page size are not filters: "No expenses yet." depends only on the filters.</summary>
+    public bool HasFilters =>
+        From is not null || To is not null || CategoryIds.Count > 0 || PaymentMethods.Count > 0
+        || AccountIds.Count > 0 || NoAccount || MinAmount is not null || MaxAmount is not null
+        || !string.IsNullOrWhiteSpace(Search);
+
+    /// <summary>The same sorting and page size, without any filter, on page 1.</summary>
+    public ExpenseListQuery WithoutFilters() =>
+        Default with { Sort = Sort, Direction = Direction, PageSize = PageSize };
+}
+
+/// <summary>
+/// The list the user last asked for. It lives as long as the page is open, so after changing or deleting an expense
+/// the list comes back as it was, on the same page (US-EXP-04/AC21 keeps page 2 open when it still has expenses).
+/// </summary>
+public sealed class ExpenseListState : IDisposable
+{
+    private readonly AuthenticationStateProvider _auth;
+
+    // A scoped service lives as long as the open app. Signing out normally reloads the page, but a session that ends
+    // by itself (the API answers 401) only changes the sign-in state. Whoever signs in next must not inherit the
+    // filters of the previous user, so every change of the sign-in state starts the list from the beginning.
+    public ExpenseListState(AuthenticationStateProvider auth)
+    {
+        _auth = auth;
+        _auth.AuthenticationStateChanged += OnAuthenticationStateChanged;
+    }
+
+    public ExpenseListQuery Query { get; set; } = ExpenseListQuery.Default;
+
+    public void Dispose() => _auth.AuthenticationStateChanged -= OnAuthenticationStateChanged;
+
+    private void OnAuthenticationStateChanged(Task<AuthenticationState> state) => Query = ExpenseListQuery.Default;
+}

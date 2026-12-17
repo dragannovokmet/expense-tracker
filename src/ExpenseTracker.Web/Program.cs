@@ -32,6 +32,7 @@ builder.Services.AddScoped<AuthApi>();
 builder.Services.AddScoped<AccountsApi>();
 builder.Services.AddScoped<CategoriesApi>();
 builder.Services.AddScoped<ExpensesApi>();
+builder.Services.AddScoped<ExpenseListState>();
 
 // The form needs "now" for its defaults and the date check; tests of Core use a fake one.
 builder.Services.AddSingleton(TimeProvider.System);

@@ -26,6 +26,39 @@ public static class ExpenseListRules
     public static string? ValidateAmountRange(decimal? min, decimal? max) =>
         min is not null && max is not null && min > max ? AmountRangeMessage : null;
 
+    /// <summary>
+    /// The text of a minimum or maximum amount in the filter. Empty means no limit (a result without amount and
+    /// without error). The same rules as the amount field of the form: a decimal comma or point, no thousands
+    /// separator (<c>1,000</c> has three decimals and is rejected, so it is never read as 1 or as 1000).
+    /// Unlike an expense, a filter may be 0 and may be above the largest amount (it then just finds nothing).
+    /// </summary>
+    public static AmountParseResult ParseAmountFilter(string? text)
+    {
+        var trimmed = text?.Trim();
+        if (string.IsNullOrEmpty(trimmed))
+        {
+            return new AmountParseResult(null, null);
+        }
+
+        // [0-9] and not \d, because \d also matches digits of other scripts. No sign: a negative amount finds nothing.
+        if (!System.Text.RegularExpressions.Regex.IsMatch(trimmed, "^[0-9]+([.,][0-9]+)?$", System.Text.RegularExpressions.RegexOptions.CultureInvariant))
+        {
+            return AmountParseResult.Failure(AmountRules.NotValidNumberMessage);
+        }
+
+        if (!decimal.TryParse(trimmed.Replace(',', '.'), System.Globalization.NumberStyles.AllowDecimalPoint, System.Globalization.CultureInfo.InvariantCulture, out var amount))
+        {
+            return AmountParseResult.Failure(AmountRules.NotValidNumberMessage);
+        }
+
+        // The digits are counted, not the value: 1,000 has the value 1 but three digits after the separator,
+        // which is how a thousands separator looks.
+        var separator = trimmed.IndexOfAny(['.', ',']);
+        return separator >= 0 && trimmed.Length - separator - 1 > 2
+            ? AmountParseResult.Failure(AmountRules.TooManyDecimalsMessage)
+            : AmountParseResult.Success(amount);
+    }
+
     public static string? ValidateSearch(string? search) =>
         (search?.Trim().Length ?? 0) > SearchMaxLength ? SearchTooLongMessage : null;
 }

@@ -89,7 +89,7 @@ public sealed class CreateExpenseTests : ExpenseApiTestBase
         Assert.That(await CountExpensesAsync(Me), Is.Zero);
     }
 
-    // TC-EXP-005 controls: 10.55, and 35.580 (a trailing zero is not a third decimal) is stored as 35.58.
+    // TC-EXP-005 controls: 10.55, and the JSON number 35.580 (a trailing zero is not a third decimal) is stored as 35.58.
     [Test]
     public async Task Two_decimals_and_a_trailing_zero_are_accepted()
     {

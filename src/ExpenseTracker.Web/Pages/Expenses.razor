@@ -1,10 +1,422 @@
 @page "/expenses"
+@using System.Globalization
+@using ExpenseTracker.Core.Accounts
+@using ExpenseTracker.Core.Expenses
+@using ExpenseTracker.Web.Accounts
+@using ExpenseTracker.Web.Categories
+@using ExpenseTracker.Web.Expenses
+@inject ExpensesApi Api
+@inject CategoriesApi CategoriesApi
+@inject AccountsApi AccountsApi
+@inject ExpenseListState State
 
 <PageTitle>Expenses - Expense Tracker</PageTitle>
 
-<h1 data-testid="expenses-title">Expenses</h1>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0" data-testid="expenses-title">Expenses</h1>
+    <a href="expenses/new" class="btn btn-primary" data-testid="add-expense">Add expense</a>
+</div>
 
-<p><a href="expenses/new" class="btn btn-primary" data-testid="add-expense">Add expense</a></p>
+@if (error is not null)
+{
+    <div class="alert alert-danger" role="alert" data-testid="expenses-error">
+        @error
+        <button type="button" class="btn btn-link p-0 ms-2" data-testid="expenses-retry" @onclick="LoadAllAsync">Try again</button>
+    </div>
+}
+else if (!optionsLoaded || list is null)
+{
+    @* The filters appear with the first page, so a user without expenses never sees them flash. *@
+    <p data-testid="expenses-loading">Loading...</p>
+}
+else if (list.TotalCount == 0 && !State.Query.HasFilters)
+{
+    @* A user without any expense is invited to add one; "No expenses found." is only for filters without results (AC23, AC13). *@
+    <p data-testid="expenses-empty">No expenses yet.</p>
+}
+else
+{
+    <form @onsubmit="ApplyAsync" novalidate class="card card-body mb-3" data-testid="expense-filters">
+        <div class="row g-3">
+            <div class="col-sm-6 col-lg-3">
+                <label for="filter-from" class="form-label">From</label>
+                <input id="filter-from" type="date" class="form-control" aria-invalid="@Invalid("period")" aria-describedby="@Described("period")"
+                       value="@fromText" @oninput="e => fromText = e.Value?.ToString() ?? string.Empty" />
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <label for="filter-to" class="form-label">To</label>
+                <input id="filter-to" type="date" class="form-control" aria-invalid="@Invalid("period")" aria-describedby="@Described("period")"
+                       value="@toText" @oninput="e => toText = e.Value?.ToString() ?? string.Empty" />
+            </div>
+            <div class="col-12">
+                <FieldError Message="@filterErrors.GetValueOrDefault("period")" TestId="period-error" Id="filter-period-error" />
+            </div>
 
-@* Placeholder until the expense list is built. The sign-in tests use this page as "the page after sign-in". *@
-<p data-testid="expenses-empty">No expenses yet.</p>
+            <div class="col-sm-6 col-lg-3">
+                <label for="filter-min" class="form-label">Minimum amount</label>
+                <input id="filter-min" class="form-control" inputmode="decimal" autocomplete="off" aria-invalid="@Invalid("amount")" aria-describedby="@Described("amount")"
+                       @bind="minText" @bind:event="oninput" />
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <label for="filter-max" class="form-label">Maximum amount</label>
+                <input id="filter-max" class="form-control" inputmode="decimal" autocomplete="off" aria-invalid="@Invalid("amount")" aria-describedby="@Described("amount")"
+                       @bind="maxText" @bind:event="oninput" />
+            </div>
+            <div class="col-12">
+                <FieldError Message="@filterErrors.GetValueOrDefault("amount")" TestId="amount-error" Id="filter-amount-error" />
+            </div>
+
+            <div class="col-lg-6">
+                <label for="filter-search" class="form-label">Search</label>
+                <input id="filter-search" class="form-control" autocomplete="off" aria-invalid="@Invalid("search")" aria-describedby="@Described("search")"
+                       @bind="searchText" @bind:event="oninput" />
+                <FieldError Message="@filterErrors.GetValueOrDefault("search")" TestId="search-error" Id="filter-search-error" />
+            </div>
+
+            <fieldset class="col-sm-6 col-lg-3">
+                <legend class="form-label fs-6">Categories</legend>
+                @foreach (var category in categories)
+                {
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="filter-category-@category.Id"
+                               checked="@draftCategories.Contains(category.Id)" @onchange="e => Toggle(draftCategories, category.Id, e.Value)" />
+                        <label class="form-check-label" for="filter-category-@category.Id">@category.Name@(category.IsArchived ? " (archived)" : "")</label>
+                    </div>
+                }
+            </fieldset>
+
+            <fieldset class="col-sm-6 col-lg-3">
+                <legend class="form-label fs-6">Payment methods</legend>
+                @foreach (var method in Enum.GetValues<PaymentMethod>())
+                {
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="filter-method-@method"
+                               checked="@draftMethods.Contains(method.ToString())" @onchange="e => Toggle(draftMethods, method.ToString(), e.Value)" />
+                        <label class="form-check-label" for="filter-method-@method">@PaymentMethodLabels.Display(method)</label>
+                    </div>
+                }
+            </fieldset>
+
+            <fieldset class="col-sm-6 col-lg-3">
+                <legend class="form-label fs-6">Accounts</legend>
+                @foreach (var account in accounts)
+                {
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="filter-account-@account.Id"
+                               checked="@draftAccounts.Contains(account.Id)" @onchange="e => Toggle(draftAccounts, account.Id, e.Value)" />
+                        <label class="form-check-label" for="filter-account-@account.Id">@account.Name@(account.IsArchived ? " (archived)" : "")</label>
+                    </div>
+                }
+                <div class="form-check">
+                    <input type="checkbox" class="form-check-input" id="filter-no-account" @bind="draftNoAccount" />
+                    <label class="form-check-label" for="filter-no-account">No account</label>
+                </div>
+            </fieldset>
+        </div>
+
+        <div class="mt-3">
+            <button type="submit" class="btn btn-primary" data-testid="apply-filters">Apply filters</button>
+            <button type="button" class="btn btn-link" data-testid="clear-filters" @onclick="ClearAsync">Clear filters</button>
+        </div>
+    </form>
+
+    <div class="row g-3 mb-3">
+        <div class="col-auto">
+            <label for="sort-by" class="form-label">Sort by</label>
+            <select id="sort-by" class="form-select" value="@State.Query.Sort" @onchange="SortChangedAsync">
+                <option value="date">Date</option>
+                <option value="amount">Amount</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <label for="sort-direction" class="form-label">Order</label>
+            <select id="sort-direction" class="form-select" value="@State.Query.Direction" @onchange="DirectionChangedAsync">
+                <option value="desc">Descending</option>
+                <option value="asc">Ascending</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <label for="page-size" class="form-label">Per page</label>
+            <select id="page-size" class="form-select" value="@State.Query.PageSize" @onchange="PageSizeChangedAsync">
+                @foreach (var size in ExpenseListRules.PageSizes)
+                {
+                    <option value="@size">@size</option>
+                }
+            </select>
+        </div>
+    </div>
+
+    @* While a new page or filter loads, the old result stays on the screen, dimmed and marked busy. The buttons are
+       not replaced by a "Loading..." text, so the keyboard focus stays where the user left it. *@
+    <div aria-busy="@(loading ? "true" : "false")" class="@(loading ? "opacity-50" : null)" data-testid="expense-results">
+    @if (list.TotalCount == 0)
+    {
+        <p data-testid="expenses-no-results">No expenses found.</p>
+    }
+    else
+    {
+        <p class="text-muted" data-testid="total-count">@(list.TotalCount == 1 ? "1 expense" : $"{list.TotalCount} expenses")</p>
+
+        <div class="table-responsive">
+            <table class="table table-sm align-middle" data-testid="expense-list">
+                <caption class="visually-hidden">Expenses</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Date</th>
+                        <th scope="col">Merchant</th>
+                        <th scope="col">Description</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Payment</th>
+                        <th scope="col" class="text-end">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var expense in list.Items)
+                    {
+                        <tr data-testid="expense-row">
+                            <td><a href="expenses/@expense.Id" data-testid="expense-date">@expense.Date.DateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)</a></td>
+                            <td data-testid="expense-merchant">@expense.Merchant</td>
+                            <td data-testid="expense-description">@expense.Description</td>
+                            <td data-testid="expense-category">@CategoryName(expense.CategoryId)</td>
+                            <td data-testid="expense-payment">@PaymentText(expense)</td>
+                            <td class="text-end" data-testid="expense-amount">@Money(expense.Amount, expense.Currency)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (list.Totals.Count > 0)
+        {
+            @* One sum per currency over all filtered expenses, not only this page (AC14). *@
+            <p class="fw-semibold" data-testid="totals">@string.Join(" · ", list.Totals.Select(t => Money(t.Amount, t.Currency)))</p>
+        }
+
+        @if (TotalPages > 1)
+        {
+            <nav aria-label="Pages" class="d-flex align-items-center gap-3">
+                <button type="button" class="btn btn-outline-secondary" data-testid="page-previous" disabled="@(list.Page <= 1)" @onclick="PreviousAsync">Previous</button>
+                <span data-testid="page-info">Page @list.Page of @TotalPages</span>
+                <button type="button" class="btn btn-outline-secondary" data-testid="page-next" disabled="@(list.Page >= TotalPages)" @onclick="NextAsync">Next</button>
+            </nav>
+        }
+    }
+    </div>
+}
+
+@code {
+    private IReadOnlyList<CategorySummary> categories = [];
+    private IReadOnlyList<AccountSummary> accounts = [];
+    private bool optionsLoaded;
+
+    private ExpenseListResponse? list;
+    private string? error;
+    private bool loading;
+
+    // What is typed in the filters, before Apply. The filters of the list are in State.Query.
+    private string fromText = string.Empty;
+    private string toText = string.Empty;
+    private string minText = string.Empty;
+    private string maxText = string.Empty;
+    private string searchText = string.Empty;
+    private readonly HashSet<Guid> draftCategories = [];
+    private readonly HashSet<string> draftMethods = [];
+    private readonly HashSet<Guid> draftAccounts = [];
+    private bool draftNoAccount;
+    private Dictionary<string, string> filterErrors = new(StringComparer.OrdinalIgnoreCase);
+
+    // Changing something quickly can leave two requests in flight. Only the newest answer may be shown.
+    private int latestRequest;
+
+    private int TotalPages => list is null ? 1 : Math.Max(1, (int)Math.Ceiling(list.TotalCount / (double)list.PageSize));
+
+    protected override async Task OnInitializedAsync()
+    {
+        // The list comes back as the user left it (after changing or deleting an expense).
+        var query = State.Query;
+        fromText = query.From?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty;
+        toText = query.To?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty;
+        minText = query.MinAmount?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+        maxText = query.MaxAmount?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+        searchText = query.Search;
+        draftCategories.UnionWith(query.CategoryIds);
+        draftMethods.UnionWith(query.PaymentMethods);
+        draftAccounts.UnionWith(query.AccountIds);
+        draftNoAccount = query.NoAccount;
+
+        await LoadAllAsync();
+    }
+
+    // The categories and accounts are needed for the filters and for the names in the rows.
+    private async Task LoadAllAsync()
+    {
+        error = null;
+        optionsLoaded = false;
+
+        var categoryResult = await CategoriesApi.ListAsync(CategoryStatusFilter.All);
+        var accountResult = await AccountsApi.ListAsync(AccountStatusFilter.All);
+
+        if (!categoryResult.Succeeded || !accountResult.Succeeded)
+        {
+            error = ExpensesApi.LoadFailedMessage;
+            return;
+        }
+
+        categories = categoryResult.Categories;
+        accounts = accountResult.Accounts;
+        optionsLoaded = true;
+
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var request = ++latestRequest;
+        loading = true;
+        error = null;
+
+        var result = await Api.ListAsync(State.Query);
+
+        if (request != latestRequest)
+        {
+            return;
+        }
+
+        // A page after the last one is empty: after deleting the only expense of the last page the list moves to the
+        // last page that has expenses, and never shows an empty page while there are expenses (AC21).
+        if (result.List is { Items.Count: 0, TotalCount: > 0 } empty && empty.Page > 1)
+        {
+            var lastPage = (int)Math.Ceiling(empty.TotalCount / (double)empty.PageSize);
+            State.Query = State.Query with { Page = lastPage };
+            await LoadAsync();
+            return;
+        }
+
+        list = result.List;
+        error = result.Error;
+        loading = false;
+    }
+
+    private async Task ApplyAsync()
+    {
+        filterErrors = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        DateOnly? from = ParseDate(fromText);
+        DateOnly? to = ParseDate(toText);
+        var minResult = ExpenseListRules.ParseAmountFilter(minText);
+        var maxResult = ExpenseListRules.ParseAmountFilter(maxText);
+        decimal? min = minResult.Amount;
+        decimal? max = maxResult.Amount;
+
+        Add("amount", minResult.Error);
+        Add("amount", maxResult.Error);
+        Add("period", ExpenseListRules.ValidatePeriod(from, to));
+        Add("amount", ExpenseListRules.ValidateAmountRange(min, max));
+        Add("search", ExpenseListRules.ValidateSearch(searchText));
+
+        if (filterErrors.Count > 0)
+        {
+            return;
+        }
+
+        // A changed filter goes back to page 1, so an empty page is never shown (AC17).
+        State.Query = State.Query with
+        {
+            From = from,
+            To = to,
+            CategoryIds = [.. draftCategories],
+            PaymentMethods = [.. draftMethods],
+            AccountIds = [.. draftAccounts],
+            NoAccount = draftNoAccount,
+            MinAmount = min,
+            MaxAmount = max,
+            Search = searchText.Trim(),
+            Page = 1,
+        };
+
+        await LoadAsync();
+
+        void Add(string field, string? message)
+        {
+            if (message is not null && !filterErrors.ContainsKey(field))
+            {
+                filterErrors[field] = message;
+            }
+        }
+    }
+
+    private async Task ClearAsync()
+    {
+        fromText = toText = minText = maxText = searchText = string.Empty;
+        draftCategories.Clear();
+        draftMethods.Clear();
+        draftAccounts.Clear();
+        draftNoAccount = false;
+        filterErrors = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        State.Query = State.Query.WithoutFilters();
+        await LoadAsync();
+    }
+
+    private Task SortChangedAsync(ChangeEventArgs e) =>
+        ChangeAsync(State.Query with { Sort = e.Value?.ToString() == "amount" ? "amount" : "date", Page = 1 });
+
+    private Task DirectionChangedAsync(ChangeEventArgs e) =>
+        ChangeAsync(State.Query with { Direction = e.Value?.ToString() == "asc" ? "asc" : "desc", Page = 1 });
+
+    private Task PageSizeChangedAsync(ChangeEventArgs e) =>
+        ChangeAsync(State.Query with
+        {
+            PageSize = int.TryParse(e.Value?.ToString(), out var size) && ExpenseListRules.PageSizes.Contains(size) ? size : ExpenseListRules.DefaultPageSize,
+            Page = 1,
+        });
+
+    // The paging buttons stay on the screen while a page loads (so the keyboard focus is not lost). A second click
+    // meanwhile would skip a page, so it is ignored until the answer has arrived.
+    private Task PreviousAsync() =>
+        loading ? Task.CompletedTask : ChangeAsync(State.Query with { Page = Math.Max(1, State.Query.Page - 1) });
+
+    private Task NextAsync() =>
+        loading ? Task.CompletedTask : ChangeAsync(State.Query with { Page = State.Query.Page + 1 });
+
+    private async Task ChangeAsync(ExpenseListQuery query)
+    {
+        State.Query = query;
+        await LoadAsync();
+    }
+
+    private static void Toggle<T>(HashSet<T> set, T item, object? isChecked)
+    {
+        if (isChecked is true)
+        {
+            set.Add(item);
+        }
+        else
+        {
+            set.Remove(item);
+        }
+    }
+
+    private static DateOnly? ParseDate(string text) =>
+        DateOnly.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ? date : null;
+
+    private string CategoryName(Guid id) => categories.FirstOrDefault(c => c.Id == id)?.Name ?? string.Empty;
+
+    private string PaymentText(ExpenseDetails expense)
+    {
+        var method = Enum.TryParse<PaymentMethod>(expense.PaymentMethod, out var parsed)
+            ? PaymentMethodLabels.Display(parsed)
+            : expense.PaymentMethod;
+        var account = accounts.FirstOrDefault(a => a.Id == expense.AccountId)?.Name;
+
+        return account is null ? method : $"{method} · {account}";
+    }
+
+    // "KM 250.00": the currency first, as in the totals of AC14.
+    private static string Money(decimal amount, string currency) =>
+        $"{CurrencyLabels.Display(currency)} {amount.ToString("N2", CultureInfo.InvariantCulture)}";
+
+    private string? Invalid(string field) => filterErrors.ContainsKey(field) ? "true" : null;
+
+    private string? Described(string field) => filterErrors.ContainsKey(field) ? $"filter-{field}-error" : null;
+}

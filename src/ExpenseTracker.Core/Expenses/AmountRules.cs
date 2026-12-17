@@ -40,7 +40,9 @@ public static partial class AmountRules
     /// <summary>
     /// The text of the amount field. Spaces around the number are ignored. A decimal comma and a
     /// decimal point are both accepted; a thousands separator is not (<c>1.234</c> has three decimals
-    /// and is rejected, so it is never read as 1234). Only the digits 0 to 9 are numbers.
+    /// and is rejected, so it is never read as 1234). Any text with three or more digits after the separator is
+    /// rejected, also <c>1,000</c> and <c>35.580</c>, because it could be a thousands separator.
+    /// Only the digits 0 to 9 are numbers.
     /// </summary>
     public static AmountParseResult Parse(string? text)
     {
@@ -53,6 +55,14 @@ public static partial class AmountRules
         if (!NumberPattern().IsMatch(trimmed))
         {
             return AmountParseResult.Failure(NotValidNumberMessage);
+        }
+
+        // The digits after the separator are counted, not the value: 1,000 has the value 1, but a user who typed it
+        // most likely meant a thousand. It is rejected, so it is never saved as 1.00 (AC18).
+        var separator = trimmed.IndexOfAny(['.', ',']);
+        if (separator >= 0 && trimmed.Length - separator - 1 > 2)
+        {
+            return AmountParseResult.Failure(TooManyDecimalsMessage);
         }
 
         if (!decimal.TryParse(
