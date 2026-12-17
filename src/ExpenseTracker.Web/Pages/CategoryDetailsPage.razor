@@ -21,7 +21,7 @@ else if (error is not null || category is null)
 {
     <div class="alert alert-danger" role="alert" data-testid="category-error">
         @error
-        <button type="button" class="btn btn-link p-0 ms-2" data-testid="category-retry" @onclick="LoadAsync">Try again</button>
+        <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="category-retry" @onclick="LoadAsync">Try again</button>
     </div>
 }
 else

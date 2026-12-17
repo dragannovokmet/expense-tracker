@@ -1,6 +1,7 @@
 using Deque.AxeCore.Commons;
 using Deque.AxeCore.Playwright;
 using ExpenseTracker.UiTests.Pages;
+using ExpenseTracker.UiTests.Support;
 
 namespace ExpenseTracker.UiTests.Categories;
 
@@ -20,6 +21,7 @@ public sealed class AccessibilityTests : CategoriesUiTestBase
         var travel = await Categories.FindAsync("Travel");
         await Categories.ArchiveAsync(travel.Id);
         var food = await Categories.FindAsync("Food");
+        await new ExpensesApi(Context.APIRequest).AddAsync(10m, food.Id);
         var list = new CategoriesPage(Page);
         var form = new CategoryFormPage(Page);
         var details = new CategoryDetailsPage(Page);
@@ -53,24 +55,7 @@ public sealed class AccessibilityTests : CategoriesUiTestBase
         await Expect(details.Dialog.Message).ToBeVisibleAsync();
         await AssertNoViolationsAsync("delete category question");
 
-        // A category with expenses cannot be deleted (US-CAT-03/AC7). Expenses do not exist yet, so the answer of
-        // the API is replaced here; the page shown is the real one. The text is the message of the API.
-        await Page.RouteAsync($"**/api/categories/{food.Id}", async route =>
-        {
-            if (route.Request.Method == "DELETE")
-            {
-                await route.FulfillAsync(new()
-                {
-                    Status = 409,
-                    ContentType = "application/problem+json",
-                    Body = "{\"detail\":\"This category has expenses. Archive it instead.\"}",
-                });
-            }
-            else
-            {
-                await route.ContinueAsync();
-            }
-        });
+        // A category with expenses cannot be deleted (US-CAT-03/AC7). The expense is a real one, so the answer is the real one.
         await details.Dialog.ConfirmButton.ClickAsync();
         await Expect(details.ActionError).ToContainTextAsync("This category has expenses. Archive it instead.");
         await AssertNoViolationsAsync("category that cannot be deleted");

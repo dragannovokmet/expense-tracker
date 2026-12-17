@@ -18,7 +18,7 @@ else if (loadError)
 {
     <div class="alert alert-danger" role="alert" data-testid="expense-form-load-error">
         Could not load the data for the form. Try again.
-        <button type="button" class="btn btn-link p-0 ms-2" data-testid="expense-form-retry" @onclick="LoadOptionsAsync">Try again</button>
+        <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="expense-form-retry" @onclick="LoadOptionsAsync">Try again</button>
     </div>
 }
 else
@@ -137,7 +137,7 @@ else
                 @formError
                 @if (formError == ExpensesApi.ChangedMessage && OnReload.HasDelegate)
                 {
-                    <button type="button" class="btn btn-link p-0 ms-2" data-testid="reload" @onclick="OnReload">Reload</button>
+                    <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="reload" @onclick="OnReload">Reload</button>
                 }
             </div>
         }

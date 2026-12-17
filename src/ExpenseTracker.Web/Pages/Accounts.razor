@@ -27,7 +27,7 @@ else if (error is not null)
 {
     <div class="alert alert-danger" role="alert" data-testid="accounts-error">
         @error
-        <button type="button" class="btn btn-link p-0 ms-2" data-testid="accounts-retry" @onclick="LoadAsync">Try again</button>
+        <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="accounts-retry" @onclick="LoadAsync">Try again</button>
     </div>
 }
 else if (accounts.Count == 0)

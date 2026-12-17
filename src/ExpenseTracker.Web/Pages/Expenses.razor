@@ -21,7 +21,7 @@
 {
     <div class="alert alert-danger" role="alert" data-testid="expenses-error">
         @error
-        <button type="button" class="btn btn-link p-0 ms-2" data-testid="expenses-retry" @onclick="LoadAllAsync">Try again</button>
+        <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="expenses-retry" @onclick="LoadAllAsync">Try again</button>
     </div>
 }
 else if (!optionsLoaded || list is null)

@@ -12,7 +12,10 @@ public sealed record AccountSummary(
     string? NumberLast4,
     bool IsArchived);
 
-/// <summary>One account with its full number and its cards. <c>BankCode</c> is set when the bank was recognized.</summary>
+/// <summary>
+/// One account with its full number and its cards. <c>BankCode</c> is set when the bank was recognized.
+/// <c>ExpenseCount</c> is how many expenses it has (the form asks before the number of such an account is changed).
+/// </summary>
 public sealed record AccountDetails(
     Guid Id,
     string Type,
@@ -24,7 +27,8 @@ public sealed record AccountDetails(
     string? BankName,
     string? Provider,
     bool IsArchived,
-    IReadOnlyList<CardDetails> Cards);
+    IReadOnlyList<CardDetails> Cards,
+    int ExpenseCount = 0);
 
 public sealed record CardDetails(
     Guid Id,

@@ -77,7 +77,7 @@ public sealed class AccountsController(AppDbContext db, AccountUsage usage) : Co
             return NotFound();
         }
 
-        return Ok(ToDetails(account, await CardsOfAsync(account.Id)));
+        return Ok(ToDetails(account, await CardsOfAsync(account.Id), await usage.ExpenseCountAsync(account.Id)));
     }
 
     /// <summary>Adds an account (US-ACC-01, US-ACC-05).</summary>
@@ -108,7 +108,7 @@ public sealed class AccountsController(AppDbContext db, AccountUsage usage) : Co
             return conflict;
         }
 
-        return CreatedAtAction(nameof(Get), new { id = account.Id }, ToDetails(account, []));
+        return CreatedAtAction(nameof(Get), new { id = account.Id }, ToDetails(account, [], 0));
     }
 
     /// <summary>Changes an account. The type cannot change (US-ACC-05/AC7).</summary>
@@ -152,7 +152,7 @@ public sealed class AccountsController(AppDbContext db, AccountUsage usage) : Co
             return conflict;
         }
 
-        return Ok(ToDetails(account, await CardsOfAsync(account.Id)));
+        return Ok(ToDetails(account, await CardsOfAsync(account.Id), await usage.ExpenseCountAsync(account.Id)));
     }
 
     /// <summary>Archives an account. Archiving an archived account changes nothing.</summary>
@@ -382,9 +382,9 @@ public sealed class AccountsController(AppDbContext db, AccountUsage usage) : Co
         return [.. cards.Select(CardsController.ToResponse)];
     }
 
-    private static AccountDetails ToDetails(Account a, IReadOnlyList<CardResponse> cards) => new(
+    private static AccountDetails ToDetails(Account a, IReadOnlyList<CardResponse> cards, int expenseCount) => new(
         a.Id, a.Type.ToString(), a.Name, a.Currency, a.Number, a.Country, a.BankCode, a.BankName, a.Provider,
-        a.IsArchived, cards);
+        a.IsArchived, cards, expenseCount);
 
     private sealed record ValidAccount(
         AccountType Type,

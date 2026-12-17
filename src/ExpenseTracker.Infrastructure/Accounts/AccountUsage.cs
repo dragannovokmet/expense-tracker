@@ -17,6 +17,10 @@ public sealed class AccountUsage(AppDbContext db)
     public Task<bool> HasExpensesAsync(Guid accountId, CancellationToken cancellationToken = default) =>
         db.Expenses.AnyAsync(e => e.AccountId == accountId, cancellationToken);
 
+    /// <summary>How many expenses an account has, for the question before its number is changed (US-ACC-04/AC4).</summary>
+    public Task<int> ExpenseCountAsync(Guid accountId, CancellationToken cancellationToken = default) =>
+        db.Expenses.CountAsync(e => e.AccountId == accountId, cancellationToken);
+
     /// <summary>Tells whether a card has expenses (US-ACC-03/AC13).</summary>
     public Task<bool> CardHasExpensesAsync(Guid cardId, CancellationToken cancellationToken = default) =>
         db.Expenses.AnyAsync(e => e.CardId == cardId, cancellationToken);

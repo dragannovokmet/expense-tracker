@@ -49,6 +49,12 @@ public sealed class AccountsApi(IAPIRequestContext api)
     public async Task ArchiveCardAsync(Guid cardId) =>
         await ExpectNoContentAsync(await api.PostAsync($"{TestSettings.ApiBaseUrl}/api/cards/{cardId}/archive"));
 
+    public async Task RestoreCardAsync(Guid cardId) =>
+        await ExpectNoContentAsync(await api.PostAsync($"{TestSettings.ApiBaseUrl}/api/cards/{cardId}/restore"));
+
+    public async Task RestoreAccountAsync(Guid accountId) =>
+        await ExpectNoContentAsync(await api.PostAsync($"{TestSettings.ApiBaseUrl}/api/accounts/{accountId}/restore"));
+
     public async Task ArchiveAccountAsync(Guid accountId) =>
         await ExpectNoContentAsync(await api.PostAsync($"{TestSettings.ApiBaseUrl}/api/accounts/{accountId}/archive"));
 

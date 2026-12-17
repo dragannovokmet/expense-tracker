@@ -26,7 +26,7 @@ else if (error is not null || expense is null)
 {
     <div class="alert alert-danger" role="alert" data-testid="expense-error">
         @error
-        <button type="button" class="btn btn-link p-0 ms-2" data-testid="expense-retry" @onclick="LoadAsync">Try again</button>
+        <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="expense-retry" @onclick="LoadAsync">Try again</button>
     </div>
 }
 else
@@ -100,8 +100,11 @@ else
 
     private async Task ReloadAsync()
     {
-        formKey = Guid.NewGuid();
         await LoadAsync();
+
+        // The new key comes after the answer: the form takes its values when it is created, so it must be created
+        // with the expense that was just read, not with the old one.
+        formKey = Guid.NewGuid();
 
         // Deleted between the conflict and the click on Reload: the same answer as for a delete of a deleted expense.
         if (notFound)

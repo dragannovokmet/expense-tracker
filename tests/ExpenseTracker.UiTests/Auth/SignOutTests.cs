@@ -25,19 +25,21 @@ public sealed class SignOutTests : UiTestBase
         await Expect(navBar.CurrentUser).ToHaveCountAsync(0);
     }
 
-    // Partial: the control "the user's expense is shown" waits for the expense list; for now the placeholder page is used.
     [Test]
     [Property("TestCase", "TC-AUTH-025")]
     public async Task After_signing_out_the_back_button_and_a_direct_address_lead_to_sign_in()
     {
         var email = await CreateSignedInUserAsync();
+        var food = (await new CategoriesApi(Context.APIRequest).FindAsync("Food")).Id;
+        await new ExpensesApi(Context.APIRequest).AddAsync(35.58m, food, merchant: "Konzum");
         var expenses = new ExpensesPage(Page);
         var navBar = new NavBar(Page);
         var login = new LoginPage(Page);
 
-        // Control: signed in, the expense page is open.
+        // Control: signed in, the expense list shows the user's expense.
         await expenses.GotoAsync();
         await Expect(navBar.CurrentUser).ToHaveTextAsync(email);
+        await Expect(expenses.Row("Konzum")).ToHaveCountAsync(1);
 
         await navBar.SignOutAsync();
 
@@ -45,10 +47,12 @@ public sealed class SignOutTests : UiTestBase
         await Page.GoBackAsync();
         await login.WaitUntilOpenAsync();
         await Expect(expenses.Title).ToHaveCountAsync(0);
+        await Expect(expenses.Rows).ToHaveCountAsync(0);
 
         await Page.GotoAsync(ExpensesPage.Path);
         await login.WaitUntilOpenAsync();
         await Expect(expenses.Title).ToHaveCountAsync(0);
+        await Expect(expenses.Rows).ToHaveCountAsync(0);
     }
 
     [Test]

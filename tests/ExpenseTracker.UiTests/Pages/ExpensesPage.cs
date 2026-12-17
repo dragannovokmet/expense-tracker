@@ -26,9 +26,36 @@ public sealed class ExpensesPage(IPage page)
     public ILocator ApplyFilters => page.GetByTestId("apply-filters");
     public ILocator ClearFilters => page.GetByTestId("clear-filters");
 
+    public ILocator AddExpenseLink => page.GetByTestId("add-expense");
+    public ILocator LoadError => page.GetByTestId("expenses-error");
+    public ILocator RetryButton => page.GetByTestId("expenses-retry");
+
+    public ILocator From => page.GetByLabel("From");
+    public ILocator To => page.GetByLabel("To", new() { Exact = true });
+    public ILocator PeriodError => page.GetByTestId("period-error");
+    public ILocator SearchError => page.GetByTestId("search-error");
+    public ILocator SortBy => page.GetByLabel("Sort by");
+    public ILocator Order => page.GetByLabel("Order");
+    public ILocator PerPage => page.GetByLabel("Per page");
+    public ILocator Totals => page.GetByTestId("totals");
+
+    /// <summary>A check box of the filters (a category, a payment method or an account, "No account"), found by its label.</summary>
+    public ILocator FilterOption(string label) => page.GetByTestId("expense-filters").GetByLabel(label, new() { Exact = true });
+
     public ILocator PreviousPage => page.GetByTestId("page-previous");
     public ILocator NextPage => page.GetByTestId("page-next");
     public ILocator PageInfo => page.GetByTestId("page-info");
+
+    /// <summary>The row of the expense that has this text in one of its cells (the merchant is enough to find it).</summary>
+    public ILocator Row(string text) => Rows.Filter(new() { HasText = text });
+
+    /// <summary>The amounts of the rows on the screen, in the order of the list, as shown (<c>KM 35.58</c>).</summary>
+    public async Task<IReadOnlyList<string>> AmountsAsync() =>
+        [.. (await page.GetByTestId("expense-amount").AllTextContentsAsync()).Select(t => t.Trim())];
+
+    /// <summary>The merchants of the rows on the screen, in the order of the list (tests give every expense its own merchant).</summary>
+    public async Task<IReadOnlyList<string>> MerchantsAsync() =>
+        [.. (await page.GetByTestId("expense-merchant").AllTextContentsAsync()).Select(t => t.Trim())];
 
     public async Task GotoAsync()
     {

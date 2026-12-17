@@ -20,6 +20,8 @@ public sealed class AccessibilityTests : AccountsUiTestBase
     {
         var id = await Accounts.AddBankAccountAsync("Tekući račun", AccountsApi.UniCredit);
         await Accounts.AddCardAsync(id, "Visa", "4821");
+        var food = (await new CategoriesApi(Context.APIRequest).FindAsync("Food")).Id;
+        await new ExpensesApi(Context.APIRequest).AddAsync(10m, food, accountId: id);
         var list = new AccountsPage(Page);
         var form = new AccountFormPage(Page);
         var details = new AccountDetailsPage(Page);
@@ -66,24 +68,7 @@ public sealed class AccessibilityTests : AccountsUiTestBase
         await Expect(details.Dialog.Message).ToBeVisibleAsync();
         await AssertNoViolationsAsync("delete account question");
 
-        // An account with expenses cannot be deleted (US-ACC-04/AC6). Expenses do not exist yet, so the answer of the
-        // API is replaced here; the page shown is the real one. The text is the message of the API.
-        await Page.RouteAsync($"**/api/accounts/{id}", async route =>
-        {
-            if (route.Request.Method == "DELETE")
-            {
-                await route.FulfillAsync(new()
-                {
-                    Status = 409,
-                    ContentType = "application/problem+json",
-                    Body = "{\"detail\":\"This account has expenses. Archive it instead.\"}",
-                });
-            }
-            else
-            {
-                await route.ContinueAsync();
-            }
-        });
+        // An account with expenses cannot be deleted (US-ACC-04/AC6). The expense is a real one, so the answer is the real one.
         await details.Dialog.ConfirmButton.ClickAsync();
         await Expect(details.ActionError).ToContainTextAsync("This account has expenses. Archive it instead.");
         await Expect(details.ArchiveInsteadButton).ToBeVisibleAsync();

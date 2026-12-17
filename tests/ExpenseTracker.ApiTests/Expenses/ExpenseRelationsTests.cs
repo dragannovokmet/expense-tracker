@@ -130,6 +130,33 @@ public sealed class ExpenseRelationsTests : ExpenseApiTestBase
         Assert.That(await DetailAsync(response), Is.EqualTo(LastActive));
     }
 
+    // TC-ACC-053 (API part): the details of an account say how many expenses it has, so the web app can ask before the number
+    // is changed. Only the expenses of this account are counted, and it counts again after a delete.
+    [Test]
+    public async Task The_account_details_say_how_many_expenses_the_account_has()
+    {
+        var account = await AddOkAsync(Me, Bank(UniqueName(), UcDomestic));
+        var other = await AddOkAsync(Me, Bank(UniqueName(), "1540001234567810"));
+        await AddExpenseOkAsync(Me, Body(_food, accountId: account));
+        var second = await AddExpenseOkAsync(Me, Body(_food, accountId: account));
+        await AddExpenseOkAsync(Me, Body(_food, accountId: other));
+
+        Assert.That(await ExpenseCountOfAsync(account), Is.EqualTo(2));
+        Assert.That(await ExpenseCountOfAsync(other), Is.EqualTo(1));
+
+        await DeleteExpenseAsync(Me, second);
+
+        Assert.That(await ExpenseCountOfAsync(account), Is.EqualTo(1));
+    }
+
+    private async Task<int> ExpenseCountOfAsync(string account)
+    {
+        var response = await Me.Api.GetAsync($"/api/accounts/{account}");
+        using var json = JsonDocument.Parse(await response.TextAsync());
+
+        return json.RootElement.GetProperty("expenseCount").GetInt32();
+    }
+
     // TC-ACC-046 (API and database part): a card with an expense cannot be deleted; after the expense is deleted, it can.
     [Test]
     public async Task A_card_with_an_expense_cannot_be_deleted()

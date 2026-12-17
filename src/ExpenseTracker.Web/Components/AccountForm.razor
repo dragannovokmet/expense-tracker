@@ -100,6 +100,14 @@
     }
 </form>
 
+@if (askToChangeNumber)
+{
+    <ConfirmDialog Title="Change account number"
+                   Message="@ChangeNumberQuestion"
+                   ConfirmText="Change number"
+                   OnConfirm="NumberChangeConfirmedAsync" OnCancel="NumberChangeDeclined" />
+}
+
 @code {
     private const string BankType = "Bank";
     private const string OnlineType = "Online";
@@ -211,6 +219,42 @@
             return;
         }
 
+        // The expenses of the account stay with it, and with the new number. The user is asked first, after the number is
+        // known to be valid (US-ACC-04/AC4, AC10). Cancel changes nothing (AC12).
+        if (NumberChangesAccountWithExpenses())
+        {
+            askToChangeNumber = true;
+            return;
+        }
+
+        await SendAsync();
+    }
+
+    private bool askToChangeNumber;
+
+    private string ChangeNumberQuestion => Existing!.ExpenseCount == 1
+        ? "This account has 1 expense. The new number applies to it."
+        : $"This account has {Existing.ExpenseCount} expenses. The new number applies to all of them.";
+
+    private bool NumberChangesAccountWithExpenses() =>
+        Existing is { ExpenseCount: > 0, Number: not null }
+        && type != OnlineType
+        && AccountNumberRules.Check(number, EffectiveCountry).Number != Existing.Number;
+
+    private async Task NumberChangeConfirmedAsync()
+    {
+        askToChangeNumber = false;
+        await SendAsync();
+    }
+
+    private void NumberChangeDeclined()
+    {
+        askToChangeNumber = false;
+        busy = false;
+    }
+
+    private async Task SendAsync()
+    {
         var result = await Save(BuildRequest());
 
         if (result.Succeeded)

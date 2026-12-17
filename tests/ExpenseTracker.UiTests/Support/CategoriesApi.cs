@@ -65,6 +65,12 @@ public sealed class CategoriesApi(IAPIRequestContext api)
         Assert.That(response.Status, Is.EqualTo(204), $"Setup: archiving the category through the API must succeed. {await response.TextAsync()}");
     }
 
+    public async Task RestoreAsync(Guid id)
+    {
+        var response = await api.PostAsync($"{TestSettings.ApiBaseUrl}/api/categories/{id}/restore");
+        Assert.That(response.Status, Is.EqualTo(204), $"Setup: restoring the category through the API must succeed. {await response.TextAsync()}");
+    }
+
     /// <summary>Archives every active category except the ones named, so a test can start from a short list.</summary>
     public async Task ArchiveAllExceptAsync(params string[] keep)
     {
