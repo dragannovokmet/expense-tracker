@@ -14,7 +14,7 @@ A personal expense tracking app, built as a **QA portfolio project**. The focus 
 
 **Categories** (phase 1a): 9 predefined categories per user, own categories with a fixed color palette, names unique without case and diacritics, archive, restore and delete, and at least one category always stays active.
 
-**Expenses** (phase 1a, backend): add, change, delete and list expenses through the API, with amounts that are never rounded, local-time dates with daylight saving rules, payment method × account × card rules, filters, diacritic-insensitive search, sorting, paging, totals per currency and protection against lost updates. The expense pages come next.
+**Expenses** (phase 1a): add, change, delete and list expenses in the web app and through the API, with amounts that are never rounded, local-time dates with daylight saving rules, payment method × account × card rules, filters, diacritic-insensitive search, sorting, paging, totals per currency and protection against lost updates. The list keeps its filters while you move between pages, and the number of an account with expenses is changed only after a question.
 
 ## QA documentation
 

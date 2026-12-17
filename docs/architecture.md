@@ -114,6 +114,14 @@ An expense belongs to one user and points to a category and, optionally, to an a
 - **Search.** The text of merchant, description and note is normalized once when the expense is saved (`SearchText`, binary collation, the same normalization as category and account names), and the search term the same way; `%`, `_`, `[` and `\` are escaped, so they are searched as text.
 - **The list answers in three reads** (count, page, totals). For one user they cannot differ unless that user changes an expense between them.
 
+### The expense pages
+
+- **Pages and pieces:** `/expenses` (the list), `/expenses/new` and `/expenses/{id}` (the form, with delete); components `ExpenseForm` and the shared `ConfirmDialog` and `FieldError`; `ExpensesApi` talks to the API. Which payment method needs an account or a card is decided by the same Core rules as in the API (`PaymentRules`), so the form only offers what the API accepts: a card offers only the cards of the chosen account, and an archived account, card or category is offered only when the expense already has it.
+- **The amount** is a text field. `AmountRules` reads it; the form blocks a third decimal while typing, and a pasted amount with a third decimal is rejected with a message (AC16 to AC18). The list filters read amounts with `ExpenseListRules`, which refuses `1,000` and `1 000` instead of guessing.
+- **The list** keeps what was found while a new page loads (`aria-busy`, clicks on the paging buttons are ignored meanwhile), so focus is not lost. `ExpenseListState` remembers the filters, the order and the page while the user moves around the app, and goes back to the defaults whenever the signed-in state changes (sign-in or sign-out), so the next user never sees the filters of the previous one.
+- **Details after a conflict:** "Reload" reads the expense again and builds a new form (`formKey`), so the changed values are shown.
+- **Account number with expenses:** the account details carry `expenseCount`; the account form asks for a confirmation before a number that is used by expenses changes (US-ACC-04/AC4).
+
 ## Session
 
 - The cookie holds only a session key. The session itself is a row in `UserSessions` (`DbTicketStore`), so signing out deletes it and a copied cookie stops working. Other sessions of the same user stay.
@@ -139,4 +147,4 @@ The web app cannot read the cookie, so it asks `GET /api/auth/me` once and remem
 | Web handling of API answers and failures | Unit (fake HTTP handler) |
 | Lockout timing, session store, database constraints (unique indexes, foreign keys, cascade delete), cookie attributes; two requests at the same moment (same category name, last two active categories, two changes of one expense); the date rules of an expense with a fake clock; how the database stores amounts, offsets and versions; migrations | Integration |
 | Status codes, protection of every endpoint, access to another user's accounts, cards, categories and expenses; expense filters, search, sorting, paging and totals; what expenses mean for categories, accounts and cards | API |
-| User flows, redirects, messages, forms (country follows the IBAN, question about a card, restore of an archived category), accessibility (axe) | UI |
+| User flows, redirects, messages, forms (country follows the IBAN, question about a card, restore of an archived category, payment method × account × card choices, pasted amounts, the list with filters, order and paging, two tabs changing one expense), accessibility (axe, including the expense pages) | UI |
