@@ -1,7 +1,7 @@
 # Expenses
 
 **Phase:** 1a
-**Status:** Reviewed
+**Status:** Tested
 **Related risks:** R1 (money), R2 (data of another user), R3 (dates), R6 (validation gaps), R7 (deleting a category or account), R8 (list results), R13 (currencies), R17 (double submit), R18 (concurrent edits), R19 (amount input), R20 (wrong account or card)
 
 ---

@@ -1,7 +1,7 @@
 # Authentication and Access Control
 
 **Phase:** 1a
-**Status:** Reviewed
+**Status:** Tested
 **Related risks:** R2 (data of another user), R11 (session problems), R6 (validation gaps)
 
 ---

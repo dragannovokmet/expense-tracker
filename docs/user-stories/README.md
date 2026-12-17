@@ -8,10 +8,10 @@ One file per feature area:
 
 | File | Area | Phase | Status |
 |---|---|---|---|
-| [01-authentication.md](01-authentication.md) | Registration, sign-in, sign-out, access control | 1a | Reviewed |
-| [02-accounts.md](02-accounts.md) | Bank and online accounts, IBAN validation, bank recognition, cards | 1a | Reviewed |
-| [03-categories.md](03-categories.md) | Predefined and custom categories | 1a | Reviewed |
-| [04-expenses.md](04-expenses.md) | Expenses, payment method, list, filters, validation | 1a | Reviewed |
+| [01-authentication.md](01-authentication.md) | Registration, sign-in, sign-out, access control | 1a | Tested |
+| [02-accounts.md](02-accounts.md) | Bank and online accounts, IBAN validation, bank recognition, cards | 1a | Implemented (the report parts wait for Phase 1b) |
+| [03-categories.md](03-categories.md) | Predefined and custom categories | 1a | Implemented (the report parts wait for Phase 1b) |
+| [04-expenses.md](04-expenses.md) | Expenses, payment method, list, filters, validation | 1a | Tested |
 
 ## Story format
 
@@ -39,4 +39,8 @@ One file per feature area:
 - **Concrete values.** ACs use real examples ("7 characters", "5 failed attempts"), not vague words ("short", "several").
 - **Behavior, not implementation.** ACs describe what the user or an API client observes, not how the code works. Technical decisions go into Notes.
 - **Every AC has at least one positive and one negative test** (test plan, section 5.3).
-- **Status:** Draft → Reviewed → Implemented → Tested.
+- **Status** of a file: Draft → Reviewed → Implemented → Tested. It is written in the table above and at the top of the file, and both are changed together.
+  - **Draft:** written, waiting for review.
+  - **Reviewed:** approved, so test cases and code can be based on it.
+  - **Implemented:** the feature works in the app, but at least one AC still waits for a test or for a later feature.
+  - **Tested:** every AC of the file is *Passing in CI* in the traceability matrix.

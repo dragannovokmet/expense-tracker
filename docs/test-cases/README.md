@@ -7,9 +7,9 @@ Test cases turn the acceptance criteria from `docs/user-stories/` into concrete 
 | File | Area | Phase | Status |
 |---|---|---|---|
 | [01-authentication.md](01-authentication.md) | Registration, sign-in, sign-out, access control | 1a | Reviewed |
-| [02-accounts.md](02-accounts.md) | Bank and online accounts, account number validation, bank recognition, cards | 1a | Draft |
-| [03-categories.md](03-categories.md) | Predefined and custom categories, colors, archive and delete rules | 1a | Draft |
-| [04-expenses.md](04-expenses.md) | Expenses, amounts and dates, payment method, edit and delete, list with filters, search, sorting and paging | 1a | Draft |
+| [02-accounts.md](02-accounts.md) | Bank and online accounts, account number validation, bank recognition, cards | 1a | Reviewed |
+| [03-categories.md](03-categories.md) | Predefined and custom categories, colors, archive and delete rules | 1a | Reviewed |
+| [04-expenses.md](04-expenses.md) | Expenses, amounts and dates, payment method, edit and delete, list with filters, search, sorting and paging | 1a | Reviewed |
 | [traceability.md](traceability.md) | Acceptance criterion → test cases → automated tests → risks | 1a | Reviewed |
 
 ## Test case format

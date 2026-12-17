@@ -1,7 +1,7 @@
 # Test Cases: Categories
 
 **User stories:** `docs/user-stories/03-categories.md`
-**Status:** Draft
+**Status:** Reviewed
 **Related risks:** R2 (score 6), R7 (score 6), R6 (score 4, including the last active category), R17 (score 4), R16 (score 3), R12 (score 2)
 
 **Color palette used below.** Categories use a fixed palette of 12 colors (US-CAT-02/AC9). Colors do not have to be unique: from the 13th category on, colors repeat. Every color has a contrast of at least 3:1 against white (WCAG 2.1, 1.4.11 non-text contrast), checked by a unit test.

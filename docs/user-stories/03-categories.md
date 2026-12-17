@@ -1,7 +1,7 @@
 # Categories
 
 **Phase:** 1a
-**Status:** Reviewed
+**Status:** Implemented (the report parts wait for Phase 1b)
 **Related risks:** R7 (deleting or archiving), R2 (data of another user), R6 (validation gaps), R17 (double submit), R16 (migration)
 
 ---

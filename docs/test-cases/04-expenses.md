@@ -1,7 +1,7 @@
 # Test Cases: Expenses
 
 **User stories:** `docs/user-stories/04-expenses.md`
-**Status:** Draft
+**Status:** Reviewed
 **Related risks:** R1 (score 6), R2 (score 6), R3 (score 6), R7 (score 6), R13 (score 6), R19 (score 6), R11 (score 3), R6 (score 4), R8 (score 4), R17 (score 4), R20 (score 4), R18 (score 3), R12 (score 2)
 
 **Time zone facts used below.** Every user's time zone in Phase 1a is `Europe/Sarajevo`; the server and CI run in UTC. Checked with .NET (`TimeZoneInfo`) outside the app:

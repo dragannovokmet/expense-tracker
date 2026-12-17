@@ -1,7 +1,7 @@
 # Test Cases: Accounts and Cards
 
 **User stories:** `docs/user-stories/02-accounts.md`
-**Status:** Draft
+**Status:** Reviewed
 **Related risks:** R2 (score 6), R7 (score 6), R13 (score 6), R4 (score 4), R5 (score 4), R6 (score 4), R17 (score 4), R20 (score 4), R12 (score 2)
 
 **Account numbers used below.** The data is synthetic: real bank codes from the public catalog, invented account numbers, and check digits computed outside the app.
