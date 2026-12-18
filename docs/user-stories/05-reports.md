@@ -34,12 +34,18 @@
 | AC16 | My device is set to another time zone (UTC), and it is 00:30 on 1 December in my time zone (still 30 November in UTC) | I open Reports | I see December: "today" is decided in my time zone, not in the time zone of the device |
 | AC17 | I look at a period | I clear the date field | The report keeps showing that period, and nothing is requested without a date |
 | AC18 | I have expenses at 00:30 and 23:30 on 25 October 2026 (a day of 25 hours) and on 29 March 2026 (a day of 23 hours) | I open the report of each of these days | Both expenses of that day are in it |
+| AC19 | A report is slow to load | I click Next twice before the first answer arrives, or I choose another date while the report is loading | Next moves one period only. The report on the screen always belongs to the period in the header, never to an earlier one, whatever the order of the answers |
+| AC20 | I look at a report | I type a date after today | I see the period that contains that date, with "No expenses in this period." Next is disabled and Previous moves back by one period |
+| AC21 | An amount in the report is 1000 or more | I open the report | It is written as in the expense list, with a comma as the thousands separator: `KM 1,234.50`. An amount below 1000 has no separator: `KM 999.99` |
 
 **Risks:** R1, R2, R3, R6, R8, R13
 **Notes:**
 - A report counts the expenses by their **local date** (`Europe/Sarajevo`), the same rule as the period filter of the expense list (US-EXP-04/AC5). So the total of a report always equals the total of the list filtered by the same period.
 - Amounts are never converted to another currency in Phase 1. Currencies come in the order of the expense list (by ISO code: BAM, CAD, EUR, USD).
 - AC7: the rule is on the page only. An API request for a future period is not an error: the answer is an empty report.
+- AC7 and AC20: Next is disabled in the period that contains today and in every later period. The page does not move a typed future date back to today: the user sees what they asked for, an empty period, and the date field keeps their value.
+- AC21 (decided 2026-12-18): reports show amounts in the same format as the expense list (two decimals, a comma between thousands, a point before the decimals, in every language until localization in Phase 5). Budget amounts follow the same rule (US-BUD-02, notes). This display is not accepted as input: the amount field rejects `1,234` (US-EXP-01/AC18), so an amount copied from a report must be typed without the separator.
+- AC19: the second click on Next works as in the expense list (US-EXP-04/AC25): it moves one period only. An answer for a period that is no longer shown is thrown away. Without this rule, a slow answer for an earlier period could replace the report of the period in the header, and the user would read the totals of another month.
 - The client always sends the date; the API never fills in "today". API: `GET /api/reports?period=day|week|month&date=2026-11-16`. The answer has the first and the last day of the period, so the week and month rule is in one place (`Core`).
 - AC14: the period is written in lower case only (`day`, `week`, `month`), like `sort` and `direction` of the expense list; `Day` or `MONTH` is "Period must be day, week or month."
 - AC14: a week that would end after the last date the calendar supports (`9999-12-31`) is "Date is not valid.", never a server error.
@@ -67,7 +73,7 @@
 | AC6 | I have expenses in an archived category or from an archived account | I open the report | They are counted, and the category or account is marked as archived |
 | AC7 | Some expenses have no account | I open the report | They are listed as "No account", always last in the list of accounts |
 | AC8 | The total is KM 300.00 and a category has KM 100.00 | I open the report | Its share is `33.3%`: one decimal, half rounded up |
-| AC9 | The total is KM 10000.00 and a category has KM 0.01 | I open the report | Its share is `<0.1%`, never `0.0%` |
+| AC9 | The total is KM 10,000.00 and a category has KM 0.01 | I open the report | Its share is `<0.1%`, never `0.0%` |
 | AC10 | I rename or recolor a category, or rename an account | I open the report for an earlier period | The new name and color are shown; the amounts are the same |
 | AC11 | I have expenses from several accounts | I open the report | Every account with expenses is listed with its amount, number of expenses and share of the total, largest amount first; accounts with the same amount by name |
 
@@ -78,7 +84,7 @@
 - AC7: announced in US-EXP-04/AC15.
 - AC9: `<0.1%` is shown for every share that would round to `0.0%` (below 0.05%).
 - Reports are per account, not per bank (US-ACC-04/AC11).
-- AC11 was added after the review of the stories (2026-12-18), together with US-REP-01/AC16 and AC17. US-REP-01/AC18 and US-REP-03/AC5 were added after the second review (2026-12-18).
+- AC11 was added after the review of the stories (2026-12-18), together with US-REP-01/AC16 and AC17. US-REP-01/AC18 and US-REP-03/AC5 were added after the second review (2026-12-18). US-REP-01/AC19, AC20 and AC21 were added at the start of the implementation (ET13, 2026-12-18), when two page states that no AC described were found: slow answers arriving in another order, a typed future date, and the format of amounts above 999.99 (AC21).
 
 ---
 

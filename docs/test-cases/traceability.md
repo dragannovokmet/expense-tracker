@@ -21,8 +21,8 @@ The first two columns count acceptance criteria; the others count test cases (th
 | Accounts | 62 | 62 | 82 | 81 | 0 | 0 | 1 |
 | Categories | 31 | 31 | 33 | 33 | 0 | 0 | 0 |
 | Expenses | 72 | 72 | 64 | 64 | 0 | 0 | 0 |
-| Reports | 34 | 34 | 31 | 0 | 0 | 0 | 31 |
-| Budget | 40 | 40 | 28 | 0 | 0 | 0 | 28 |
+| Reports | 37 | 37 | 33 | 0 | 0 | 0 | 33 |
+| Budget | 41 | 41 | 28 | 0 | 0 | 0 | 28 |
 
 Planned expenses, groups and export (Phase 1b) have user stories; their rows are added together with their test cases.
 
@@ -519,6 +519,9 @@ The level in front of a name is the test project. All 64 test cases are passing 
 | US-REP-01/AC16 | R3 | TC-REP-001 | TC-REP-001 | UI | Planned |
 | US-REP-01/AC17 | R6 | TC-REP-031 | TC-REP-031 | UI | Planned |
 | US-REP-01/AC18 | R3 | TC-REP-006 | TC-REP-006 | API | Planned |
+| US-REP-01/AC19 | R8 | TC-REP-032 | TC-REP-032 | UI | Planned |
+| US-REP-01/AC20 | R3 | TC-REP-033 | TC-REP-033 | Unit, UI | Planned |
+| US-REP-01/AC21 | R1 | TC-REP-024 | TC-REP-024 | Unit, UI | Planned |
 | US-REP-02/AC1 | R13 | TC-REP-018 | TC-REP-018 | API, UI | Planned |
 | US-REP-02/AC2 | R13 | TC-REP-018 | TC-REP-018 | API, UI | Planned |
 | US-REP-02/AC3 | R1 | TC-REP-019 | TC-REP-021 (expenses outside the period are in neither sum) | API | Planned |
@@ -538,7 +541,7 @@ The level in front of a name is the test project. All 64 test cases are passing 
 
 ### Automated tests per test case
 
-Not implemented yet: all 31 test cases are planned.
+Not implemented yet: all 33 test cases are planned.
 
 | Test case | Status | Automated tests | Note |
 |---|---|---|---|
@@ -573,6 +576,8 @@ Not implemented yet: all 31 test cases are planned.
 | TC-REP-029 | Planned | – |  |
 | TC-REP-030 | Planned | – |  |
 | TC-REP-031 | Planned | – |  |
+| TC-REP-032 | Planned | – |  |
+| TC-REP-033 | Planned | – |  |
 
 ## Budget
 
@@ -611,6 +616,7 @@ Not implemented yet: all 31 test cases are planned.
 | US-BUD-02/AC12 | R1 | TC-BUD-015 | TC-BUD-015 | API, UI | Planned |
 | US-BUD-02/AC13 | R1 | TC-BUD-015 | TC-BUD-015 | API, UI | Planned |
 | US-BUD-02/AC14 | R1 | TC-BUD-014 | TC-BUD-014 | Unit, API, UI | Planned |
+| US-BUD-02/AC15 | R1 | TC-BUD-014 | TC-BUD-014 | UI | Planned |
 | US-BUD-03/AC1 | R10 | TC-BUD-022, TC-BUD-024 | TC-BUD-022, TC-BUD-024 | Unit, API, UI | Planned |
 | US-BUD-03/AC2 | R10 | TC-BUD-022, TC-BUD-024 | TC-BUD-022, TC-BUD-024 | Unit, API, UI | Planned |
 | US-BUD-03/AC3 | R10 | TC-BUD-022 | TC-BUD-022 | Unit, API | Planned |

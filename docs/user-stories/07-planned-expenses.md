@@ -97,7 +97,7 @@ A planned expense is money I **expect** to spend. It is a separate record, not a
 | AC3 | A month has items in KM and EUR | I open the plan | Every sum is per currency |
 | AC4 | An item planned in EUR was paid in KM | I open the plan | Both amounts are shown, without a difference. The paid amount is in the KM sum |
 | AC5 | A month has items that are *planned* | I open the report or the budget of that month | They are not counted as spent. A *paid* item is counted once, through its expense |
-| AC6 | The overall budget is 1700.00 and the planned items in KM add up to 1850.00 | I open the plan | I see "Planned KM 1850.00, budget KM 1700.00." The same check is made for each category with a budget |
+| AC6 | The overall budget is 1700.00 and the planned items in KM add up to 1850.00 | I open the plan | I see "Planned KM 1,850.00, budget KM 1,700.00." The same check is made for each category with a budget |
 | AC7 | The planned items add up to exactly the budget, or there is no budget | I open the plan | There is no warning |
 | AC8 | The server cannot return the plan | I open the plan | I see "Could not load the plan. Try again." and a Try again button |
 | AC9 | A month has no items | I open the plan | I see "Nothing planned for this month." |

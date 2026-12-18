@@ -16,7 +16,7 @@
 
 | ID | Given | When | Then |
 |---|---|---|---|
-| AC1 | I have no budget | I set the overall budget for December 2026 to `1700` | The budget of December and of every later month is KM 1700.00. Earlier months still have no budget |
+| AC1 | I have no budget | I set the overall budget for December 2026 to `1700` | The budget of December and of every later month is KM 1,700.00. Earlier months still have no budget |
 | AC2 | The overall budget is 1700 since October | I set it to `1850` in December | October and November keep 1700; December and later months have 1850 |
 | AC3 | I have a category | I set a budget for that category | It follows the same rules as the overall budget and does not change the overall budget or other categories |
 | AC4 | The budget is 1700 since October and 2000 since January | I set it to `1850` in December | December has 1850; January and later keep 2000 |
@@ -57,8 +57,8 @@
 
 | ID | Given | When | Then |
 |---|---|---|---|
-| AC1 | The overall budget is 1700 and I spent KM 425.00 this month | I open Budget | I see the current month with budget `KM 1700.00`, spent `KM 425.00`, remaining `KM 1275.00` and used `25.0%` |
-| AC2 | The budget is 1700 and I spent KM 1850.00 | I open Budget | Instead of a remaining amount I see "Over by KM 150.00", and used is `108.8%` |
+| AC1 | The overall budget is 1700 and I spent KM 425.00 this month | I open Budget | I see the current month with budget `KM 1,700.00`, spent `KM 425.00`, remaining `KM 1,275.00` and used `25.0%` |
+| AC2 | The budget is 1700 and I spent KM 1,850.00 | I open Budget | Instead of a remaining amount I see "Over by KM 150.00", and used is `108.8%` |
 | AC3 | Food has a budget | I open Budget | Only expenses in Food count towards it |
 | AC4 | Some categories have no budget | I open Budget | Their KM expenses count towards the overall budget. A category with spending and no budget is listed with its amount and "No budget" |
 | AC5 | I also spent EUR 15.00 this month | I open Budget | The EUR expense does not change spent, remaining or used. I see "Not included: EUR 15.00" |
@@ -70,16 +70,17 @@
 | AC11 | User B has expenses in the same month and categories | I (user A) open Budget | Only my expenses count in spent, remaining and used |
 | AC12 | A category has a budget and no expenses in the month | I open Budget | It is listed with spent `KM 0.00`, the whole budget remaining and used `0.0%` |
 | AC13 | Food has its own budget | I open Budget | My KM expenses in Food count towards the Food budget and also towards the overall budget |
-| AC14 | The overall budget is 1700 and I have no KM expenses in the month | I open Budget | Spent is `KM 0.00`, remaining `KM 1700.00` and used `0.0%` |
+| AC14 | The overall budget is 1700 and I have no KM expenses in the month | I open Budget | Spent is `KM 0.00`, remaining `KM 1,700.00` and used `0.0%` |
+| AC15 | The overall budget is 1700 and I spent KM 1234.50 this month | I open Budget | I see budget `KM 1,700.00`, spent `KM 1,234.50`, remaining `KM 465.50` and used `72.6%`. Amounts are written as in the expense list: a comma between thousands, no separator below 1000 |
 
 **Risks:** R1, R2, R3, R8, R10, R13
 **Notes:**
 - AC5: there is no conversion in Phase 1. A foreign payment enters the budget in Phase 4, when the bank statement gives its amount in KM. Until then, a user who knows the amount the bank took can record the expense in KM.
 - AC7 and AC8: an expense belongs to a month by its local date, the same rule as in reports (US-REP-01/AC9).
 - AC9: with rounding, 799.99 of 1000.00 would show `80.0%` without the 80% warning, which looks like a defect. This differs on purpose from shares in reports (US-REP-02/AC8), where no threshold depends on the number.
-- Amounts are shown without a thousands separator until localization (Phase 5).
+- Amounts are shown as in the expense list and in reports: two decimals and a comma between thousands (`KM 1,700.00`), until localization (Phase 5). Corrected on 2026-12-18; the first version of this note said "without a thousands separator", which did not match the expense list. The input field does not accept the separator (US-EXP-01/AC18).
 - The page lists the overall budget first, then the categories in the order of the category list (by name, "Other" last).
-- AC11 and AC12 of US-BUD-02 and AC14 of US-BUD-01 were added after the review of the stories (2026-12-18); AC15 to AC17 of US-BUD-01 and AC13, AC14 of US-BUD-02 after the second review. AC17 took the cancel step out of AC5 and AC14, so each AC has one behavior.
+- AC11 and AC12 of US-BUD-02 and AC14 of US-BUD-01 were added after the review of the stories (2026-12-18); AC15 to AC17 of US-BUD-01 and AC13, AC14 of US-BUD-02 after the second review; AC15 of US-BUD-02 on 2026-12-18, with the amount format (US-REP-01/AC21). AC17 took the cancel step out of AC5 and AC14, so each AC has one behavior.
 - Comparing planned expenses with the budget is in US-PLN-03.
 
 ---
