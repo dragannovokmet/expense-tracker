@@ -24,6 +24,11 @@
     <File Path="docs/user-stories/02-accounts.md" />
     <File Path="docs/user-stories/03-categories.md" />
     <File Path="docs/user-stories/04-expenses.md" />
+    <File Path="docs/user-stories/05-reports.md" />
+    <File Path="docs/user-stories/06-budget.md" />
+    <File Path="docs/user-stories/07-planned-expenses.md" />
+    <File Path="docs/user-stories/08-groups.md" />
+    <File Path="docs/user-stories/09-export.md" />
   </Folder>
   <Folder Name="/Solution Items/docs/test-cases/">
     <File Path="docs/test-cases/README.md" />
@@ -31,6 +36,8 @@
     <File Path="docs/test-cases/02-accounts.md" />
     <File Path="docs/test-cases/03-categories.md" />
     <File Path="docs/test-cases/04-expenses.md" />
+    <File Path="docs/test-cases/05-reports.md" />
+    <File Path="docs/test-cases/06-budget.md" />
     <File Path="docs/test-cases/traceability.md" />
   </Folder>
   <Folder Name="/src/">

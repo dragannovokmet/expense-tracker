@@ -21,6 +21,10 @@ The first two columns count acceptance criteria; the others count test cases (th
 | Accounts | 62 | 62 | 82 | 81 | 0 | 0 | 1 |
 | Categories | 31 | 31 | 33 | 33 | 0 | 0 | 0 |
 | Expenses | 72 | 72 | 64 | 64 | 0 | 0 | 0 |
+| Reports | 34 | 34 | 31 | 0 | 0 | 0 | 31 |
+| Budget | 40 | 40 | 28 | 0 | 0 | 0 | 28 |
+
+Planned expenses, groups and export (Phase 1b) have user stories; their rows are added together with their test cases.
 
 ## Authentication
 
@@ -155,7 +159,7 @@ Where a test case of a neighboring AC is the positive or negative counterpart, i
 | US-ACC-04/AC5 | R7 | TC-ACC-056, TC-ACC-058, TC-EXP-038 (deleted after its last expense is deleted) | TC-ACC-058 | API, DB | Passing in CI |
 | US-ACC-04/AC6 | R7 | TC-ACC-057 | TC-ACC-057, TC-EXP-038 (409 while it still has an expense) | API, UI, DB | Passing in CI |
 | US-ACC-04/AC7 | R20 | TC-ACC-059 | TC-ACC-059 | API, UI | Passing in CI |
-| US-ACC-04/AC8 | R7 | TC-ACC-060 | TC-ACC-059 (archived account not offered for new expenses) | API, UI | Planned |
+| US-ACC-04/AC8 | R7 | TC-ACC-060, TC-REP-022 (reports) | TC-ACC-059 (archived account not offered for new expenses) | API, UI | Planned |
 | US-ACC-04/AC9 | R7, R20 | TC-ACC-058, TC-ACC-059 | TC-ACC-058, TC-ACC-059 | API, UI | Passing in CI |
 | US-ACC-04/AC10 | R4 | TC-ACC-054 | TC-ACC-054 | API | Passing in CI |
 | US-ACC-04/AC11 | R5 | TC-ACC-055 | TC-ACC-055 | API, UI | Passing in CI |
@@ -239,7 +243,7 @@ The level in front of a name is the test project. 81 of 82 test cases are passin
 | TC-ACC-057 | Passing in CI | API: `ExpenseRelationsTests.An_account_with_an_expense_cannot_be_deleted`<br>UI: `ExpenseRelationsTests.An_account_with_an_expense_cannot_be_deleted_until_the_expense_is_deleted` |  |
 | TC-ACC-058 | Passing in CI | UI: `AccountDetailsTests.An_account_can_be_archived_restored_and_deleted_from_its_page`<br>API: `ManageAccountTests.Account_life_cycle_follows_the_state_transitions` |  |
 | TC-ACC-059 | Passing in CI | UI: `AccountListTests.The_filter_shows_active_archived_or_all_accounts`, `ExpensePaymentFormTests.An_archived_account_is_not_offered_for_a_new_expense_until_it_is_restored`<br>API: `ManageAccountTests.Archived_account_is_not_in_the_default_list_until_it_is_restored` |  |
-| TC-ACC-060 | Planned | – | Needs expenses and reports (Phase 1b) |
+| TC-ACC-060 | Planned | – | Needs reports (US-REP-02/AC6, Phase 1b) |
 | TC-ACC-061 | Passing in CI | API: `ManageAccountTests.Currency_can_change_while_the_account_has_no_expenses`, `ExpenseRelationsTests.The_currency_of_an_account_with_an_expense_cannot_change` |  |
 | TC-ACC-062 | Passing in CI | API: `ManageAccountTests.Currency_change_that_creates_a_duplicate_is_rejected` |  |
 | TC-ACC-063 | Passing in CI | UI: `AccountListTests.An_empty_list_says_so_and_offers_to_add_an_account` |  |
@@ -284,9 +288,9 @@ The level in front of a name is the test project. 81 of 82 test cases are passin
 | US-CAT-02/AC10 | R17 | TC-CAT-013 | TC-CAT-013 | API, UI | Passing in CI |
 | US-CAT-02/AC11 | R6 | TC-CAT-008 | TC-CAT-008 | Unit, API, UI | Passing in CI |
 | US-CAT-02/AC12 | R6 | TC-CAT-008 | TC-CAT-008 | Unit, API, UI | Passing in CI |
-| US-CAT-03/AC1 | R6 | TC-CAT-014, TC-CAT-015 | TC-CAT-015 | API, UI | Passing in CI |
+| US-CAT-03/AC1 | R6, R7 | TC-CAT-014, TC-CAT-015, TC-REP-025 (reports) | TC-CAT-015 | API, UI | Partial |
 | US-CAT-03/AC2 | – | TC-CAT-020 | TC-CAT-020 | API, UI | Passing in CI |
-| US-CAT-03/AC3 | R7 | TC-CAT-021 | TC-CAT-020 (archived category not offered for new expenses) | API, UI | Passing in CI |
+| US-CAT-03/AC3 | R7 | TC-CAT-021, TC-REP-022 (reports) | TC-CAT-020 (archived category not offered for new expenses) | API, UI | Partial |
 | US-CAT-03/AC4 | R7 | TC-CAT-022 | TC-CAT-022 | API, UI | Passing in CI |
 | US-CAT-03/AC5 | R7 | TC-CAT-018, TC-CAT-020 | TC-CAT-018, TC-CAT-020 | API, UI, DB | Passing in CI |
 | US-CAT-03/AC6 | R7 | TC-CAT-018, TC-EXP-038 (deleted after its last expense is deleted) | TC-CAT-018 | API, DB | Passing in CI |
@@ -490,3 +494,164 @@ The level in front of a name is the test project. All 64 test cases are passing 
 | TC-EXP-062 | Passing in CI | Unit: `ExpenseListRulesTests.A_filter_amount_accepts_a_decimal_comma_or_point`, `ExpenseListRulesTests.An_empty_filter_amount_means_no_limit`, `ExpenseListRulesTests.A_filter_amount_that_could_be_misread_is_rejected`. UI: `ExpenseListStateTests.A_filter_amount_that_could_be_misread_is_reported`, `ExpenseListStateTests.A_filter_amount_with_a_decimal_comma_filters_the_list` | Not yet run in CI |
 | TC-EXP-063 | Passing in CI | UI: `ExpenseListStateTests.The_focus_stays_on_the_Next_button_when_the_next_page_loads`, `ExpenseListStateTests.A_double_click_on_Next_moves_one_page_only` | Not yet run in CI |
 | TC-EXP-064 | Passing in CI | UI: `ExpenseListStateTests.A_user_who_signs_in_after_the_session_ended_does_not_inherit_the_previous_filters` | Not yet run in CI |
+
+## Reports
+
+### Acceptance criteria
+
+| AC | Risks | Positive test cases | Negative test cases | Levels | Status |
+|---|---|---|---|---|---|
+| US-REP-01/AC1 | R3 | TC-REP-001 | TC-REP-001 | UI | Planned |
+| US-REP-01/AC2 | R3 | TC-REP-002, TC-REP-003 | TC-REP-002, TC-REP-003 | Unit, API | Planned |
+| US-REP-01/AC3 | R3 | TC-REP-003, TC-REP-004 | TC-REP-003, TC-REP-004 | Unit, API | Planned |
+| US-REP-01/AC4 | R3 | TC-REP-003, TC-REP-005 | TC-REP-003, TC-REP-005 | Unit, API | Planned |
+| US-REP-01/AC5 | R3 | TC-REP-003, TC-REP-004 | TC-REP-003, TC-REP-004 | Unit, API | Planned |
+| US-REP-01/AC6 | R3 | TC-REP-007 | TC-REP-007 | Unit, UI | Planned |
+| US-REP-01/AC7 | R3 | TC-REP-008 | TC-REP-008 | UI | Planned |
+| US-REP-01/AC8 | R1, R13 | TC-REP-009, TC-REP-010 | TC-REP-009 | API, UI | Planned |
+| US-REP-01/AC9 | R3 | TC-REP-006 | TC-REP-006 | API | Planned |
+| US-REP-01/AC10 | R8 | TC-REP-011 | TC-REP-011 | API, UI | Planned |
+| US-REP-01/AC11 | R2 | TC-REP-012 | TC-REP-012 | API | Planned |
+| US-REP-01/AC12 | R1 | TC-REP-010, TC-REP-013 | TC-REP-013 | API | Planned |
+| US-REP-01/AC13 | R8 | TC-REP-014 | TC-REP-014 | UI | Planned |
+| US-REP-01/AC14 | R3, R6 | TC-REP-015, TC-REP-017 | TC-REP-015, TC-REP-017 | Unit, API | Planned |
+| US-REP-01/AC15 | R3 | TC-REP-016 | TC-REP-016 | Unit, UI | Planned |
+| US-REP-01/AC16 | R3 | TC-REP-001 | TC-REP-001 | UI | Planned |
+| US-REP-01/AC17 | R6 | TC-REP-031 | TC-REP-031 | UI | Planned |
+| US-REP-01/AC18 | R3 | TC-REP-006 | TC-REP-006 | API | Planned |
+| US-REP-02/AC1 | R13 | TC-REP-018 | TC-REP-018 | API, UI | Planned |
+| US-REP-02/AC2 | R13 | TC-REP-018 | TC-REP-018 | API, UI | Planned |
+| US-REP-02/AC3 | R1 | TC-REP-019 | TC-REP-021 (expenses outside the period are in neither sum) | API | Planned |
+| US-REP-02/AC4 | R13 | TC-REP-018, TC-REP-020 | TC-REP-018, TC-REP-020 | Unit, API, UI | Planned |
+| US-REP-02/AC5 | R8 | TC-REP-021 | TC-REP-021 | API | Planned |
+| US-REP-02/AC6 | R7 | TC-REP-022 | TC-REP-022 | API, UI | Planned |
+| US-REP-02/AC7 | R8 | TC-REP-023 | TC-REP-023 | API, UI | Planned |
+| US-REP-02/AC8 | R1 | TC-REP-024 | TC-REP-024 | Unit, UI | Planned |
+| US-REP-02/AC9 | R1 | TC-REP-024 | TC-REP-024 | Unit, UI | Planned |
+| US-REP-02/AC10 | R7 | TC-REP-025 | TC-REP-025 | API, UI | Planned |
+| US-REP-02/AC11 | R8 | TC-REP-030 | TC-REP-030 | API, UI | Planned |
+| US-REP-03/AC1 | R1 | TC-REP-026 | TC-REP-026 | Unit, UI | Planned |
+| US-REP-03/AC2 | R1 | TC-REP-026 | TC-REP-026 | Unit, UI | Planned |
+| US-REP-03/AC3 | R12 | TC-REP-027 | TC-REP-027 | UI | Planned |
+| US-REP-03/AC4 | R12 | TC-REP-028 | TC-REP-028 | UI | Planned |
+| US-REP-03/AC5 | R1 | TC-REP-026 | TC-REP-026 | Unit, UI | Planned |
+
+### Automated tests per test case
+
+Not implemented yet: all 31 test cases are planned.
+
+| Test case | Status | Automated tests | Note |
+|---|---|---|---|
+| TC-REP-001 | Planned | – |  |
+| TC-REP-002 | Planned | – |  |
+| TC-REP-003 | Planned | – |  |
+| TC-REP-004 | Planned | – |  |
+| TC-REP-005 | Planned | – |  |
+| TC-REP-006 | Planned | – |  |
+| TC-REP-007 | Planned | – |  |
+| TC-REP-008 | Planned | – |  |
+| TC-REP-009 | Planned | – |  |
+| TC-REP-010 | Planned | – |  |
+| TC-REP-011 | Planned | – |  |
+| TC-REP-012 | Planned | – |  |
+| TC-REP-013 | Planned | – |  |
+| TC-REP-014 | Planned | – |  |
+| TC-REP-015 | Planned | – |  |
+| TC-REP-016 | Planned | – |  |
+| TC-REP-017 | Planned | – |  |
+| TC-REP-018 | Planned | – |  |
+| TC-REP-019 | Planned | – |  |
+| TC-REP-020 | Planned | – |  |
+| TC-REP-021 | Planned | – |  |
+| TC-REP-022 | Planned | – |  |
+| TC-REP-023 | Planned | – |  |
+| TC-REP-024 | Planned | – |  |
+| TC-REP-025 | Planned | – |  |
+| TC-REP-026 | Planned | – |  |
+| TC-REP-027 | Planned | – |  |
+| TC-REP-028 | Planned | – |  |
+| TC-REP-029 | Planned | – |  |
+| TC-REP-030 | Planned | – |  |
+| TC-REP-031 | Planned | – |  |
+
+## Budget
+
+### Acceptance criteria
+
+| AC | Risks | Positive test cases | Negative test cases | Levels | Status |
+|---|---|---|---|---|---|
+| US-BUD-01/AC1 | R14 | TC-BUD-001, TC-BUD-002 | TC-BUD-001, TC-BUD-002 | Unit, API, UI, DB | Planned |
+| US-BUD-01/AC2 | R14 | TC-BUD-002, TC-BUD-003 | TC-BUD-002, TC-BUD-003 | Unit, API | Planned |
+| US-BUD-01/AC3 | R6, R14 | TC-BUD-002, TC-BUD-008 | TC-BUD-002, TC-BUD-008 | Unit, API | Planned |
+| US-BUD-01/AC4 | R14 | TC-BUD-002, TC-BUD-004 | TC-BUD-002, TC-BUD-004 | Unit, API, UI | Planned |
+| US-BUD-01/AC5 | R14 | TC-BUD-005 | TC-BUD-005 | Unit, UI | Planned |
+| US-BUD-01/AC6 | R14 | TC-BUD-002, TC-BUD-006 | TC-BUD-002, TC-BUD-006 | Unit, API, UI | Planned |
+| US-BUD-01/AC7 | R19 | TC-BUD-007 | TC-BUD-007 | API, UI | Planned |
+| US-BUD-01/AC8 | R6 | TC-BUD-008 | TC-BUD-008 | API | Planned |
+| US-BUD-01/AC9 | R7 | TC-BUD-009 | TC-BUD-009 | API, UI | Planned |
+| US-BUD-01/AC10 | R7 | TC-BUD-010 | TC-BUD-010 | API, DB | Planned |
+| US-BUD-01/AC11 | R2 | TC-BUD-011 | TC-BUD-011 | API, DB | Planned |
+| US-BUD-01/AC12 | R17 | TC-BUD-012 | TC-BUD-012 | Integration, UI, DB | Planned |
+| US-BUD-01/AC13 | R6 | TC-BUD-013 | TC-BUD-013 | API | Planned |
+| US-BUD-01/AC14 | R14 | TC-BUD-005 | TC-BUD-005 | Unit, UI | Planned |
+| US-BUD-01/AC15 | R14 | TC-BUD-006 | TC-BUD-006 | API, UI | Planned |
+| US-BUD-01/AC16 | R14 | TC-BUD-005 | TC-BUD-005 | Unit, UI | Planned |
+| US-BUD-01/AC17 | R14 | TC-BUD-005 | TC-BUD-005 | Unit, UI | Planned |
+| US-BUD-02/AC1 | R1 | TC-BUD-014 | TC-BUD-014 | Unit, API, UI | Planned |
+| US-BUD-02/AC2 | R1 | TC-BUD-014 | TC-BUD-014 | Unit, API, UI | Planned |
+| US-BUD-02/AC3 | R1 | TC-BUD-015 | TC-BUD-015 | API, UI | Planned |
+| US-BUD-02/AC4 | R1 | TC-BUD-015 | TC-BUD-015 | API, UI | Planned |
+| US-BUD-02/AC5 | R13 | TC-BUD-016 | TC-BUD-016 | API, UI | Planned |
+| US-BUD-02/AC6 | R8 | TC-BUD-017 | TC-BUD-017 | API, UI | Planned |
+| US-BUD-02/AC7 | R1 | TC-BUD-018 | TC-BUD-018 | API | Planned |
+| US-BUD-02/AC8 | R3 | TC-BUD-019 | TC-BUD-019 | API, UI | Planned |
+| US-BUD-02/AC9 | R10 | TC-BUD-020 | TC-BUD-020 | Unit, UI | Planned |
+| US-BUD-02/AC10 | R8 | TC-BUD-021 | TC-BUD-021 | UI | Planned |
+| US-BUD-02/AC11 | R2 | TC-BUD-028 | TC-BUD-028 | API | Planned |
+| US-BUD-02/AC12 | R1 | TC-BUD-015 | TC-BUD-015 | API, UI | Planned |
+| US-BUD-02/AC13 | R1 | TC-BUD-015 | TC-BUD-015 | API, UI | Planned |
+| US-BUD-02/AC14 | R1 | TC-BUD-014 | TC-BUD-014 | Unit, API, UI | Planned |
+| US-BUD-03/AC1 | R10 | TC-BUD-022, TC-BUD-024 | TC-BUD-022, TC-BUD-024 | Unit, API, UI | Planned |
+| US-BUD-03/AC2 | R10 | TC-BUD-022, TC-BUD-024 | TC-BUD-022, TC-BUD-024 | Unit, API, UI | Planned |
+| US-BUD-03/AC3 | R10 | TC-BUD-022 | TC-BUD-022 | Unit, API | Planned |
+| US-BUD-03/AC4 | R10 | TC-BUD-022, TC-BUD-024 | TC-BUD-022, TC-BUD-024 | Unit, API, UI | Planned |
+| US-BUD-03/AC5 | R10 | TC-BUD-022, TC-BUD-024 | TC-BUD-022, TC-BUD-024 | Unit, API, UI | Planned |
+| US-BUD-03/AC6 | R10 | TC-BUD-023 | TC-BUD-023 | Unit | Planned |
+| US-BUD-03/AC7 | R10 | TC-BUD-025 | TC-BUD-025 | API, UI | Planned |
+| US-BUD-03/AC8 | R10 | TC-BUD-026 | TC-BUD-026 | API | Planned |
+| US-BUD-03/AC9 | R10 | TC-BUD-024 | TC-BUD-024 | UI | Planned |
+
+### Automated tests per test case
+
+Not implemented yet: all 28 test cases are planned.
+
+| Test case | Status | Automated tests | Note |
+|---|---|---|---|
+| TC-BUD-001 | Planned | – |  |
+| TC-BUD-002 | Planned | – |  |
+| TC-BUD-003 | Planned | – |  |
+| TC-BUD-004 | Planned | – |  |
+| TC-BUD-005 | Planned | – |  |
+| TC-BUD-006 | Planned | – |  |
+| TC-BUD-007 | Planned | – |  |
+| TC-BUD-008 | Planned | – |  |
+| TC-BUD-009 | Planned | – |  |
+| TC-BUD-010 | Planned | – |  |
+| TC-BUD-011 | Planned | – |  |
+| TC-BUD-012 | Planned | – |  |
+| TC-BUD-013 | Planned | – |  |
+| TC-BUD-014 | Planned | – |  |
+| TC-BUD-015 | Planned | – |  |
+| TC-BUD-016 | Planned | – |  |
+| TC-BUD-017 | Planned | – |  |
+| TC-BUD-018 | Planned | – |  |
+| TC-BUD-019 | Planned | – |  |
+| TC-BUD-020 | Planned | – |  |
+| TC-BUD-021 | Planned | – |  |
+| TC-BUD-022 | Planned | – |  |
+| TC-BUD-023 | Planned | – |  |
+| TC-BUD-024 | Planned | – |  |
+| TC-BUD-025 | Planned | – |  |
+| TC-BUD-026 | Planned | – |  |
+| TC-BUD-027 | Planned | – |  |
+| TC-BUD-028 | Planned | – |  |
