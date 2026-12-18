@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Document version** | 0.8 (draft) |
+| **Document version** | 0.9 (draft) |
 | **Author / QA owner** | Dragan Novokmet |
 | **Status** | Draft, under review |
-| **Last updated** | 2026-12-17 |
+| **Last updated** | 2026-12-18 |
 
 ## 1. Purpose
 
@@ -85,7 +85,7 @@ Testing effort is driven by risk. Each risk is rated for likelihood (L) and impa
 
 | ID | Risk | L | I | Score | How testing addresses it |
 |---|---|---|---|---|---|
-| R1 | Money is calculated or rounded incorrectly (totals, budget percentages, remaining amount) | 2 | 3 | **6** | Unit tests with boundary values and decimal edge cases; API and SQL checks that stored amounts match what was entered |
+| R1 | Money is calculated, rounded or written incorrectly (totals, budget percentages, remaining amount, the thousands separator in amounts on the page) | 2 | 3 | **6** | Unit tests with boundary values and decimal edge cases; API and SQL checks that stored amounts match what was entered |
 | R2 | A user can see or change another user's data (accounts, expenses, categories, banks): through a missing authorization check, or by getting into another user's account (weak sign-in protection, duplicate accounts, an exposed password, a redirect to a fake site) | 2 | 3 | **6** | Dedicated API tests for every endpoint with two users; unauthenticated requests rejected (401); foreign resources not found (404); tests for wrong credentials, lockout, duplicate emails, password storage and return addresses |
 | R3 | Report periods or date rules are wrong at boundaries (week start, month end, leap year, year change, time of day, daylight saving time, a local time that does not exist or happens twice) | 3 | 2 | **6** | Controlled clock (`TimeProvider`); boundary value tests on period start and end; decision table for period × date; days when daylight saving time starts and ends; just after local midnight, when the local and the UTC date differ |
 | R4 | Invalid account numbers are accepted or valid ones rejected (check digits, length, country format) | 2 | 2 | 4 | Data-driven tests with valid and invalid IBANs and BBANs; equivalence partitions per country; mod 97 boundary cases |
@@ -281,3 +281,4 @@ Defects found are also tracked by severity and by the level where they were foun
 | 0.6 | 2026-12-09 | Reference data can also be part of the code: the BiH bank catalog is not a database table, so there is one copy of it |
 | 0.7 | 2026-12-14 | Aligned with the categories and expenses test cases:<br>- categories scope: sort order, fixed color palette, names unique without diacritics<br>- expenses scope: special characters in search, the date rule by local day<br>- R3 also covers expense date rules and local times that do not exist or happen twice<br>- R6 also covers category input, the last active category and missing required fields<br>- R8 also covers special characters in search<br>- R17 also covers categories<br>- predefined categories are part of the code and copied at registration, not seeded by migrations<br>Scores are unchanged |
 | 0.8 | 2026-12-17 | After the Phase 1b user stories and the test cases for reports and budget:<br>- scope: budget validity and past months, paying items of past months, one group per expense, CSV format<br>- R6 also covers budget and report input<br>- R7 also covers renaming, budgets and report totals<br>- R8 also covers reports and budgets that are incomplete or cannot be loaded<br>- R14 also covers budget changes that reach other months<br>- R17 also covers budgets<br>Scores are unchanged |
+| 0.9 | 2026-12-18 | Reports and budget write amounts as the expense list does:<br>- R1 also covers how an amount is written (thousands separator)<br>Scores are unchanged |
