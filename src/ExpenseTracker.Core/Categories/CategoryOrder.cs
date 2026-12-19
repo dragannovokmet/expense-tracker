@@ -17,6 +17,6 @@ public static class CategoryOrder
             .ThenBy(name, StringComparer.Ordinal);
 
     // Recognized by its name, not by a flag: a renamed "Other" is sorted like any category.
-    private static bool IsOther(string name) =>
+    internal static bool IsOther(string name) =>
         string.Equals(name, "Other", StringComparison.OrdinalIgnoreCase);
 }
