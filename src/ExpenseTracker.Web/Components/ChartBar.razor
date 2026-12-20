@@ -1,0 +1,29 @@
+@using System.Globalization
+
+@* One row of the category chart: the name, the bar and the amount. A separate component, because Razor reads a <text>
+   tag inside a loop as its own text block and not as an SVG element. *@
+<svg x="0" y="@Y" width="@LabelWidth" height="@RowHeight">
+    <text x="0" y="19" fill="currentColor" font-size="14" data-testid="chart-name">@Name</text>
+</svg>
+<rect x="@LabelWidth" y="@(Y + 4)" width="@Num(BarArea * LengthPercent / 100m)" height="20" fill="@Color"
+      data-testid="chart-bar" data-category="@Name" data-length="@Num(LengthPercent)"></rect>
+<text x="@(LabelWidth + BarArea + 10)" y="@(Y + 19)" fill="currentColor" font-size="14" data-testid="chart-amount">@AmountText</text>
+
+@code {
+    public const int LabelWidth = 170;
+    public const int BarArea = 280;
+    public const int RowHeight = 28;
+
+    [Parameter, EditorRequired] public int Y { get; set; }
+
+    [Parameter, EditorRequired] public string Name { get; set; } = default!;
+
+    [Parameter, EditorRequired] public string Color { get; set; } = default!;
+
+    [Parameter, EditorRequired] public string AmountText { get; set; } = default!;
+
+    /// <summary>The length of the bar as a percentage of the full length (<c>BarRules.Length</c>).</summary>
+    [Parameter, EditorRequired] public decimal LengthPercent { get; set; }
+
+    private static string Num(decimal value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+}

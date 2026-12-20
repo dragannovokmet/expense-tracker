@@ -1,0 +1,29 @@
+@using ExpenseTracker.Core.Expenses
+@using ExpenseTracker.Core.Reports
+@using ExpenseTracker.Web.Reports
+
+@* A bar chart of the categories of one currency (US-REP-03), drawn here as SVG without a chart library. Every bar has the
+   name and the amount next to it as text, so two categories of the same color can be told apart. The chart only
+   repeats what the table under it says, so a screen reader skips it (AC4). *@
+<svg viewBox="0 0 @ViewWidth @Height" width="100%" class="d-block mb-3" aria-hidden="true" focusable="false"
+     data-testid="category-chart" data-currency="@Currency">
+    @for (var i = 0; i < Lines.Count; i++)
+    {
+        var line = Lines[i];
+        <ChartBar Y="@(i * ChartBar.RowHeight)" Name="@line.Name" Color="@line.Color"
+                  AmountText="@MoneyText.Format(line.Amount, Currency)" LengthPercent="@BarRules.Length(line.Amount, Largest)" />
+    }
+</svg>
+
+@code {
+    private const int ViewWidth = 650;
+
+    [Parameter, EditorRequired] public IReadOnlyList<CategoryLine> Lines { get; set; } = default!;
+
+    [Parameter, EditorRequired] public string Currency { get; set; } = default!;
+
+    private int Height => Math.Max(ChartBar.RowHeight, Lines.Count * ChartBar.RowHeight);
+
+    // The largest amount of the currency has the full length; the currency is never scaled to another one.
+    private decimal Largest => Lines.Count == 0 ? 0m : Lines.Max(l => l.Amount);
+}

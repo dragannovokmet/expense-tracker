@@ -412,9 +412,8 @@ else
         return account is null ? method : $"{method} · {account}";
     }
 
-    // "KM 250.00": the currency first, as in the totals of AC14.
-    private static string Money(decimal amount, string currency) =>
-        $"{CurrencyLabels.Display(currency)} {amount.ToString("N2", CultureInfo.InvariantCulture)}";
+    // "KM 1,250.00": the currency first, as in the totals of AC14 and in the reports (US-REP-01/AC21).
+    private static string Money(decimal amount, string currency) => MoneyText.Format(amount, currency);
 
     private string? Invalid(string field) => filterErrors.ContainsKey(field) ? "true" : null;
 

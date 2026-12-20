@@ -1,0 +1,225 @@
+@page "/reports"
+@using System.Globalization
+@using ExpenseTracker.Core.Accounts
+@using ExpenseTracker.Core.Expenses
+@using ExpenseTracker.Core.Reports
+@using ExpenseTracker.Web.Reports
+@inject ReportsApi Api
+@inject TimeProvider Clock
+
+<PageTitle>Reports - Expense Tracker</PageTitle>
+
+<h1 class="mb-3" data-testid="reports-title">Reports</h1>
+
+<div class="row g-3 align-items-end mb-3">
+    <div class="col-auto">
+        <label for="report-kind" class="form-label">Period</label>
+        <select id="report-kind" class="form-select" value="@period.Kind" @onchange="KindChangedAsync">
+            <option value="@ReportPeriodKind.Day">Day</option>
+            <option value="@ReportPeriodKind.Week">Week</option>
+            <option value="@ReportPeriodKind.Month">Month</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <label for="report-date" class="form-label">Date</label>
+        <input id="report-date" type="date" class="form-control" value="@dateText" @onchange="DateChangedAsync" />
+    </div>
+    <div class="col-auto d-flex gap-2">
+        <button type="button" class="btn btn-outline-secondary" data-testid="report-previous"
+                disabled="@(Navigation.Previous() is null)" @onclick="PreviousAsync">Previous</button>
+        <button type="button" class="btn btn-outline-secondary" data-testid="report-next"
+                disabled="@(!Navigation.CanGoNext(Today) || Navigation.Next() is null)" @onclick="NextAsync">Next</button>
+    </div>
+</div>
+
+<p class="fs-5 fw-semibold" data-testid="report-period" aria-live="polite">@ReportPeriodText.Format(Navigation)</p>
+
+@if (error is not null)
+{
+    <div class="alert alert-danger" role="alert" data-testid="report-error">
+        @error
+        <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="report-retry" @onclick="LoadAsync">Try again</button>
+    </div>
+}
+else if (report is null)
+{
+    <p data-testid="report-loading">Loading...</p>
+}
+else
+{
+    @* While another period loads, the old report stays on the screen, dimmed and marked busy. The period above it
+       and the report are of the same period again as soon as the answer arrives (AC19). *@
+    <div aria-busy="@(loading ? "true" : "false")" class="@(loading ? "opacity-50" : null)" data-testid="report-results">
+        @if (report.Currencies.Count == 0)
+        {
+            <p data-testid="report-empty">No expenses in this period.</p>
+        }
+        else
+        {
+            @foreach (var currency in report.Currencies)
+            {
+                var label = CurrencyLabels.Display(currency.Currency);
+                <section class="mb-5" aria-labelledby="report-heading-@currency.Currency" data-testid="report-currency" data-currency="@currency.Currency">
+                    <h2 class="h4" id="report-heading-@currency.Currency">@label</h2>
+                    <p>
+                        <span class="fw-semibold" data-testid="report-total">@MoneyText.Format(currency.Total, currency.Currency)</span>
+                        · <span data-testid="report-count">@(currency.Count == 1 ? "1 expense" : $"{currency.Count} expenses")</span>
+                    </p>
+
+                    <h3 class="h6">By category</h3>
+                    <CategoryChart Lines="currency.Categories" Currency="@currency.Currency" />
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle" data-testid="category-table" data-currency="@currency.Currency">
+                            <caption class="visually-hidden">Spending by category in @label</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Category</th>
+                                    <th scope="col" class="text-end">Amount</th>
+                                    <th scope="col" class="text-end">Expenses</th>
+                                    <th scope="col" class="text-end">Share</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var line in currency.Categories)
+                                {
+                                    <tr data-testid="category-row">
+                                        <td data-testid="category-name"><ColorSwatch Color="@line.Color" /> @line.Name@(line.IsArchived ? " (archived)" : "")</td>
+                                        <td class="text-end" data-testid="category-amount">@MoneyText.Format(line.Amount, currency.Currency)</td>
+                                        <td class="text-end" data-testid="category-count">@line.Count</td>
+                                        <td class="text-end" data-testid="category-share">@ShareRules.Format(line.Amount, currency.Total)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3 class="h6 mt-3">By account</h3>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle" data-testid="account-table" data-currency="@currency.Currency">
+                            <caption class="visually-hidden">Spending by account in @label</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Account</th>
+                                    <th scope="col" class="text-end">Amount</th>
+                                    <th scope="col" class="text-end">Expenses</th>
+                                    <th scope="col" class="text-end">Share</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var line in currency.Accounts)
+                                {
+                                    <tr data-testid="account-row">
+                                        <td data-testid="account-name">@(line.Name ?? "No account")@(line.IsArchived ? " (archived)" : "")</td>
+                                        <td class="text-end" data-testid="account-amount">@MoneyText.Format(line.Amount, currency.Currency)</td>
+                                        <td class="text-end" data-testid="account-count">@line.Count</td>
+                                        <td class="text-end" data-testid="account-share">@ShareRules.Format(line.Amount, currency.Total)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            }
+        }
+    </div>
+}
+
+@code {
+    // The period that was asked for last. The report on the screen (and the period above it) may still be the
+    // previous one while a request is on its way.
+    private ReportPeriod period = default!;
+    private ReportPeriod? shown;
+    private string dateText = string.Empty;
+    private ReportResponse? report;
+    private string? error;
+    private bool loading;
+
+    // Changing something quickly can leave two requests in flight. Only the newest answer may be shown (AC19).
+    private int latestRequest;
+
+    // "Today" is decided in the user's time zone, not in the one of the device (AC16).
+    private DateOnly Today => ExpenseDateRules.Today(Clock);
+
+    // The period of the report on the screen; the buttons and the heading follow it, so they do not change under
+    // the user's finger while the answer is on its way.
+    private ReportPeriod Navigation => shown ?? period;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // The page always opens with the current month (AC1).
+        period = ReportPeriod.Of(ReportPeriodKind.Month, Today)!;
+        dateText = Iso(Today);
+
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var request = ++latestRequest;
+        var requested = period;
+        loading = true;
+        error = null;
+
+        var result = await Api.GetAsync(requested.Kind, requested.From);
+
+        if (request != latestRequest)
+        {
+            return;
+        }
+
+        loading = false;
+        error = result.Error;
+        report = result.Report;
+        shown = result.Report is null ? null : requested;
+    }
+
+    // The buttons stay on the screen while a report loads (so the keyboard focus is not lost). A second click meanwhile
+    // would skip a period, so it is ignored until the answer has arrived (AC19).
+    private Task PreviousAsync() =>
+        loading || period.Previous() is not { } previous ? Task.CompletedTask : GoToAsync(previous);
+
+    private Task NextAsync() =>
+        loading || !period.CanGoNext(Today) || period.Next() is not { } next ? Task.CompletedTask : GoToAsync(next);
+
+    private Task GoToAsync(ReportPeriod target)
+    {
+        period = target;
+        dateText = Iso(target.From);
+
+        return LoadAsync();
+    }
+
+    private Task KindChangedAsync(ChangeEventArgs e)
+    {
+        if (!Enum.TryParse<ReportPeriodKind>(e.Value?.ToString(), out var kind) || period.SwitchTo(kind, Today) is not { } target)
+        {
+            return Task.CompletedTask;
+        }
+
+        // The day, week or month of today when the shown period contains today; otherwise of its first day (AC15).
+        var date = period.Contains(Today) ? Today : period.From;
+        period = target;
+        dateText = Iso(date);
+
+        return LoadAsync();
+    }
+
+    private Task DateChangedAsync(ChangeEventArgs e)
+    {
+        dateText = e.Value?.ToString() ?? string.Empty;
+
+        // A cleared or unfinished date keeps the period on the screen and sends nothing (AC17).
+        if (!DateOnly.TryParseExact(dateText, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
+            || ReportPeriod.Of(period.Kind, date) is not { } target)
+        {
+            return Task.CompletedTask;
+        }
+
+        // A date after today is allowed: the period is shown, empty, and Next is off (AC20). It is not moved to today.
+        period = target;
+
+        return LoadAsync();
+    }
+
+    private static string Iso(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+}
