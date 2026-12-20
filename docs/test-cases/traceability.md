@@ -21,7 +21,7 @@ The first two columns count acceptance criteria; the others count test cases (th
 | Accounts | 62 | 62 | 82 | 82 | 0 | 0 | 0 |
 | Categories | 31 | 31 | 33 | 33 | 0 | 0 | 0 |
 | Expenses | 72 | 72 | 64 | 64 | 0 | 0 | 0 |
-| Reports | 37 | 37 | 33 | 32 | 1 | 0 | 0 |
+| Reports | 37 | 37 | 33 | 33 | 0 | 0 | 0 |
 | Budget | 41 | 41 | 28 | 0 | 0 | 0 | 28 |
 
 Planned expenses, groups and export (Phase 1b) have user stories; their rows are added together with their test cases.
@@ -525,7 +525,7 @@ The level in front of a name is the test project. All 64 test cases are passing 
 | US-REP-02/AC1 | R13 | TC-REP-018 | TC-REP-018 | API, UI | Passing in CI |
 | US-REP-02/AC2 | R13 | TC-REP-018 | TC-REP-018 | API, UI | Passing in CI |
 | US-REP-02/AC3 | R1 | TC-REP-019 | TC-REP-021 (expenses outside the period are in neither sum) | API | Passing in CI |
-| US-REP-02/AC4 | R13 | TC-REP-018, TC-REP-020 | TC-REP-018, TC-REP-020 | Unit, API, UI | Automated |
+| US-REP-02/AC4 | R13 | TC-REP-018, TC-REP-020 | TC-REP-018, TC-REP-020 | Unit, API, UI | Passing in CI |
 | US-REP-02/AC5 | R8 | TC-REP-021 | TC-REP-021 | API | Passing in CI |
 | US-REP-02/AC6 | R7 | TC-REP-022 | TC-REP-022 | API, UI | Passing in CI |
 | US-REP-02/AC7 | R8 | TC-REP-023 | TC-REP-023 | API, UI | Passing in CI |
@@ -541,7 +541,7 @@ The level in front of a name is the test project. All 64 test cases are passing 
 
 ### Automated tests per test case
 
-The level in front of a name is the test project. 32 of 33 test cases are passing in CI; TC-REP-020 has its API test since step E and waits for the next green run. **Automated** means the tests are written and pass locally.
+The level in front of a name is the test project. All 33 test cases are passing in CI. TC-REP-020 got its API test in step E. **Automated** means the tests are written and pass locally; they become **Passing in CI** after a green run.
 
 | Test case | Status | Automated tests | Note |
 |---|---|---|---|
@@ -564,7 +564,7 @@ The level in front of a name is the test project. 32 of 33 test cases are passin
 | TC-REP-017 | Passing in CI | Unit: `ReportPeriodTests.The_first_week_and_the_last_month_of_the_calendar_exist`, `ReportRequestRulesTests.A_week_at_the_end_of_the_calendar_is_not_valid`<br>API: `ReportPeriodTests.The_limits_of_the_calendar_give_an_empty_report_or_400_and_never_500` |  |
 | TC-REP-018 | Passing in CI | Unit: `ShareRulesTests.The_share_is_written_with_one_decimal`<br>API: `ReportTotalsTests.Categories_have_amount_number_and_share_and_each_currency_has_its_own_list`<br>UI: `ReportContentTests.Categories_have_amount_number_and_share_in_each_currency` |  |
 | TC-REP-019 | Passing in CI | API: `ReportTotalsTests.Categories_and_accounts_both_add_up_to_the_total` |  |
-| TC-REP-020 | Automated | Unit: `ReportOrderTests.Equal_category_amounts_are_ordered_by_name_with_Other_last`<br>API: `ReportTotalsTests.Equal_amounts_follow_the_order_of_the_category_list` | Not yet run in CI |
+| TC-REP-020 | Passing in CI | Unit: `ReportOrderTests.Equal_category_amounts_are_ordered_by_name_with_Other_last`<br>API: `ReportTotalsTests.Equal_amounts_follow_the_order_of_the_category_list` |  |
 | TC-REP-021 | Passing in CI | API: `ReportTotalsTests.Categories_and_accounts_without_expenses_in_the_period_are_not_listed` |  |
 | TC-REP-022 | Passing in CI | API: `ReportTotalsTests.An_archived_category_and_account_are_counted_and_marked_as_archived`<br>UI: `ReportContentTests.An_archived_category_and_account_are_counted_and_marked_as_archived` |  |
 | TC-REP-023 | Passing in CI | Unit: `ReportOrderTests.No_account_is_last_even_when_it_has_the_largest_amount`<br>API: `ReportTotalsTests.Expenses_without_an_account_are_a_group_that_is_always_last`<br>UI: `ReportContentTests.Expenses_without_an_account_are_listed_last_as_No_account` |  |
