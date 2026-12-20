@@ -491,9 +491,9 @@ The level in front of a name is the test project. All 64 test cases are passing 
 | TC-EXP-059 | Passing in CI | UI: `ExpenseListTests.Deleting_the_only_expense_on_the_last_page_shows_page_1_not_an_empty_page`, `ExpenseListTests.Deleting_one_of_two_expenses_on_page_2_keeps_page_2_open` |  |
 | TC-EXP-060 | Passing in CI | UI: `AccessibilityTests.Expense_pages_have_no_WCAG_2_1_AA_violations` | No acceptance criterion of its own: it checks the accessibility rule of the test plan (R12), as TC-ACC-075 |
 | TC-EXP-061 | Passing in CI | UI: `ExpenseListTests.A_user_without_expenses_sees_an_invitation_and_not_no_results` | The same text is also checked as a step in TC-AUTH-001 (registration ends on an empty list). |
-| TC-EXP-062 | Passing in CI | Unit: `ExpenseListRulesTests.A_filter_amount_accepts_a_decimal_comma_or_point`, `ExpenseListRulesTests.An_empty_filter_amount_means_no_limit`, `ExpenseListRulesTests.A_filter_amount_that_could_be_misread_is_rejected`. UI: `ExpenseListStateTests.A_filter_amount_that_could_be_misread_is_reported`, `ExpenseListStateTests.A_filter_amount_with_a_decimal_comma_filters_the_list` | Not yet run in CI |
-| TC-EXP-063 | Passing in CI | UI: `ExpenseListStateTests.The_focus_stays_on_the_Next_button_when_the_next_page_loads`, `ExpenseListStateTests.A_double_click_on_Next_moves_one_page_only` | Not yet run in CI |
-| TC-EXP-064 | Passing in CI | UI: `ExpenseListStateTests.A_user_who_signs_in_after_the_session_ended_does_not_inherit_the_previous_filters` | Not yet run in CI |
+| TC-EXP-062 | Passing in CI | Unit: `ExpenseListRulesTests.A_filter_amount_accepts_a_decimal_comma_or_point`, `ExpenseListRulesTests.An_empty_filter_amount_means_no_limit`, `ExpenseListRulesTests.A_filter_amount_that_could_be_misread_is_rejected`. UI: `ExpenseListStateTests.A_filter_amount_that_could_be_misread_is_reported`, `ExpenseListStateTests.A_filter_amount_with_a_decimal_comma_filters_the_list` |  |
+| TC-EXP-063 | Passing in CI | UI: `ExpenseListStateTests.The_focus_stays_on_the_Next_button_when_the_next_page_loads`, `ExpenseListStateTests.A_double_click_on_Next_moves_one_page_only` |  |
+| TC-EXP-064 | Passing in CI | UI: `ExpenseListStateTests.A_user_who_signs_in_after_the_session_ended_does_not_inherit_the_previous_filters` |  |
 
 ## Reports
 
