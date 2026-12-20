@@ -1,7 +1,7 @@
 # Categories
 
 **Phase:** 1a
-**Status:** Implemented (the report parts wait for Phase 1b)
+**Status:** Tested
 **Related risks:** R7 (deleting or archiving), R2 (data of another user), R6 (validation gaps), R17 (double submit), R16 (migration)
 
 ---
@@ -103,5 +103,5 @@
 - **API status codes:** 201 created; 200 for a change (name, color); 204 for delete, archive and restore, also when the category is already in the requested state; 400 for invalid input; 404 for a category that does not exist, was deleted, or belongs to another user (US-AUTH-04/AC4); 409 for a conflict with existing data (duplicate or archived name, a category with expenses (AC7), the last active category (AC8, AC9)). The message for AC7 is "This category has expenses. Archive it instead."
 - A new user can delete or archive all predefined categories except one (AC8, AC9). Restoring the predefined set ("reset to defaults") is out of scope.
 - AC10, AC11: a name must be unique among my active and archived categories. A deleted category no longer exists, so its name is free. An archived category keeps its name, because restoring it is better than having two categories with the same name in filters and reports.
-- Reports come in Phase 1b. A deleted category had no expenses, so it never appears in reports. Archived categories do appear (AC3). The report stories will repeat this as their own ACs.
+- Reports are in `05-reports.md`. A deleted category had no expenses, so it never appears in reports. Archived categories do appear (AC3). The report stories will repeat this as their own ACs.
 - Category states: active ⇄ archived; deleted only while the category has no expenses. Tested with state transition testing and the decision table "category state × action" (test plan, section 5.2), which is in `docs/test-cases/03-categories.md`.

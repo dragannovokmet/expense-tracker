@@ -167,6 +167,29 @@ public sealed class ReportTotalsTests : ReportApiTestBase
         Assert.That(report["BAM"].Categories.Select(c => c.Color), Has.All.Matches<string?>(color => color is { Length: 7 }));
     }
 
+    // TC-REP-020 (API part, AC4), equivalence partitions: equal amounts follow the order of the category list (by name
+    // without diacritics, "Other" last); a larger amount comes first even when its name would sort later.
+    [Test]
+    public async Task Equal_amounts_follow_the_order_of_the_category_list()
+    {
+        var other = await CategoryIdAsync(Me, "Other");
+        var travel = await CategoryIdAsync(Me, "Travel");
+        var response = await Me.Api.PostAsync("/api/categories", new() { DataObject = new { name = "Čišćenje", color = "#00796B" } });
+        Assert.That(response.Status, Is.EqualTo(201), "Setup: adding the category must succeed.");
+        var cleaning = System.Text.Json.JsonDocument.Parse(await response.TextAsync()).RootElement.GetProperty("id").GetString()!;
+        foreach (var category in new[] { other, travel, _bills, cleaning })
+        {
+            await CashAsync(category, 10m, November(10));
+        }
+
+        var equal = (await ReportAsync(Me, "month", "2026-11-15"))["BAM"].Categories.Select(c => c.Name);
+        await CashAsync(other, 0.01m, November(11));
+        var larger = (await ReportAsync(Me, "month", "2026-11-15"))["BAM"].Categories.Select(c => c.Name);
+
+        Assert.That(equal, Is.EqualTo(new[] { "Bills", "Čišćenje", "Travel", "Other" }));
+        Assert.That(larger, Is.EqualTo(new[] { "Other", "Bills", "Čišćenje", "Travel" }));
+    }
+
     // TC-REP-019 (AC3): the categories and the accounts both add up to the total, in amounts and in numbers.
     [Test]
     public async Task Categories_and_accounts_both_add_up_to_the_total()

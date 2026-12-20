@@ -1,7 +1,7 @@
 # Reports
 
 **Phase:** 1b
-**Status:** Draft
+**Status:** Implemented
 **Related risks:** R1 (money), R2 (data of another user), R3 (periods and dates), R6 (report parameters), R7 (archived categories and accounts), R8 (incomplete results), R12 (accessibility), R13 (currencies)
 
 ---

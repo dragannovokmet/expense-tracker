@@ -122,6 +122,21 @@ An expense belongs to one user and points to a category and, optionally, to an a
 - **Details after a conflict:** "Reload" reads the expense again and builds a new form (`formKey`), so the changed values are shown.
 - **Account number with expenses:** the account details carry `expenseCount`; the account form asks for a confirmation before a number that is used by expenses changes (US-ACC-04/AC4).
 
+## Reports
+
+`GET /api/reports?period=day|week|month&date=yyyy-MM-dd` answers with the spending of one period. The period is chosen by the client; the server never uses the clock for it.
+
+1. `ReportRequestRules` (in `Core/Reports`) reads the two parameters: `period` is written in lower case only, `date` is strictly `yyyy-MM-dd`. Every problem is a 400 under the name of its field.
+2. `ReportPeriod` makes the first and the last day: a day, a week from Monday to Sunday, or a calendar month. A week that would end after 9999-12-31 is "not valid", never an exception.
+3. `ReportsController` takes the user's expenses whose **local date** is inside the period (the same rule as the list, so the report equals the list filtered by the same period) and makes three grouped queries: by currency, by currency and category, and by currency and account. Names, colors and the archived flag come from the user's current categories and accounts, so a renamed category shows its new name for an earlier period.
+4. `ReportOrder` sorts the lines: the larger amount first, equal amounts by name without diacritics, "Other" last in categories and "No account" (a line with `id` and `name` null) always last in accounts. `ShareRules` makes the share (one decimal, half up, `<0.1%` for a small positive share).
+
+- **Money.** Totals are never mixed between currencies: the answer has one report per currency, ordered by code. Archived categories and accounts are counted and marked; a deleted one never has expenses.
+- **The page** (`/reports`) opens with the current month; "today" is `ExpenseDateRules.Today` with the injected `TimeProvider`, so the browser clock decides (the UI tests set it with `Page.Clock`). The kind of period and the date are two fields; `Next` is off when the period contains today; a typed date after today shows an empty period.
+- **Slow and old answers.** Previous and Next are ignored while a report loads (`aria-busy`), and an answer that belongs to an earlier choice is dropped (`latestRequest`), so the page never shows a period that does not match the choice.
+- **Amounts** are written by `MoneyText` (thousands separator, two decimals, `KM 1,234.50`), shared with the expense list.
+- **The chart** is a set of SVG bars (`CategoryChart`, `ChartBar`), scaled to the largest category of each currency (minimum 2%, `BarRules`). It is hidden from screen readers (`aria-hidden`); the table by category next to it says the same in words, and so does the table by account.
+
 ## Session
 
 - The cookie holds only a session key. The session itself is a row in `UserSessions` (`DbTicketStore`), so signing out deletes it and a copied cookie stops working. Other sessions of the same user stay.
@@ -143,8 +158,8 @@ The web app cannot read the cookie, so it asks `GET /api/auth/me` once and remem
 
 | Behavior | Level |
 |---|---|
-| Email, password and return-address rules; account number, bank catalog, names, card digits; category names, colors, default color and sort order; expense amount, date and daylight saving time, payment method × account × card, text lengths, list parameters, search pattern | Unit |
+| Email, password and return-address rules; account number, bank catalog, names, card digits; category names, colors, default color and sort order; expense amount, date and daylight saving time, payment method × account × card, text lengths, list parameters, search pattern; report periods and their navigation, report parameters, shares, bar lengths, the order of report lines, the text of amounts | Unit |
 | Web handling of API answers and failures | Unit (fake HTTP handler) |
 | Lockout timing, session store, database constraints (unique indexes, foreign keys, cascade delete), cookie attributes; two requests at the same moment (same category name, last two active categories, two changes of one expense); the date rules of an expense with a fake clock; how the database stores amounts, offsets and versions; migrations | Integration |
-| Status codes, protection of every endpoint, access to another user's accounts, cards, categories and expenses; expense filters, search, sorting, paging and totals; what expenses mean for categories, accounts and cards | API |
-| User flows, redirects, messages, forms (country follows the IBAN, question about a card, restore of an archived category, payment method × account × card choices, pasted amounts, the list with filters, order and paging, two tabs changing one expense), accessibility (axe, including the expense pages) | UI |
+| Status codes, protection of every endpoint, access to another user's accounts, cards, categories and expenses; expense filters, search, sorting, paging and totals; what expenses mean for categories, accounts and cards; report periods and totals, the report against the expense list, other users' data, archived and renamed categories and accounts | API |
+| User flows, redirects, messages, forms (country follows the IBAN, question about a card, restore of an archived category, payment method × account × card choices, pasted amounts, the list with filters, order and paging, two tabs changing one expense, the report page with a set browser clock and time zone, slow answers held back with `Page.RouteAsync`, the chart and its table), accessibility (axe, including the expense and report pages) | UI |

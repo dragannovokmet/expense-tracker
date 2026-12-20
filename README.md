@@ -16,6 +16,8 @@ A personal expense tracking app, built as a **QA portfolio project**. The focus 
 
 **Expenses** (phase 1a): add, change, delete and list expenses in the web app and through the API, with amounts that are never rounded, local-time dates with daylight saving rules, payment method × account × card rules, filters, diacritic-insensitive search, sorting, paging, totals per currency and protection against lost updates. The list keeps its filters while you move between pages, and the number of an account with expenses is changed only after a question.
 
+**Reports** (phase 1b): spending per day, week or month with Previous and Next, a total per currency (never mixed), the split by category and by account (archived and "No account" included), shares with one decimal, and a bar chart with a table that says the same in words. "Today" is decided in the time zone of the user, and the UI tests set the browser clock to test it.
+
 ## QA documentation
 
 | Document | Content |
@@ -24,7 +26,7 @@ A personal expense tracking app, built as a **QA portfolio project**. The focus 
 | [User stories](docs/user-stories/) | Requirements with acceptance criteria |
 | [Test cases](docs/test-cases/) | Test design: data, technique, level, expected result |
 | [Traceability matrix](docs/test-cases/traceability.md) | Acceptance criterion → test cases → automated tests |
-| [Architecture](docs/architecture.md) | Layers, the path of a sign-in and an add-account request, and the rules behind accounts and categories |
+| [Architecture](docs/architecture.md) | Layers, the path of a sign-in and an add-account request, and the rules behind accounts, categories, expenses and reports |
 
 ## Tech stack
 

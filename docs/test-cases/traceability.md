@@ -18,10 +18,10 @@ The first two columns count acceptance criteria; the others count test cases (th
 | Area | ACs | ACs with + and − test cases | Test cases | Passing in CI | Automated | Partial | Planned |
 |---|---|---|---|---|---|---|---|
 | Authentication | 29 | 29 | 38 | 38 | 0 | 0 | 0 |
-| Accounts | 62 | 62 | 82 | 81 | 0 | 0 | 1 |
+| Accounts | 62 | 62 | 82 | 82 | 0 | 0 | 0 |
 | Categories | 31 | 31 | 33 | 33 | 0 | 0 | 0 |
 | Expenses | 72 | 72 | 64 | 64 | 0 | 0 | 0 |
-| Reports | 37 | 37 | 33 | 0 | 0 | 0 | 33 |
+| Reports | 37 | 37 | 33 | 32 | 1 | 0 | 0 |
 | Budget | 41 | 41 | 28 | 0 | 0 | 0 | 28 |
 
 Planned expenses, groups and export (Phase 1b) have user stories; their rows are added together with their test cases.
@@ -159,7 +159,7 @@ Where a test case of a neighboring AC is the positive or negative counterpart, i
 | US-ACC-04/AC5 | R7 | TC-ACC-056, TC-ACC-058, TC-EXP-038 (deleted after its last expense is deleted) | TC-ACC-058 | API, DB | Passing in CI |
 | US-ACC-04/AC6 | R7 | TC-ACC-057 | TC-ACC-057, TC-EXP-038 (409 while it still has an expense) | API, UI, DB | Passing in CI |
 | US-ACC-04/AC7 | R20 | TC-ACC-059 | TC-ACC-059 | API, UI | Passing in CI |
-| US-ACC-04/AC8 | R7 | TC-ACC-060, TC-REP-022 (reports) | TC-ACC-059 (archived account not offered for new expenses) | API, UI | Planned |
+| US-ACC-04/AC8 | R7 | TC-ACC-060, TC-REP-022 (reports) | TC-ACC-059 (archived account not offered for new expenses) | API, UI | Passing in CI |
 | US-ACC-04/AC9 | R7, R20 | TC-ACC-058, TC-ACC-059 | TC-ACC-058, TC-ACC-059 | API, UI | Passing in CI |
 | US-ACC-04/AC10 | R4 | TC-ACC-054 | TC-ACC-054 | API | Passing in CI |
 | US-ACC-04/AC11 | R5 | TC-ACC-055 | TC-ACC-055 | API, UI | Passing in CI |
@@ -180,7 +180,7 @@ Where a test case of a neighboring AC is the positive or negative counterpart, i
 
 ### Automated tests per test case
 
-The level in front of a name is the test project. 81 of 82 test cases are passing in CI. TC-ACC-060 is planned: it needs reports (Phase 1b). The UI parts that waited for expenses (TC-ACC-046, 047, 048, 051, 053, 055, 057 and 059) were added in ET11, and TC-ACC-053 got its question in the account form (`expenseCount` in the account details). **Automated** means the tests are written and pass locally; they become **Passing in CI** after a green run.
+The level in front of a name is the test project. All 82 test cases are passing in CI. TC-ACC-060 was added with the reports (ET13). The UI parts that waited for expenses (TC-ACC-046, 047, 048, 051, 053, 055, 057 and 059) were added in ET11, and TC-ACC-053 got its question in the account form (`expenseCount` in the account details). **Automated** means the tests are written and pass locally; they become **Passing in CI** after a green run.
 
 | Test case | Status | Automated tests | Note |
 |---|---|---|---|
@@ -243,7 +243,7 @@ The level in front of a name is the test project. 81 of 82 test cases are passin
 | TC-ACC-057 | Passing in CI | API: `ExpenseRelationsTests.An_account_with_an_expense_cannot_be_deleted`<br>UI: `ExpenseRelationsTests.An_account_with_an_expense_cannot_be_deleted_until_the_expense_is_deleted` |  |
 | TC-ACC-058 | Passing in CI | UI: `AccountDetailsTests.An_account_can_be_archived_restored_and_deleted_from_its_page`<br>API: `ManageAccountTests.Account_life_cycle_follows_the_state_transitions` |  |
 | TC-ACC-059 | Passing in CI | UI: `AccountListTests.The_filter_shows_active_archived_or_all_accounts`, `ExpensePaymentFormTests.An_archived_account_is_not_offered_for_a_new_expense_until_it_is_restored`<br>API: `ManageAccountTests.Archived_account_is_not_in_the_default_list_until_it_is_restored` |  |
-| TC-ACC-060 | Planned | – | Needs reports (US-REP-02/AC6, Phase 1b) |
+| TC-ACC-060 | Passing in CI | API: `ReportTotalsTests.An_archived_category_and_account_are_counted_and_marked_as_archived`<br>UI: `ReportContentTests.An_archived_category_and_account_are_counted_and_marked_as_archived` | The report shows the archived account with its expenses (US-REP-02/AC6). |
 | TC-ACC-061 | Passing in CI | API: `ManageAccountTests.Currency_can_change_while_the_account_has_no_expenses`, `ExpenseRelationsTests.The_currency_of_an_account_with_an_expense_cannot_change` |  |
 | TC-ACC-062 | Passing in CI | API: `ManageAccountTests.Currency_change_that_creates_a_duplicate_is_rejected` |  |
 | TC-ACC-063 | Passing in CI | UI: `AccountListTests.An_empty_list_says_so_and_offers_to_add_an_account` |  |
@@ -288,9 +288,9 @@ The level in front of a name is the test project. 81 of 82 test cases are passin
 | US-CAT-02/AC10 | R17 | TC-CAT-013 | TC-CAT-013 | API, UI | Passing in CI |
 | US-CAT-02/AC11 | R6 | TC-CAT-008 | TC-CAT-008 | Unit, API, UI | Passing in CI |
 | US-CAT-02/AC12 | R6 | TC-CAT-008 | TC-CAT-008 | Unit, API, UI | Passing in CI |
-| US-CAT-03/AC1 | R6, R7 | TC-CAT-014, TC-CAT-015, TC-REP-025 (reports) | TC-CAT-015 | API, UI | Partial |
+| US-CAT-03/AC1 | R6, R7 | TC-CAT-014, TC-CAT-015, TC-REP-025 (reports) | TC-CAT-015 | API, UI | Passing in CI |
 | US-CAT-03/AC2 | – | TC-CAT-020 | TC-CAT-020 | API, UI | Passing in CI |
-| US-CAT-03/AC3 | R7 | TC-CAT-021, TC-REP-022 (reports) | TC-CAT-020 (archived category not offered for new expenses) | API, UI | Partial |
+| US-CAT-03/AC3 | R7 | TC-CAT-021, TC-REP-022 (reports) | TC-CAT-020 (archived category not offered for new expenses) | API, UI | Passing in CI |
 | US-CAT-03/AC4 | R7 | TC-CAT-022 | TC-CAT-022 | API, UI | Passing in CI |
 | US-CAT-03/AC5 | R7 | TC-CAT-018, TC-CAT-020 | TC-CAT-018, TC-CAT-020 | API, UI, DB | Passing in CI |
 | US-CAT-03/AC6 | R7 | TC-CAT-018, TC-EXP-038 (deleted after its last expense is deleted) | TC-CAT-018 | API, DB | Passing in CI |
@@ -501,83 +501,83 @@ The level in front of a name is the test project. All 64 test cases are passing 
 
 | AC | Risks | Positive test cases | Negative test cases | Levels | Status |
 |---|---|---|---|---|---|
-| US-REP-01/AC1 | R3 | TC-REP-001 | TC-REP-001 | UI | Planned |
-| US-REP-01/AC2 | R3 | TC-REP-002, TC-REP-003 | TC-REP-002, TC-REP-003 | Unit, API | Planned |
-| US-REP-01/AC3 | R3 | TC-REP-003, TC-REP-004 | TC-REP-003, TC-REP-004 | Unit, API | Planned |
-| US-REP-01/AC4 | R3 | TC-REP-003, TC-REP-005 | TC-REP-003, TC-REP-005 | Unit, API | Planned |
-| US-REP-01/AC5 | R3 | TC-REP-003, TC-REP-004 | TC-REP-003, TC-REP-004 | Unit, API | Planned |
-| US-REP-01/AC6 | R3 | TC-REP-007 | TC-REP-007 | Unit, UI | Planned |
-| US-REP-01/AC7 | R3 | TC-REP-008 | TC-REP-008 | UI | Planned |
-| US-REP-01/AC8 | R1, R13 | TC-REP-009, TC-REP-010 | TC-REP-009 | API, UI | Planned |
-| US-REP-01/AC9 | R3 | TC-REP-006 | TC-REP-006 | API | Planned |
-| US-REP-01/AC10 | R8 | TC-REP-011 | TC-REP-011 | API, UI | Planned |
-| US-REP-01/AC11 | R2 | TC-REP-012 | TC-REP-012 | API | Planned |
-| US-REP-01/AC12 | R1 | TC-REP-010, TC-REP-013 | TC-REP-013 | API | Planned |
-| US-REP-01/AC13 | R8 | TC-REP-014 | TC-REP-014 | UI | Planned |
-| US-REP-01/AC14 | R3, R6 | TC-REP-015, TC-REP-017 | TC-REP-015, TC-REP-017 | Unit, API | Planned |
-| US-REP-01/AC15 | R3 | TC-REP-016 | TC-REP-016 | Unit, UI | Planned |
-| US-REP-01/AC16 | R3 | TC-REP-001 | TC-REP-001 | UI | Planned |
-| US-REP-01/AC17 | R6 | TC-REP-031 | TC-REP-031 | UI | Planned |
-| US-REP-01/AC18 | R3 | TC-REP-006 | TC-REP-006 | API | Planned |
-| US-REP-01/AC19 | R8 | TC-REP-032 | TC-REP-032 | UI | Planned |
-| US-REP-01/AC20 | R3 | TC-REP-033 | TC-REP-033 | Unit, UI | Planned |
-| US-REP-01/AC21 | R1 | TC-REP-024 | TC-REP-024 | Unit, UI | Planned |
-| US-REP-02/AC1 | R13 | TC-REP-018 | TC-REP-018 | API, UI | Planned |
-| US-REP-02/AC2 | R13 | TC-REP-018 | TC-REP-018 | API, UI | Planned |
-| US-REP-02/AC3 | R1 | TC-REP-019 | TC-REP-021 (expenses outside the period are in neither sum) | API | Planned |
-| US-REP-02/AC4 | R13 | TC-REP-018, TC-REP-020 | TC-REP-018, TC-REP-020 | Unit, API, UI | Planned |
-| US-REP-02/AC5 | R8 | TC-REP-021 | TC-REP-021 | API | Planned |
-| US-REP-02/AC6 | R7 | TC-REP-022 | TC-REP-022 | API, UI | Planned |
-| US-REP-02/AC7 | R8 | TC-REP-023 | TC-REP-023 | API, UI | Planned |
-| US-REP-02/AC8 | R1 | TC-REP-024 | TC-REP-024 | Unit, UI | Planned |
-| US-REP-02/AC9 | R1 | TC-REP-024 | TC-REP-024 | Unit, UI | Planned |
-| US-REP-02/AC10 | R7 | TC-REP-025 | TC-REP-025 | API, UI | Planned |
-| US-REP-02/AC11 | R8 | TC-REP-030 | TC-REP-030 | API, UI | Planned |
-| US-REP-03/AC1 | R1 | TC-REP-026 | TC-REP-026 | Unit, UI | Planned |
-| US-REP-03/AC2 | R1 | TC-REP-026 | TC-REP-026 | Unit, UI | Planned |
-| US-REP-03/AC3 | R12 | TC-REP-027 | TC-REP-027 | UI | Planned |
-| US-REP-03/AC4 | R12 | TC-REP-028 | TC-REP-028 | UI | Planned |
-| US-REP-03/AC5 | R1 | TC-REP-026 | TC-REP-026 | Unit, UI | Planned |
+| US-REP-01/AC1 | R3 | TC-REP-001 | TC-REP-001 | UI | Passing in CI |
+| US-REP-01/AC2 | R3 | TC-REP-002, TC-REP-003 | TC-REP-002, TC-REP-003 | Unit, API | Passing in CI |
+| US-REP-01/AC3 | R3 | TC-REP-003, TC-REP-004 | TC-REP-003, TC-REP-004 | Unit, API | Passing in CI |
+| US-REP-01/AC4 | R3 | TC-REP-003, TC-REP-005 | TC-REP-003, TC-REP-005 | Unit, API | Passing in CI |
+| US-REP-01/AC5 | R3 | TC-REP-003, TC-REP-004 | TC-REP-003, TC-REP-004 | Unit, API | Passing in CI |
+| US-REP-01/AC6 | R3 | TC-REP-007 | TC-REP-007 | Unit, UI | Passing in CI |
+| US-REP-01/AC7 | R3 | TC-REP-008 | TC-REP-008 | UI | Passing in CI |
+| US-REP-01/AC8 | R1, R13 | TC-REP-009, TC-REP-010 | TC-REP-009 | API, UI | Passing in CI |
+| US-REP-01/AC9 | R3 | TC-REP-006 | TC-REP-006 | API | Passing in CI |
+| US-REP-01/AC10 | R8 | TC-REP-011 | TC-REP-011 | API, UI | Passing in CI |
+| US-REP-01/AC11 | R2 | TC-REP-012 | TC-REP-012 | API | Passing in CI |
+| US-REP-01/AC12 | R1 | TC-REP-010, TC-REP-013 | TC-REP-013 | API | Passing in CI |
+| US-REP-01/AC13 | R8 | TC-REP-014 | TC-REP-014 | UI | Passing in CI |
+| US-REP-01/AC14 | R3, R6 | TC-REP-015, TC-REP-017 | TC-REP-015, TC-REP-017 | Unit, API | Passing in CI |
+| US-REP-01/AC15 | R3 | TC-REP-016 | TC-REP-016 | Unit, UI | Passing in CI |
+| US-REP-01/AC16 | R3 | TC-REP-001 | TC-REP-001 | UI | Passing in CI |
+| US-REP-01/AC17 | R6 | TC-REP-031 | TC-REP-031 | UI | Passing in CI |
+| US-REP-01/AC18 | R3 | TC-REP-006 | TC-REP-006 | API | Passing in CI |
+| US-REP-01/AC19 | R8 | TC-REP-032 | TC-REP-032 | UI | Passing in CI |
+| US-REP-01/AC20 | R3 | TC-REP-033 | TC-REP-033 | Unit, UI | Passing in CI |
+| US-REP-01/AC21 | R1 | TC-REP-024 | TC-REP-024 | Unit, UI | Passing in CI |
+| US-REP-02/AC1 | R13 | TC-REP-018 | TC-REP-018 | API, UI | Passing in CI |
+| US-REP-02/AC2 | R13 | TC-REP-018 | TC-REP-018 | API, UI | Passing in CI |
+| US-REP-02/AC3 | R1 | TC-REP-019 | TC-REP-021 (expenses outside the period are in neither sum) | API | Passing in CI |
+| US-REP-02/AC4 | R13 | TC-REP-018, TC-REP-020 | TC-REP-018, TC-REP-020 | Unit, API, UI | Automated |
+| US-REP-02/AC5 | R8 | TC-REP-021 | TC-REP-021 | API | Passing in CI |
+| US-REP-02/AC6 | R7 | TC-REP-022 | TC-REP-022 | API, UI | Passing in CI |
+| US-REP-02/AC7 | R8 | TC-REP-023 | TC-REP-023 | API, UI | Passing in CI |
+| US-REP-02/AC8 | R1 | TC-REP-024 | TC-REP-024 | Unit, UI | Passing in CI |
+| US-REP-02/AC9 | R1 | TC-REP-024 | TC-REP-024 | Unit, UI | Passing in CI |
+| US-REP-02/AC10 | R7 | TC-REP-025 | TC-REP-025 | API, UI | Passing in CI |
+| US-REP-02/AC11 | R8 | TC-REP-030 | TC-REP-030 | API, UI | Passing in CI |
+| US-REP-03/AC1 | R1 | TC-REP-026 | TC-REP-026 | Unit, UI | Passing in CI |
+| US-REP-03/AC2 | R1 | TC-REP-026 | TC-REP-026 | Unit, UI | Passing in CI |
+| US-REP-03/AC3 | R12 | TC-REP-027 | TC-REP-027 | UI | Passing in CI |
+| US-REP-03/AC4 | R12 | TC-REP-028 | TC-REP-028 | UI | Passing in CI |
+| US-REP-03/AC5 | R1 | TC-REP-026 | TC-REP-026 | Unit, UI | Passing in CI |
 
 ### Automated tests per test case
 
-Not implemented yet: all 33 test cases are planned.
+The level in front of a name is the test project. 32 of 33 test cases are passing in CI; TC-REP-020 has its API test since step E and waits for the next green run. **Automated** means the tests are written and pass locally.
 
 | Test case | Status | Automated tests | Note |
 |---|---|---|---|
-| TC-REP-001 | Planned | – |  |
-| TC-REP-002 | Planned | – |  |
-| TC-REP-003 | Planned | – |  |
-| TC-REP-004 | Planned | – |  |
-| TC-REP-005 | Planned | – |  |
-| TC-REP-006 | Planned | – |  |
-| TC-REP-007 | Planned | – |  |
-| TC-REP-008 | Planned | – |  |
-| TC-REP-009 | Planned | – |  |
-| TC-REP-010 | Planned | – |  |
-| TC-REP-011 | Planned | – |  |
-| TC-REP-012 | Planned | – |  |
-| TC-REP-013 | Planned | – |  |
-| TC-REP-014 | Planned | – |  |
-| TC-REP-015 | Planned | – |  |
-| TC-REP-016 | Planned | – |  |
-| TC-REP-017 | Planned | – |  |
-| TC-REP-018 | Planned | – |  |
-| TC-REP-019 | Planned | – |  |
-| TC-REP-020 | Planned | – |  |
-| TC-REP-021 | Planned | – |  |
-| TC-REP-022 | Planned | – |  |
-| TC-REP-023 | Planned | – |  |
-| TC-REP-024 | Planned | – |  |
-| TC-REP-025 | Planned | – |  |
-| TC-REP-026 | Planned | – |  |
-| TC-REP-027 | Planned | – |  |
-| TC-REP-028 | Planned | – |  |
-| TC-REP-029 | Planned | – |  |
-| TC-REP-030 | Planned | – |  |
-| TC-REP-031 | Planned | – |  |
-| TC-REP-032 | Planned | – |  |
-| TC-REP-033 | Planned | – |  |
+| TC-REP-001 | Passing in CI | Unit: `ReportPeriodTextTests.The_period_is_written_in_full`<br>UI: `ReportPeriodTests.The_page_opens_with_the_current_month`, `ReportTimeZoneTests.Today_is_decided_in_the_time_zone_of_the_user_and_not_of_the_device` | The page text of the period is checked by a unit test; part (b) runs with the browser time zone set to UTC. |
+| TC-REP-002 | Passing in CI | API: `ReportPeriodTests.A_day_runs_from_00_00_to_23_59` |  |
+| TC-REP-003 | Passing in CI | Unit: `ReportPeriodTests.The_period_has_the_expected_first_and_last_day` |  |
+| TC-REP-004 | Passing in CI | API: `ReportPeriodTests.A_week_is_Monday_to_Sunday_for_every_day_of_the_week` |  |
+| TC-REP-005 | Passing in CI | API: `ReportPeriodTests.A_month_runs_from_the_first_to_the_last_day_also_in_a_leap_year` |  |
+| TC-REP-006 | Passing in CI | API: `ReportPeriodTests.A_day_of_23_or_25_hours_counts_both_of_its_expenses`, `ReportPeriodTests.An_expense_after_local_midnight_belongs_to_its_local_date_not_the_utc_date` |  |
+| TC-REP-007 | Passing in CI | Unit: `ReportPeriodTests.Previous_and_Next_move_by_exactly_one_period`, `ReportPeriodTextTests.The_period_is_written_in_full`<br>UI: `ReportPeriodTests.A_slow_answer_for_an_earlier_date_does_not_replace_the_period_shown`, `ReportPeriodTests.Previous_and_Next_move_by_one_month_and_February_is_not_skipped` |  |
+| TC-REP-008 | Passing in CI | UI: `ReportPeriodTests.Next_is_disabled_in_the_period_of_today_and_enabled_after_Previous` |  |
+| TC-REP-009 | Passing in CI | API: `ReportTotalsTests.Every_currency_has_its_own_total_and_none_are_added_together`<br>UI: `ReportContentTests.Every_currency_has_its_own_total_and_there_is_no_mixed_total` |  |
+| TC-REP-010 | Passing in CI | API: `ReportTotalsTests.The_report_equals_the_list_filtered_by_the_same_period_and_the_sums_of_the_test` |  |
+| TC-REP-011 | Passing in CI | API: `ReportPeriodTests.A_period_without_expenses_is_an_empty_report_and_not_an_error`<br>UI: `ReportPeriodTests.A_period_without_expenses_shows_the_message_and_no_chart` |  |
+| TC-REP-012 | Passing in CI | API: `ReportTotalsTests.Only_the_expenses_of_the_user_are_counted` |  |
+| TC-REP-013 | Passing in CI | API: `ReportTotalsTests.The_report_follows_a_changed_or_deleted_expense` |  |
+| TC-REP-014 | Passing in CI | Unit: `ReportsApiTests.A_report_is_read_from_the_answer`, `ReportsApiTests.A_server_that_does_not_answer_in_time_gives_a_message`, `ReportsApiTests.An_answer_that_is_not_a_report_gives_a_message`, `ReportsApiTests.An_error_status_gives_a_message_and_no_report`, `ReportsApiTests.An_unreachable_server_gives_a_message`, `ReportsApiTests.The_request_names_the_period_and_the_date`<br>UI: `ReportPeriodTests.A_report_that_cannot_be_loaded_says_so_and_Try_again_shows_it` | The unit tests use a fake HTTP handler; the UI test answers 500 through `Page.RouteAsync`. |
+| TC-REP-015 | Passing in CI | Unit: `ReportRequestRulesTests.A_period_other_than_day_week_or_month_is_rejected`<br>API: `ReportPeriodTests.An_invalid_request_is_rejected_and_the_valid_one_is_not` |  |
+| TC-REP-016 | Passing in CI | Unit: `ReportPeriodTests.Switching_the_kind_keeps_today_or_the_first_day_of_the_shown_period`<br>UI: `ReportPeriodTests.Switching_the_kind_gives_the_period_of_today_or_of_the_first_day` |  |
+| TC-REP-017 | Passing in CI | Unit: `ReportPeriodTests.The_first_week_and_the_last_month_of_the_calendar_exist`, `ReportRequestRulesTests.A_week_at_the_end_of_the_calendar_is_not_valid`<br>API: `ReportPeriodTests.The_limits_of_the_calendar_give_an_empty_report_or_400_and_never_500` |  |
+| TC-REP-018 | Passing in CI | Unit: `ShareRulesTests.The_share_is_written_with_one_decimal`<br>API: `ReportTotalsTests.Categories_have_amount_number_and_share_and_each_currency_has_its_own_list`<br>UI: `ReportContentTests.Categories_have_amount_number_and_share_in_each_currency` |  |
+| TC-REP-019 | Passing in CI | API: `ReportTotalsTests.Categories_and_accounts_both_add_up_to_the_total` |  |
+| TC-REP-020 | Automated | Unit: `ReportOrderTests.Equal_category_amounts_are_ordered_by_name_with_Other_last`<br>API: `ReportTotalsTests.Equal_amounts_follow_the_order_of_the_category_list` | Not yet run in CI |
+| TC-REP-021 | Passing in CI | API: `ReportTotalsTests.Categories_and_accounts_without_expenses_in_the_period_are_not_listed` |  |
+| TC-REP-022 | Passing in CI | API: `ReportTotalsTests.An_archived_category_and_account_are_counted_and_marked_as_archived`<br>UI: `ReportContentTests.An_archived_category_and_account_are_counted_and_marked_as_archived` |  |
+| TC-REP-023 | Passing in CI | Unit: `ReportOrderTests.No_account_is_last_even_when_it_has_the_largest_amount`<br>API: `ReportTotalsTests.Expenses_without_an_account_are_a_group_that_is_always_last`<br>UI: `ReportContentTests.Expenses_without_an_account_are_listed_last_as_No_account` |  |
+| TC-REP-024 | Passing in CI | Unit: `MoneyTextTests.An_amount_is_written_with_two_decimals_and_a_comma_between_thousands`<br>UI: `ReportContentTests.A_small_share_is_below_a_tenth_and_thousands_have_a_separator` |  |
+| TC-REP-025 | Passing in CI | API: `ReportTotalsTests.A_renamed_category_or_account_shows_its_new_name_for_an_earlier_period`<br>UI: `ReportContentTests.A_renamed_category_and_account_show_their_new_names_for_an_earlier_period` |  |
+| TC-REP-026 | Passing in CI | Unit: `BarRulesTests.The_largest_bar_is_full_and_the_others_are_in_proportion`<br>UI: `ReportChartTests.Bars_have_the_right_length_color_and_order_in_every_currency` |  |
+| TC-REP-027 | Passing in CI | UI: `ReportChartTests.Categories_of_the_same_color_are_told_apart_by_their_names_and_amounts` |  |
+| TC-REP-028 | Passing in CI | UI: `ReportChartTests.The_data_of_the_chart_is_available_as_a_table_and_the_chart_is_not_read` |  |
+| TC-REP-029 | Passing in CI | UI: `ReportAccessibilityTests.The_report_page_has_no_WCAG_2_1_AA_violations` | One test goes through three states of the page (two currencies with an archived category, an empty period, a load error). |
+| TC-REP-030 | Passing in CI | Unit: `ReportOrderTests.Accounts_follow_the_amount_then_the_name_and_No_account_is_last`, `ShareRulesTests.The_share_is_written_with_one_decimal`<br>API: `ReportTotalsTests.Accounts_have_amount_number_and_share_and_the_largest_is_first`<br>UI: `ReportContentTests.Accounts_have_amount_number_and_share_and_the_largest_is_first` |  |
+| TC-REP-031 | Passing in CI | UI: `ReportPeriodTests.An_empty_date_field_keeps_the_period_and_sends_no_request` |  |
+| TC-REP-032 | Passing in CI | UI: `ReportPeriodTests.A_second_click_on_Next_before_the_answer_moves_one_period_only`, `ReportPeriodTests.A_slow_answer_for_an_earlier_date_does_not_replace_the_period_shown` | The UI tests hold back answers with `Page.RouteAsync`. Checked by mutation: without ignoring the second click, or without dropping the stale answer, one of the two tests fails. |
+| TC-REP-033 | Passing in CI | Unit: `ReportPeriodTests.Next_is_offered_only_before_the_period_that_contains_today`<br>UI: `ReportPeriodTests.A_date_after_today_shows_an_empty_period_and_Next_is_disabled` |  |
 
 ## Budget
 
