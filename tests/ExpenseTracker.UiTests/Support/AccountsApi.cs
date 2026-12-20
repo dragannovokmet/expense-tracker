@@ -28,6 +28,16 @@ public sealed class AccountsApi(IAPIRequestContext api)
         return await ReadIdAsync(response, "account");
     }
 
+    /// <summary>Renames a bank account (every field is sent again, as the API expects), through the API (setup of a test).</summary>
+    public async Task RenameBankAccountAsync(Guid id, string name, string number, string currency = "BAM")
+    {
+        var response = await api.PutAsync($"{TestSettings.ApiBaseUrl}/api/accounts/{id}", new()
+        {
+            DataObject = new { type = "Bank", name, currency, number },
+        });
+        Assert.That(response.Status, Is.EqualTo(200), $"Setup: renaming the account through the API must succeed. {await response.TextAsync()}");
+    }
+
     public async Task<Guid> AddOnlineAccountAsync(string name, string provider = "AirCash", string currency = "BAM")
     {
         var response = await api.PostAsync($"{TestSettings.ApiBaseUrl}/api/accounts", new()

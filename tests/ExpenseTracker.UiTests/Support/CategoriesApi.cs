@@ -59,6 +59,16 @@ public sealed class CategoriesApi(IAPIRequestContext api)
     public async Task<CategoryData> FindAsync(string name) =>
         (await ListAsync("all")).Single(c => c.Name == name);
 
+    /// <summary>Renames a category and sets its color, through the API (setup of a test).</summary>
+    public async Task RenameAsync(Guid id, string name, string color)
+    {
+        var response = await api.PutAsync($"{TestSettings.ApiBaseUrl}/api/categories/{id}", new()
+        {
+            DataObject = new { name, color },
+        });
+        Assert.That(response.Status, Is.EqualTo(200), $"Setup: renaming the category through the API must succeed. {await response.TextAsync()}");
+    }
+
     public async Task ArchiveAsync(Guid id)
     {
         var response = await api.PostAsync($"{TestSettings.ApiBaseUrl}/api/categories/{id}/archive");
