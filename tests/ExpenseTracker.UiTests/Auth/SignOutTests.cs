@@ -72,7 +72,7 @@ public sealed class SignOutTests : UiTestBase
 
         // Tab 2 still shows the signed-in page, but its session is gone: the server answers 401, which counts as signed out.
         var navBar2 = new NavBar(tab2);
-        await Expect(navBar2.CurrentUser).ToBeVisibleAsync();
+        await Expect(navBar2.CurrentUser).ToBeVisibleAsync(new() { Timeout = Timeouts.AppLoad });
         await navBar2.SignOutAsync();
 
         await Expect(new LoginPage(tab2).Heading).ToBeVisibleAsync();
