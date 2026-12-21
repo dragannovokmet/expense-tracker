@@ -1,0 +1,138 @@
+@using ExpenseTracker.Core.Expenses
+@implements IAsyncDisposable
+@inject IJSRuntime Js
+
+@* Sets a budget from the month shown on the page on (US-BUD-01/AC21). The page decides what saving means. *@
+<form @onsubmit="SubmitAsync" novalidate data-testid="budget-form" class="row g-3 align-items-start mb-4">
+    <div class="col-sm-4">
+        <label for="budget-target" class="form-label">Budget for</label>
+        <select id="budget-target" class="form-select" aria-invalid="@(CategoryError is null ? null : "true")"
+                aria-describedby="@(CategoryError is null ? null : "budget-category-error")"
+                value="@Target" @onchange="TargetChangedAsync">
+            <option value="">Overall</option>
+            @foreach (var category in Categories)
+            {
+                <option value="@category.Id">@category.Name</option>
+            }
+        </select>
+        <FieldError Message="@CategoryError" TestId="budget-category-error" Id="budget-category-error" />
+    </div>
+    <div class="col-sm-4">
+        <label for="budget-input" class="form-label">Amount</label>
+        @* A text field, as the amount of an expense: a decimal comma must be accepted. *@
+        <input @ref="amountInput" id="budget-input" class="form-control" inputmode="decimal" autocomplete="off"
+               aria-invalid="@(amountError is null && ServerAmountError is null ? null : "true")"
+               aria-describedby="@(amountError is null && ServerAmountError is null ? null : "budget-amount-error")"
+               @bind="amountText" @bind:event="oninput" />
+        <FieldError Message="@(amountError ?? ServerAmountError)" TestId="budget-amount-error" Id="budget-amount-error" />
+    </div>
+    <div class="col-sm-4">
+        <span class="form-label d-block invisible" aria-hidden="true">.</span>
+        <button type="submit" class="btn btn-primary" data-testid="budget-save" disabled="@Busy">Save</button>
+    </div>
+    <p class="col-12 m-0 text-body-secondary" data-testid="budget-applies">
+        @Applies
+    </p>
+</form>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<(Guid Id, string Name)> Categories { get; set; } = default!;
+
+    /// <summary>The chosen category as its ID; empty for the overall budget.</summary>
+    [Parameter] public string Target { get; set; } = string.Empty;
+
+    [Parameter] public EventCallback<string> TargetChanged { get; set; }
+
+    /// <summary>From which month the amount applies, and until when the current one is valid.</summary>
+    [Parameter, EditorRequired] public string Applies { get; set; } = default!;
+
+    [Parameter] public string? CategoryError { get; set; }
+
+    [Parameter] public string? ServerAmountError { get; set; }
+
+    [Parameter] public bool Busy { get; set; }
+
+    /// <summary>Called with a valid amount.</summary>
+    [Parameter] public EventCallback<decimal> OnSave { get; set; }
+
+    private string amountText = string.Empty;
+    private string? amountError;
+
+    private ElementReference amountInput;
+    private IJSObjectReference? module;
+    private IJSObjectReference? amountGuard;
+    private bool disposed;
+
+    /// <summary>Empties the field after a save.</summary>
+    public void Clear()
+    {
+        amountText = string.Empty;
+        amountError = null;
+        StateHasChanged();
+    }
+
+    private Task TargetChangedAsync(ChangeEventArgs e)
+    {
+        amountError = null;
+
+        return TargetChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty);
+    }
+
+    private Task SubmitAsync()
+    {
+        if (Busy)
+        {
+            return Task.CompletedTask;
+        }
+
+        // The rules of an expense amount (US-BUD-01/AC7).
+        var amount = AmountRules.Parse(amountText);
+        amountError = amount.Error;
+
+        return amount.Amount is { } value ? OnSave.InvokeAsync(value) : Task.CompletedTask;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        // A third decimal cannot be typed, as in the expense form (US-EXP-01/AC16).
+        module = await Js.InvokeAsync<IJSObjectReference>("import", "./Components/ExpenseForm.razor.js");
+
+        if (disposed)
+        {
+            await module.DisposeAsync();
+            return;
+        }
+
+        var started = await module.InvokeAsync<IJSObjectReference>("limitDecimals", amountInput);
+
+        if (disposed)
+        {
+            await started.InvokeVoidAsync("dispose");
+            await started.DisposeAsync();
+            return;
+        }
+
+        amountGuard = started;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        disposed = true;
+
+        if (amountGuard is not null)
+        {
+            await amountGuard.InvokeVoidAsync("dispose");
+            await amountGuard.DisposeAsync();
+        }
+
+        if (module is not null)
+        {
+            await module.DisposeAsync();
+        }
+    }
+}

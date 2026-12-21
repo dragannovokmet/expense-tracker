@@ -1,6 +1,7 @@
 using ExpenseTracker.Web;
 using ExpenseTracker.Web.Accounts;
 using ExpenseTracker.Web.Auth;
+using ExpenseTracker.Web.Budgets;
 using ExpenseTracker.Web.Categories;
 using ExpenseTracker.Web.Expenses;
 using ExpenseTracker.Web.Reports;
@@ -34,6 +35,7 @@ builder.Services.AddScoped<AccountsApi>();
 builder.Services.AddScoped<CategoriesApi>();
 builder.Services.AddScoped<ExpensesApi>();
 builder.Services.AddScoped<ReportsApi>();
+builder.Services.AddScoped<BudgetsApi>();
 builder.Services.AddScoped<ExpenseListState>();
 
 // The form needs "now" for its defaults and the date check; tests of Core use a fake one.

@@ -52,6 +52,8 @@
 - AC9: an archived category can still have expenses in the month, so its budget keeps its meaning.
 - Two tabs: the last saved amount wins. A budget is one number, so nothing else can be lost.
 - API: `GET /api/budgets?month=2026-12`; `PUT /api/budgets` with `month`, `categoryId` (empty for overall) and `amount`, answers 200; `DELETE /api/budgets?month=2026-12&categoryId=…` answers 204, also when there was no budget (AC15).
+- The question of AC5 and AC14 is shown in a dialog titled "Change past months?" with the buttons "Save" and "Cancel", also for a removal, because the question ends with "Save it?" (decided 2026-12-21).
+- Under the form the page says from which month the amount applies ("The amount applies from December 2026 on."), followed by "Valid until …" when a later change ends the current budget (AC4, decided 2026-12-21).
 
 ---
 
@@ -98,6 +100,8 @@
 - AC17: restoring an archived category changes nothing in its budgets; only the mark disappears.
 - AC19: until the answer arrives, further clicks on Previous and Next are ignored, as in the expense list (US-EXP-04/AC25) and in reports (US-REP-01/AC19).
 - Comparing planned expenses with the budget is in US-PLN-03.
+- The overall budget is shown as a table with one line, laid out like the category budgets (decided 2026-12-21).
+- AC10: when the list of categories for the form cannot be loaded, the page shows the same message and Try again as for the budget (decided 2026-12-21).
 
 ---
 

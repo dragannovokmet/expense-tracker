@@ -1,0 +1,337 @@
+@page "/budget"
+@using System.Globalization
+@using ExpenseTracker.Core.Budgets
+@using ExpenseTracker.Core.Expenses
+@using ExpenseTracker.Web.Accounts
+@using ExpenseTracker.Web.Budgets
+@using ExpenseTracker.Web.Categories
+@inject BudgetsApi Api
+@inject CategoriesApi CategoriesApi
+@inject TimeProvider Clock
+
+<PageTitle>Budget - Expense Tracker</PageTitle>
+
+<h1 class="mb-3" data-testid="budget-title">Budget</h1>
+
+<div class="d-flex gap-2 align-items-center mb-3">
+    <button type="button" class="btn btn-outline-secondary" data-testid="budget-previous"
+            disabled="@(BudgetMonthRules.Previous(Shown) is null)" @onclick="PreviousAsync">Previous</button>
+    <button type="button" class="btn btn-outline-secondary" data-testid="budget-next"
+            disabled="@(BudgetMonthRules.Next(Shown) is null)" @onclick="NextAsync">Next</button>
+    <span class="fs-5 fw-semibold ms-2" data-testid="budget-month" aria-live="polite">@Name(Shown)</span>
+</div>
+
+@if (loadError is not null)
+{
+    <div class="alert alert-danger" role="alert" data-testid="budget-error">
+        @loadError
+        <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="budget-retry" @onclick="LoadAsync">Try again</button>
+    </div>
+}
+else if (data is null)
+{
+    <p data-testid="budget-loading">Loading...</p>
+}
+else
+{
+    @* While another month loads, the old one stays on the screen, dimmed and marked busy, under its own name (AC19). *@
+    <div aria-busy="@(loading ? "true" : "false")" class="@(loading ? "opacity-50" : null)" data-testid="budget-results">
+        @if (actionError is not null)
+        {
+            <div class="alert alert-danger" role="alert" data-testid="budget-action-error">@actionError</div>
+        }
+
+        <BudgetForm @ref="form" Categories="activeCategories" Target="@target" TargetChanged="TargetChanged"
+                    Applies="@Applies" Busy="@(busy || loading)" OnSave="AskSaveAsync"
+                    CategoryError="@fieldErrors.GetValueOrDefault("categoryId")"
+                    ServerAmountError="@fieldErrors.GetValueOrDefault("amount")" />
+
+        <h2 class="h5">Overall</h2>
+        @if (data.Overall.Amount is null)
+        {
+            <p data-testid="budget-none">No budget for this month.</p>
+        }
+        <div class="table-responsive">
+            <table class="table align-middle" data-testid="budget-overall">
+                <caption class="visually-hidden">Overall budget</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Budget for</th>
+                        <th scope="col" class="text-end">Budget</th>
+                        <th scope="col" class="text-end">Spent</th>
+                        <th scope="col" class="text-end">Remaining</th>
+                        <th scope="col" class="text-end">Used</th>
+                        <th scope="col">Status</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr data-testid="budget-row">
+                        <th scope="row" class="fw-normal">All categories</th>
+                        <BudgetStatus Amount="data.Overall.Amount" Spent="data.Overall.Spent" />
+                        <td class="text-end">
+                            @if (data.Overall.Amount is not null)
+                            {
+                                <button type="button" class="btn btn-outline-danger btn-sm" data-testid="budget-remove"
+                                        aria-label="Remove the overall budget" disabled="@(busy || loading)"
+                                        @onclick="() => AskRemoveAsync(null)">Remove</button>
+                            }
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        @if (data.NotIncluded.Count > 0)
+        {
+            <p data-testid="budget-not-included">
+                Not included: @string.Join(", ", data.NotIncluded.Select(n => MoneyText.Format(n.Amount, n.Currency)))
+            </p>
+        }
+
+        @if (data.Categories.Count > 0)
+        {
+            <h2 class="h5 mt-4">By category</h2>
+            <div class="table-responsive">
+                <table class="table align-middle" data-testid="budget-categories">
+                    <caption class="visually-hidden">Budgets by category</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Category</th>
+                            <th scope="col" class="text-end">Budget</th>
+                            <th scope="col" class="text-end">Spent</th>
+                            <th scope="col" class="text-end">Remaining</th>
+                            <th scope="col" class="text-end">Used</th>
+                            <th scope="col">Status</th>
+                            <th scope="col"><span class="visually-hidden">Actions</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var line in data.Categories)
+                        {
+                            <tr data-testid="budget-row" @key="line.Id">
+                                <th scope="row" class="fw-normal">
+                                    <ColorSwatch Color="@line.Color" />
+                                    <span data-testid="budget-category">@line.Name</span>
+                                    @if (line.IsArchived)
+                                    {
+                                        <span class="badge text-bg-secondary ms-1" data-testid="budget-archived">Archived</span>
+                                    }
+                                </th>
+                                <BudgetStatus Amount="line.Amount" Spent="line.Spent" />
+                                <td class="text-end">
+                                    @if (line.Amount is not null)
+                                    {
+                                        <button type="button" class="btn btn-outline-danger btn-sm" data-testid="budget-remove"
+                                                aria-label="Remove the budget of @line.Name" disabled="@(busy || loading)"
+                                                @onclick="() => AskRemoveAsync(line.Id)">Remove</button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+}
+
+@if (pending is { } change)
+{
+    <ConfirmDialog Title="Change past months?" Message="@change.Question" ConfirmText="Save"
+                   OnConfirm="ConfirmAsync" OnCancel="() => pending = null" />
+}
+
+@code {
+    private DateOnly month;
+    private DateOnly? shown;
+    private BudgetResponse? data;
+    private IReadOnlyList<(Guid Id, string Name)> activeCategories = [];
+    private string? loadError;
+    private bool loading;
+
+    private BudgetForm? form;
+    private string target = string.Empty;
+    private bool busy;
+    private string? actionError;
+    private IReadOnlyDictionary<string, string> fieldErrors = new Dictionary<string, string>();
+    private PendingChange? pending;
+
+    private int latestRequest;
+
+    // The month of the figures on the screen; the heading and the buttons follow it (AC19).
+    private DateOnly Shown => shown ?? month;
+
+    // "Today" is decided in the user's time zone, not in the one of the device.
+    private DateOnly Today => ExpenseDateRules.Today(Clock);
+
+    private Guid? TargetId => Guid.TryParse(target, out var id) ? id : null;
+
+    // "The amount applies from October 2026 on. Valid until December 2026." (US-BUD-01/AC4)
+    private string Applies
+    {
+        get
+        {
+            var from = $"The amount applies from {Name(Shown)} on.";
+            var changes = Changes();
+
+            return BudgetTimeline.AmountFor(changes, TargetId, Shown) is not null
+                && BudgetTimeline.ValidUntil(changes, TargetId, Shown) is { } until
+                    ? $"{from} Valid until {Name(until)}."
+                    : from;
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var today = BudgetMonthRules.Of(Today);
+        month = today < BudgetMonthRules.First ? BudgetMonthRules.First
+            : today > BudgetMonthRules.Last ? BudgetMonthRules.Last
+            : today;
+
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var request = ++latestRequest;
+        var requested = month;
+        loading = true;
+        loadError = null;
+
+        var budgetTask = Api.GetAsync(requested);
+        var categoryTask = CategoriesApi.ListAsync(CategoryStatusFilter.Active);
+        var budget = await budgetTask;
+        var categories = await categoryTask;
+
+        if (request != latestRequest)
+        {
+            return;
+        }
+
+        loading = false;
+
+        // A budget that cannot be loaded is never shown as a month without a budget (AC10).
+        if (budget.Budget is null || !categories.Succeeded)
+        {
+            loadError = BudgetsApi.LoadFailedMessage;
+            data = null;
+            shown = null;
+            return;
+        }
+
+        data = budget.Budget;
+        shown = requested;
+        activeCategories = [.. categories.Categories.Select(c => (c.Id, c.Name))];
+        if (TargetId is { } id && activeCategories.All(c => c.Id != id))
+        {
+            target = string.Empty;
+        }
+    }
+
+    // A second click while a month loads is ignored, so it moves by one month only (AC19).
+    private Task PreviousAsync() =>
+        loading || busy || BudgetMonthRules.Previous(month) is not { } previous ? Task.CompletedTask : GoToAsync(previous);
+
+    private Task NextAsync() =>
+        loading || busy || BudgetMonthRules.Next(month) is not { } next ? Task.CompletedTask : GoToAsync(next);
+
+    private Task GoToAsync(DateOnly destination)
+    {
+        month = destination;
+        ClearErrors();
+
+        return LoadAsync();
+    }
+
+    private void TargetChanged(string value)
+    {
+        target = value;
+        ClearErrors();
+    }
+
+    private Task AskSaveAsync(decimal amount) => AskAsync(new PendingChange(Shown, TargetId, amount, string.Empty));
+
+    private Task AskRemoveAsync(Guid? categoryId) => AskAsync(new PendingChange(Shown, categoryId, null, string.Empty));
+
+    // A change of past months is asked about first (US-BUD-01/AC5, AC14); anything else is saved at once (AC16).
+    private Task AskAsync(PendingChange change)
+    {
+        if (busy || loading)
+        {
+            return Task.CompletedTask;
+        }
+
+        ClearErrors();
+        var question = BudgetTimeline.PastMonthsQuestion(
+            Changes(), change.CategoryId, change.Month, change.Amount, Today);
+
+        if (question is null)
+        {
+            return StoreAsync(change);
+        }
+
+        pending = change with { Question = question };
+        return Task.CompletedTask;
+    }
+
+    private Task ConfirmAsync()
+    {
+        if (pending is not { } change)
+        {
+            return Task.CompletedTask;
+        }
+
+        // The dialog goes away before the work starts.
+        pending = null;
+        return StoreAsync(change);
+    }
+
+    private async Task StoreAsync(PendingChange change)
+    {
+        // Set before the first await, so a second click finds it set (US-BUD-01/AC12).
+        busy = true;
+
+        // Released also when something unexpected is thrown, so the page does not stay locked.
+        try
+        {
+            var result = change.Amount is { } amount
+                ? await Api.SetAsync(change.Month, change.CategoryId, amount)
+                : await Api.RemoveAsync(change.Month, change.CategoryId);
+
+            if (result.Succeeded)
+            {
+                if (change.Amount is not null)
+                {
+                    form?.Clear();
+                }
+
+                await LoadAsync();
+            }
+            else
+            {
+                fieldErrors = result.FieldErrors;
+                actionError = result.Message;
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private List<BudgetChange> Changes() =>
+        data is null
+            ? []
+            : [.. data.Changes.Select(c => new BudgetChange(c.CategoryId, BudgetMonthRules.Parse(c.Month).Month!.Value, c.Amount))];
+
+    private void ClearErrors()
+    {
+        actionError = null;
+        fieldErrors = new Dictionary<string, string>();
+    }
+
+    private static string Name(DateOnly value) => value.ToString("MMMM yyyy", CultureInfo.InvariantCulture);
+
+    private sealed record PendingChange(DateOnly Month, Guid? CategoryId, decimal? Amount, string Question);
+}
