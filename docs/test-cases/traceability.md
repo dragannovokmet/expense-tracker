@@ -22,7 +22,7 @@ The first two columns count acceptance criteria; the others count test cases (th
 | Categories | 31 | 31 | 33 | 33 | 0 | 0 | 0 |
 | Expenses | 72 | 72 | 64 | 64 | 0 | 0 | 0 |
 | Reports | 37 | 37 | 33 | 33 | 0 | 0 | 0 |
-| Budget | 41 | 41 | 28 | 0 | 0 | 0 | 28 |
+| Budget | 50 | 50 | 37 | 0 | 0 | 0 | 37 |
 
 Planned expenses, groups and export (Phase 1b) have user stories; their rows are added together with their test cases.
 
@@ -551,7 +551,7 @@ The level in front of a name is the test project. All 33 test cases are passing 
 | TC-REP-004 | Passing in CI | API: `ReportPeriodTests.A_week_is_Monday_to_Sunday_for_every_day_of_the_week` |  |
 | TC-REP-005 | Passing in CI | API: `ReportPeriodTests.A_month_runs_from_the_first_to_the_last_day_also_in_a_leap_year` |  |
 | TC-REP-006 | Passing in CI | API: `ReportPeriodTests.A_day_of_23_or_25_hours_counts_both_of_its_expenses`, `ReportPeriodTests.An_expense_after_local_midnight_belongs_to_its_local_date_not_the_utc_date` |  |
-| TC-REP-007 | Passing in CI | Unit: `ReportPeriodTests.Previous_and_Next_move_by_exactly_one_period`, `ReportPeriodTextTests.The_period_is_written_in_full`<br>UI: `ReportPeriodTests.A_slow_answer_for_an_earlier_date_does_not_replace_the_period_shown`, `ReportPeriodTests.Previous_and_Next_move_by_one_month_and_February_is_not_skipped` |  |
+| TC-REP-007 | Passing in CI | Unit: `ReportPeriodTests.Previous_and_Next_move_by_exactly_one_period`, `ReportPeriodTextTests.The_period_is_written_in_full`<br>UI: `ReportPeriodTests.Previous_and_Next_move_by_one_month_and_February_is_not_skipped` |  |
 | TC-REP-008 | Passing in CI | UI: `ReportPeriodTests.Next_is_disabled_in_the_period_of_today_and_enabled_after_Previous` |  |
 | TC-REP-009 | Passing in CI | API: `ReportTotalsTests.Every_currency_has_its_own_total_and_none_are_added_together`<br>UI: `ReportContentTests.Every_currency_has_its_own_total_and_there_is_no_mixed_total` |  |
 | TC-REP-010 | Passing in CI | API: `ReportTotalsTests.The_report_equals_the_list_filtered_by_the_same_period_and_the_sums_of_the_test` |  |
@@ -599,9 +599,13 @@ The level in front of a name is the test project. All 33 test cases are passing 
 | US-BUD-01/AC12 | R17 | TC-BUD-012 | TC-BUD-012 | Integration, UI, DB | Planned |
 | US-BUD-01/AC13 | R6 | TC-BUD-013 | TC-BUD-013 | API | Planned |
 | US-BUD-01/AC14 | R14 | TC-BUD-005 | TC-BUD-005 | Unit, UI | Planned |
-| US-BUD-01/AC15 | R14 | TC-BUD-006 | TC-BUD-006 | API, UI | Planned |
+| US-BUD-01/AC15 | R14 | TC-BUD-005, TC-BUD-006 | TC-BUD-005, TC-BUD-006 | Unit, API, UI | Planned |
 | US-BUD-01/AC16 | R14 | TC-BUD-005 | TC-BUD-005 | Unit, UI | Planned |
 | US-BUD-01/AC17 | R14 | TC-BUD-005 | TC-BUD-005 | Unit, UI | Planned |
+| US-BUD-01/AC18 | R14 | TC-BUD-005, TC-BUD-029 | TC-BUD-005, TC-BUD-029 | Unit, API, UI | Planned |
+| US-BUD-01/AC19 | R14 | TC-BUD-002, TC-BUD-030 | TC-BUD-002, TC-BUD-030 | Unit, API, UI | Planned |
+| US-BUD-01/AC20 | R6 | TC-BUD-031 | TC-BUD-031 | Unit, API | Planned |
+| US-BUD-01/AC21 | R14 | TC-BUD-037 | TC-BUD-037 | UI | Planned |
 | US-BUD-02/AC1 | R1 | TC-BUD-014 | TC-BUD-014 | Unit, API, UI | Planned |
 | US-BUD-02/AC2 | R1 | TC-BUD-014 | TC-BUD-014 | Unit, API, UI | Planned |
 | US-BUD-02/AC3 | R1 | TC-BUD-015 | TC-BUD-015 | API, UI | Planned |
@@ -617,6 +621,11 @@ The level in front of a name is the test project. All 33 test cases are passing 
 | US-BUD-02/AC13 | R1 | TC-BUD-015 | TC-BUD-015 | API, UI | Planned |
 | US-BUD-02/AC14 | R1 | TC-BUD-014 | TC-BUD-014 | Unit, API, UI | Planned |
 | US-BUD-02/AC15 | R1 | TC-BUD-014 | TC-BUD-014 | UI | Planned |
+| US-BUD-02/AC16 | R3 | TC-BUD-032 | TC-BUD-032 | UI | Planned |
+| US-BUD-02/AC17 | R7 | TC-BUD-033 | TC-BUD-033 | API, UI | Planned |
+| US-BUD-02/AC18 | R1 | TC-BUD-034 | TC-BUD-034 | Unit, UI | Planned |
+| US-BUD-02/AC19 | R8 | TC-BUD-035 | TC-BUD-035 | UI | Planned |
+| US-BUD-02/AC20 | R8 | TC-BUD-036 | TC-BUD-036 | API, UI | Planned |
 | US-BUD-03/AC1 | R10 | TC-BUD-022, TC-BUD-024 | TC-BUD-022, TC-BUD-024 | Unit, API, UI | Planned |
 | US-BUD-03/AC2 | R10 | TC-BUD-022, TC-BUD-024 | TC-BUD-022, TC-BUD-024 | Unit, API, UI | Planned |
 | US-BUD-03/AC3 | R10 | TC-BUD-022 | TC-BUD-022 | Unit, API | Planned |
@@ -629,7 +638,7 @@ The level in front of a name is the test project. All 33 test cases are passing 
 
 ### Automated tests per test case
 
-Not implemented yet: all 28 test cases are planned.
+Not implemented yet: all 37 test cases are planned.
 
 | Test case | Status | Automated tests | Note |
 |---|---|---|---|
@@ -661,3 +670,12 @@ Not implemented yet: all 28 test cases are planned.
 | TC-BUD-026 | Planned | – |  |
 | TC-BUD-027 | Planned | – |  |
 | TC-BUD-028 | Planned | – |  |
+| TC-BUD-029 | Planned | – |  |
+| TC-BUD-030 | Planned | – |  |
+| TC-BUD-031 | Planned | – |  |
+| TC-BUD-032 | Planned | – |  |
+| TC-BUD-033 | Planned | – |  |
+| TC-BUD-034 | Planned | – |  |
+| TC-BUD-035 | Planned | – |  |
+| TC-BUD-036 | Planned | – |  |
+| TC-BUD-037 | Planned | – |  |
