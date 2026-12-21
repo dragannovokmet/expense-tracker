@@ -1,5 +1,7 @@
 using System.Globalization;
 
+using ExpenseTracker.Core.Months;
+
 namespace ExpenseTracker.Core.Budgets;
 
 /// <summary>
@@ -52,7 +54,7 @@ public static class BudgetTimeline
     public static string? PastMonthsQuestion(
         IReadOnlyCollection<BudgetChange> changes, Guid? categoryId, DateOnly month, decimal? amount, DateOnly today)
     {
-        if (month >= BudgetMonthRules.Of(today) || AmountFor(changes, categoryId, month) == amount)
+        if (month >= MonthRules.Of(today) || AmountFor(changes, categoryId, month) == amount)
         {
             return null;
         }

@@ -2,6 +2,7 @@
 @using System.Globalization
 @using ExpenseTracker.Core.Budgets
 @using ExpenseTracker.Core.Expenses
+@using ExpenseTracker.Core.Months
 @using ExpenseTracker.Web.Accounts
 @using ExpenseTracker.Web.Budgets
 @using ExpenseTracker.Web.Categories
@@ -15,9 +16,9 @@
 
 <div class="d-flex gap-2 align-items-center mb-3">
     <button type="button" class="btn btn-outline-secondary" data-testid="budget-previous"
-            disabled="@(BudgetMonthRules.Previous(Shown) is null)" @onclick="PreviousAsync">Previous</button>
+            disabled="@(MonthRules.Previous(Shown) is null)" @onclick="PreviousAsync">Previous</button>
     <button type="button" class="btn btn-outline-secondary" data-testid="budget-next"
-            disabled="@(BudgetMonthRules.Next(Shown) is null)" @onclick="NextAsync">Next</button>
+            disabled="@(MonthRules.Next(Shown) is null)" @onclick="NextAsync">Next</button>
     <span class="fs-5 fw-semibold ms-2" data-testid="budget-month" aria-live="polite">@Name(Shown)</span>
 </div>
 
@@ -184,9 +185,9 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        var today = BudgetMonthRules.Of(Today);
-        month = today < BudgetMonthRules.First ? BudgetMonthRules.First
-            : today > BudgetMonthRules.Last ? BudgetMonthRules.Last
+        var today = MonthRules.Of(Today);
+        month = today < MonthRules.First ? MonthRules.First
+            : today > MonthRules.Last ? MonthRules.Last
             : today;
 
         await LoadAsync();
@@ -231,10 +232,10 @@ else
 
     // A second click while a month loads is ignored, so it moves by one month only (AC19).
     private Task PreviousAsync() =>
-        loading || busy || BudgetMonthRules.Previous(month) is not { } previous ? Task.CompletedTask : GoToAsync(previous);
+        loading || busy || MonthRules.Previous(month) is not { } previous ? Task.CompletedTask : GoToAsync(previous);
 
     private Task NextAsync() =>
-        loading || busy || BudgetMonthRules.Next(month) is not { } next ? Task.CompletedTask : GoToAsync(next);
+        loading || busy || MonthRules.Next(month) is not { } next ? Task.CompletedTask : GoToAsync(next);
 
     private Task GoToAsync(DateOnly destination)
     {
@@ -323,7 +324,7 @@ else
     private List<BudgetChange> Changes() =>
         data is null
             ? []
-            : [.. data.Changes.Select(c => new BudgetChange(c.CategoryId, BudgetMonthRules.Parse(c.Month).Month!.Value, c.Amount))];
+            : [.. data.Changes.Select(c => new BudgetChange(c.CategoryId, MonthRules.Parse(c.Month).Month!.Value, c.Amount))];
 
     private void ClearErrors()
     {

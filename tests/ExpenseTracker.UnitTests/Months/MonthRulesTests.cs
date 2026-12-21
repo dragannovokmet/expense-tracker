@@ -1,10 +1,10 @@
 using System.Globalization;
 
-using ExpenseTracker.Core.Budgets;
+using ExpenseTracker.Core.Months;
 
-namespace ExpenseTracker.UnitTests.Budgets;
+namespace ExpenseTracker.UnitTests.Months;
 
-public sealed class BudgetMonthRulesTests
+public sealed class MonthRulesTests
 {
     private static DateOnly? Month(string? text) =>
         text is null ? null : DateOnly.ParseExact(text, "yyyy-MM", CultureInfo.InvariantCulture);
@@ -28,7 +28,7 @@ public sealed class BudgetMonthRulesTests
     [InlineData(null, "Month is required.")]
     public void Only_a_month_from_2000_01_to_2100_12_is_accepted(string? text, string? error)
     {
-        var result = BudgetMonthRules.Parse(text);
+        var result = MonthRules.Parse(text);
 
         Assert.Equal(error, result.Error);
         Assert.Equal(error is null ? Month(text) : null, result.Month);
@@ -41,7 +41,7 @@ public sealed class BudgetMonthRulesTests
     [InlineData("2100-12", "2100-11", null)]
     public void Previous_and_Next_stop_at_the_first_and_the_last_month(string month, string? previous, string? next)
     {
-        Assert.Equal(Month(previous), BudgetMonthRules.Previous(Month(month)!.Value));
-        Assert.Equal(Month(next), BudgetMonthRules.Next(Month(month)!.Value));
+        Assert.Equal(Month(previous), MonthRules.Previous(Month(month)!.Value));
+        Assert.Equal(Month(next), MonthRules.Next(Month(month)!.Value));
     }
 }

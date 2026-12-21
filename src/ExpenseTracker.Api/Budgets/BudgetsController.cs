@@ -6,6 +6,7 @@ using ExpenseTracker.Api.Expenses;
 using ExpenseTracker.Core.Budgets;
 using ExpenseTracker.Core.Categories;
 using ExpenseTracker.Core.Expenses;
+using ExpenseTracker.Core.Months;
 using ExpenseTracker.Infrastructure.Budgets;
 using ExpenseTracker.Infrastructure.Categories;
 using ExpenseTracker.Infrastructure.Persistence;
@@ -37,7 +38,7 @@ public sealed class BudgetsController(AppDbContext db) : ControllerBase
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Get([FromQuery] string? month)
     {
-        var parsed = BudgetMonthRules.Parse(month);
+        var parsed = MonthRules.Parse(month);
         AddError("month", parsed.Error);
         if (parsed.Month is not { } shown)
         {
@@ -107,7 +108,7 @@ public sealed class BudgetsController(AppDbContext db) : ControllerBase
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Set(BudgetRequest request)
     {
-        var month = BudgetMonthRules.Parse(request.Month);
+        var month = MonthRules.Parse(request.Month);
         AddError("month", month.Error);
         AddError("amount", request.Amount is { } value ? AmountRules.Validate(value) : AmountRules.RequiredMessage);
 
@@ -154,7 +155,7 @@ public sealed class BudgetsController(AppDbContext db) : ControllerBase
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Remove([FromQuery] string? month, [FromQuery] string? categoryId)
     {
-        var parsed = BudgetMonthRules.Parse(month);
+        var parsed = MonthRules.Parse(month);
         AddError("month", parsed.Error);
 
         var id = CategoryIdOf(categoryId);
