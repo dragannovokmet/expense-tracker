@@ -19,26 +19,11 @@ public abstract class ReportsUiTestBase : ExpensesUiTestBase
 
     protected ReportsPage Reports { get; private set; } = null!;
 
-    private static readonly TimeZoneInfo Sarajevo = TimeZoneInfo.FindSystemTimeZoneById("Europe/Sarajevo");
-
     [SetUp]
     public void CreateReportsPage()
     {
         Reports = new ReportsPage(Page);
     }
-
-    /// <summary>
-    /// Sets "now" of the browser to a local time of the user (Europe/Sarajevo), before the page is opened. The clock
-    /// keeps running from there. It does not change the time zone of the browser.
-    /// </summary>
-    protected async Task SetLocalNowAsync(int year, int month, int day, int hour = 12, int minute = 0)
-    {
-        var local = new DateTime(year, month, day, hour, minute, 0, DateTimeKind.Unspecified);
-        await SetNowAsync(TimeZoneInfo.ConvertTimeToUtc(local, Sarajevo));
-    }
-
-    protected Task SetNowAsync(DateTime utc) =>
-        Page.Clock.InstallAsync(new() { TimeDate = DateTime.SpecifyKind(utc, DateTimeKind.Utc) });
 
     /// <summary>Counts the requests of the page to the report endpoint from now on.</summary>
     protected sealed class RequestCounter
