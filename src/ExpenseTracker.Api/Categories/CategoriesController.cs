@@ -167,7 +167,7 @@ public sealed class CategoriesController(AppDbContext db, CategoryUsage usage) :
     {
         await using var transaction = await db.Database.BeginTransactionAsync();
 
-        var categories = await LockAllAsync();
+        var categories = await db.LockCategoriesAsync(UserId);
         var category = categories.SingleOrDefault(c => c.Id == id);
         if (category is null)
         {
@@ -213,7 +213,7 @@ public sealed class CategoriesController(AppDbContext db, CategoryUsage usage) :
     {
         await using var transaction = await db.Database.BeginTransactionAsync();
 
-        var categories = await LockAllAsync();
+        var categories = await db.LockCategoriesAsync(UserId);
         var category = categories.SingleOrDefault(c => c.Id == id);
         if (category is null)
         {
@@ -246,19 +246,6 @@ public sealed class CategoriesController(AppDbContext db, CategoryUsage usage) :
 
     private Task<Category?> FindByNameAsync(string normalizedName) =>
         db.Categories.SingleOrDefaultAsync(c => c.UserId == UserId && c.NormalizedName == normalizedName);
-
-    /// <summary>
-    /// All categories of the user, locked until the transaction ends. A second request that archives or
-    /// deletes waits here and then sees what the first one did, so two requests cannot together remove
-    /// the last two active categories (TC-CAT-025). The index hint keeps the lock to this user's rows.
-    /// </summary>
-    private Task<List<Category>> LockAllAsync() =>
-        db.Categories
-            .FromSql($"""
-                SELECT * FROM Categories WITH (UPDLOCK, HOLDLOCK, INDEX(IX_Categories_UserId_NormalizedName))
-                WHERE UserId = {UserId}
-                """)
-            .ToListAsync();
 
     private static bool IsLastActive(Category category, IEnumerable<Category> all) =>
         !category.IsArchived && all.Count(c => !c.IsArchived) == 1;
