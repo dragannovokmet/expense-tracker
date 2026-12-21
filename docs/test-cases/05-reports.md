@@ -1,7 +1,7 @@
 # Test Cases: Reports
 
 **User stories:** `docs/user-stories/05-reports.md`
-**Status:** Draft
+**Status:** Reviewed
 **Related risks:** R1 (score 6), R2 (score 6), R3 (score 6), R7 (score 6), R13 (score 6), R6 (score 4), R8 (score 4), R12 (score 2)
 
 All times below are local (`Europe/Sarajevo`) unless UTC is written. `BAM` is the code of KM in the API.
