@@ -105,3 +105,4 @@
 - AC10, AC11: a name must be unique among my active and archived categories. A deleted category no longer exists, so its name is free. An archived category keeps its name, because restoring it is better than having two categories with the same name in filters and reports.
 - Reports are in `05-reports.md`. A deleted category had no expenses, so it never appears in reports. Archived categories do appear (AC3). The report stories will repeat this as their own ACs.
 - Category states: active ⇄ archived; deleted only while the category has no expenses. Tested with state transition testing and the decision table "category state × action" (test plan, section 5.2), which is in `docs/test-cases/03-categories.md`.
+- From Phase 1b on, a category used by a planned expense cannot be deleted either (US-PLN-01/AC9). If it also has expenses, the message of AC7 is shown.

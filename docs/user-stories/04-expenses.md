@@ -132,6 +132,7 @@
 - API: `PUT /api/expenses/{id}` replaces all fields (the body is the same as for a new expense) and must carry the `version` that was read with the expense; without it the answer is 400 "Version is required." (API clients only). The answer of a successful change has the new version. A change of an expense that was deleted in the meantime is 404. `DELETE` answers 204, and 404 for an expense that does not exist, was already deleted, or belongs to another user.
 - After the last expense of a category or an account is deleted, the category or account can be deleted, not only archived (US-CAT-03/AC6, US-ACC-04/AC5). This is a good end-to-end test across three stories.
 - **Open question (Phase 4):** can the amount of an expense confirmed by a bank statement still be changed? Current leaning: no. The statement is the bank's record and cannot be changed, so the amount it confirmed is locked as well. Final decision, together with the other fields the statement confirms (date, account), in Phase 4.
+- From Phase 1b on, deleting an expense that paid a planned item returns the item to *planned*, and the question says so (US-PLN-02/AC10). An expense in a group stays in the group when it is edited (US-GRP-02/AC15).
 
 ---
 

@@ -143,6 +143,7 @@
   - 409 for deleting a card with expenses (AC13).
   - 404 for a card or account that does not exist, was deleted, or belongs to another user.
 - A purchase with a credit card is recorded once, as an expense with the full amount on the purchase date. Installments and debt repayments are not new expenses. How they are recognized on bank statements is planned for Phase 4 (PLAN.md).
+- From Phase 1b on, a card used by a planned expense cannot be deleted either (US-PLN-01/AC9). If it also has expenses, the message of AC13 is shown.
 
 ---
 
@@ -193,6 +194,7 @@
 - AC11: the expense pages show the name of the account (and its card), not the bank, so "shown on its expenses" means that the expenses stay on the account. The bank is shown on the account itself.
 - AC13: a wrong account number is usually a typo, so it can be corrected (AC4). A different currency is a different account in the app, so it is added as a new account instead. This holds whether the bank gives the foreign currency account its own number or keeps several currencies under one number (US-ACC-01/AC12). In Phase 4 the account currency is also what the booked amount from the statement is in.
 - From Phase 4 the account number is locked once a bank statement has been imported for the account, because the number is then used to match statement lines to the account. Changing it would cause duplicates or unmatched lines on the next import. This becomes a new AC in Phase 4.
+- From Phase 1b on, an account used by a planned expense cannot be deleted either (US-PLN-01/AC9). If it also has expenses, the message of AC6 is shown.
 
 ---
 
