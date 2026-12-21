@@ -3,6 +3,7 @@ using ExpenseTracker.Infrastructure.Budgets;
 using ExpenseTracker.Infrastructure.Categories;
 using ExpenseTracker.Infrastructure.Expenses;
 using ExpenseTracker.Infrastructure.Identity;
+using ExpenseTracker.Infrastructure.Planned;
 
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -31,6 +32,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
     public DbSet<Expense> Expenses => Set<Expense>();
 
     public DbSet<Budget> Budgets => Set<Budget>();
+
+    public DbSet<PlannedExpense> PlannedExpenses => Set<PlannedExpense>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

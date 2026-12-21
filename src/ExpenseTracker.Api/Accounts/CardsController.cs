@@ -22,6 +22,8 @@ public sealed class CardsController(AppDbContext db, AccountUsage usage) : Contr
     public const string MoveMessage = "A card cannot be moved to another account.";
 
     public const string HasExpensesMessage = "This card has expenses. Archive it instead.";
+    public const string UsedByPlanMessage =
+        "This card is used by planned expenses. Change them first, or archive it instead.";
 
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
@@ -133,6 +135,11 @@ public sealed class CardsController(AppDbContext db, AccountUsage usage) : Contr
         if (await usage.CardHasExpensesAsync(card.Id))
         {
             return Problem(detail: HasExpensesMessage, statusCode: StatusCodes.Status409Conflict);
+        }
+
+        if (await usage.CardHasPlannedExpensesAsync(card.Id))
+        {
+            return Problem(detail: UsedByPlanMessage, statusCode: StatusCodes.Status409Conflict);
         }
 
         db.Cards.Remove(card);

@@ -25,6 +25,8 @@ public sealed class CategoriesController(AppDbContext db, CategoryUsage usage) :
     public const string ArchivedNameRestoreMessage = ArchivedNameMessage + " Restore it instead?";
     public const string LastActiveMessage = "At least one category must stay active.";
     public const string HasExpensesMessage = "This category has expenses. Archive it instead.";
+    public const string UsedByPlanMessage =
+        "This category is used by planned expenses. Change them first, or archive it instead.";
 
     /// <summary>The property of the 409 answer that names the archived category to restore (US-CAT-03/AC11).</summary>
     public const string ArchivedIdProperty = "archivedCategoryId";
@@ -229,6 +231,12 @@ public sealed class CategoriesController(AppDbContext db, CategoryUsage usage) :
         if (await usage.HasExpensesAsync(category.Id))
         {
             return Conflicting(HasExpensesMessage);
+        }
+
+        // After the expenses: with both, the message about expenses is shown (US-PLN-01/AC9 notes).
+        if (await usage.HasPlannedExpensesAsync(category.Id))
+        {
+            return Conflicting(UsedByPlanMessage);
         }
 
         // The database does not do this itself, see BudgetConfiguration (US-BUD-01/AC10).

@@ -30,6 +30,8 @@ public sealed class AccountsController(AppDbContext db, AccountUsage usage) : Co
     public const string DuplicateNameMessage = "You already have an account with this name.";
     public const string CurrencyHasExpensesMessage = "Currency cannot be changed for an account with expenses.";
     public const string HasExpensesMessage = "This account has expenses. Archive it instead.";
+    public const string UsedByPlanMessage =
+        "This account is used by planned expenses. Change them first, or archive it instead.";
 
     private const string NameIndex = "IX_Accounts_UserId_NormalizedName";
     private const string NumberIndex = "IX_Accounts_UserId_Number_Currency";
@@ -183,6 +185,11 @@ public sealed class AccountsController(AppDbContext db, AccountUsage usage) : Co
         if (await usage.HasExpensesAsync(account.Id))
         {
             return Problem(detail: HasExpensesMessage, statusCode: StatusCodes.Status409Conflict);
+        }
+
+        if (await usage.HasPlannedExpensesAsync(account.Id))
+        {
+            return Problem(detail: UsedByPlanMessage, statusCode: StatusCodes.Status409Conflict);
         }
 
         // The cards are deleted by the database (cascade).
