@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Document version** | 0.9 (draft) |
+| **Document version** | 0.10 (draft) |
 | **Author / QA owner** | Dragan Novokmet |
 | **Status** | Draft, under review |
-| **Last updated** | 2026-12-18 |
+| **Last updated** | 2026-12-21 |
 
 ## 1. Purpose
 
@@ -32,9 +32,9 @@ The plan is a living document. It is updated when scope, risks or the approach c
 |---|---|
 | Reports | Daily, weekly (Monday to Sunday) and monthly totals, overall, per category and per account (expenses without an account in their own group), with a chart. Totals are calculated **per currency**; amounts in different currencies are never added together |
 | Budget | Monthly budget in KM for a calendar month, overall and per category, valid from a month until the next change; budgets of past months can be entered and corrected after a question; budget vs actual (other currencies are listed as not included); warnings at 80% and 100% |
-| Planned expenses | Planned items for future months with an expected date and amount; statuses planned → paid / skipped; "Pay" creates a linked actual expense; plan vs actual per item and per month; copying selected items to the next month; delete and edit rules for future, current and past months; an unpaid item of a past month can still be paid or skipped |
-| Expense groups | Groups such as "Basket" that collect real expenses, each keeping its own date and category; an expense is in at most one group; the group total is always calculated |
-| Export | Export of the filtered expense list to CSV (UTF-8 with BOM, `;`, decimal comma) |
+| Planned expenses | Planned items for the current and future months with an optional expected date and an amount in any currency; statuses planned → paid / skipped, and a skip can be undone; "Pay" creates a linked actual expense; plan vs actual per item and per month; the plan compared with the budget; copying selected items to the next month; delete and edit rules for future, current and past months; an unpaid item of a past month can still be paid or skipped |
+| Expense groups | Groups such as "Basket" that collect real expenses, each keeping its own date and category; an expense is in at most one group; expenses are added on the page of the group; the group total is always calculated, per currency |
+| Export | Export of the filtered expense list, from all its pages, to CSV (UTF-8 with BOM, `;`, decimal comma) |
 
 ### 2.2 Out of scope for Phase 1
 
@@ -58,7 +58,7 @@ The plan is a living document. It is updated when scope, risks or the approach c
 
 ## 3. References
 
-- User stories with acceptance criteria: `docs/user-stories/` (Phase 1a reviewed; Phase 1b draft)
+- User stories with acceptance criteria: `docs/user-stories/` (the status of each file is in its `README.md`)
 - Test cases and traceability matrix: `docs/test-cases/` (written per feature area, before it is implemented)
 - Project and test rules: `CLAUDE.md`
 
@@ -90,21 +90,21 @@ Testing effort is driven by risk. Each risk is rated for likelihood (L) and impa
 | R3 | Report periods or date rules are wrong at boundaries (week start, month end, leap year, year change, time of day, daylight saving time, a local time that does not exist or happens twice) | 3 | 2 | **6** | Controlled clock (`TimeProvider`); boundary value tests on period start and end; decision table for period × date; days when daylight saving time starts and ends; just after local midnight, when the local and the UTC date differ |
 | R4 | Invalid account numbers are accepted or valid ones rejected (check digits, length, country format) | 2 | 2 | 4 | Data-driven tests with valid and invalid IBANs and BBANs; equivalence partitions per country; mod 97 boundary cases |
 | R5 | Bank is recognized incorrectly from the account number | 2 | 2 | 4 | Data-driven tests over the bank code catalog; unknown codes fall back to manual entry |
-| R6 | Validation gaps let invalid data into the database (registration: email and password rules; accounts and cards: names, duplicate names, last 4 digits, a full card number, provider, account type; categories: names, duplicate names, colors, the last active category; expenses: zero or negative amounts, future dates, too-long text, missing required fields; budgets and reports: amounts, months, periods and dates) | 2 | 2 | 4 | Boundary values and equivalence partitions at API and UI level; database checks |
-| R7 | Deleting, archiving or renaming a category, account or card corrupts or hides related expenses, budgets or report totals | 2 | 3 | **6** | State transition tests for categories and accounts; checks that history and reports stay correct |
-| R8 | Filters, search, sorting or paging return wrong or incomplete results, or a report or budget is incomplete or looks empty when it could not be loaded | 2 | 2 | 4 | Combination tests with pairwise selection; boundaries of page size and last page; search with and without diacritics, in different letter case and with special characters; return to page 1 after a filter change |
+| R6 | Validation gaps let invalid data into the database (registration: email and password rules; accounts and cards: names, duplicate names, last 4 digits, a full card number, provider, account type; categories: names, duplicate names, colors, the last active category; expenses: zero or negative amounts, future dates, too-long text, missing required fields; budgets and reports: amounts, months, periods and dates; planned expenses, groups and the export: required fields, names, months, dates and filters) | 2 | 2 | 4 | Boundary values and equivalence partitions at API and UI level; database checks |
+| R7 | Deleting, archiving or renaming a category, account or card corrupts or hides related expenses, budgets, planned expenses or report totals, or deleting a group deletes its expenses | 2 | 3 | **6** | State transition tests for categories and accounts; checks that history and reports stay correct; a category, account or card used by a planned expense cannot be deleted; deleting a group keeps its expenses |
+| R8 | Filters, search, sorting or paging return wrong or incomplete results, or a report, budget, plan, group or exported file is incomplete or looks empty when it could not be loaded | 2 | 2 | 4 | Combination tests with pairwise selection; boundaries of page size and last page; search with and without diacritics, in different letter case and with special characters; return to page 1 after a filter change |
 | R9 | CSV export is wrong or unsafe (decimal separator, encoding of local characters such as č, ć, š, đ, ž; formula injection through text fields) | 2 | 2 | 4 | Content checks of the exported file; values starting with `=`, `+`, `-`, `@` are neutralized |
 | R10 | Budget warnings appear at the wrong moment or not at all | 2 | 2 | 4 | Boundary values around 80% and 100% (just below, exactly at, just above) |
 | R11 | Sign-in and session problems: sign-in does not behave as described, the user stays signed in after sign-out, or protected pages are reachable without signing in | 1 | 3 | 3 | UI and API tests for sign-out and for direct navigation to protected URLs |
 | R12 | Accessibility barriers prevent keyboard or screen reader use | 2 | 1 | 2 | Automated axe checks on main pages; manual keyboard-only pass during exploratory sessions |
 | R13 | Amounts in different currencies are added together as if they were one currency (10 EUR + 10 KM shown as 20), or are shown in the wrong currency (the currency of an account with expenses is changed) | 2 | 3 | **6** | Reports, budget and group totals tested with mixed currencies; each currency has its own total; equivalence partitions per currency |
-| R14 | Copying a plan to the next month produces wrong dates or duplicates, or a change of a plan or a budget silently changes other months | 2 | 3 | **6** | Boundary values on day 28–31, leap year and December → January; copying into a month that already has a plan changes nothing; decision table for month type × operation × paid or unpaid item; timeline tests of which budget is valid in which month |
-| R15 | A group total differs from the sum of its expenses, or planned amounts are counted as spent | 2 | 3 | **6** | Invariant checks after adding, editing and deleting expenses in a group; reports checked with planned and paid items in the same month |
+| R14 | Copying a plan to the next month produces wrong dates or duplicates, a change of a plan or a budget silently changes other months, or a closed month can be changed | 2 | 3 | **6** | Boundary values on day 28–31, leap year and December → January; copying into a month that already has a plan changes nothing; decision table for month type × operation × paid or unpaid item; timeline tests of which budget is valid in which month |
+| R15 | A group total differs from the sum of its expenses, planned amounts are counted as spent, or a planned item and the expense that paid it do not match | 2 | 3 | **6** | Invariant checks after adding, editing and deleting expenses in a group; reports checked with planned and paid items in the same month; state transition tests of a planned item and its expense |
 | R16 | A database migration loses or corrupts existing data | 1 | 3 | 3 | Migrations applied to a database that already contains data; row counts and key values checked before and after |
-| R17 | A double click or double submit creates the same expense or another record (an account, a card, a category, a budget) twice | 2 | 2 | 4 | UI test with a double click on save; API test with the same request sent twice |
-| R18 | Two edits of the same expense overwrite each other (lost update) | 1 | 3 | 3 | Edit the same expense in two browser contexts; the second save is rejected (409) and the first change is kept; repeated delete of the same expense |
+| R17 | A double click or double submit creates the same expense or another record (an account, a card, a category, a budget, a planned item, a group) twice, or pays a planned item twice | 2 | 2 | 4 | UI test with a double click on save; API test with the same request sent twice; integration test with two requests at the same moment |
+| R18 | Two edits of the same expense or planned item overwrite each other (lost update), or a record deleted in another tab is not handled | 1 | 3 | 3 | Edit the same expense in two browser contexts; the second save is rejected (409) and the first change is kept; repeated delete of the same expense; the same for planned items; delete in one tab, change in another |
 | R19 | An amount is read differently from what the user meant (decimal comma or point, thousands separator, pasted value, third decimal) | 2 | 3 | **6** | Equivalence partitions of input formats; boundary values on the number of decimals; UI tests for typing and pasting; API tests that reject three decimals; database check of the stored amount |
-| R20 | An expense is linked to the wrong account or card (a card of another account, an account guessed by the app, an archived account cleared on edit) | 2 | 2 | 4 | Decision table payment method × account type × card; API test with a card that does not belong to the account; edit of an expense with an archived account |
+| R20 | An expense or a planned item is linked to the wrong account or card (a card of another account, an account guessed by the app, an archived account cleared on edit or when a planned item is paid) | 2 | 2 | 4 | Decision table payment method × account type × card; API test with a card that does not belong to the account; edit of an expense, and payment of a planned item, with an archived account |
 
 ### 4.2 Project risks
 
@@ -130,6 +130,7 @@ Testing effort is driven by risk. Each risk is rated for likelihood (L) and impa
 | Database checks | SQL (Dapper) inside API and UI tests | Data is stored exactly as the API or UI reports | With API and UI tests |
 | UI end-to-end | Playwright + NUnit | Key user flows in a real browser | Every push (Chromium); nightly (Chromium, Firefox, WebKit) |
 | Accessibility | axe-core for Playwright | WCAG 2.1 AA rules on main pages | Nightly |
+| Manual check | Microsoft Excel | The exported CSV file opens correctly with a double click; not possible in CI | Before Phase 1 exit and after a change of the format |
 | Exploratory | Manual, session-based | Areas where scripted tests are weak: usability, unexpected input, combinations | Once per feature area, before Phase 1 exit |
 
 **Smoke tests.** A small set of existing API and UI tests is marked with `[Category("Smoke")]`. These tests check the health endpoint, that the web app loads, sign-in, and adding an expense that then appears in the list. No separate smoke tests are written. The smoke set runs:
@@ -282,3 +283,4 @@ Defects found are also tracked by severity and by the level where they were foun
 | 0.7 | 2026-12-14 | Aligned with the categories and expenses test cases:<br>- categories scope: sort order, fixed color palette, names unique without diacritics<br>- expenses scope: special characters in search, the date rule by local day<br>- R3 also covers expense date rules and local times that do not exist or happen twice<br>- R6 also covers category input, the last active category and missing required fields<br>- R8 also covers special characters in search<br>- R17 also covers categories<br>- predefined categories are part of the code and copied at registration, not seeded by migrations<br>Scores are unchanged |
 | 0.8 | 2026-12-17 | After the Phase 1b user stories and the test cases for reports and budget:<br>- scope: budget validity and past months, paying items of past months, one group per expense, CSV format<br>- R6 also covers budget and report input<br>- R7 also covers renaming, budgets and report totals<br>- R8 also covers reports and budgets that are incomplete or cannot be loaded<br>- R14 also covers budget changes that reach other months<br>- R17 also covers budgets<br>Scores are unchanged |
 | 0.9 | 2026-12-18 | Reports and budget write amounts as the expense list does:<br>- R1 also covers how an amount is written (thousands separator)<br>Scores are unchanged |
+| 0.10 | 2026-12-21 | Aligned with the test cases for planned expenses, groups and export:<br>- R6 also covers the input of planned expenses, groups and the export<br>- R7 also covers planned expenses and deleting a group<br>- R8 also covers plans, groups and exported files<br>- R14 also covers changes of a closed month<br>- R15 also covers the link between a planned item and its expense<br>- R17 also covers planned items and groups, and paying twice<br>- R18 also covers planned items and records deleted in another tab<br>- R20 also covers planned items<br>- scope: comparing the plan with the budget, undoing a skip, how expenses are added to a group<br>- added the manual check of the exported file in Excel to the test levels<br>Scores are unchanged |
