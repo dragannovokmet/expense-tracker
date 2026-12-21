@@ -22,7 +22,7 @@ The first two columns count acceptance criteria; the others count test cases (th
 | Categories | 31 | 31 | 33 | 33 | 0 | 0 | 0 |
 | Expenses | 72 | 72 | 64 | 64 | 0 | 0 | 0 |
 | Reports | 37 | 37 | 33 | 33 | 0 | 0 | 0 |
-| Budget | 50 | 50 | 37 | 0 | 37 | 0 | 0 |
+| Budget | 50 | 50 | 37 | 37 | 0 | 0 | 0 |
 
 Planned expenses, groups and export (Phase 1b) have user stories; their rows are added together with their test cases.
 
@@ -585,100 +585,100 @@ The level in front of a name is the test project. All 33 test cases are passing 
 
 | AC | Risks | Positive test cases | Negative test cases | Levels | Status |
 |---|---|---|---|---|---|
-| US-BUD-01/AC1 | R14 | TC-BUD-001, TC-BUD-002 | TC-BUD-001, TC-BUD-002 | Unit, Integration, API, UI, DB | Automated |
-| US-BUD-01/AC2 | R14 | TC-BUD-002, TC-BUD-003 | TC-BUD-002, TC-BUD-003 | Unit, API | Automated |
-| US-BUD-01/AC3 | R6, R14 | TC-BUD-002, TC-BUD-008 | TC-BUD-002, TC-BUD-008 | Unit, API | Automated |
-| US-BUD-01/AC4 | R14 | TC-BUD-002, TC-BUD-004 | TC-BUD-002, TC-BUD-004 | Unit, API, UI | Automated |
-| US-BUD-01/AC5 | R14 | TC-BUD-005 | TC-BUD-005 | Unit, UI | Automated |
-| US-BUD-01/AC6 | R14 | TC-BUD-002, TC-BUD-006 | TC-BUD-002, TC-BUD-006 | Unit, API, UI | Automated |
-| US-BUD-01/AC7 | R19 | TC-BUD-007 | TC-BUD-007 | API, UI | Automated |
-| US-BUD-01/AC8 | R6 | TC-BUD-008 | TC-BUD-008 | API | Automated |
-| US-BUD-01/AC9 | R7 | TC-BUD-009 | TC-BUD-009 | API, UI | Automated |
-| US-BUD-01/AC10 | R7 | TC-BUD-010 | TC-BUD-010 | Integration, API, DB | Automated |
-| US-BUD-01/AC11 | R2 | TC-BUD-011 | TC-BUD-011 | API, DB | Automated |
-| US-BUD-01/AC12 | R17 | TC-BUD-012 | TC-BUD-012 | Integration, UI, DB | Automated |
-| US-BUD-01/AC13 | R6 | TC-BUD-013 | TC-BUD-013 | Unit, API | Automated |
-| US-BUD-01/AC14 | R14 | TC-BUD-005 | TC-BUD-005 | Unit, UI | Automated |
-| US-BUD-01/AC15 | R14 | TC-BUD-005, TC-BUD-006 | TC-BUD-005, TC-BUD-006 | Unit, API, UI | Automated |
-| US-BUD-01/AC16 | R14 | TC-BUD-005 | TC-BUD-005 | Unit, UI | Automated |
-| US-BUD-01/AC17 | R14 | TC-BUD-005 | TC-BUD-005 | Unit, UI | Automated |
-| US-BUD-01/AC18 | R14 | TC-BUD-005, TC-BUD-029 | TC-BUD-005, TC-BUD-029 | Unit, API, UI | Automated |
-| US-BUD-01/AC19 | R14 | TC-BUD-002, TC-BUD-030 | TC-BUD-002, TC-BUD-030 | Unit, API, UI | Automated |
-| US-BUD-01/AC20 | R6 | TC-BUD-031 | TC-BUD-031 | Unit, API | Automated |
-| US-BUD-01/AC21 | R14 | TC-BUD-037 | TC-BUD-037 | UI | Automated |
-| US-BUD-02/AC1 | R1 | TC-BUD-014 | TC-BUD-014 | Unit, API, UI | Automated |
-| US-BUD-02/AC2 | R1 | TC-BUD-014 | TC-BUD-014 | Unit, API, UI | Automated |
-| US-BUD-02/AC3 | R1 | TC-BUD-015 | TC-BUD-015 | API, UI | Automated |
-| US-BUD-02/AC4 | R1 | TC-BUD-015 | TC-BUD-015 | API, UI | Automated |
-| US-BUD-02/AC5 | R13 | TC-BUD-016 | TC-BUD-016 | API, UI | Automated |
-| US-BUD-02/AC6 | R8 | TC-BUD-017 | TC-BUD-017 | API, UI | Automated |
-| US-BUD-02/AC7 | R1 | TC-BUD-018 | TC-BUD-018 | API | Automated |
-| US-BUD-02/AC8 | R3 | TC-BUD-019 | TC-BUD-019 | API, UI | Automated |
-| US-BUD-02/AC9 | R10 | TC-BUD-020 | TC-BUD-020 | Unit, UI | Automated |
-| US-BUD-02/AC10 | R8 | TC-BUD-021 | TC-BUD-021 | Unit, UI | Automated |
-| US-BUD-02/AC11 | R2 | TC-BUD-028 | TC-BUD-028 | API | Automated |
-| US-BUD-02/AC12 | R1 | TC-BUD-015 | TC-BUD-015 | API, UI | Automated |
-| US-BUD-02/AC13 | R1 | TC-BUD-015 | TC-BUD-015 | API, UI | Automated |
-| US-BUD-02/AC14 | R1 | TC-BUD-014 | TC-BUD-014 | Unit, API, UI | Automated |
-| US-BUD-02/AC15 | R1 | TC-BUD-014 | TC-BUD-014 | UI | Automated |
-| US-BUD-02/AC16 | R3 | TC-BUD-032 | TC-BUD-032 | Unit, UI | Automated |
-| US-BUD-02/AC17 | R7 | TC-BUD-033 | TC-BUD-033 | API, UI | Automated |
-| US-BUD-02/AC18 | R1 | TC-BUD-034 | TC-BUD-034 | Unit, UI | Automated |
-| US-BUD-02/AC19 | R8 | TC-BUD-035 | TC-BUD-035 | UI | Automated |
-| US-BUD-02/AC20 | R8 | TC-BUD-036 | TC-BUD-036 | API, UI | Automated |
-| US-BUD-03/AC1 | R10 | TC-BUD-022, TC-BUD-024 | TC-BUD-022, TC-BUD-024 | Unit, API, UI | Automated |
-| US-BUD-03/AC2 | R10 | TC-BUD-022, TC-BUD-024 | TC-BUD-022, TC-BUD-024 | Unit, API, UI | Automated |
-| US-BUD-03/AC3 | R10 | TC-BUD-022 | TC-BUD-022 | Unit, API | Automated |
-| US-BUD-03/AC4 | R10 | TC-BUD-022, TC-BUD-024 | TC-BUD-022, TC-BUD-024 | Unit, API, UI | Automated |
-| US-BUD-03/AC5 | R10 | TC-BUD-022, TC-BUD-024 | TC-BUD-022, TC-BUD-024 | Unit, API, UI | Automated |
-| US-BUD-03/AC6 | R10 | TC-BUD-023 | TC-BUD-023 | Unit | Automated |
-| US-BUD-03/AC7 | R10 | TC-BUD-025 | TC-BUD-025 | API, UI | Automated |
-| US-BUD-03/AC8 | R10 | TC-BUD-026 | TC-BUD-026 | API | Automated |
-| US-BUD-03/AC9 | R10 | TC-BUD-024 | TC-BUD-024 | UI | Automated |
+| US-BUD-01/AC1 | R14 | TC-BUD-001, TC-BUD-002 | TC-BUD-001, TC-BUD-002 | Unit, Integration, API, UI, DB | Passing in CI |
+| US-BUD-01/AC2 | R14 | TC-BUD-002, TC-BUD-003 | TC-BUD-002, TC-BUD-003 | Unit, API | Passing in CI |
+| US-BUD-01/AC3 | R6, R14 | TC-BUD-002, TC-BUD-008 | TC-BUD-002, TC-BUD-008 | Unit, API | Passing in CI |
+| US-BUD-01/AC4 | R14 | TC-BUD-002, TC-BUD-004 | TC-BUD-002, TC-BUD-004 | Unit, API, UI | Passing in CI |
+| US-BUD-01/AC5 | R14 | TC-BUD-005 | TC-BUD-005 | Unit, UI | Passing in CI |
+| US-BUD-01/AC6 | R14 | TC-BUD-002, TC-BUD-006 | TC-BUD-002, TC-BUD-006 | Unit, API, UI | Passing in CI |
+| US-BUD-01/AC7 | R19 | TC-BUD-007 | TC-BUD-007 | API, UI | Passing in CI |
+| US-BUD-01/AC8 | R6 | TC-BUD-008 | TC-BUD-008 | API | Passing in CI |
+| US-BUD-01/AC9 | R7 | TC-BUD-009 | TC-BUD-009 | API, UI | Passing in CI |
+| US-BUD-01/AC10 | R7 | TC-BUD-010 | TC-BUD-010 | Integration, API, DB | Passing in CI |
+| US-BUD-01/AC11 | R2 | TC-BUD-011 | TC-BUD-011 | API, DB | Passing in CI |
+| US-BUD-01/AC12 | R17 | TC-BUD-012 | TC-BUD-012 | Integration, UI, DB | Passing in CI |
+| US-BUD-01/AC13 | R6 | TC-BUD-013 | TC-BUD-013 | Unit, API | Passing in CI |
+| US-BUD-01/AC14 | R14 | TC-BUD-005 | TC-BUD-005 | Unit, UI | Passing in CI |
+| US-BUD-01/AC15 | R14 | TC-BUD-005, TC-BUD-006 | TC-BUD-005, TC-BUD-006 | Unit, API, UI | Passing in CI |
+| US-BUD-01/AC16 | R14 | TC-BUD-005 | TC-BUD-005 | Unit, UI | Passing in CI |
+| US-BUD-01/AC17 | R14 | TC-BUD-005 | TC-BUD-005 | Unit, UI | Passing in CI |
+| US-BUD-01/AC18 | R14 | TC-BUD-005, TC-BUD-029 | TC-BUD-005, TC-BUD-029 | Unit, API, UI | Passing in CI |
+| US-BUD-01/AC19 | R14 | TC-BUD-002, TC-BUD-030 | TC-BUD-002, TC-BUD-030 | Unit, API, UI | Passing in CI |
+| US-BUD-01/AC20 | R6 | TC-BUD-031 | TC-BUD-031 | Unit, API | Passing in CI |
+| US-BUD-01/AC21 | R14 | TC-BUD-037 | TC-BUD-037 | UI | Passing in CI |
+| US-BUD-02/AC1 | R1 | TC-BUD-014 | TC-BUD-014 | Unit, API, UI | Passing in CI |
+| US-BUD-02/AC2 | R1 | TC-BUD-014 | TC-BUD-014 | Unit, API, UI | Passing in CI |
+| US-BUD-02/AC3 | R1 | TC-BUD-015 | TC-BUD-015 | API, UI | Passing in CI |
+| US-BUD-02/AC4 | R1 | TC-BUD-015 | TC-BUD-015 | API, UI | Passing in CI |
+| US-BUD-02/AC5 | R13 | TC-BUD-016 | TC-BUD-016 | API, UI | Passing in CI |
+| US-BUD-02/AC6 | R8 | TC-BUD-017 | TC-BUD-017 | API, UI | Passing in CI |
+| US-BUD-02/AC7 | R1 | TC-BUD-018 | TC-BUD-018 | API | Passing in CI |
+| US-BUD-02/AC8 | R3 | TC-BUD-019 | TC-BUD-019 | API, UI | Passing in CI |
+| US-BUD-02/AC9 | R10 | TC-BUD-020 | TC-BUD-020 | Unit, UI | Passing in CI |
+| US-BUD-02/AC10 | R8 | TC-BUD-021 | TC-BUD-021 | Unit, UI | Passing in CI |
+| US-BUD-02/AC11 | R2 | TC-BUD-028 | TC-BUD-028 | API | Passing in CI |
+| US-BUD-02/AC12 | R1 | TC-BUD-015 | TC-BUD-015 | API, UI | Passing in CI |
+| US-BUD-02/AC13 | R1 | TC-BUD-015 | TC-BUD-015 | API, UI | Passing in CI |
+| US-BUD-02/AC14 | R1 | TC-BUD-014 | TC-BUD-014 | Unit, API, UI | Passing in CI |
+| US-BUD-02/AC15 | R1 | TC-BUD-014 | TC-BUD-014 | UI | Passing in CI |
+| US-BUD-02/AC16 | R3 | TC-BUD-032 | TC-BUD-032 | Unit, UI | Passing in CI |
+| US-BUD-02/AC17 | R7 | TC-BUD-033 | TC-BUD-033 | API, UI | Passing in CI |
+| US-BUD-02/AC18 | R1 | TC-BUD-034 | TC-BUD-034 | Unit, UI | Passing in CI |
+| US-BUD-02/AC19 | R8 | TC-BUD-035 | TC-BUD-035 | UI | Passing in CI |
+| US-BUD-02/AC20 | R8 | TC-BUD-036 | TC-BUD-036 | API, UI | Passing in CI |
+| US-BUD-03/AC1 | R10 | TC-BUD-022, TC-BUD-024 | TC-BUD-022, TC-BUD-024 | Unit, API, UI | Passing in CI |
+| US-BUD-03/AC2 | R10 | TC-BUD-022, TC-BUD-024 | TC-BUD-022, TC-BUD-024 | Unit, API, UI | Passing in CI |
+| US-BUD-03/AC3 | R10 | TC-BUD-022 | TC-BUD-022 | Unit, API | Passing in CI |
+| US-BUD-03/AC4 | R10 | TC-BUD-022, TC-BUD-024 | TC-BUD-022, TC-BUD-024 | Unit, API, UI | Passing in CI |
+| US-BUD-03/AC5 | R10 | TC-BUD-022, TC-BUD-024 | TC-BUD-022, TC-BUD-024 | Unit, API, UI | Passing in CI |
+| US-BUD-03/AC6 | R10 | TC-BUD-023 | TC-BUD-023 | Unit | Passing in CI |
+| US-BUD-03/AC7 | R10 | TC-BUD-025 | TC-BUD-025 | API, UI | Passing in CI |
+| US-BUD-03/AC8 | R10 | TC-BUD-026 | TC-BUD-026 | API | Passing in CI |
+| US-BUD-03/AC9 | R10 | TC-BUD-024 | TC-BUD-024 | UI | Passing in CI |
 
 ### Automated tests per test case
 
-The level in front of a name is the test project. All 37 test cases are automated and pass locally; they become **Passing in CI** after a green run.
+The level in front of a name is the test project. All 37 test cases are passing in CI.
 
 | Test case | Status | Automated tests | Note |
 |---|---|---|---|
-| TC-BUD-001 | Automated | Integration: `BudgetStorageTests.Amount_and_month_are_stored_exactly`<br>API: `BudgetChangeTests.A_budget_is_valid_from_its_month_on_and_not_before`<br>UI: `BudgetChangeTests.A_budget_set_in_the_form_is_not_valid_in_the_month_before` | The database part (DB level) is the integration test. |
-| TC-BUD-002 | Automated | Unit: `BudgetTimelineTests.The_amount_of_a_month_is_the_last_change_up_to_it`, `BudgetTimelineTests.A_category_budget_does_not_change_the_overall_budget` |  |
-| TC-BUD-003 | Automated | API: `BudgetChangeTests.A_changed_budget_does_not_change_earlier_months` |  |
-| TC-BUD-004 | Automated | Unit: `BudgetTimelineTests.An_amount_is_valid_until_the_month_before_the_next_change`<br>API: `BudgetChangeTests.A_change_entered_for_a_later_month_stays`<br>UI: `BudgetChangeTests.The_form_says_until_when_the_budget_is_valid` |  |
-| TC-BUD-005 | Automated | Unit: `BudgetTimelineTests.A_change_of_past_months_asks_first_and_names_them`<br>UI: `BudgetChangeTests.A_change_or_removal_in_past_months_asks_first` |  |
-| TC-BUD-006 | Automated | Unit: `BudgetTimelineTests.Only_a_month_with_a_budget_can_be_removed`<br>API: `BudgetChangeTests.Removing_a_budget_ends_it_from_that_month_on`, `BudgetChangeTests.Removing_a_month_without_a_budget_stores_nothing`<br>UI: `BudgetChangeTests.A_removed_budget_stays_in_the_earlier_month` |  |
-| TC-BUD-007 | Automated | API: `BudgetValidationTests.An_invalid_amount_is_rejected_and_the_old_budget_stays`, `BudgetValidationTests.A_valid_amount_is_saved_exactly`<br>UI: `BudgetFormTests.An_amount_with_a_decimal_comma_or_point_is_saved_exactly`, `BudgetFormTests.A_rejected_amount_keeps_the_old_budget` |  |
-| TC-BUD-008 | Automated | API: `BudgetChangeTests.Overall_and_category_budgets_are_independent` |  |
-| TC-BUD-009 | Automated | API: `BudgetValidationTests.An_archived_category_gets_no_new_budget_but_its_budget_can_be_removed`<br>UI: `BudgetFormTests.An_archived_category_is_not_offered_but_its_budget_can_be_removed` |  |
-| TC-BUD-010 | Automated | Integration: `BudgetStorageTests.Deleting_a_category_deletes_its_budgets_only`, `BudgetStorageTests.A_category_with_expenses_is_not_deleted_and_keeps_its_budget`<br>API: `BudgetValidationTests.Deleting_a_category_deletes_its_budgets` |  |
-| TC-BUD-011 | Automated | API: `BudgetChangeTests.A_user_sees_only_their_own_budgets_and_changes`, `BudgetValidationTests.A_category_that_is_not_the_users_own_is_not_valid` |  |
-| TC-BUD-012 | Automated | Integration: `BudgetConcurrencyTests.Two_saves_of_the_same_month_at_the_same_moment_make_one_budget`, `BudgetConcurrencyTests.Many_saves_of_an_empty_month_at_the_same_moment_all_succeed`, `BudgetStorageTests.Database_rejects_a_second_overall_budget_of_the_same_month`, `BudgetStorageTests.Database_rejects_a_second_category_budget_of_the_same_month`, `BudgetStorageTests.Another_month_category_or_user_is_allowed`<br>UI: `BudgetFormTests.A_double_click_on_Save_makes_one_budget` | The integration tests send the saves at the same moment and check the unique index; the UI test holds the first save back and double-clicks. |
-| TC-BUD-013 | Automated | Unit: `BudgetMonthRulesTests.Only_a_month_from_2000_01_to_2100_12_is_accepted`<br>API: `BudgetValidationTests.A_missing_or_invalid_month_is_rejected` |  |
-| TC-BUD-014 | Automated | Unit: `BudgetRulesTests.Spending_gives_the_remaining_amount_and_the_used_part`<br>API: `BudgetComparisonTests.Spending_gives_the_remaining_amount_the_used_part_and_the_state`<br>UI: `BudgetComparisonTests.Remaining_amount_and_percentage_follow_the_spending` |  |
-| TC-BUD-015 | Automated | API: `BudgetComparisonTests.A_category_budget_counts_its_category_and_the_overall_budget_counts_all`<br>UI: `BudgetComparisonTests.A_category_budget_counts_only_its_category` |  |
-| TC-BUD-016 | Automated | API: `BudgetComparisonTests.Other_currencies_are_not_included_and_are_listed`<br>UI: `BudgetComparisonTests.Other_currencies_are_listed_and_not_counted` |  |
-| TC-BUD-017 | Automated | API: `BudgetComparisonTests.A_month_without_an_overall_budget_shows_what_was_spent_and_the_category_budgets`<br>UI: `BudgetComparisonTests.A_month_without_a_budget_shows_the_spending_without_a_percentage` |  |
-| TC-BUD-018 | Automated | API: `BudgetComparisonTests.The_comparison_follows_every_change_of_an_expense` |  |
-| TC-BUD-019 | Automated | API: `BudgetComparisonTests.A_month_counts_its_local_days_and_has_its_own_budget`<br>UI: `BudgetComparisonTests.Each_month_has_its_expenses_and_its_budget` |  |
-| TC-BUD-020 | Automated | Unit: `BudgetRulesTests.The_used_part_is_cut_and_never_rounded_up`<br>UI: `BudgetComparisonTests.The_percentage_is_cut_and_not_rounded_up` |  |
-| TC-BUD-021 | Automated | Unit: `BudgetsApiTests.A_budget_is_read_from_the_answer`, `BudgetsApiTests.An_error_status_gives_a_message_and_no_budget`, `BudgetsApiTests.An_unreachable_server_gives_a_message`, `BudgetsApiTests.The_requests_name_the_month_and_the_category`<br>UI: `BudgetLoadingTests.A_budget_that_cannot_be_loaded_says_so_and_Try_again_shows_it` | The unit tests use a fake HTTP handler; the UI test answers 500 through `Page.RouteAsync`. |
-| TC-BUD-022 | Automated | Unit: `BudgetRulesTests.The_warning_is_decided_with_the_exact_amounts`<br>API: `BudgetComparisonTests.Spending_gives_the_remaining_amount_the_used_part_and_the_state` |  |
-| TC-BUD-023 | Automated | Unit: `BudgetRulesTests.The_warning_is_decided_with_the_exact_amounts` |  |
-| TC-BUD-024 | Automated | UI: `BudgetWarningTests.Each_state_has_its_text` |  |
-| TC-BUD-025 | Automated | API: `BudgetComparisonTests.Every_budget_has_its_own_state`<br>UI: `BudgetWarningTests.Every_budget_has_its_own_warning` |  |
-| TC-BUD-026 | Automated | API: `BudgetComparisonTests.A_warning_disappears_when_its_reason_is_gone` |  |
-| TC-BUD-027 | Automated | UI: `BudgetAccessibilityTests.The_budget_page_has_no_WCAG_2_1_AA_violations` | axe on every state of the page, including the open question and the load error. |
-| TC-BUD-028 | Automated | API: `BudgetComparisonTests.Spending_of_another_user_is_not_counted` |  |
-| TC-BUD-029 | Automated | Unit: `BudgetTimelineTests.A_change_of_past_months_asks_first_and_names_them`<br>API: `BudgetChangeTests.The_amount_that_is_already_valid_can_be_set_again`<br>UI: `BudgetChangeTests.The_amount_already_valid_is_saved_without_a_question` |  |
-| TC-BUD-030 | Automated | API: `BudgetChangeTests.Removing_a_budget_keeps_a_later_change`<br>UI: `BudgetChangeTests.Removing_a_budget_keeps_a_later_change` |  |
-| TC-BUD-031 | Automated | Unit: `BudgetMonthRulesTests.Only_a_month_from_2000_01_to_2100_12_is_accepted`<br>API: `BudgetValidationTests.A_missing_or_invalid_month_is_rejected`, `BudgetValidationTests.The_first_and_the_last_month_are_accepted` |  |
-| TC-BUD-032 | Automated | Unit: `BudgetMonthRulesTests.Previous_and_Next_stop_at_the_first_and_the_last_month`<br>UI: `BudgetLoadingTests.Previous_and_Next_stop_at_the_first_and_the_last_month` |  |
-| TC-BUD-033 | Automated | API: `BudgetComparisonTests.An_archived_category_with_a_budget_is_listed_and_marked`<br>UI: `BudgetComparisonTests.An_archived_category_with_a_budget_is_shown_and_marked` |  |
-| TC-BUD-034 | Automated | Unit: `BudgetRulesTests.A_large_used_part_has_a_comma_between_thousands`<br>UI: `BudgetComparisonTests.A_large_percentage_is_written_in_full` |  |
-| TC-BUD-035 | Automated | UI: `BudgetLoadingTests.A_slow_month_answer_moves_one_month_only` | The answer is held back with `Page.RouteAsync`. |
-| TC-BUD-036 | Automated | API: `BudgetComparisonTests.A_category_budget_counts_its_category_and_the_overall_budget_counts_all`<br>UI: `BudgetComparisonTests.Only_categories_with_a_budget_or_expenses_are_listed` |  |
-| TC-BUD-037 | Automated | UI: `BudgetChangeTests.A_budget_is_set_from_the_month_shown` |  |
+| TC-BUD-001 | Passing in CI | Integration: `BudgetStorageTests.Amount_and_month_are_stored_exactly`<br>API: `BudgetChangeTests.A_budget_is_valid_from_its_month_on_and_not_before`<br>UI: `BudgetChangeTests.A_budget_set_in_the_form_is_not_valid_in_the_month_before` | The database part (DB level) is the integration test. |
+| TC-BUD-002 | Passing in CI | Unit: `BudgetTimelineTests.The_amount_of_a_month_is_the_last_change_up_to_it`, `BudgetTimelineTests.A_category_budget_does_not_change_the_overall_budget` |  |
+| TC-BUD-003 | Passing in CI | API: `BudgetChangeTests.A_changed_budget_does_not_change_earlier_months` |  |
+| TC-BUD-004 | Passing in CI | Unit: `BudgetTimelineTests.An_amount_is_valid_until_the_month_before_the_next_change`<br>API: `BudgetChangeTests.A_change_entered_for_a_later_month_stays`<br>UI: `BudgetChangeTests.The_form_says_until_when_the_budget_is_valid` |  |
+| TC-BUD-005 | Passing in CI | Unit: `BudgetTimelineTests.A_change_of_past_months_asks_first_and_names_them`<br>UI: `BudgetChangeTests.A_change_or_removal_in_past_months_asks_first` |  |
+| TC-BUD-006 | Passing in CI | Unit: `BudgetTimelineTests.Only_a_month_with_a_budget_can_be_removed`<br>API: `BudgetChangeTests.Removing_a_budget_ends_it_from_that_month_on`, `BudgetChangeTests.Removing_a_month_without_a_budget_stores_nothing`<br>UI: `BudgetChangeTests.A_removed_budget_stays_in_the_earlier_month` |  |
+| TC-BUD-007 | Passing in CI | API: `BudgetValidationTests.An_invalid_amount_is_rejected_and_the_old_budget_stays`, `BudgetValidationTests.A_valid_amount_is_saved_exactly`<br>UI: `BudgetFormTests.An_amount_with_a_decimal_comma_or_point_is_saved_exactly`, `BudgetFormTests.A_rejected_amount_keeps_the_old_budget` |  |
+| TC-BUD-008 | Passing in CI | API: `BudgetChangeTests.Overall_and_category_budgets_are_independent` |  |
+| TC-BUD-009 | Passing in CI | API: `BudgetValidationTests.An_archived_category_gets_no_new_budget_but_its_budget_can_be_removed`<br>UI: `BudgetFormTests.An_archived_category_is_not_offered_but_its_budget_can_be_removed` |  |
+| TC-BUD-010 | Passing in CI | Integration: `BudgetStorageTests.Deleting_a_category_deletes_its_budgets_only`, `BudgetStorageTests.A_category_with_expenses_is_not_deleted_and_keeps_its_budget`<br>API: `BudgetValidationTests.Deleting_a_category_deletes_its_budgets` |  |
+| TC-BUD-011 | Passing in CI | API: `BudgetChangeTests.A_user_sees_only_their_own_budgets_and_changes`, `BudgetValidationTests.A_category_that_is_not_the_users_own_is_not_valid` |  |
+| TC-BUD-012 | Passing in CI | Integration: `BudgetConcurrencyTests.Two_saves_of_the_same_month_at_the_same_moment_make_one_budget`, `BudgetConcurrencyTests.Many_saves_of_an_empty_month_at_the_same_moment_all_succeed`, `BudgetStorageTests.Database_rejects_a_second_overall_budget_of_the_same_month`, `BudgetStorageTests.Database_rejects_a_second_category_budget_of_the_same_month`, `BudgetStorageTests.Another_month_category_or_user_is_allowed`<br>UI: `BudgetFormTests.A_double_click_on_Save_makes_one_budget` | The integration tests send the saves at the same moment and check the unique index; the UI test holds the first save back and double-clicks. |
+| TC-BUD-013 | Passing in CI | Unit: `BudgetMonthRulesTests.Only_a_month_from_2000_01_to_2100_12_is_accepted`<br>API: `BudgetValidationTests.A_missing_or_invalid_month_is_rejected` |  |
+| TC-BUD-014 | Passing in CI | Unit: `BudgetRulesTests.Spending_gives_the_remaining_amount_and_the_used_part`<br>API: `BudgetComparisonTests.Spending_gives_the_remaining_amount_the_used_part_and_the_state`<br>UI: `BudgetComparisonTests.Remaining_amount_and_percentage_follow_the_spending` |  |
+| TC-BUD-015 | Passing in CI | API: `BudgetComparisonTests.A_category_budget_counts_its_category_and_the_overall_budget_counts_all`<br>UI: `BudgetComparisonTests.A_category_budget_counts_only_its_category` |  |
+| TC-BUD-016 | Passing in CI | API: `BudgetComparisonTests.Other_currencies_are_not_included_and_are_listed`<br>UI: `BudgetComparisonTests.Other_currencies_are_listed_and_not_counted` |  |
+| TC-BUD-017 | Passing in CI | API: `BudgetComparisonTests.A_month_without_an_overall_budget_shows_what_was_spent_and_the_category_budgets`<br>UI: `BudgetComparisonTests.A_month_without_a_budget_shows_the_spending_without_a_percentage` |  |
+| TC-BUD-018 | Passing in CI | API: `BudgetComparisonTests.The_comparison_follows_every_change_of_an_expense` |  |
+| TC-BUD-019 | Passing in CI | API: `BudgetComparisonTests.A_month_counts_its_local_days_and_has_its_own_budget`<br>UI: `BudgetComparisonTests.Each_month_has_its_expenses_and_its_budget` |  |
+| TC-BUD-020 | Passing in CI | Unit: `BudgetRulesTests.The_used_part_is_cut_and_never_rounded_up`<br>UI: `BudgetComparisonTests.The_percentage_is_cut_and_not_rounded_up` |  |
+| TC-BUD-021 | Passing in CI | Unit: `BudgetsApiTests.A_budget_is_read_from_the_answer`, `BudgetsApiTests.An_error_status_gives_a_message_and_no_budget`, `BudgetsApiTests.An_unreachable_server_gives_a_message`, `BudgetsApiTests.The_requests_name_the_month_and_the_category`<br>UI: `BudgetLoadingTests.A_budget_that_cannot_be_loaded_says_so_and_Try_again_shows_it` | The unit tests use a fake HTTP handler; the UI test answers 500 through `Page.RouteAsync`. |
+| TC-BUD-022 | Passing in CI | Unit: `BudgetRulesTests.The_warning_is_decided_with_the_exact_amounts`<br>API: `BudgetComparisonTests.Spending_gives_the_remaining_amount_the_used_part_and_the_state` |  |
+| TC-BUD-023 | Passing in CI | Unit: `BudgetRulesTests.The_warning_is_decided_with_the_exact_amounts` |  |
+| TC-BUD-024 | Passing in CI | UI: `BudgetWarningTests.Each_state_has_its_text` |  |
+| TC-BUD-025 | Passing in CI | API: `BudgetComparisonTests.Every_budget_has_its_own_state`<br>UI: `BudgetWarningTests.Every_budget_has_its_own_warning` |  |
+| TC-BUD-026 | Passing in CI | API: `BudgetComparisonTests.A_warning_disappears_when_its_reason_is_gone` |  |
+| TC-BUD-027 | Passing in CI | UI: `BudgetAccessibilityTests.The_budget_page_has_no_WCAG_2_1_AA_violations` | axe on every state of the page, including the open question and the load error. |
+| TC-BUD-028 | Passing in CI | API: `BudgetComparisonTests.Spending_of_another_user_is_not_counted` |  |
+| TC-BUD-029 | Passing in CI | Unit: `BudgetTimelineTests.A_change_of_past_months_asks_first_and_names_them`<br>API: `BudgetChangeTests.The_amount_that_is_already_valid_can_be_set_again`<br>UI: `BudgetChangeTests.The_amount_already_valid_is_saved_without_a_question` |  |
+| TC-BUD-030 | Passing in CI | API: `BudgetChangeTests.Removing_a_budget_keeps_a_later_change`<br>UI: `BudgetChangeTests.Removing_a_budget_keeps_a_later_change` |  |
+| TC-BUD-031 | Passing in CI | Unit: `BudgetMonthRulesTests.Only_a_month_from_2000_01_to_2100_12_is_accepted`<br>API: `BudgetValidationTests.A_missing_or_invalid_month_is_rejected`, `BudgetValidationTests.The_first_and_the_last_month_are_accepted` |  |
+| TC-BUD-032 | Passing in CI | Unit: `BudgetMonthRulesTests.Previous_and_Next_stop_at_the_first_and_the_last_month`<br>UI: `BudgetLoadingTests.Previous_and_Next_stop_at_the_first_and_the_last_month` |  |
+| TC-BUD-033 | Passing in CI | API: `BudgetComparisonTests.An_archived_category_with_a_budget_is_listed_and_marked`<br>UI: `BudgetComparisonTests.An_archived_category_with_a_budget_is_shown_and_marked` |  |
+| TC-BUD-034 | Passing in CI | Unit: `BudgetRulesTests.A_large_used_part_has_a_comma_between_thousands`<br>UI: `BudgetComparisonTests.A_large_percentage_is_written_in_full` |  |
+| TC-BUD-035 | Passing in CI | UI: `BudgetLoadingTests.A_slow_month_answer_moves_one_month_only` | The answer is held back with `Page.RouteAsync`. |
+| TC-BUD-036 | Passing in CI | API: `BudgetComparisonTests.A_category_budget_counts_its_category_and_the_overall_budget_counts_all`<br>UI: `BudgetComparisonTests.Only_categories_with_a_budget_or_expenses_are_listed` |  |
+| TC-BUD-037 | Passing in CI | UI: `BudgetChangeTests.A_budget_is_set_from_the_month_shown` |  |
 
 ### Checks without a test case
 

@@ -1,7 +1,7 @@
 # Budget
 
 **Phase:** 1b
-**Status:** Implemented
+**Status:** Tested
 **Related risks:** R1 (money), R2 (data of another user), R3 (month boundaries), R6 (validation gaps), R7 (archiving and deleting a category), R8 (incomplete results), R10 (warnings), R12 (accessibility), R13 (currencies), R14 (earlier months), R17 (double submit), R19 (amount input)
 
 ---

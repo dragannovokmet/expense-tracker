@@ -13,7 +13,7 @@ One file per feature area:
 | [03-categories.md](03-categories.md) | Predefined and custom categories | 1a | Tested |
 | [04-expenses.md](04-expenses.md) | Expenses, payment method, list, filters, validation | 1a | Tested |
 | [05-reports.md](05-reports.md) | Daily, weekly and monthly reports, split by category and account, chart | 1b | Tested |
-| [06-budget.md](06-budget.md) | Monthly budget, comparison with spending, warnings | 1b | Implemented |
+| [06-budget.md](06-budget.md) | Monthly budget, comparison with spending, warnings | 1b | Tested |
 | [07-planned-expenses.md](07-planned-expenses.md) | Planned expenses: pay, skip, compare, copy a month, change and delete | 1b | Draft |
 | [08-groups.md](08-groups.md) | Groups of expenses and their totals | 1b | Draft |
 | [09-export.md](09-export.md) | Export of expenses to CSV | 1b | Draft |
