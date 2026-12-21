@@ -97,7 +97,8 @@ public sealed class ChangeExpenseTests : ExpensesUiTestBase
     {
         var id = await Expenses.AddAsync(35.58m, await CategoryIdAsync("Food"), description: "Kafa");
         var tab1 = new ExpenseDetailsPage(Page);
-        var tab2 = new ExpenseDetailsPage(await Context.NewPageAsync());
+        var secondTab = await Context.NewPageAsync();
+        var tab2 = new ExpenseDetailsPage(secondTab);
         await tab1.GotoAsync(id);
         await tab2.GotoAsync(id);
 
@@ -118,7 +119,8 @@ public sealed class ChangeExpenseTests : ExpensesUiTestBase
         await Expect(tab2.Form.Amount).ToHaveValueAsync("36.58");
         await tab2.Form.Description.FillAsync("Kasa");
         await tab2.Form.SaveButton.ClickAsync();
-        await Expect(tab2.Form.FormError).ToHaveCountAsync(0);
+        // The error is gone already after Reload, so only the return to the list shows that the save has finished.
+        await Expect(secondTab).ToHaveURLAsync(ExpensesUrl);
         Assert.That((await Expenses.GetAsync(id)).Description, Is.EqualTo("Kasa"));
     }
 

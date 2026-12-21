@@ -274,6 +274,7 @@ public sealed class ExpenseListTests : ExpensesUiTestBase
         await Expenses.AddManyAsync(45, food);
         var list = await OpenListAsync();
         await list.NextPage.ClickAsync();
+        await Expect(list.PageInfo).ToHaveTextAsync("Page 2 of 3");
         await list.NextPage.ClickAsync();
         await Expect(list.PageInfo).ToHaveTextAsync("Page 3 of 3");
         await Expect(list.Rows).ToHaveCountAsync(5);
@@ -283,6 +284,7 @@ public sealed class ExpenseListTests : ExpensesUiTestBase
         await Expect(list.PageInfo).ToHaveTextAsync("Page 1 of 3");
 
         await list.NextPage.ClickAsync();
+        await Expect(list.PageInfo).ToHaveTextAsync("Page 2 of 3");
         await list.NextPage.ClickAsync();
         await Expect(list.PageInfo).ToHaveTextAsync("Page 3 of 3");
         await Expect(list.FilterOption("Food")).ToBeCheckedAsync();
@@ -293,6 +295,7 @@ public sealed class ExpenseListTests : ExpensesUiTestBase
         await Expect(list.PageInfo).ToHaveTextAsync("Page 1 of 3");
 
         await list.NextPage.ClickAsync();
+        await Expect(list.PageInfo).ToHaveTextAsync("Page 2 of 3");
         await list.NextPage.ClickAsync();
         await Expect(list.PageInfo).ToHaveTextAsync("Page 3 of 3");
 
