@@ -1,4 +1,5 @@
 using ExpenseTracker.Infrastructure.Accounts;
+using ExpenseTracker.Infrastructure.Budgets;
 using ExpenseTracker.Infrastructure.Categories;
 using ExpenseTracker.Infrastructure.Expenses;
 using ExpenseTracker.Infrastructure.Identity;
@@ -28,6 +29,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
     public DbSet<Category> Categories => Set<Category>();
 
     public DbSet<Expense> Expenses => Set<Expense>();
+
+    public DbSet<Budget> Budgets => Set<Budget>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

@@ -231,6 +231,9 @@ public sealed class CategoriesController(AppDbContext db, CategoryUsage usage) :
             return Conflicting(HasExpensesMessage);
         }
 
+        // The database does not do this itself, see BudgetConfiguration (US-BUD-01/AC10).
+        await db.Budgets.Where(b => b.UserId == UserId && b.CategoryId == category.Id).ExecuteDeleteAsync();
+
         db.Categories.Remove(category);
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
