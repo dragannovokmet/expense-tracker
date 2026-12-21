@@ -38,6 +38,9 @@
     <File Path="docs/test-cases/04-expenses.md" />
     <File Path="docs/test-cases/05-reports.md" />
     <File Path="docs/test-cases/06-budget.md" />
+    <File Path="docs/test-cases/07-planned-expenses.md" />
+    <File Path="docs/test-cases/08-groups.md" />
+    <File Path="docs/test-cases/09-export.md" />
     <File Path="docs/test-cases/traceability.md" />
   </Folder>
   <Folder Name="/src/">

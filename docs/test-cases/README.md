@@ -12,6 +12,9 @@ Test cases turn the acceptance criteria from `docs/user-stories/` into concrete 
 | [04-expenses.md](04-expenses.md) | Expenses, amounts and dates, payment method, edit and delete, list with filters, search, sorting and paging | 1a | Reviewed |
 | [05-reports.md](05-reports.md) | Daily, weekly and monthly reports, split by category and account, chart | 1b | Reviewed |
 | [06-budget.md](06-budget.md) | Monthly budget, comparison with spending, warnings | 1b | Reviewed |
+| [07-planned-expenses.md](07-planned-expenses.md) | Planned expenses: pay, skip, compare with the budget, copy a month, change and delete | 1b | Reviewed |
+| [08-groups.md](08-groups.md) | Groups of expenses and their totals | 1b | Reviewed |
+| [09-export.md](09-export.md) | Export of expenses to CSV | 1b | Reviewed |
 | [traceability.md](traceability.md) | Acceptance criterion → test cases → automated tests → risks | 1a, 1b | Reviewed |
 
 ## Test case format
@@ -25,7 +28,7 @@ Each story has one table:
 | **Covers** | The acceptance criteria it checks (`AC4`, or `AC5, AC6`). An AC of another story has its story in front, each one separately: `AC2, US-ACC-01/AC8, US-ACC-01/AC9`. A test case that checks a rule of the test plan instead of an AC says so: `– (test plan, R12)` |
 | **Type** | `+` positive (valid input, expected success), `−` negative (invalid input, expected rejection), or `+ / −` when one test case checks both, often with a positive control step |
 | **Technique** | ISTQB technique used to choose the data: EP (equivalence partitioning), BVA (boundary value analysis), DT (decision table), ST (state transition), EG (error guessing), EP (pairwise) for combinations chosen with pairwise testing, or – for a plain functional check |
-| **Level** | Unit, Integration, API, UI, plus DB when the database is checked directly |
+| **Level** | Unit, Integration, API, UI, plus DB when the database is checked directly; Manual when a person does it |
 | **Test data** | The concrete values. Several rows of data mean a data-driven test |
 | **Expected result** | What must happen, including the message and the status code |
 | **Risk** | The product risk this test case reduces (test plan, section 4.1), or – if none |

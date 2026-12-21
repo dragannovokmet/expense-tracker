@@ -15,16 +15,19 @@ A positive test case listed for a negative AC is a **positive control**: it show
 
 The first two columns count acceptance criteria; the others count test cases (the second table of each area).
 
-| Area | ACs | ACs with + and − test cases | Test cases | Passing in CI | Automated | Partial | Planned |
-|---|---|---|---|---|---|---|---|
-| Authentication | 29 | 29 | 38 | 38 | 0 | 0 | 0 |
-| Accounts | 62 | 62 | 82 | 82 | 0 | 0 | 0 |
-| Categories | 31 | 31 | 33 | 33 | 0 | 0 | 0 |
-| Expenses | 72 | 72 | 64 | 64 | 0 | 0 | 0 |
-| Reports | 37 | 37 | 33 | 33 | 0 | 0 | 0 |
-| Budget | 50 | 50 | 37 | 37 | 0 | 0 | 0 |
+| Area | ACs | ACs with + and − test cases | Test cases | Passing in CI | Automated | Partial | Planned | Manual |
+|---|---|---|---|---|---|---|---|---|
+| Authentication | 29 | 29 | 38 | 38 | 0 | 0 | 0 | 0 |
+| Accounts | 62 | 62 | 82 | 82 | 0 | 0 | 0 | 0 |
+| Categories | 31 | 31 | 33 | 33 | 0 | 0 | 0 | 0 |
+| Expenses | 72 | 72 | 64 | 64 | 0 | 0 | 0 | 0 |
+| Reports | 37 | 37 | 33 | 33 | 0 | 0 | 0 | 0 |
+| Budget | 50 | 50 | 37 | 37 | 0 | 0 | 0 | 0 |
+| Planned Expenses | 88 | 88 | 60 | 0 | 0 | 0 | 60 | 0 |
+| Groups | 41 | 41 | 26 | 0 | 0 | 0 | 26 | 0 |
+| Export | 18 | 18 | 16 | 0 | 0 | 0 | 15 | 1 |
 
-Planned expenses, groups and export (Phase 1b) have user stories; their rows are added together with their test cases.
+A manual test case does not lower the status of an AC whose automated test cases cover it.
 
 ## Authentication
 
@@ -690,3 +693,288 @@ Tests of cases found while the budget was built. They count in no column of the 
 | US-BUD-01/AC11, AC13 | A bad month and a bad category in one request are both reported | API: `BudgetValidationTests.A_bad_month_and_a_bad_category_are_both_reported` |
 | US-BUD-01/AC10, AC12 | A save while the category is being deleted never fails the server | Integration: `BudgetConcurrencyTests.A_save_while_the_category_is_deleted_never_fails_the_server` |
 | – | Deleting a user deletes their budgets | Integration: `BudgetStorageTests.Deleting_a_user_deletes_their_budgets` |
+
+## Planned Expenses
+
+### Acceptance criteria
+
+| AC | Risks | Positive test cases | Negative test cases | Levels | Status |
+|---|---|---|---|---|---|
+| US-PLN-01/AC1 | R15 | TC-PLN-001 | TC-PLN-001 | API, UI, DB | Planned |
+| US-PLN-01/AC2 | R6 | TC-PLN-002 | TC-PLN-002 | API, UI | Planned |
+| US-PLN-01/AC3 | R6 | TC-PLN-002 | TC-PLN-002 | API, UI | Planned |
+| US-PLN-01/AC4 | R3 | TC-PLN-003 | TC-PLN-003 | Unit, API, UI | Planned |
+| US-PLN-01/AC5 | R6, R7, R15, R19, R20 | TC-PLN-001, TC-PLN-002, TC-PLN-004, TC-PLN-005, TC-PLN-006, TC-PLN-007 | TC-PLN-001, TC-PLN-002, TC-PLN-004, TC-PLN-005, TC-PLN-006, TC-PLN-007 | API, UI, DB | Planned |
+| US-PLN-01/AC6 | R13 | TC-PLN-008 | TC-PLN-008 | API, DB | Planned |
+| US-PLN-01/AC7 | R17 | TC-PLN-009 | TC-PLN-009 | API, UI | Planned |
+| US-PLN-01/AC8 | R2 | TC-PLN-010 | TC-PLN-010 | API, DB | Planned |
+| US-PLN-01/AC9 | R7 | TC-PLN-011, TC-PLN-012 | TC-PLN-011, TC-PLN-012 | Integration, API, UI, DB | Planned |
+| US-PLN-01/AC10 | R7 | TC-PLN-011 | TC-PLN-011 | API, UI | Planned |
+| US-PLN-01/AC11 | R20 | TC-PLN-006 | TC-PLN-006 | API, UI | Planned |
+| US-PLN-01/AC12 | R6 | TC-PLN-013 | TC-PLN-013 | Unit, API | Planned |
+| US-PLN-01/AC13 | R6 | TC-PLN-013 | TC-PLN-013 | Unit, API | Planned |
+| US-PLN-01/AC14 | R15 | TC-PLN-001 | TC-PLN-001 | API, UI, DB | Planned |
+| US-PLN-02/AC1 | R15, R20 | TC-PLN-014, TC-PLN-022 | TC-PLN-014, TC-PLN-022 | API, UI, DB | Planned |
+| US-PLN-02/AC2 | R15 | TC-PLN-014 | TC-PLN-014 | API, UI, DB | Planned |
+| US-PLN-02/AC3 | R15 | TC-PLN-015 | TC-PLN-015 | API, UI, DB | Planned |
+| US-PLN-02/AC4 | R15 | TC-PLN-016 | TC-PLN-016 | API, UI, DB | Planned |
+| US-PLN-02/AC5 | R15 | TC-PLN-016 | TC-PLN-016 | API, UI, DB | Planned |
+| US-PLN-02/AC6 | R15 | TC-PLN-016 | TC-PLN-016 | API, UI, DB | Planned |
+| US-PLN-02/AC7 | R15 | TC-PLN-016 | TC-PLN-016 | API, UI, DB | Planned |
+| US-PLN-02/AC8 | R14 | TC-PLN-017 | TC-PLN-017 | Integration, API | Planned |
+| US-PLN-02/AC9 | R14 | TC-PLN-017 | TC-PLN-017 | Integration, API | Planned |
+| US-PLN-02/AC10 | R15 | TC-PLN-018 | TC-PLN-018 | API, UI, DB | Planned |
+| US-PLN-02/AC11 | R15 | TC-PLN-019 | TC-PLN-019 | API | Planned |
+| US-PLN-02/AC12 | R17 | TC-PLN-020 | TC-PLN-020 | Integration, UI, DB | Planned |
+| US-PLN-02/AC13 | R20 | TC-PLN-021 | TC-PLN-021 | API, UI | Planned |
+| US-PLN-02/AC14 | R20 | TC-PLN-021 | TC-PLN-021 | API, UI | Planned |
+| US-PLN-02/AC15 | R20 | TC-PLN-022 | TC-PLN-022 | UI | Planned |
+| US-PLN-02/AC16 | R15 | TC-PLN-016 | TC-PLN-016 | API, UI, DB | Planned |
+| US-PLN-02/AC17 | R17 | TC-PLN-020 | TC-PLN-020 | Integration, UI, DB | Planned |
+| US-PLN-02/AC18 | R18 | TC-PLN-023 | TC-PLN-023 | API, UI | Planned |
+| US-PLN-02/AC19 | R15 | TC-PLN-024 | TC-PLN-024 | API, UI | Planned |
+| US-PLN-02/AC20 | R15 | TC-PLN-015 | TC-PLN-015 | API, UI, DB | Planned |
+| US-PLN-02/AC21 | R15 | TC-PLN-014 | TC-PLN-014 | API, UI, DB | Planned |
+| US-PLN-03/AC1 | R1 | TC-PLN-025 | TC-PLN-025 | Unit, UI | Planned |
+| US-PLN-03/AC2 | R1 | TC-PLN-026 | TC-PLN-026 | Unit, API, UI | Planned |
+| US-PLN-03/AC3 | R13 | TC-PLN-027 | TC-PLN-027 | Unit, API, UI | Planned |
+| US-PLN-03/AC4 | R13 | TC-PLN-027 | TC-PLN-027 | Unit, API, UI | Planned |
+| US-PLN-03/AC5 | R15 | TC-PLN-028 | TC-PLN-028 | API | Planned |
+| US-PLN-03/AC6 | R10 | TC-PLN-029, TC-PLN-030 | TC-PLN-029, TC-PLN-030 | Unit, API, UI | Planned |
+| US-PLN-03/AC7 | R10 | TC-PLN-029 | TC-PLN-029 | Unit, API, UI | Planned |
+| US-PLN-03/AC8 | R8 | TC-PLN-032 | TC-PLN-032 | Unit, UI | Planned |
+| US-PLN-03/AC9 | R8 | TC-PLN-032 | TC-PLN-032 | Unit, UI | Planned |
+| US-PLN-03/AC10 | R1 | TC-PLN-025 | TC-PLN-025 | Unit, UI | Planned |
+| US-PLN-03/AC11 | R10 | TC-PLN-030 | TC-PLN-030 | API, UI | Planned |
+| US-PLN-03/AC12 | R13 | TC-PLN-031 | TC-PLN-031 | API, UI | Planned |
+| US-PLN-03/AC13 | R3 | TC-PLN-033 | TC-PLN-033 | UI | Planned |
+| US-PLN-03/AC14 | R3 | TC-PLN-034 | TC-PLN-034 | UI | Planned |
+| US-PLN-03/AC15 | R8 | TC-PLN-035 | TC-PLN-035 | UI | Planned |
+| US-PLN-03/AC16 | R8 | TC-PLN-036 | TC-PLN-036 | API, UI | Planned |
+| US-PLN-03/AC17 | R12 | TC-PLN-037 | TC-PLN-037 | UI | Planned |
+| US-PLN-04/AC1 | R14 | TC-PLN-038 | TC-PLN-038 | API, UI, DB | Planned |
+| US-PLN-04/AC2 | R14 | TC-PLN-040 | TC-PLN-040 | API, UI | Planned |
+| US-PLN-04/AC3 | R14 | TC-PLN-038 | TC-PLN-038 | API, UI, DB | Planned |
+| US-PLN-04/AC4 | R14 | TC-PLN-039 | TC-PLN-039 | Unit, API | Planned |
+| US-PLN-04/AC5 | R14 | TC-PLN-039 | TC-PLN-039 | Unit, API | Planned |
+| US-PLN-04/AC6 | R14 | TC-PLN-038 | TC-PLN-038 | API, UI, DB | Planned |
+| US-PLN-04/AC7 | R14 | TC-PLN-041 | TC-PLN-041 | API, UI | Planned |
+| US-PLN-04/AC8 | R14 | TC-PLN-042 | TC-PLN-042 | API, UI, DB | Planned |
+| US-PLN-04/AC9 | R14 | TC-PLN-043 | TC-PLN-043 | API, UI, DB | Planned |
+| US-PLN-04/AC10 | R14 | TC-PLN-044 | TC-PLN-044 | Integration, UI | Planned |
+| US-PLN-04/AC11 | R14 | TC-PLN-044 | TC-PLN-044 | Integration, UI | Planned |
+| US-PLN-04/AC12 | R14 | TC-PLN-044 | TC-PLN-044 | Integration, UI | Planned |
+| US-PLN-04/AC13 | R14 | TC-PLN-045 | TC-PLN-045 | Integration, UI, DB | Planned |
+| US-PLN-04/AC14 | R14 | TC-PLN-040 | TC-PLN-040 | API, UI | Planned |
+| US-PLN-04/AC15 | R2 | TC-PLN-046 | TC-PLN-046 | API, DB | Planned |
+| US-PLN-04/AC16 | R6 | TC-PLN-047 | TC-PLN-047 | API, UI | Planned |
+| US-PLN-04/AC17 | R14 | TC-PLN-041 | TC-PLN-041 | API, UI | Planned |
+| US-PLN-04/AC18 | R7 | TC-PLN-048 | TC-PLN-048 | API, UI | Planned |
+| US-PLN-05/AC1 | R14 | TC-PLN-049 | TC-PLN-049 | Integration, API, DB | Planned |
+| US-PLN-05/AC2 | R14 | TC-PLN-049, TC-PLN-051 | TC-PLN-049, TC-PLN-051 | Integration, API, UI, DB | Planned |
+| US-PLN-05/AC3 | R14 | TC-PLN-049, TC-PLN-050, TC-PLN-051 | TC-PLN-049, TC-PLN-050, TC-PLN-051 | Integration, API, UI, DB | Planned |
+| US-PLN-05/AC4 | R14 | TC-PLN-049, TC-PLN-053 | TC-PLN-049, TC-PLN-053 | Integration, API, UI, DB | Planned |
+| US-PLN-05/AC5 | R14 | TC-PLN-049, TC-PLN-053 | TC-PLN-049, TC-PLN-053 | Integration, API, UI, DB | Planned |
+| US-PLN-05/AC6 | R14 | TC-PLN-049, TC-PLN-050 | TC-PLN-049, TC-PLN-050 | Integration, API, UI, DB | Planned |
+| US-PLN-05/AC7 | R14 | TC-PLN-049, TC-PLN-053 | TC-PLN-049, TC-PLN-053 | Integration, API, UI, DB | Planned |
+| US-PLN-05/AC8 | R2, R14 | TC-PLN-049, TC-PLN-053, TC-PLN-054 | TC-PLN-049, TC-PLN-053, TC-PLN-054 | Integration, API, UI, DB | Planned |
+| US-PLN-05/AC9 | R14 | TC-PLN-049, TC-PLN-050 | TC-PLN-049, TC-PLN-050 | Integration, API, UI, DB | Planned |
+| US-PLN-05/AC10 | R3 | TC-PLN-052 | TC-PLN-052 | Integration | Planned |
+| US-PLN-05/AC11 | R18 | TC-PLN-055 | TC-PLN-055 | API, UI, DB | Planned |
+| US-PLN-05/AC12 | R18 | TC-PLN-056 | TC-PLN-056 | API, UI | Planned |
+| US-PLN-05/AC13 | R7 | TC-PLN-057 | TC-PLN-057 | API, UI | Planned |
+| US-PLN-05/AC14 | R3 | TC-PLN-052 | TC-PLN-052 | Integration | Planned |
+| US-PLN-05/AC15 | R14 | TC-PLN-053 | TC-PLN-053 | UI | Planned |
+| US-PLN-05/AC16 | R6 | TC-PLN-058 | TC-PLN-058 | API, UI | Planned |
+| US-PLN-05/AC17 | R6 | TC-PLN-058 | TC-PLN-058 | API, UI | Planned |
+| US-PLN-05/AC18 | R15 | TC-PLN-059 | TC-PLN-059 | API, UI, DB | Planned |
+
+### Automated tests per test case
+
+| Test case | Status | Automated tests | Note |
+|---|---|---|---|
+| TC-PLN-001 | Planned | – |  |
+| TC-PLN-002 | Planned | – |  |
+| TC-PLN-003 | Planned | – |  |
+| TC-PLN-004 | Planned | – |  |
+| TC-PLN-005 | Planned | – |  |
+| TC-PLN-006 | Planned | – |  |
+| TC-PLN-007 | Planned | – |  |
+| TC-PLN-008 | Planned | – |  |
+| TC-PLN-009 | Planned | – |  |
+| TC-PLN-010 | Planned | – |  |
+| TC-PLN-011 | Planned | – |  |
+| TC-PLN-012 | Planned | – |  |
+| TC-PLN-013 | Planned | – |  |
+| TC-PLN-014 | Planned | – |  |
+| TC-PLN-015 | Planned | – |  |
+| TC-PLN-016 | Planned | – |  |
+| TC-PLN-017 | Planned | – |  |
+| TC-PLN-018 | Planned | – |  |
+| TC-PLN-019 | Planned | – |  |
+| TC-PLN-020 | Planned | – |  |
+| TC-PLN-021 | Planned | – |  |
+| TC-PLN-022 | Planned | – |  |
+| TC-PLN-023 | Planned | – |  |
+| TC-PLN-024 | Planned | – |  |
+| TC-PLN-025 | Planned | – |  |
+| TC-PLN-026 | Planned | – |  |
+| TC-PLN-027 | Planned | – |  |
+| TC-PLN-028 | Planned | – |  |
+| TC-PLN-029 | Planned | – |  |
+| TC-PLN-030 | Planned | – |  |
+| TC-PLN-031 | Planned | – |  |
+| TC-PLN-032 | Planned | – |  |
+| TC-PLN-033 | Planned | – |  |
+| TC-PLN-034 | Planned | – |  |
+| TC-PLN-035 | Planned | – |  |
+| TC-PLN-036 | Planned | – |  |
+| TC-PLN-037 | Planned | – |  |
+| TC-PLN-038 | Planned | – |  |
+| TC-PLN-039 | Planned | – |  |
+| TC-PLN-040 | Planned | – |  |
+| TC-PLN-041 | Planned | – |  |
+| TC-PLN-042 | Planned | – |  |
+| TC-PLN-043 | Planned | – |  |
+| TC-PLN-044 | Planned | – |  |
+| TC-PLN-045 | Planned | – |  |
+| TC-PLN-046 | Planned | – |  |
+| TC-PLN-047 | Planned | – |  |
+| TC-PLN-048 | Planned | – |  |
+| TC-PLN-049 | Planned | – |  |
+| TC-PLN-050 | Planned | – |  |
+| TC-PLN-051 | Planned | – |  |
+| TC-PLN-052 | Planned | – |  |
+| TC-PLN-053 | Planned | – |  |
+| TC-PLN-054 | Planned | – |  |
+| TC-PLN-055 | Planned | – |  |
+| TC-PLN-056 | Planned | – |  |
+| TC-PLN-057 | Planned | – |  |
+| TC-PLN-058 | Planned | – |  |
+| TC-PLN-059 | Planned | – |  |
+| TC-PLN-060 | Planned | – |  |
+
+## Groups
+
+### Acceptance criteria
+
+| AC | Risks | Positive test cases | Negative test cases | Levels | Status |
+|---|---|---|---|---|---|
+| US-GRP-01/AC1 | R6 | TC-GRP-001 | TC-GRP-001 | API, UI, DB | Planned |
+| US-GRP-01/AC2 | R6 | TC-GRP-001 | TC-GRP-001 | API, UI, DB | Planned |
+| US-GRP-01/AC3 | R6 | TC-GRP-002 | TC-GRP-002 | Unit, API, UI | Planned |
+| US-GRP-01/AC4 | R6 | TC-GRP-003 | TC-GRP-003 | API, UI, DB | Planned |
+| US-GRP-01/AC5 | R6 | TC-GRP-004 | TC-GRP-004 | Unit, API, UI | Planned |
+| US-GRP-01/AC6 | R7 | TC-GRP-006 | TC-GRP-006 | API, UI, DB | Planned |
+| US-GRP-01/AC7 | R2 | TC-GRP-007 | TC-GRP-007 | API, DB | Planned |
+| US-GRP-01/AC8 | R17 | TC-GRP-008 | TC-GRP-008 | Integration, UI | Planned |
+| US-GRP-01/AC9 | R6 | TC-GRP-002 | TC-GRP-002 | Unit, API, UI | Planned |
+| US-GRP-01/AC10 | R6 | TC-GRP-004 | TC-GRP-004 | Unit, API, UI | Planned |
+| US-GRP-01/AC11 | R6 | TC-GRP-004 | TC-GRP-004 | Unit, API, UI | Planned |
+| US-GRP-01/AC12 | R15 | TC-GRP-005 | TC-GRP-005 | API, UI, DB | Planned |
+| US-GRP-01/AC13 | R8 | TC-GRP-009 | TC-GRP-009 | API, UI | Planned |
+| US-GRP-01/AC14 | R8 | TC-GRP-010 | TC-GRP-010 | Unit, UI | Planned |
+| US-GRP-01/AC15 | R8 | TC-GRP-010 | TC-GRP-010 | Unit, UI | Planned |
+| US-GRP-01/AC16 | R7 | TC-GRP-006 | TC-GRP-006 | API, UI, DB | Planned |
+| US-GRP-01/AC17 | R18 | TC-GRP-011 | TC-GRP-011 | API, UI | Planned |
+| US-GRP-01/AC18 | R6 | TC-GRP-004 | TC-GRP-004 | Unit, API, UI | Planned |
+| US-GRP-01/AC19 | R6, R15 | TC-GRP-001, TC-GRP-005 | TC-GRP-001, TC-GRP-005 | API, UI, DB | Planned |
+| US-GRP-02/AC1 | R15 | TC-GRP-012 | TC-GRP-012 | API, UI, DB | Planned |
+| US-GRP-02/AC2 | R15 | TC-GRP-012, TC-GRP-013 | TC-GRP-012, TC-GRP-013 | API, UI, DB | Planned |
+| US-GRP-02/AC3 | R15 | TC-GRP-013 | TC-GRP-013 | API | Planned |
+| US-GRP-02/AC4 | R13 | TC-GRP-014 | TC-GRP-014 | API, UI | Planned |
+| US-GRP-02/AC5 | R15 | TC-GRP-015 | TC-GRP-015 | API, UI, DB | Planned |
+| US-GRP-02/AC6 | R15 | TC-GRP-013, TC-GRP-016 | TC-GRP-013, TC-GRP-016 | API, UI, DB | Planned |
+| US-GRP-02/AC7 | R15 | TC-GRP-017 | TC-GRP-017 | API | Planned |
+| US-GRP-02/AC8 | R2 | TC-GRP-018 | TC-GRP-018 | API, DB | Planned |
+| US-GRP-02/AC9 | R8 | TC-GRP-023 | TC-GRP-023 | API, UI | Planned |
+| US-GRP-02/AC10 | R8 | TC-GRP-020 | TC-GRP-020 | API, UI | Planned |
+| US-GRP-02/AC11 | R8 | TC-GRP-020 | TC-GRP-020 | API, UI | Planned |
+| US-GRP-02/AC12 | R2 | TC-GRP-018 | TC-GRP-018 | API, DB | Planned |
+| US-GRP-02/AC13 | R17 | TC-GRP-019 | TC-GRP-019 | Integration, UI, DB | Planned |
+| US-GRP-02/AC14 | R17 | TC-GRP-019 | TC-GRP-019 | Integration, UI, DB | Planned |
+| US-GRP-02/AC15 | R15 | TC-GRP-021 | TC-GRP-021 | API, UI, DB | Planned |
+| US-GRP-02/AC16 | R18 | TC-GRP-022 | TC-GRP-022 | API, UI | Planned |
+| US-GRP-02/AC17 | R8 | TC-GRP-023 | TC-GRP-023 | API, UI | Planned |
+| US-GRP-02/AC18 | R15 | TC-GRP-024 | TC-GRP-024 | API, UI | Planned |
+| US-GRP-02/AC19 | R8 | TC-GRP-020 | TC-GRP-020 | API, UI | Planned |
+| US-GRP-02/AC20 | R15 | TC-GRP-016 | TC-GRP-016 | API, UI, DB | Planned |
+| US-GRP-02/AC21 | R8 | TC-GRP-020 | TC-GRP-020 | API, UI | Planned |
+| US-GRP-02/AC22 | R8 | TC-GRP-025 | TC-GRP-025 | UI | Planned |
+
+### Automated tests per test case
+
+| Test case | Status | Automated tests | Note |
+|---|---|---|---|
+| TC-GRP-001 | Planned | – |  |
+| TC-GRP-002 | Planned | – |  |
+| TC-GRP-003 | Planned | – |  |
+| TC-GRP-004 | Planned | – |  |
+| TC-GRP-005 | Planned | – |  |
+| TC-GRP-006 | Planned | – |  |
+| TC-GRP-007 | Planned | – |  |
+| TC-GRP-008 | Planned | – |  |
+| TC-GRP-009 | Planned | – |  |
+| TC-GRP-010 | Planned | – |  |
+| TC-GRP-011 | Planned | – |  |
+| TC-GRP-012 | Planned | – |  |
+| TC-GRP-013 | Planned | – |  |
+| TC-GRP-014 | Planned | – |  |
+| TC-GRP-015 | Planned | – |  |
+| TC-GRP-016 | Planned | – |  |
+| TC-GRP-017 | Planned | – |  |
+| TC-GRP-018 | Planned | – |  |
+| TC-GRP-019 | Planned | – |  |
+| TC-GRP-020 | Planned | – |  |
+| TC-GRP-021 | Planned | – |  |
+| TC-GRP-022 | Planned | – |  |
+| TC-GRP-023 | Planned | – |  |
+| TC-GRP-024 | Planned | – |  |
+| TC-GRP-025 | Planned | – |  |
+| TC-GRP-026 | Planned | – |  |
+
+## Export
+
+### Acceptance criteria
+
+| AC | Risks | Positive test cases | Negative test cases | Levels | Status |
+|---|---|---|---|---|---|
+| US-CSV-01/AC1 | R9 | TC-CSV-001 | TC-CSV-001 | API, UI | Planned |
+| US-CSV-01/AC2 | R8 | TC-CSV-002 | TC-CSV-002 | API, UI | Planned |
+| US-CSV-01/AC3 | R9 | TC-CSV-001 | TC-CSV-001 | API, UI | Planned |
+| US-CSV-01/AC4 | R9 | TC-CSV-003, TC-CSV-016 | TC-CSV-003, TC-CSV-016 | Unit, API, Manual | Planned |
+| US-CSV-01/AC5 | R9 | TC-CSV-005, TC-CSV-016 | TC-CSV-005, TC-CSV-016 | API, Manual | Planned |
+| US-CSV-01/AC6 | R9 | TC-CSV-006, TC-CSV-016 | TC-CSV-006, TC-CSV-016 | Unit, API, Manual | Planned |
+| US-CSV-01/AC7 | R9 | TC-CSV-007, TC-CSV-016 | TC-CSV-007, TC-CSV-016 | Unit, API, Manual | Planned |
+| US-CSV-01/AC8 | R8 | TC-CSV-008 | TC-CSV-008 | API, UI | Planned |
+| US-CSV-01/AC9 | R2 | TC-CSV-009 | TC-CSV-009 | API | Planned |
+| US-CSV-01/AC10 | R8 | TC-CSV-010 | TC-CSV-010 | Unit, UI | Planned |
+| US-CSV-01/AC11 | R9 | TC-CSV-003 | TC-CSV-003 | Unit, API | Planned |
+| US-CSV-01/AC12 | R9 | TC-CSV-011 | TC-CSV-011 | Unit, API | Planned |
+| US-CSV-01/AC13 | R9 | TC-CSV-004, TC-CSV-016 | TC-CSV-004, TC-CSV-016 | Unit, API, Manual | Planned |
+| US-CSV-01/AC14 | R8 | TC-CSV-012 | TC-CSV-012 | UI | Planned |
+| US-CSV-01/AC15 | R17 | TC-CSV-013 | TC-CSV-013 | UI | Planned |
+| US-CSV-01/AC16 | R9 | TC-CSV-014 | TC-CSV-014 | Integration | Planned |
+| US-CSV-01/AC17 | R6 | TC-CSV-015 | TC-CSV-015 | API | Planned |
+| US-CSV-01/AC18 | R9 | TC-CSV-003 | TC-CSV-003 | Unit, API | Planned |
+
+### Automated tests per test case
+
+| Test case | Status | Automated tests | Note |
+|---|---|---|---|
+| TC-CSV-001 | Planned | – |  |
+| TC-CSV-002 | Planned | – |  |
+| TC-CSV-003 | Planned | – |  |
+| TC-CSV-004 | Planned | – |  |
+| TC-CSV-005 | Planned | – |  |
+| TC-CSV-006 | Planned | – |  |
+| TC-CSV-007 | Planned | – |  |
+| TC-CSV-008 | Planned | – |  |
+| TC-CSV-009 | Planned | – |  |
+| TC-CSV-010 | Planned | – |  |
+| TC-CSV-011 | Planned | – |  |
+| TC-CSV-012 | Planned | – |  |
+| TC-CSV-013 | Planned | – |  |
+| TC-CSV-014 | Planned | – |  |
+| TC-CSV-015 | Planned | – |  |
+| TC-CSV-016 | Manual | – | Done by hand before the exit of Phase 1. |
