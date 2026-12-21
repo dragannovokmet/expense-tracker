@@ -1,7 +1,7 @@
 # Budget
 
 **Phase:** 1b
-**Status:** Draft
+**Status:** Reviewed
 **Related risks:** R1 (money), R2 (data of another user), R3 (month boundaries), R6 (validation gaps), R7 (archiving and deleting a category), R8 (incomplete results), R10 (warnings), R12 (accessibility), R13 (currencies), R14 (earlier months), R17 (double submit), R19 (amount input)
 
 ---
@@ -47,7 +47,7 @@
 - A budget is removed from its line on the page, so the budget of an archived category can be removed although the form does not offer it (AC9).
 - AC20: the months are limited to `2000-01` to `2100-12` (decided 2026-12-21).
 - AC4: a change already entered for a later month stays. The form says until when the amount is valid ("Valid until December 2026").
-- AC5: a budget of a past month can be entered and corrected (decided 2026-12-17), for example when earlier months were kept in Excel. The question names every past month that changes, because one change can reach several months. The months are written in one of three forms: one month (`November 2026`), when the next change starts in the month after it; a range (`September 2026 to November 2026`), when a later change ends it; or `September 2026 and all later months`, when no later change ends it. A range can end after the current month (`September 2026 to December 2026`, when the next change is in January). Removing a budget in a past month asks the same way (AC14). The question is in the form only; the API has no such check.
+- AC5: a budget of a past month can be entered and corrected (decided 2026-12-17), for example when earlier months were kept in Excel. The question names every past month that changes, because one change can reach several months. The months are written in one of three forms: one month (`November 2026`), when the next change starts in the month after it; a range (`September 2026 to November 2026`), when a later change ends it; or `September 2026 and all later months`, when no later change ends it. A range names every month that changes, so it can include the current month and future ones (`October 2026 to February 2027`, when today is in December 2026 and the next change is in March). Removing a budget in a past month asks the same way (AC14). The question is in the form only; the API has no such check.
 - **The budget is in KM only** for now (decided 2026-12-17). There is no currency field. With localization (Phase 5) the default currency will depend on the region and can be changed.
 - AC9: an archived category can still have expenses in the month, so its budget keeps its meaning.
 - Two tabs: the last saved amount wins. A budget is one number, so nothing else can be lost.

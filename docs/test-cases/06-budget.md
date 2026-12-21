@@ -1,7 +1,7 @@
 # Test Cases: Budget
 
 **User stories:** `docs/user-stories/06-budget.md`
-**Status:** Draft
+**Status:** Reviewed
 **Related risks:** R1 (score 6), R2 (score 6), R3 (score 6), R7 (score 6), R13 (score 6), R14 (score 6), R19 (score 6), R6 (score 4), R8 (score 4), R10 (score 4), R17 (score 4), R12 (score 2)
 
 "Budget" without a category means the overall budget. Amounts are in KM unless another currency is written.

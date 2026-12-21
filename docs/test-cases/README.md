@@ -11,7 +11,7 @@ Test cases turn the acceptance criteria from `docs/user-stories/` into concrete 
 | [03-categories.md](03-categories.md) | Predefined and custom categories, colors, archive and delete rules | 1a | Reviewed |
 | [04-expenses.md](04-expenses.md) | Expenses, amounts and dates, payment method, edit and delete, list with filters, search, sorting and paging | 1a | Reviewed |
 | [05-reports.md](05-reports.md) | Daily, weekly and monthly reports, split by category and account, chart | 1b | Reviewed |
-| [06-budget.md](06-budget.md) | Monthly budget, comparison with spending, warnings | 1b | Draft |
+| [06-budget.md](06-budget.md) | Monthly budget, comparison with spending, warnings | 1b | Reviewed |
 | [traceability.md](traceability.md) | Acceptance criterion → test cases → automated tests → risks | 1a, 1b | Reviewed |
 
 ## Test case format
