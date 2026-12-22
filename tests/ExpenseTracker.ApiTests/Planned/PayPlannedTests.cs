@@ -86,6 +86,33 @@ public sealed class PayPlannedTests : PlannedApiTestBase
         Assert.That(await CountExpensesAsync(Me), Is.EqualTo(1));
     }
 
+    [Test] // TC-PLN-017, with the real clock: a past and a future item.
+    public async Task Paying_an_item_of_another_month_makes_an_expense_of_today()
+    {
+        var bills = await CategoryIdAsync(Me, "Bills");
+        var past = await SeedAsync(Me, Past);
+        var skipped = await SeedAsync(Me, Past);
+        var future = await AddItemAsync(Me, PlanBody(January, bills));
+
+        var pastExpense = await PayAsync(Me, past);
+        var futureExpense = await PayAsync(Me, future);
+        Assert.That((await SkipAsync(Me, skipped.Id)).Status, Is.EqualTo(204));
+
+        Assert.That(await DateOfAsync(pastExpense), Does.StartWith(TodayNoon[..10]));
+        Assert.That(await DateOfAsync(futureExpense), Does.StartWith(TodayNoon[..10]));
+        Assert.That((await ItemAsync(Me, Past, past.Id)).State, Is.EqualTo("Paid"));
+        Assert.That((await ItemAsync(Me, Past, skipped.Id)).State, Is.EqualTo("Skipped"));
+        Assert.That((await ItemAsync(Me, January, future.Id)).State, Is.EqualTo("Paid"));
+        Assert.That((await PlanAsync(Me, CurrentMonth)).Items, Is.Empty);
+    }
+
+    private async Task<string> DateOfAsync(string expenseId)
+    {
+        using var json = JsonDocument.Parse(await (await GetExpenseAsync(Me, expenseId)).TextAsync());
+
+        return json.RootElement.GetProperty("date").GetString()!;
+    }
+
     // TC-PLN-018, in the current month and in a past one.
     [TestCase(false)]
     [TestCase(true)]
@@ -112,10 +139,11 @@ public sealed class PayPlannedTests : PlannedApiTestBase
         var item = await AddItemAsync(Me, PlanBody(CurrentMonth, await CategoryIdAsync(Me, "Bills")));
         var expenseId = await PayAsync(Me, item, 124.10m);
         var fuel = await CategoryIdAsync(Me, "Fuel");
+        var monthBefore = Today.AddMonths(-1).ToString("yyyy-MM-dd'T'12:00", CultureInfo.InvariantCulture);
 
         async Task<Item> ChangeAsync(string categoryId, decimal amount, string currency)
         {
-            var body = Body(categoryId, amount, currency, "2026-11-15T12:00");
+            var body = Body(categoryId, amount, currency, monthBefore);
             body["version"] = await CurrentVersionAsync(Me, expenseId);
             Assert.That((await ChangeExpenseAsync(Me, expenseId, body)).Status, Is.EqualTo(200));
 
@@ -158,11 +186,15 @@ public sealed class PayPlannedTests : PlannedApiTestBase
     {
         var bills = await CategoryIdAsync(Me, "Bills");
         var item = await AddItemAsync(Me, PlanBody(December, bills));
+        var control = await AddItemAsync(Me, PlanBody(December, bills));
         Assert.That((await DeleteItemAsync(Me, item.Id)).Status, Is.EqualTo(204));
 
         Assert.That((await PayRawAsync(Me, item.Id, Body(bills, date: TodayNoon))).Status, Is.EqualTo(404));
         Assert.That((await SkipAsync(Me, item.Id)).Status, Is.EqualTo(404));
         Assert.That((await UndoSkipAsync(Me, item.Id)).Status, Is.EqualTo(404));
         Assert.That(await CountExpensesAsync(Me), Is.Zero);
+        Assert.That((await SkipAsync(Me, control.Id)).Status, Is.EqualTo(204));
+        Assert.That((await UndoSkipAsync(Me, control.Id)).Status, Is.EqualTo(204));
+        await PayAsync(Me, control);
     }
 }

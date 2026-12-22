@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 
 namespace ExpenseTracker.ApiTests.Planned;
 
@@ -55,6 +56,7 @@ public sealed class PlanOverviewTests : PlannedApiTestBase
         var kasko = await AddItemAsync(Me, PlanBody(CurrentMonth, bills));
         var past = await SeedAsync(Me, Past, PlanBody(Past, bills, 20m));
         Assert.That((await BudgetAsync(Me, CurrentMonth)).Overall.Spent, Is.Zero);
+        Assert.That(await ReportedAsync(Me, CurrentMonth), Is.Empty);
 
         await PayAsync(Me, kasko, 124.10m);
         await PayAsync(Me, past);
@@ -63,6 +65,23 @@ public sealed class PlanOverviewTests : PlannedApiTestBase
         Assert.That((budget.Overall.Spent, budget["Bills"].Spent), Is.EqualTo((144.10m, 144.10m)));
         Assert.That(await CountExpensesAsync(Me), Is.EqualTo(2));
         Assert.That((await BudgetAsync(Me, Past)).Overall.Spent, Is.Zero);
+        Assert.That(await ReportedAsync(Me, CurrentMonth), Is.EqualTo(new[] { ("BAM", 144.10m, 2, "Bills", 144.10m) }));
+        Assert.That(await ReportedAsync(Me, Past), Is.Empty);
+    }
+
+    /// <summary>The monthly report: one line for each currency and category.</summary>
+    private static async Task<List<(string, decimal, int, string, decimal)>> ReportedAsync(TestUser user, string month)
+    {
+        var response = await user.Api.GetAsync($"/api/reports?period=month&date={month}-01");
+        Assert.That(response.Status, Is.EqualTo(200), await response.TextAsync());
+        using var json = JsonDocument.Parse(await response.TextAsync());
+
+        return (from currency in json.RootElement.GetProperty("currencies").EnumerateArray()
+                from category in currency.GetProperty("categories").EnumerateArray()
+                select (
+                    currency.GetProperty("currency").GetString()!, currency.GetProperty("total").GetDecimal(),
+                    currency.GetProperty("count").GetInt32(), category.GetProperty("name").GetString()!,
+                    category.GetProperty("amount").GetDecimal())).ToList();
     }
 
     // TC-PLN-029, boundary values: only more than the budget warns.

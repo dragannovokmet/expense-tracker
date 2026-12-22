@@ -20,6 +20,8 @@ A personal expense tracking app, built as a **QA portfolio project**. The focus 
 
 **Budget** (phase 1b): a monthly budget, overall and per category, valid from its month until the next change, with a question before past months change. The page shows spent, remaining and the used part (cut, never rounded up), lists other currencies as not included, and warns in words at 80%, at 100% and over the budget.
 
+**Planned expenses** (phase 1b, **API only so far**, the page comes next): plan an expense for a month, pay it (which makes a linked expense) or skip it, compare planned, paid and still to pay with the budget, copy chosen items to the next month, with rules for past, current and future months.
+
 ## QA documentation
 
 | Document | Content |
@@ -28,7 +30,7 @@ A personal expense tracking app, built as a **QA portfolio project**. The focus 
 | [User stories](docs/user-stories/) | Requirements with acceptance criteria |
 | [Test cases](docs/test-cases/) | Test design: data, technique, level, expected result |
 | [Traceability matrix](docs/test-cases/traceability.md) | Acceptance criterion → test cases → automated tests |
-| [Architecture](docs/architecture.md) | Layers, the path of a sign-in and an add-account request, and the rules behind accounts, categories, expenses, reports and budgets |
+| [Architecture](docs/architecture.md) | Layers, the path of a sign-in and an add-account request, and the rules behind accounts, categories, expenses, reports, budgets and planned expenses |
 
 ## Tech stack
 

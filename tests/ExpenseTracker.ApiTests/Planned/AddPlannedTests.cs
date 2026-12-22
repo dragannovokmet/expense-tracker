@@ -155,6 +155,13 @@ public sealed class AddPlannedTests : PlannedApiTestBase
         Assert.That(
             (await PlanAsync(Me, December)).Items.Select(i => (i.Amount, i.Currency)),
             Is.EqualTo(new[] { (100m, "BAM"), (15m, "EUR"), (20m, "USD"), (30m, "CAD") }));
+        await using var db = await OpenDatabaseAsync();
+        var rows = await db.QueryAsync<(decimal, string)>(
+            """
+            SELECT p.Amount, p.Currency FROM PlannedExpenses p JOIN AspNetUsers u ON u.Id = p.UserId
+            WHERE u.NormalizedEmail = UPPER(@Email) ORDER BY p.Sequence
+            """, new { Me.Email });
+        Assert.That(rows, Is.EqualTo(new[] { (100m, "BAM"), (15m, "EUR"), (20m, "USD"), (30m, "CAD") }));
         await AssertRejectedAsync(await AddItemRawAsync(Me, PlanBody(December, bills, currency: "GBP")), "currency", CurrencyMessage);
     }
 
