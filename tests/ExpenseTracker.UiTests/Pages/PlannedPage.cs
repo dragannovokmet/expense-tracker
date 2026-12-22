@@ -38,6 +38,11 @@ public sealed class PlannedPage(IPage page)
     public ILocator NotCompared => page.GetByTestId("planned-not-compared");
     public ILocator LoadError => page.GetByTestId("planned-error");
     public ILocator RetryButton => page.GetByTestId("planned-retry");
+    public ILocator AddLink => page.GetByTestId("planned-add");
+    public ILocator Notice => page.GetByTestId("planned-notice");
+
+    public ILocator EditLink(string description) =>
+        page.GetByRole(AriaRole.Link, new() { Name = $"Edit {description}", Exact = true });
 
     /// <summary>The descriptions of the items, in the order on the screen.</summary>
     public ILocator Descriptions => page.GetByTestId("planned-description");

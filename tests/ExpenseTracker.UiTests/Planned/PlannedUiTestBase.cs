@@ -1,3 +1,5 @@
+using System.Globalization;
+
 using ExpenseTracker.UiTests.Expenses;
 using ExpenseTracker.UiTests.Pages;
 using ExpenseTracker.UiTests.Support;
@@ -14,6 +16,7 @@ public abstract class PlannedUiTestBase : ExpensesUiTestBase
     protected PlannedPage Plan { get; private set; } = null!;
     protected PlannedApi Planned { get; private set; } = null!;
     protected BudgetsApi Budgets { get; private set; } = null!;
+    protected PlannedFormPage Form { get; private set; } = null!;
 
     [SetUp]
     public void CreatePlannedPage()
@@ -21,5 +24,27 @@ public abstract class PlannedUiTestBase : ExpensesUiTestBase
         Plan = new PlannedPage(Page);
         Planned = new PlannedApi(Context.APIRequest);
         Budgets = new BudgetsApi(Context.APIRequest);
+        Form = new PlannedFormPage(Page);
+    }
+
+    /// <summary>
+    /// Runs a test of the current month of the server. The month is read before and after: when it changed while the
+    /// test ran (midnight at the end of a month), a failure says nothing, so the test runs once more.
+    /// </summary>
+    protected static async Task InTheCurrentMonthAsync(Func<string, Task> test)
+    {
+        var month = CurrentMonth();
+        try
+        {
+            await test(month);
+        }
+        catch (Exception) when (month != CurrentMonth())
+        {
+            await test(CurrentMonth());
+        }
+
+        static string CurrentMonth() => TimeZoneInfo
+            .ConvertTimeBySystemTimeZoneId(DateTime.UtcNow, "Europe/Sarajevo")
+            .ToString("yyyy-MM", CultureInfo.InvariantCulture);
     }
 }

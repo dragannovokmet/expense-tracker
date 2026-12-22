@@ -1,4 +1,4 @@
-using System.Globalization;
+using System.Net;
 using System.Net.Http.Json;
 
 using ExpenseTracker.Web.Accounts;
@@ -10,12 +10,46 @@ public sealed class PlannedApi(HttpClient http)
 {
     public const string LoadFailedMessage = "Could not load the plan. Try again.";
 
+    public const string LoadOneFailedMessage = "Could not load the planned item. Try again.";
+    public const string NoLongerExistsMessage = "This planned item no longer exists.";
+
+    /// <summary>The message of the API for a save with an old version (US-PLN-05/AC11).</summary>
+    public const string ChangedMessage = "This item was changed in the meantime. Reload it.";
+
+    public Task<SaveResult> AddAsync(PlannedRequest item) =>
+        ApiCalls.ChangeAsync(() => http.PostAsJsonAsync("api/planned-expenses", item), NoLongerExistsMessage);
+
+    public Task<SaveResult> ChangeAsync(Guid id, PlannedRequest item) =>
+        ApiCalls.ChangeAsync(() => http.PutAsJsonAsync($"api/planned-expenses/{id}", item), NoLongerExistsMessage);
+
+    public async Task<PlannedItemResult> GetOneAsync(Guid id)
+    {
+        try
+        {
+            using var response = await http.GetAsync($"api/planned-expenses/{id}");
+
+            if (response.StatusCode == HttpStatusCode.NotFound)
+            {
+                return new PlannedItemResult(null, null, NotFound: true);
+            }
+
+            var details = response.IsSuccessStatusCode
+                ? await response.Content.ReadFromJsonAsync<PlannedItemDetails>()
+                : null;
+
+            return details is null ? new PlannedItemResult(null, LoadOneFailedMessage) : new PlannedItemResult(details, null);
+        }
+        catch (Exception ex) when (ApiCalls.IsCommunicationFailure(ex))
+        {
+            return new PlannedItemResult(null, LoadOneFailedMessage);
+        }
+    }
+
     public async Task<PlanResult> GetAsync(DateOnly month)
     {
         try
         {
-            var text = month.ToString("yyyy-MM", CultureInfo.InvariantCulture);
-            using var response = await http.GetAsync($"api/planned-expenses?month={text}");
+            using var response = await http.GetAsync($"api/planned-expenses?month={PlanMonths.Text(month)}");
 
             // A 401 has already been handled by UnauthorizedHandler (the user is sent to the sign-in page).
             if (!response.IsSuccessStatusCode)

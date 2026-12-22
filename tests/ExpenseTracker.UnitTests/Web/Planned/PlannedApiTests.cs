@@ -65,4 +65,39 @@ public sealed class PlannedApiTests
 
         Assert.Equal(LoadFailed, result.Error);
     }
+
+    // TC-PLN-056: an item that was deleted is told apart from a server that failed.
+    [Fact]
+    public async Task A_deleted_item_is_not_an_error_of_the_server()
+    {
+        var result = await Api(FakeHandler.Always(() => FakeHandler.Empty(HttpStatusCode.NotFound)))
+            .GetOneAsync(Guid.NewGuid());
+
+        Assert.True(result.NotFound);
+        Assert.Null(result.Error);
+    }
+
+    [Fact]
+    public async Task A_failed_read_of_one_item_gives_a_message()
+    {
+        var result = await Api(FakeHandler.Always(() => FakeHandler.Empty(HttpStatusCode.InternalServerError)))
+            .GetOneAsync(Guid.NewGuid());
+
+        Assert.False(result.NotFound);
+        Assert.Equal("Could not load the planned item. Try again.", result.Error);
+    }
+
+    // The API names the date of an item "expectedDate": the form must show it at its field (TC-PLN-003).
+    [Fact]
+    public async Task An_error_of_the_expected_date_belongs_to_its_field()
+    {
+        var handler = FakeHandler.Always(() => FakeHandler.Json(HttpStatusCode.BadRequest, """
+            {"errors":{"expectedDate":["The date must be in the planned month."]}}
+            """));
+
+        var result = await Api(handler).AddAsync(new PlannedRequest(
+            "2026-12", "2027-01-01", 10m, "BAM", Guid.NewGuid(), null, null, null, "Kasko insurance", ""));
+
+        Assert.Equal("The date must be in the planned month.", result.FieldErrors["expectedDate"]);
+    }
 }

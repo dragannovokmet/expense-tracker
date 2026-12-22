@@ -53,6 +53,7 @@ A planned expense is money I **expect** to spend. It is a separate record, not a
 - AC9: a category, account or card that is deleted at the same moment as an item starts to use it must end in one of the messages, never in a server error.
 - AC5: the form starts with the currency KM and without a payment method. The API has no defaults: without a currency the answer is 400 "Currency is required." (US-EXP-01/AC22).
 - AC4: the month is always sent; it is never taken from the expected date. The expected date has no time of day.
+- AC5, AC16: a date that is only partly typed in the form is not treated as no date: saving fails with "Expected date is not a valid date."
 - AC14: the same rule as for a budget (US-BUD-01/AC21). The form has no month field.
 - API: `GET /api/planned-expenses?month=2026-12` (the items, the sums, the comparison with the budget, whether the month is future, current or past, and the same for the next month, which is empty for December 2100). An item with a card also has the name and the last 4 digits of the card; `POST /api/planned-expenses` answers 201. Every problem of a request is reported at once, under the name of its field, as for expenses.
 - AC11 to AC14 were added in the review before the test cases (ET15, 2026-12-21).

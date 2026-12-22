@@ -38,6 +38,7 @@ builder.Services.AddScoped<ExpensesApi>();
 builder.Services.AddScoped<ReportsApi>();
 builder.Services.AddScoped<BudgetsApi>();
 builder.Services.AddScoped<PlannedApi>();
+builder.Services.AddScoped<PlanNotice>();
 builder.Services.AddScoped<ExpenseListState>();
 
 // The form needs "now" for its defaults and the date check; tests of Core use a fake one.

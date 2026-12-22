@@ -1,0 +1,26 @@
+@page "/planned/new"
+@using ExpenseTracker.Core.Months
+@using ExpenseTracker.Web.Planned
+@inject PlannedApi Api
+@inject NavigationManager Navigation
+@inject TimeProvider Clock
+
+<PageTitle>Add planned expense - Expense Tracker</PageTitle>
+
+<h1 data-testid="new-planned-title">Add planned expense</h1>
+<p class="fs-5" data-testid="planned-form-month">@PlanMonths.Name(month)</p>
+
+<PlannedForm @key="month" Month="month" Save="Api.AddAsync" OnSaved="GoToPlan" />
+
+@code {
+    /// <summary>The month the item is added to: the one the plan page showed (US-PLN-01/AC14).</summary>
+    [SupplyParameterFromQuery(Name = "month")]
+    public string? MonthText { get; set; }
+
+    private DateOnly month;
+
+    protected override void OnParametersSet() =>
+        month = MonthRules.Parse(MonthText).Month ?? PlanMonths.Current(Clock);
+
+    private void GoToPlan() => Navigation.NavigateTo(PlanMonths.PlanOf(PlanMonths.Text(month)));
+}

@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 using Microsoft.Playwright;
 
 namespace ExpenseTracker.UiTests.Support;
@@ -20,6 +22,45 @@ public sealed class PlannedApi(IAPIRequestContext api)
         Assert.That(response.Status, Is.EqualTo(201), $"Setup: adding the planned item must succeed. {await response.TextAsync()}");
 
         return (await response.JsonAsync())!.Value.GetProperty("id").GetGuid();
+    }
+
+    /// <summary>
+    /// Adds an item through the test-only endpoint, which also takes a past month. It checks almost nothing, so it is
+    /// used only to set up what the real API refuses.
+    /// </summary>
+    public async Task<Guid> SeedAsync(string month, string description, decimal amount, Guid categoryId)
+    {
+        var response = await api.PostAsync($"{TestSettings.ApiBaseUrl}/api/test/planned-expenses", new()
+        {
+            DataObject = new { month, description, amount, categoryId, currency = "BAM" },
+        });
+        Assert.That(response.Status, Is.EqualTo(201), $"Setup: seeding the planned item must succeed. {await response.TextAsync()}");
+
+        return (await response.JsonAsync())!.Value.GetProperty("id").GetGuid();
+    }
+
+    /// <summary>Adds an item with any fields of the API (payment, account, card, note).</summary>
+    public async Task<Guid> AddAsync(object item)
+    {
+        var response = await api.PostAsync(Url, new() { DataObject = item });
+        Assert.That(response.Status, Is.EqualTo(201), $"Setup: adding the planned item must succeed. {await response.TextAsync()}");
+
+        return (await response.JsonAsync())!.Value.GetProperty("id").GetGuid();
+    }
+
+    /// <summary>The items of a month as the API has them, to check what the page saved.</summary>
+    public async Task<IReadOnlyList<JsonElement>> ItemsAsync(string month)
+    {
+        var response = await api.GetAsync($"{Url}?month={month}");
+        Assert.That(response.Status, Is.EqualTo(200), "Check: the plan must be readable through the API.");
+
+        return [.. (await response.JsonAsync())!.Value.GetProperty("items").EnumerateArray()];
+    }
+
+    public async Task DeleteAsync(Guid id)
+    {
+        var response = await api.DeleteAsync($"{Url}/{id}");
+        Assert.That(response.Status, Is.EqualTo(204), $"Setup: deleting the item must succeed. {await response.TextAsync()}");
     }
 
     /// <summary>Pays the item in cash, with an expense dated yesterday.</summary>

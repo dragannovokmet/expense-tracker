@@ -6,6 +6,7 @@ namespace ExpenseTracker.Web.Planned;
 /// </summary>
 public sealed record PlanResponse(
     string Month,
+    string Kind,
     IReadOnlyList<PlannedItem> Items,
     IReadOnlyList<PlanTotal> Totals,
     IReadOnlyList<PlanWarning> Warnings,
@@ -30,7 +31,31 @@ public sealed record PlannedItem(
     decimal? Difference,
     bool CategoryArchived,
     bool AccountArchived,
-    bool CardArchived);
+    bool CardArchived,
+    Guid? CardId = null,
+    string Month = "",
+    byte[]? Version = null);
+
+/// <summary>The answer of <c>GET /api/planned-expenses/{id}</c>.</summary>
+/// <param name="Kind"><c>past</c>, <c>current</c> or <c>future</c>: the month of the item.</param>
+public sealed record PlannedItemDetails(string Kind, PlannedItem Item);
+
+/// <summary>An item as the form sends it, both new and changed; only a change has a version.</summary>
+public sealed record PlannedRequest(
+    string Month,
+    string? ExpectedDate,
+    decimal Amount,
+    string Currency,
+    Guid CategoryId,
+    string? PaymentMethod,
+    Guid? AccountId,
+    Guid? CardId,
+    string Description,
+    string Note,
+    byte[]? Version = null);
+
+/// <summary>One item, or the message why it could not be loaded. <c>NotFound</c> means it does not exist.</summary>
+public sealed record PlannedItemResult(PlannedItemDetails? Details, string? Error, bool NotFound = false);
 
 public sealed record PlanTotal(string Currency, decimal Planned, decimal Paid, decimal StillToPay);
 

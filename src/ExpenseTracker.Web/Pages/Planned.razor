@@ -12,6 +12,7 @@
 @inject CategoriesApi CategoriesApi
 @inject AccountsApi AccountsApi
 @inject NavigationManager Navigation
+@inject PlanNotice Notice
 @inject TimeProvider Clock
 
 <PageTitle>Planned expenses - Expense Tracker</PageTitle>
@@ -23,8 +24,13 @@
             disabled="@(MonthRules.Previous(Shown) is null)" @onclick="() => GoTo(MonthRules.Previous(month!.Value))">Previous</button>
     <button type="button" class="btn btn-outline-secondary" data-testid="planned-next"
             disabled="@(MonthRules.Next(Shown) is null)" @onclick="() => GoTo(MonthRules.Next(month!.Value))">Next</button>
-    <span class="fs-5 fw-semibold ms-2" data-testid="planned-month" aria-live="polite">@Name(Shown)</span>
+    <span class="fs-5 fw-semibold ms-2" data-testid="planned-month" aria-live="polite">@PlanMonths.Name(Shown)</span>
 </div>
+
+@if (notice is not null)
+{
+    <div class="alert alert-warning" role="alert" data-testid="planned-notice">@notice</div>
+}
 
 @if (loadError is not null)
 {
@@ -44,6 +50,12 @@ else
         @foreach (var warning in plan.Warnings)
         {
             <div class="alert alert-warning" data-testid="planned-warning" @key="warning.CategoryId">@warning.Message</div>
+        }
+
+        @* Nothing can be added to a past month (US-PLN-05/AC3). The month is the one on the screen (US-PLN-01/AC14). *@
+        @if (plan.Kind != "past")
+        {
+            <p><a class="btn btn-primary" data-testid="planned-add" href="planned/new?month=@PlanMonths.Text(Shown)">Add</a></p>
         }
 
         @if (plan.Items.Count == 0)
@@ -70,7 +82,11 @@ else
                         {
                             <tr data-testid="planned-row" @key="item.Id">
                                 <th scope="row" class="fw-normal">
-                                    <div class="fw-semibold" data-testid="planned-description">@item.Description</div>
+                                    <div>
+                                        <span class="fw-semibold" data-testid="planned-description">@item.Description</span>
+                                        <a class="small ms-2" data-testid="planned-edit" href="planned/@item.Id"
+                                           aria-label="Edit @item.Description">Edit</a>
+                                    </div>
                                     <div class="small">
                                         @if (categories.GetValueOrDefault(item.CategoryId) is { } category)
                                         {
@@ -174,19 +190,12 @@ else
     private string? loadError;
     private bool loading;
     private int latestRequest;
+    private string? notice;
 
     private DateOnly Shown => shown ?? month ?? CurrentMonth;
 
     // "Current" is decided in the user's time zone, not in the one of the device (AC13).
-    private DateOnly CurrentMonth
-    {
-        get
-        {
-            var today = MonthRules.Of(ExpenseDateRules.Today(Clock));
-
-            return today < MonthRules.First ? MonthRules.First : today > MonthRules.Last ? MonthRules.Last : today;
-        }
-    }
+    private DateOnly CurrentMonth => PlanMonths.Current(Clock);
 
     // Also when only the address changes while the page is open: Previous, Next, Back, the link of the menu.
     protected override async Task OnParametersSetAsync()
@@ -199,6 +208,8 @@ else
         }
 
         month = requested;
+        // A message from the page that led here belongs to the month it led to, and to no other.
+        notice = Notice.Take();
         await LoadAsync();
     }
 
@@ -252,7 +263,7 @@ else
 
         // Set before the navigation, so a click that comes before the new address is applied is ignored too.
         loading = true;
-        Navigation.NavigateTo($"planned?month={next.ToString("yyyy-MM", CultureInfo.InvariantCulture)}");
+        Navigation.NavigateTo(PlanMonths.PlanOf(PlanMonths.Text(next)));
     }
 
     // For example "Card · UniCredit · Visa 4821", for an item with a payment method.
@@ -266,6 +277,4 @@ else
 
         return string.Join(" · ", new[] { method, account, card }.Where(part => part is not null));
     }
-
-    private static string Name(DateOnly value) => value.ToString("MMMM yyyy", CultureInfo.InvariantCulture);
 }

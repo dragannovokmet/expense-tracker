@@ -1,0 +1,103 @@
+@page "/planned/{Id:guid}"
+@using ExpenseTracker.Core.Months
+@using ExpenseTracker.Web.Accounts
+@using ExpenseTracker.Web.Planned
+@inject PlannedApi Api
+@inject NavigationManager Navigation
+@inject PlanNotice Notice
+
+<PageTitle>Planned expense - Expense Tracker</PageTitle>
+
+@if (loading)
+{
+    <p data-testid="planned-item-loading">Loading...</p>
+}
+else if (notFound)
+{
+    @* The same for an item that does not exist and for one of another user (US-PLN-01/AC8). *@
+    <p data-testid="planned-item-not-found">@PlannedApi.NoLongerExistsMessage</p>
+    <p><a href="planned" data-testid="back-to-plan">&larr; Planned expenses</a></p>
+}
+else if (details is null)
+{
+    <div class="alert alert-danger" role="alert" data-testid="planned-item-error">
+        @error
+        <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="planned-item-retry" @onclick="LoadAsync">Try again</button>
+    </div>
+}
+else
+{
+    <p><a href="@PlanMonths.PlanOf(details.Item.Month)" data-testid="back-to-plan">&larr; Planned expenses</a></p>
+    <h1 data-testid="planned-item-title">Planned expense</h1>
+    <p class="fs-5" data-testid="planned-form-month">@PlanMonths.Name(Month)</p>
+
+    @* A new key gives the form the values read again (after a reload). *@
+    <PlannedForm @key="formKey" Month="Month" Existing="details.Item" NoteOnly="@(details.Kind == "past")"
+                 Save="SaveAsync" OnSaved="GoToPlan" OnReload="ReloadAsync" />
+}
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+
+    private PlannedItemDetails? details;
+    private bool loading = true;
+    private bool notFound;
+    private string? error;
+    private Guid formKey = Guid.NewGuid();
+
+    private DateOnly Month => MonthRules.Parse(details!.Item.Month).Month!.Value;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // The router reuses this page when only the id in the address changes.
+        details = null;
+        notFound = false;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        error = null;
+
+        var result = await Api.GetOneAsync(Id);
+
+        notFound = result.NotFound;
+        details = result.Details;
+        error = result.Error;
+        loading = false;
+        formKey = Guid.NewGuid();
+    }
+
+    private async Task<SaveResult> SaveAsync(PlannedRequest request)
+    {
+        var result = await Api.ChangeAsync(Id, request);
+
+        // Deleted in another tab: the plan is shown again, as it is now, with the reason (US-PLN-05/AC12).
+        if (result.Message == PlannedApi.NoLongerExistsMessage)
+        {
+            LeaveForDeleted(request.Month);
+        }
+
+        return result;
+    }
+
+    private async Task ReloadAsync()
+    {
+        var month = details!.Item.Month;
+        await LoadAsync();
+
+        if (notFound)
+        {
+            LeaveForDeleted(month);
+        }
+    }
+
+    private void LeaveForDeleted(string month)
+    {
+        Notice.Set(PlannedApi.NoLongerExistsMessage);
+        Navigation.NavigateTo(PlanMonths.PlanOf(month));
+    }
+
+    private void GoToPlan() => Navigation.NavigateTo(PlanMonths.PlanOf(details!.Item.Month));
+}
