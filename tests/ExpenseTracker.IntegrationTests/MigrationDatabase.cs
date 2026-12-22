@@ -28,11 +28,11 @@ public sealed class MigrationDatabase : IAsyncDisposable
     /// The name starts with the name of the integration test database and ends with a new ID, so no
     /// other database can be dropped.
     /// </summary>
-    public static async Task<MigrationDatabase> CreateAtAsync(string? migration = null)
+    public static async Task<MigrationDatabase> CreateAtAsync(string? migration = null, string suffix = "")
     {
         var connectionString = new SqlConnectionStringBuilder(TestDatabase.ConnectionString)
         {
-            InitialCatalog = $"{TestDatabase.DatabaseName}_{Guid.NewGuid():N}",
+            InitialCatalog = $"{TestDatabase.DatabaseName}_{Guid.NewGuid():N}{suffix}",
         }.ConnectionString;
 
         var database = new MigrationDatabase(connectionString);

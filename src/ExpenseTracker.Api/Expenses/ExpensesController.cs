@@ -1,8 +1,10 @@
+using System.Globalization;
 using System.Security.Claims;
 
 using ExpenseTracker.Api.Categories;
 using ExpenseTracker.Core.Accounts;
 using ExpenseTracker.Core.Expenses;
+using ExpenseTracker.Core.Planned;
 using ExpenseTracker.Infrastructure.Expenses;
 using ExpenseTracker.Infrastructure.Persistence;
 
@@ -146,7 +148,14 @@ public sealed class ExpensesController(AppDbContext db, TimeProvider clock) : Co
             .Select(g => new CurrencyTotal(g.Key, g.Sum(e => e.Amount)))
             .ToListAsync();
 
-        return Ok(new ExpenseListResponse(items.Select(ToResponse).ToList(), totalCount, query.Page, query.PageSize, totals));
+        var linked = await LinkedItemsAsync(items.Select(e => e.Id).ToList());
+
+        return Ok(new ExpenseListResponse(
+            items.Select(e => ToResponse(e, linked.GetValueOrDefault(e.Id))).ToList(),
+            totalCount,
+            query.Page,
+            query.PageSize,
+            totals));
     }
 
     [HttpGet("{id:guid}")]
@@ -156,7 +165,14 @@ public sealed class ExpensesController(AppDbContext db, TimeProvider clock) : Co
     {
         var expense = await db.Expenses.SingleOrDefaultAsync(e => e.Id == id && e.UserId == UserId);
 
-        return expense is null ? NotFound() : Ok(ToResponse(expense));
+        if (expense is null)
+        {
+            return NotFound();
+        }
+
+        var linked = await LinkedItemsAsync([expense.Id]);
+
+        return Ok(ToResponse(expense, linked.GetValueOrDefault(expense.Id)));
     }
 
     /// <summary>Adds an expense (US-EXP-01). Every problem of the request is reported, under the name of its field.</summary>
@@ -174,22 +190,7 @@ public sealed class ExpensesController(AppDbContext db, TimeProvider clock) : Co
             return ValidationProblem(ModelState);
         }
 
-        var expense = new Expense
-        {
-            UserId = UserId,
-            Amount = valid.Amount,
-            Currency = valid.Currency,
-            Date = valid.Date,
-            CategoryId = valid.CategoryId,
-            AccountId = valid.AccountId,
-            CardId = valid.CardId,
-            PaymentMethod = valid.PaymentMethod,
-            Merchant = valid.Merchant,
-            Description = valid.Description,
-            Note = valid.Note,
-            SearchText = SearchPattern.BuildSearchText(valid.Merchant, valid.Description, valid.Note),
-            CreatedAt = clock.GetUtcNow(),
-        };
+        var expense = valid.ToNewExpense(UserId, clock.GetUtcNow());
         db.Expenses.Add(expense);
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
@@ -258,8 +259,9 @@ public sealed class ExpensesController(AppDbContext db, TimeProvider clock) : Co
         }
 
         await transaction.CommitAsync();
+        var link = await LinkedItemsAsync([expense.Id]);
 
-        return Ok(ToResponse(expense));
+        return Ok(ToResponse(expense, link.GetValueOrDefault(expense.Id)));
     }
 
     /// <summary>
@@ -271,12 +273,31 @@ public sealed class ExpensesController(AppDbContext db, TimeProvider clock) : Co
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(Guid id)
     {
-        var deleted = await db.Expenses.Where(e => e.Id == id && e.UserId == UserId).ExecuteDeleteAsync();
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        await db.LockUserDataAsync(UserId);
 
-        return deleted == 0 ? NotFound() : NoContent();
+        // The planned item that the expense paid is planned again (US-PLN-02/AC10), also in a past month. Only the
+        // state and the link change, and first: the item must not point to a deleted expense.
+        var item = await db.PlannedExpenses.SingleOrDefaultAsync(p => p.ExpenseId == id && p.UserId == UserId);
+        if (item is not null)
+        {
+            item.State = PlannedState.Planned;
+            item.ExpenseId = null;
+            await db.SaveChangesAsync();
+        }
+
+        var deleted = await db.Expenses.Where(e => e.Id == id && e.UserId == UserId).ExecuteDeleteAsync();
+        if (deleted == 0)
+        {
+            return NotFound();
+        }
+
+        await transaction.CommitAsync();
+
+        return NoContent();
     }
 
-    internal static ExpenseResponse ToResponse(Expense e) => new(
+    internal static ExpenseResponse ToResponse(Expense e, LinkedPlanItem? plannedItem = null) => new(
         e.Id,
         e.Amount,
         e.Currency,
@@ -288,139 +309,11 @@ public sealed class ExpensesController(AppDbContext db, TimeProvider clock) : Co
         e.Merchant,
         e.Description,
         e.Note,
-        e.Version);
+        e.Version,
+        plannedItem);
 
-    /// <summary>
-    /// Adds every problem to the model state under the name of its field. Returns <c>null</c> when something is wrong.
-    /// The order: required fields and formats first, then the records the request points to, then the payment rules,
-    /// then archived records. A record of another user is "not valid", like one that does not exist.
-    /// </summary>
-    /// <param name="request">The request.</param>
-    /// <param name="existing">The expense that is changed, or <c>null</c> for a new one. An archived category, account
-    /// or card that the expense already has is not an error (US-EXP-03/AC5, AC8).</param>
-    private async Task<ValidExpense?> ValidateAsync(ExpenseRequest request, Expense? existing)
-    {
-        // Amount
-        decimal amount = default;
-        if (request.Amount is null)
-        {
-            AddError("amount", ExpenseTextRules.RequiredMessage("Amount"));
-        }
-        else
-        {
-            amount = request.Amount.Value;
-            AddError("amount", AmountRules.Validate(amount));
-        }
-
-        // Currency
-        if (string.IsNullOrWhiteSpace(request.Currency))
-        {
-            AddError("currency", ExpenseTextRules.RequiredMessage("Currency"));
-        }
-        else
-        {
-            AddError("currency", AccountRules.ValidateCurrency(request.Currency));
-        }
-
-        // Date
-        var date = ExpenseDateRules.Parse(request.Date, clock);
-        AddError("date", date.Error);
-
-        // Payment method
-        PaymentMethod method = default;
-        if (string.IsNullOrWhiteSpace(request.PaymentMethod))
-        {
-            AddError("paymentMethod", ExpenseTextRules.RequiredMessage("Payment method"));
-        }
-        else if (!PaymentRules.TryParse(request.PaymentMethod, out method))
-        {
-            AddError("paymentMethod", PaymentRules.NotValidMessage);
-        }
-
-        // Texts
-        AddError("merchant", ExpenseTextRules.ValidateMerchant(request.Merchant));
-        AddError("description", ExpenseTextRules.ValidateDescription(request.Description));
-        AddError("note", ExpenseTextRules.ValidateNote(request.Note));
-
-        // Category, account and card must be the user's own.
-        var category = request.CategoryId is { } categoryId
-            ? await db.Categories.SingleOrDefaultAsync(c => c.Id == categoryId && c.UserId == UserId)
-            : null;
-        if (request.CategoryId is null)
-        {
-            AddError("categoryId", ExpenseTextRules.RequiredMessage("Category"));
-        }
-        else if (category is null)
-        {
-            AddError("categoryId", CategoryNotValidMessage);
-        }
-
-        var account = request.AccountId is { } accountId
-            ? await db.Accounts.SingleOrDefaultAsync(a => a.Id == accountId && a.UserId == UserId)
-            : null;
-        if (request.AccountId is not null && account is null)
-        {
-            AddError("accountId", AccountNotValidMessage);
-        }
-
-        var card = request.CardId is { } cardId
-            ? await db.Cards.SingleOrDefaultAsync(
-                c => c.Id == cardId && db.Accounts.Any(a => a.Id == c.AccountId && a.UserId == UserId))
-            : null;
-        if (request.CardId is not null && card is null)
-        {
-            AddError("cardId", CardNotValidMessage);
-        }
-
-        // Payment rules (US-EXP-02). Only when the choices exist and are the user's own.
-        var references = ModelState.ContainsKey("accountId") || ModelState.ContainsKey("cardId")
-            || ModelState.ContainsKey("paymentMethod");
-        if (!references)
-        {
-            var check = PaymentRules.Check(new PaymentSelection(
-                method,
-                account?.Type,
-                card is not null,
-                account is not null && card is not null && card.AccountId == account.Id));
-            AddError("paymentMethod", check.Error);
-
-            // A card without an account gives its account.
-            if (check.AccountFromCard)
-            {
-                account = await db.Accounts.SingleAsync(a => a.Id == card!.AccountId);
-            }
-        }
-
-        // Archived records cannot be used for a new expense (US-EXP-01/AC23).
-        if (category is { IsArchived: true } && category.Id != existing?.CategoryId)
-        {
-            AddError("categoryId", ExpenseTextRules.CategoryArchivedMessage);
-        }
-
-        if (account is { IsArchived: true } && account.Id != existing?.AccountId)
-        {
-            AddError("accountId", ExpenseTextRules.AccountArchivedMessage);
-        }
-
-        if (card is { IsArchived: true } && card.Id != existing?.CardId)
-        {
-            AddError("cardId", ExpenseTextRules.CardArchivedMessage);
-        }
-
-        return ModelState.IsValid
-            ? new ValidExpense(
-                amount,
-                request.Currency!,
-                date.Date!.Value,
-                category!.Id,
-                account?.Id,
-                card?.Id,
-                method,
-                ExpenseTextRules.Clean(request.Merchant),
-                ExpenseTextRules.Clean(request.Description),
-                ExpenseTextRules.Clean(request.Note))
-            : null;
-    }
+    private Task<ValidExpense?> ValidateAsync(ExpenseRequest request, Expense? existing) =>
+        ExpenseValidator.ValidateAsync(db, clock, UserId, request, existing, ModelState);
 
     private void AddError(string field, string? message)
     {
@@ -430,15 +323,11 @@ public sealed class ExpensesController(AppDbContext db, TimeProvider clock) : Co
         }
     }
 
-    private sealed record ValidExpense(
-        decimal Amount,
-        string Currency,
-        DateTimeOffset Date,
-        Guid CategoryId,
-        Guid? AccountId,
-        Guid? CardId,
-        PaymentMethod PaymentMethod,
-        string Merchant,
-        string Description,
-        string Note);
+    /// <summary>The planned items paid by these expenses, by the ID of the expense.</summary>
+    private async Task<Dictionary<Guid, LinkedPlanItem>> LinkedItemsAsync(IReadOnlyCollection<Guid> expenseIds) =>
+        await db.PlannedExpenses
+            .Where(p => p.UserId == UserId && p.ExpenseId != null && expenseIds.Contains(p.ExpenseId.Value))
+            .ToDictionaryAsync(
+                p => p.ExpenseId!.Value,
+                p => new LinkedPlanItem(p.Id, p.Description, p.Month.ToString("yyyy-MM", CultureInfo.InvariantCulture)));
 }

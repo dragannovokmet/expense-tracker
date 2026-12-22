@@ -26,6 +26,13 @@ builder.Services.AddCors(options => options.AddPolicy(WebClientCorsPolicy, polic
 
 var app = builder.Build();
 
+// The Test environment has endpoints that write data, so it only runs against a database made for tests. Checked
+// before the migrations: a wrong database is not even migrated.
+if (app.Environment.IsEnvironment("Test"))
+{
+    TestDatabaseGuard.EnsureTestDatabase(app.Services);
+}
+
 if (app.Configuration.GetValue<bool>("Database:ApplyMigrationsOnStartup"))
 {
     using var scope = app.Services.CreateScope();

@@ -25,8 +25,12 @@ public sealed record ExpenseRequest(
     string? Note,
     byte[]? Version = null);
 
+/// <summary>The planned item an expense paid (US-PLN-02/AC10, AC19). <c>Month</c> is written as <c>2026-12</c>.</summary>
+public sealed record LinkedPlanItem(Guid Id, string Description, string Month);
+
 /// <param name="Date">With its offset, for example <c>2026-03-29T03:00:00+02:00</c>.</param>
 /// <param name="Version">Changes with every save; it is sent back when the expense is changed.</param>
+/// <param name="PlannedItem">The planned item this expense paid, or <c>null</c>.</param>
 public sealed record ExpenseResponse(
     Guid Id,
     decimal Amount,
@@ -39,7 +43,8 @@ public sealed record ExpenseResponse(
     string Merchant,
     string Description,
     string Note,
-    byte[] Version);
+    byte[] Version,
+    LinkedPlanItem? PlannedItem = null);
 
 /// <summary>
 /// Parameters of the expense list (US-EXP-04). Every filter is optional; filters are combined with "and".
