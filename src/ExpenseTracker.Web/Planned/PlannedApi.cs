@@ -22,6 +22,18 @@ public sealed class PlannedApi(HttpClient http)
     public Task<SaveResult> ChangeAsync(Guid id, PlannedRequest item) =>
         ApiCalls.ChangeAsync(() => http.PutAsJsonAsync($"api/planned-expenses/{id}", item), NoLongerExistsMessage);
 
+    public Task<SaveResult> SkipAsync(Guid id) =>
+        ApiCalls.ChangeAsync(() => http.PostAsync($"api/planned-expenses/{id}/skip", null), NoLongerExistsMessage);
+
+    public Task<SaveResult> UndoSkipAsync(Guid id) =>
+        ApiCalls.ChangeAsync(() => http.PostAsync($"api/planned-expenses/{id}/undo-skip", null), NoLongerExistsMessage);
+
+    public Task<SaveResult> DeleteAsync(Guid id) =>
+        ApiCalls.ChangeAsync(() => http.DeleteAsync($"api/planned-expenses/{id}"), NoLongerExistsMessage);
+
+    public Task<SaveResult> DeleteMonthAsync(DateOnly month) => ApiCalls.ChangeAsync(
+        () => http.DeleteAsync($"api/planned-expenses?month={PlanMonths.Text(month)}"), NoLongerExistsMessage);
+
     public async Task<PlannedItemResult> GetOneAsync(Guid id)
     {
         try

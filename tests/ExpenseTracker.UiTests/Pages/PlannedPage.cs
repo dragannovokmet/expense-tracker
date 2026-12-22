@@ -1,3 +1,4 @@
+using ExpenseTracker.UiTests.Components;
 using ExpenseTracker.UiTests.Support;
 
 using Microsoft.Playwright;
@@ -13,6 +14,9 @@ public sealed class PlannedRow(ILocator row)
     public ILocator Paid => row.GetByTestId("planned-paid");
     public ILocator Difference => row.GetByTestId("planned-difference");
     public ILocator State => row.GetByTestId("planned-state");
+    public ILocator Skip => row.GetByTestId("planned-skip");
+    public ILocator UndoSkip => row.GetByTestId("planned-undo-skip");
+    public ILocator Delete => row.GetByTestId("planned-delete");
 }
 
 /// <summary>The sums of one currency.</summary>
@@ -40,6 +44,9 @@ public sealed class PlannedPage(IPage page)
     public ILocator RetryButton => page.GetByTestId("planned-retry");
     public ILocator AddLink => page.GetByTestId("planned-add");
     public ILocator Notice => page.GetByTestId("planned-notice");
+    public ILocator ActionError => page.GetByTestId("planned-action-error");
+    public ILocator DeleteAll => page.GetByTestId("planned-delete-all");
+    public ConfirmDialog Dialog { get; } = new(page);
 
     public ILocator EditLink(string description) =>
         page.GetByRole(AriaRole.Link, new() { Name = $"Edit {description}", Exact = true });

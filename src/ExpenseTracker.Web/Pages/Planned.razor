@@ -32,6 +32,11 @@
     <div class="alert alert-warning" role="alert" data-testid="planned-notice">@notice</div>
 }
 
+@if (actionError is not null)
+{
+    <div class="alert alert-danger" role="alert" data-testid="planned-action-error">@actionError</div>
+}
+
 @if (loadError is not null)
 {
     <div class="alert alert-danger" role="alert" data-testid="planned-error">
@@ -53,9 +58,16 @@ else
         }
 
         @* Nothing can be added to a past month (US-PLN-05/AC3). The month is the one on the screen (US-PLN-01/AC14). *@
-        @if (plan.Kind != "past")
+        @if (Kind != MonthKind.Past)
         {
-            <p><a class="btn btn-primary" data-testid="planned-add" href="planned/new?month=@PlanMonths.Text(Shown)">Add</a></p>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <a class="btn btn-primary" data-testid="planned-add" href="planned/new?month=@PlanMonths.Text(Shown)">Add</a>
+                @if (plan.Items.Count > 0 && PlanOperationRules.DeleteAll(Kind) is null)
+                {
+                    <button type="button" class="btn btn-outline-danger" data-testid="planned-delete-all" disabled="@busy"
+                            @onclick="AskDeleteAll">Delete all</button>
+                }
+            </div>
         }
 
         @if (plan.Items.Count == 0)
@@ -82,11 +94,7 @@ else
                         {
                             <tr data-testid="planned-row" @key="item.Id">
                                 <th scope="row" class="fw-normal">
-                                    <div>
-                                        <span class="fw-semibold" data-testid="planned-description">@item.Description</span>
-                                        <a class="small ms-2" data-testid="planned-edit" href="planned/@item.Id"
-                                           aria-label="Edit @item.Description">Edit</a>
-                                    </div>
+                                    <div class="fw-semibold" data-testid="planned-description">@item.Description</div>
                                     <div class="small">
                                         @if (categories.GetValueOrDefault(item.CategoryId) is { } category)
                                         {
@@ -116,6 +124,29 @@ else
                                     {
                                         <div class="small text-muted" data-testid="planned-note">@item.Note</div>
                                     }
+                                    @* The actions are under the name and not in a column, so the table gets no wider on a phone.
+                                       Delete (and Delete all above) comes from PlanOperationRules, as in the API. Skip and Undo
+                                       skip do NOT: their conditions are written here, so a change of those rules must be made
+                                       here too. The rules allow skipping a skipped item (it changes nothing), and the page does
+                                       not offer that. *@
+                                    <div class="d-flex flex-wrap column-gap-3 small">
+                                        <a data-testid="planned-edit" href="planned/@item.Id" aria-label="Edit @item.Description">Edit</a>
+                                        @if (item.State == nameof(PlannedState.Planned))
+                                        {
+                                            <button type="button" class="btn btn-link btn-sm p-0" data-testid="planned-skip" disabled="@busy"
+                                                    aria-label="Skip @item.Description" @onclick="() => SkipAsync(item)">Skip</button>
+                                        }
+                                        @if (item.State == nameof(PlannedState.Skipped))
+                                        {
+                                            <button type="button" class="btn btn-link btn-sm p-0" data-testid="planned-undo-skip" disabled="@busy"
+                                                    aria-label="Undo skip of @item.Description" @onclick="() => UndoSkipAsync(item)">Undo skip</button>
+                                        }
+                                        @if (PlanOperationRules.Delete(Kind, Enum.Parse<PlannedState>(item.State)) is null)
+                                        {
+                                            <button type="button" class="btn btn-link btn-sm p-0 link-danger" data-testid="planned-delete" disabled="@busy"
+                                                    aria-label="Delete @item.Description" @onclick="() => AskDelete(item)">Delete</button>
+                                        }
+                                    </div>
                                 </th>
                                 <td class="text-end text-nowrap" data-testid="planned-amount">@MoneyText.Format(item.Amount, item.Currency)</td>
                                 <td class="text-end text-nowrap" data-testid="planned-paid">
@@ -176,6 +207,12 @@ else
     </div>
 }
 
+@if (question is not null)
+{
+    <ConfirmDialog Title="@question.Title" Message="@question.Message" ConfirmText="Delete"
+                   OnConfirm="ConfirmAsync" OnCancel="() => question = null" />
+}
+
 @code {
     /// <summary>The month of the address (<c>?month=2027-01</c>), so it survives a reload and Back (AC18).</summary>
     [SupplyParameterFromQuery(Name = "month")]
@@ -191,6 +228,11 @@ else
     private bool loading;
     private int latestRequest;
     private string? notice;
+    private bool busy;
+    private string? actionError;
+    private Question? question;
+
+    private MonthKind Kind => Enum.Parse<MonthKind>(plan!.Kind, ignoreCase: true);
 
     private DateOnly Shown => shown ?? month ?? CurrentMonth;
 
@@ -210,6 +252,9 @@ else
         month = requested;
         // A message from the page that led here belongs to the month it led to, and to no other.
         notice = Notice.Take();
+        // A question or a message about another month must not stay: confirming it would delete there.
+        question = null;
+        actionError = null;
         await LoadAsync();
     }
 
@@ -266,6 +311,79 @@ else
         Navigation.NavigateTo(PlanMonths.PlanOf(PlanMonths.Text(next)));
     }
 
+    private Task SkipAsync(PlannedItem item) => ActAsync(() => Api.SkipAsync(item.Id));
+
+    private Task UndoSkipAsync(PlannedItem item) => ActAsync(() => Api.UndoSkipAsync(item.Id));
+
+    private void AskDelete(PlannedItem item)
+    {
+        if (busy || loading)
+        {
+            return;
+        }
+
+        var consequence = item.State == nameof(PlannedState.Paid) ? "Its expense stays." : "This cannot be undone.";
+        question = new("Delete planned item", $"Delete {item.Description} from the plan? {consequence}",
+            () => Api.DeleteAsync(item.Id));
+    }
+
+    private void AskDeleteAll()
+    {
+        if (busy || loading)
+        {
+            return;
+        }
+
+        var asked = shown!.Value;
+        var count = plan!.Items.Count;
+        var items = count == 1 ? "1 planned item" : $"all {count} planned items";
+        question = new("Delete all planned items",
+            $"Delete {items} of {PlanMonths.Name(asked)}? Expenses that are already paid stay.",
+            () => Api.DeleteMonthAsync(asked));
+    }
+
+    private Task ConfirmAsync()
+    {
+        // The dialog is gone before the request starts, so Escape cannot cancel a delete that is already running.
+        var confirmed = question;
+        question = null;
+
+        return confirmed is null ? Task.CompletedTask : ActAsync(confirmed.Act);
+    }
+
+    /// <summary>
+    /// One change of the plan. A second click is ignored until the plan was read again. Whatever the answer, the plan
+    /// is read again: after a refusal it was out of date (US-PLN-02/AC18, AC23; US-PLN-05/AC12).
+    /// </summary>
+    private async Task ActAsync(Func<Task<SaveResult>> change)
+    {
+        if (busy || loading)
+        {
+            return;
+        }
+
+        busy = true;
+        actionError = null;
+        notice = null;
+        var actedOn = month;
+
+        try
+        {
+            var result = await change();
+
+            // The month may have been changed in the meantime; then there is nothing to say about the one on the screen.
+            if (actedOn == month)
+            {
+                actionError = result.Succeeded ? null : result.Message ?? string.Join(" ", result.FieldErrors.Values);
+                await LoadAsync();
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
     // For example "Card · UniCredit · Visa 4821", for an item with a payment method.
     private string PaymentText(PlannedItem item)
     {
@@ -277,4 +395,6 @@ else
 
         return string.Join(" · ", new[] { method, account, card }.Where(part => part is not null));
     }
+
+    private sealed record Question(string Title, string Message, Func<Task<SaveResult>> Act);
 }

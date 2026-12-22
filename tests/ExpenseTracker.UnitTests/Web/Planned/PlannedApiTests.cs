@@ -100,4 +100,39 @@ public sealed class PlannedApiTests
 
         Assert.Equal("The date must be in the planned month.", result.FieldErrors["expectedDate"]);
     }
+
+    [Fact]
+    public async Task Delete_all_asks_for_the_month_on_the_screen()
+    {
+        var handler = FakeHandler.Always(() => FakeHandler.Empty(HttpStatusCode.NoContent));
+
+        var result = await Api(handler).DeleteMonthAsync(December);
+
+        Assert.True(result.Succeeded);
+        var request = Assert.Single(handler.Requests);
+        Assert.Equal((HttpMethod.Delete, "?month=2026-12"), (request.Method, request.RequestUri!.Query));
+    }
+
+    // TC-PLN-062: the message of a refusal is the one of the API.
+    [Fact]
+    public async Task A_refused_action_gives_the_message_of_the_answer()
+    {
+        var handler = FakeHandler.Always(() => FakeHandler.Json(HttpStatusCode.Conflict, """
+            {"detail":"This item is already paid."}
+            """));
+
+        var result = await Api(handler).SkipAsync(Guid.NewGuid());
+
+        Assert.Equal("This item is already paid.", result.Message);
+    }
+
+    // TC-PLN-023.
+    [Fact]
+    public async Task An_action_on_a_deleted_item_says_that_it_no_longer_exists()
+    {
+        var api = Api(FakeHandler.Always(() => FakeHandler.Empty(HttpStatusCode.NotFound)));
+
+        Assert.Equal("This planned item no longer exists.", (await api.UndoSkipAsync(Guid.NewGuid())).Message);
+        Assert.Equal("This planned item no longer exists.", (await api.DeleteAsync(Guid.NewGuid())).Message);
+    }
 }

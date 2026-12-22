@@ -20,7 +20,7 @@ A personal expense tracking app, built as a **QA portfolio project**. The focus 
 
 **Budget** (phase 1b): a monthly budget, overall and per category, valid from its month until the next change, with a question before past months change. The page shows spent, remaining and the used part (cut, never rounded up), lists other currencies as not included, and warns in words at 80%, at 100% and over the budget.
 
-**Planned expenses** (phase 1b, **the page shows the plan, adds and changes items**; skipping, deleting, paying and copying come next): plan an expense for a month, pay it (which makes a linked expense) or skip it, compare planned, paid and still to pay with the budget, copy chosen items to the next month, with rules for past, current and future months.
+**Planned expenses** (phase 1b, **the page shows the plan, adds, changes, skips and deletes items**; paying and copying come next): plan an expense for a month, pay it (which makes a linked expense) or skip it, compare planned, paid and still to pay with the budget, copy chosen items to the next month, with rules for past, current and future months.
 
 ## QA documentation
 
