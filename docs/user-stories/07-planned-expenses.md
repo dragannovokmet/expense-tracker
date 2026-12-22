@@ -54,7 +54,7 @@ A planned expense is money I **expect** to spend. It is a separate record, not a
 - AC5: the form starts with the currency KM and without a payment method. The API has no defaults: without a currency the answer is 400 "Currency is required." (US-EXP-01/AC22).
 - AC4: the month is always sent; it is never taken from the expected date. The expected date has no time of day.
 - AC14: the same rule as for a budget (US-BUD-01/AC21). The form has no month field.
-- API: `GET /api/planned-expenses?month=2026-12` (the items, the sums, the comparison with the budget, and whether the month is future, current or past); `POST /api/planned-expenses` answers 201. Every problem of a request is reported at once, under the name of its field, as for expenses.
+- API: `GET /api/planned-expenses?month=2026-12` (the items, the sums, the comparison with the budget, whether the month is future, current or past, and the same for the next month, which is empty for December 2100). An item with a card also has the name and the last 4 digits of the card; `POST /api/planned-expenses` answers 201. Every problem of a request is reported at once, under the name of its field, as for expenses.
 - AC11 to AC14 were added in the review before the test cases (ET15, 2026-12-21).
 
 ---
@@ -90,6 +90,8 @@ A planned expense is money I **expect** to spend. It is a separate record, not a
 | AC19 | An expense is linked to a planned item | I open the expense | I see "Planned: Kasko insurance (December 2026)" with a link to that month |
 | AC20 | An item is planned for a future month | I pay it with the date of tomorrow | Saving fails with "Date cannot be in the future." No expense is created and the item stays *planned* |
 | AC21 | The pay form of AC1 is open | I change the date to yesterday and save | The expense has the date of yesterday and the item is *paid* |
+| AC22 | The pay form of an item of January 2027 is open | I save the payment, or I click Cancel | The plan of January 2027, the month of the item, opens, also when it is not the current month. When saving fails, the form stays open |
+| AC23 | The plan is open, and an item on it was paid somewhere else, or its month is no longer open for that action | I click Skip, Undo skip, Delete or Delete all, and the request is refused with status 409 | I see the message of the answer, for example "This item is already paid.", and the plan is refreshed. Nothing is changed |
 
 **Risks:** R14, R15, R17, R18, R20
 **Notes:**
@@ -108,6 +110,8 @@ A planned expense is money I **expect** to spend. It is a separate record, not a
 - AC3: the rules of a new expense apply (US-EXP-01) and their messages are shown on the form.
 - API: `POST /api/planned-expenses/{id}/pay` with the body of a new expense answers 201 with the expense; `POST …/skip` and `POST …/undo-skip` answer 204.
 - AC14 to AC21 were added in the review before the test cases (ET15, 2026-12-21).
+- AC22 and AC23 were added before the web implementation (ET17, 2026-12-22).
+- The forms are pages of their own: `/planned/new?month=2027-01`, `/planned/{id}` and `/planned/{id}/pay`. `GET /api/planned-expenses/{id}` answers 200 with the item and the kind of its month.
 
 ---
 
@@ -138,6 +142,7 @@ A planned expense is money I **expect** to spend. It is a separate record, not a
 | AC15 | A month is slow to load | I click Next twice before the first answer arrives | Next moves one month only, and the items on the screen always belong to the month in the header |
 | AC16 | A month has items with and without an expected date | I open the plan | Items are sorted by the expected date, earliest first; items without a date are last. Items with the same date are in the order in which they were added |
 | AC17 | A month has items in different states | I look at the plan without seeing colors, or use a screen reader | The state of each item is written as text (Planned, Paid or Skipped), not shown only by color |
+| AC18 | The address of the plan names a month (`?month=2027-01`) | I open the address, reload the page or go back to it | The plan of January 2027 is shown. An address without a month, with a value that is not a month (`2026-13`, `abc`) or with a month outside `2000-01` to `2100-12` opens the current month, without an error |
 
 **Risks:** R1, R3, R8, R10, R12, R13, R15
 **Notes:**
@@ -150,6 +155,7 @@ A planned expense is money I **expect** to spend. It is a separate record, not a
 - AC13: "current" is decided in my time zone, not in the time zone of the device (US-REP-01/AC16).
 - AC14 and AC15: the same rules as for the budget (US-BUD-02/AC16, AC19).
 - AC10 to AC17 were added in the review before the test cases (ET15, 2026-12-21). AC11 took the category warning out of AC6.
+- AC18 was added before the web implementation (ET17, 2026-12-22).
 
 ---
 
@@ -181,8 +187,9 @@ A planned expense is money I **expect** to spend. It is a separate record, not a
 | AC16 | I look at December 2100, or at a month without items | I look for Copy | It is not offered. An API request to copy December 2100 is rejected with status 400 and "Month is not valid." |
 | AC17 | I got the message of AC7 | I choose Edit existing, or Cancel | Edit existing opens the plan of January 2027. Cancel leaves me on December. Nothing is changed |
 | AC18 | The category, account or card of an item is archived | I copy the item | It is copied with the same category, account and card, and they are marked "Archived" |
+| AC19 | I chose 2 items to copy, and one of them was deleted in another tab | I click Copy, or confirm Delete all and copy | I see "Item is not valid.". Nothing is copied or deleted, the plan is refreshed and the other item stays chosen. When no chosen item is left, Copy is disabled |
 
-**Risks:** R2, R6, R7, R14
+**Risks:** R2, R6, R7, R14, R18
 **Notes:**
 - A month is always copied to the month right after it.
 - AC4: copying February to March keeps 28: the original day 31 is not remembered. The user corrects the date; repeating payments with a rule are Phase 5.
@@ -194,6 +201,8 @@ A planned expense is money I **expect** to spend. It is a separate record, not a
 - AC14 (decided 2026-12-21): nothing is chosen in advance, so a yearly payment (Kasko) is not copied by accident.
 - API: `POST /api/planned-expenses/copy` with `month` (the source), `itemIds` and `replace` answers 201 with the new items. An ID sent twice is copied once.
 - AC14 to AC18 were added in the review before the test cases (ET15, 2026-12-21).
+- AC19 was added before the web implementation (ET17, 2026-12-22).
+- AC8: accepted limitation (2026-12-22): an item added in another tab between the second question and the confirmation is deleted with the others, although the number in the question does not include it.
 
 ---
 

@@ -23,7 +23,7 @@ The first two columns count acceptance criteria; the others count test cases (th
 | Expenses | 72 | 72 | 64 | 64 | 0 | 0 | 0 | 0 |
 | Reports | 37 | 37 | 33 | 33 | 0 | 0 | 0 | 0 |
 | Budget | 50 | 50 | 37 | 37 | 0 | 0 | 0 | 0 |
-| Planned Expenses | 88 | 88 | 60 | 13 | 0 | 37 | 10 | 0 |
+| Planned Expenses | 92 | 92 | 63 | 12 | 0 | 38 | 13 | 0 |
 | Groups | 41 | 41 | 26 | 0 | 0 | 0 | 26 | 0 |
 | Export | 18 | 18 | 16 | 0 | 0 | 0 | 15 | 1 |
 
@@ -707,7 +707,7 @@ Tests of cases found while the budget was built. They count in no column of the 
 | US-PLN-01/AC5 | R6, R7, R15, R19, R20 | TC-PLN-001, TC-PLN-002, TC-PLN-004, TC-PLN-005, TC-PLN-006, TC-PLN-007 | TC-PLN-001, TC-PLN-002, TC-PLN-004, TC-PLN-005, TC-PLN-006, TC-PLN-007 | API, UI, DB | Partial |
 | US-PLN-01/AC6 | R13 | TC-PLN-008 | TC-PLN-008 | API, DB | Passing in CI |
 | US-PLN-01/AC7 | R17 | TC-PLN-009 | TC-PLN-009 | API, UI | Planned |
-| US-PLN-01/AC8 | R2 | TC-PLN-010 | TC-PLN-010 | API, DB | Passing in CI |
+| US-PLN-01/AC8 | R2 | TC-PLN-010 | TC-PLN-010 | API, DB | Partial |
 | US-PLN-01/AC9 | R7 | TC-PLN-011, TC-PLN-012 | TC-PLN-011, TC-PLN-012 | Integration, API, UI, DB | Partial |
 | US-PLN-01/AC10 | R7 | TC-PLN-011 | TC-PLN-011 | API, UI | Partial |
 | US-PLN-01/AC11 | R20 | TC-PLN-006 | TC-PLN-006 | API, UI | Partial |
@@ -735,6 +735,8 @@ Tests of cases found while the budget was built. They count in no column of the 
 | US-PLN-02/AC19 | R15 | TC-PLN-024 | TC-PLN-024 | API, UI | Partial |
 | US-PLN-02/AC20 | R15 | TC-PLN-015 | TC-PLN-015 | API, UI, DB | Partial |
 | US-PLN-02/AC21 | R15 | TC-PLN-014 | TC-PLN-014 | API, UI, DB | Partial |
+| US-PLN-02/AC22 | R15 | TC-PLN-014, TC-PLN-015 | TC-PLN-014, TC-PLN-015 | API, UI, DB | Partial |
+| US-PLN-02/AC23 | R18 | TC-PLN-062 | TC-PLN-062 | UI | Planned |
 | US-PLN-03/AC1 | R1 | TC-PLN-025 | TC-PLN-025 | Unit, UI | Partial |
 | US-PLN-03/AC2 | R1 | TC-PLN-026 | TC-PLN-026 | Unit, API, UI | Partial |
 | US-PLN-03/AC3 | R13 | TC-PLN-027 | TC-PLN-027 | Unit, API, UI | Partial |
@@ -752,6 +754,7 @@ Tests of cases found while the budget was built. They count in no column of the 
 | US-PLN-03/AC15 | R8 | TC-PLN-035 | TC-PLN-035 | UI | Planned |
 | US-PLN-03/AC16 | R8 | TC-PLN-036 | TC-PLN-036 | API, UI | Partial |
 | US-PLN-03/AC17 | R12 | TC-PLN-037 | TC-PLN-037 | UI | Planned |
+| US-PLN-03/AC18 | R6 | TC-PLN-063 | TC-PLN-063 | UI | Planned |
 | US-PLN-04/AC1 | R14 | TC-PLN-038 | TC-PLN-038 | API, UI, DB | Partial |
 | US-PLN-04/AC2 | R14 | TC-PLN-040 | TC-PLN-040 | API, UI | Partial |
 | US-PLN-04/AC3 | R14 | TC-PLN-038 | TC-PLN-038 | API, UI, DB | Partial |
@@ -770,6 +773,7 @@ Tests of cases found while the budget was built. They count in no column of the 
 | US-PLN-04/AC16 | R6 | TC-PLN-047 | TC-PLN-047 | API, UI | Partial |
 | US-PLN-04/AC17 | R14 | TC-PLN-041 | TC-PLN-041 | API, UI | Partial |
 | US-PLN-04/AC18 | R7 | TC-PLN-048 | TC-PLN-048 | API, UI | Partial |
+| US-PLN-04/AC19 | R18 | TC-PLN-061 | TC-PLN-061 | Unit, UI | Planned |
 | US-PLN-05/AC1 | R14 | TC-PLN-049 | TC-PLN-049 | Integration, API, DB | Passing in CI |
 | US-PLN-05/AC2 | R14 | TC-PLN-049, TC-PLN-051 | TC-PLN-049, TC-PLN-051 | Integration, API, UI, DB | Partial |
 | US-PLN-05/AC3 | R14 | TC-PLN-049, TC-PLN-050, TC-PLN-051 | TC-PLN-049, TC-PLN-050, TC-PLN-051 | Integration, API, UI, DB | Planned |
@@ -802,7 +806,7 @@ Tests of cases found while the budget was built. They count in no column of the 
 | TC-PLN-007 | Partial | API: `AddPlannedTests.A_new_item_cannot_use_an_archived_category_account_or_card` | The page part comes in ET17. |
 | TC-PLN-008 | Passing in CI | API: `AddPlannedTests.Items_in_different_currencies_and_from_different_accounts` |  |
 | TC-PLN-009 | Planned | – | The page part comes in ET17. |
-| TC-PLN-010 | Passing in CI | API: `AddPlannedTests.Items_of_another_user` |  |
+| TC-PLN-010 | Partial | API: `AddPlannedTests.Items_of_another_user` | Reading one item comes in ET17. |
 | TC-PLN-011 | Partial | Integration: `PlannedExpenseStorageTests.What_only_the_plan_uses_cannot_be_deleted`, `PlannedExpenseStorageTests.The_message_about_expenses_comes_first`, `PlannedExpenseStorageTests.What_the_plan_no_longer_uses_can_be_deleted`<br>API: `AddPlannedTests.A_category_account_or_card_used_by_the_plan_cannot_be_deleted` | The page part comes in ET17. |
 | TC-PLN-012 | Passing in CI | Integration: `PlannedExpenseRuleTests.Deleting_what_an_item_starts_to_use` |  |
 | TC-PLN-013 | Passing in CI | Unit: `MonthRulesTests.Only_a_month_from_2000_01_to_2100_12_is_accepted`, `PlannedItemRulesTests.A_value_that_is_not_a_date_is_not_valid`<br>API: `AddPlannedTests.A_month_that_is_not_valid`, `AddPlannedTests.A_date_that_is_not_valid`, `AddPlannedTests.The_first_and_the_last_month_and_the_dates_of_the_month_are_accepted` |  |
@@ -853,6 +857,9 @@ Tests of cases found while the budget was built. They count in no column of the 
 | TC-PLN-058 | Partial | API: `ChangePlannedTests.A_change_follows_the_rules_of_a_new_item` | The page part comes in ET17. |
 | TC-PLN-059 | Partial | API: `ChangePlannedTests.A_change_of_a_paid_item_does_not_change_its_expense` | The page part comes in ET17. |
 | TC-PLN-060 | Planned | – | The page part comes in ET17. |
+| TC-PLN-061 | Planned | – | The page part comes in ET17. |
+| TC-PLN-062 | Planned | – | The page part comes in ET17. |
+| TC-PLN-063 | Planned | – | The page part comes in ET17. |
 
 ### Checks without a test case
 
