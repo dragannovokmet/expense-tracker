@@ -20,6 +20,13 @@ public sealed class BudgetsApi(IAPIRequestContext api)
         Assert.That(response.Status, Is.EqualTo(200), $"Setup: setting the budget through the API must succeed. {await response.TextAsync()}");
     }
 
+    /// <summary>Removes the overall budget from the month on.</summary>
+    public async Task RemoveAsync(string month)
+    {
+        var response = await api.DeleteAsync($"{TestSettings.ApiBaseUrl}/api/budgets?month={month}");
+        Assert.That(response.Status, Is.EqualTo(204), $"Setup: removing the budget through the API must succeed. {await response.TextAsync()}");
+    }
+
     /// <summary>The overall budget of the month, or the one of the category; <c>null</c> without a budget.</summary>
     public async Task<decimal?> AmountOfAsync(string month, Guid? categoryId = null)
     {

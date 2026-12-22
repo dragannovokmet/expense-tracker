@@ -23,7 +23,7 @@ The first two columns count acceptance criteria; the others count test cases (th
 | Expenses | 72 | 72 | 64 | 64 | 0 | 0 | 0 | 0 |
 | Reports | 37 | 37 | 33 | 33 | 0 | 0 | 0 | 0 |
 | Budget | 50 | 50 | 37 | 37 | 0 | 0 | 0 | 0 |
-| Planned Expenses | 92 | 92 | 63 | 12 | 1 | 37 | 13 | 0 |
+| Planned Expenses | 92 | 92 | 63 | 12 | 13 | 30 | 8 | 0 |
 | Groups | 41 | 41 | 26 | 0 | 0 | 0 | 26 | 0 |
 | Export | 18 | 18 | 16 | 0 | 0 | 0 | 15 | 1 |
 
@@ -737,24 +737,24 @@ Tests of cases found while the budget was built. They count in no column of the 
 | US-PLN-02/AC21 | R15 | TC-PLN-014 | TC-PLN-014 | API, UI, DB | Partial |
 | US-PLN-02/AC22 | R15 | TC-PLN-014, TC-PLN-015 | TC-PLN-014, TC-PLN-015 | API, UI, DB | Partial |
 | US-PLN-02/AC23 | R18 | TC-PLN-062 | TC-PLN-062 | UI | Planned |
-| US-PLN-03/AC1 | R1 | TC-PLN-025 | TC-PLN-025 | Unit, UI | Partial |
-| US-PLN-03/AC2 | R1 | TC-PLN-026 | TC-PLN-026 | Unit, API, UI | Partial |
-| US-PLN-03/AC3 | R13 | TC-PLN-027 | TC-PLN-027 | Unit, API, UI | Partial |
-| US-PLN-03/AC4 | R13 | TC-PLN-027 | TC-PLN-027 | Unit, API, UI | Partial |
+| US-PLN-03/AC1 | R1 | TC-PLN-025 | TC-PLN-025 | Unit, UI | Automated |
+| US-PLN-03/AC2 | R1 | TC-PLN-026 | TC-PLN-026 | Unit, API, UI | Automated |
+| US-PLN-03/AC3 | R13 | TC-PLN-027 | TC-PLN-027 | Unit, API, UI | Automated |
+| US-PLN-03/AC4 | R13 | TC-PLN-027 | TC-PLN-027 | Unit, API, UI | Automated |
 | US-PLN-03/AC5 | R15 | TC-PLN-028 | TC-PLN-028 | API | Passing in CI |
-| US-PLN-03/AC6 | R10 | TC-PLN-029, TC-PLN-030 | TC-PLN-029, TC-PLN-030 | Unit, API, UI | Partial |
-| US-PLN-03/AC7 | R10 | TC-PLN-029 | TC-PLN-029 | Unit, API, UI | Partial |
-| US-PLN-03/AC8 | R8 | TC-PLN-032 | TC-PLN-032 | Unit, UI | Planned |
-| US-PLN-03/AC9 | R8 | TC-PLN-032 | TC-PLN-032 | Unit, UI | Planned |
-| US-PLN-03/AC10 | R1 | TC-PLN-025 | TC-PLN-025 | Unit, UI | Partial |
-| US-PLN-03/AC11 | R10 | TC-PLN-030 | TC-PLN-030 | API, UI | Partial |
-| US-PLN-03/AC12 | R13 | TC-PLN-031 | TC-PLN-031 | API, UI | Partial |
-| US-PLN-03/AC13 | R3 | TC-PLN-033 | TC-PLN-033 | UI | Planned |
-| US-PLN-03/AC14 | R3 | TC-PLN-034 | TC-PLN-034 | UI | Planned |
-| US-PLN-03/AC15 | R8 | TC-PLN-035 | TC-PLN-035 | UI | Planned |
-| US-PLN-03/AC16 | R8 | TC-PLN-036 | TC-PLN-036 | API, UI | Partial |
+| US-PLN-03/AC6 | R10 | TC-PLN-029, TC-PLN-030 | TC-PLN-029, TC-PLN-030 | Unit, API, UI | Automated |
+| US-PLN-03/AC7 | R10 | TC-PLN-029 | TC-PLN-029 | Unit, API, UI | Automated |
+| US-PLN-03/AC8 | R8 | TC-PLN-032 | TC-PLN-032 | Unit, UI | Automated |
+| US-PLN-03/AC9 | R8 | TC-PLN-032 | TC-PLN-032 | Unit, UI | Automated |
+| US-PLN-03/AC10 | R1 | TC-PLN-025 | TC-PLN-025 | Unit, UI | Automated |
+| US-PLN-03/AC11 | R10 | TC-PLN-030 | TC-PLN-030 | API, UI | Automated |
+| US-PLN-03/AC12 | R13 | TC-PLN-031 | TC-PLN-031 | API, UI | Automated |
+| US-PLN-03/AC13 | R3 | TC-PLN-033 | TC-PLN-033 | UI | Automated |
+| US-PLN-03/AC14 | R3 | TC-PLN-034 | TC-PLN-034 | UI | Automated |
+| US-PLN-03/AC15 | R8 | TC-PLN-035 | TC-PLN-035 | UI | Automated |
+| US-PLN-03/AC16 | R8 | TC-PLN-036 | TC-PLN-036 | API, UI | Automated |
 | US-PLN-03/AC17 | R12 | TC-PLN-037 | TC-PLN-037 | UI | Planned |
-| US-PLN-03/AC18 | R6 | TC-PLN-063 | TC-PLN-063 | UI | Planned |
+| US-PLN-03/AC18 | R6 | TC-PLN-063 | TC-PLN-063 | UI | Automated |
 | US-PLN-04/AC1 | R14 | TC-PLN-038 | TC-PLN-038 | API, UI, DB | Partial |
 | US-PLN-04/AC2 | R14 | TC-PLN-040 | TC-PLN-040 | API, UI | Partial |
 | US-PLN-04/AC3 | R14 | TC-PLN-038 | TC-PLN-038 | API, UI, DB | Partial |
@@ -821,18 +821,18 @@ Tests of cases found while the budget was built. They count in no column of the 
 | TC-PLN-022 | Planned | – | The page part comes in ET17. |
 | TC-PLN-023 | Partial | API: `PayPlannedTests.A_deleted_item_cannot_be_paid_or_skipped` | The page part comes in ET17. |
 | TC-PLN-024 | Partial | API: `PayPlannedTests.Paying_makes_one_linked_expense`, `PayPlannedTests.An_expense_without_a_plan_has_no_planned_item` | The page part comes in ET17. |
-| TC-PLN-025 | Partial | Unit: `PlanSumsTests.The_difference_is_paid_minus_planned_with_a_sign`, `PlanSumsTests.There_is_no_difference_without_a_payment_or_between_currencies` | The page part comes in ET17. |
-| TC-PLN-026 | Partial | Unit: `PlanSumsTests.Still_to_pay_is_the_sum_of_the_planned_items_and_not_planned_minus_paid`<br>API: `PlanOverviewTests.Planned_paid_and_still_to_pay` | The page part comes in ET17. |
-| TC-PLN-027 | Partial | Unit: `PlanSumsTests.Sums_are_per_currency_and_the_paid_amount_is_in_the_currency_of_the_expense`<br>API: `PlanOverviewTests.Sums_are_per_currency` | The page part comes in ET17. |
+| TC-PLN-025 | Automated | Unit: `PlanSumsTests.The_difference_is_paid_minus_planned_with_a_sign`, `PlanSumsTests.There_is_no_difference_without_a_payment_or_between_currencies`<br>UI: `PlannedOverviewTests.A_paid_item_shows_what_was_paid_and_the_difference` |  |
+| TC-PLN-026 | Automated | Unit: `PlanSumsTests.Still_to_pay_is_the_sum_of_the_planned_items_and_not_planned_minus_paid`<br>API: `PlanOverviewTests.Planned_paid_and_still_to_pay`<br>UI: `PlannedOverviewTests.The_sums_follow_the_states_of_the_items` |  |
+| TC-PLN-027 | Automated | Unit: `PlanSumsTests.Sums_are_per_currency_and_the_paid_amount_is_in_the_currency_of_the_expense`<br>API: `PlanOverviewTests.Sums_are_per_currency`<br>UI: `PlannedOverviewTests.Sums_are_per_currency` |  |
 | TC-PLN-028 | Passing in CI | API: `PlanOverviewTests.Planned_money_is_not_counted_as_spent` |  |
-| TC-PLN-029 | Partial | Unit: `PlanBudgetCheckTests.The_plan_is_compared_with_the_overall_budget`, `PlanBudgetCheckTests.Planned_and_paid_items_count_with_their_planned_amount`<br>API: `PlanOverviewTests.A_warning_when_the_plan_is_over_the_budget`, `PlanOverviewTests.Paid_items_count_with_the_planned_amount_and_no_budget_means_no_warning` | The page part comes in ET17. |
-| TC-PLN-030 | Partial | Unit: `PlanBudgetCheckTests.Each_budget_is_checked_on_its_own`<br>API: `PlanOverviewTests.Each_budget_is_compared_on_its_own` | The page part comes in ET17. |
-| TC-PLN-031 | Partial | Unit: `PlanBudgetCheckTests.Other_currencies_are_not_compared_with_the_overall_budget`<br>API: `PlanOverviewTests.Other_currencies_are_not_compared_with_the_budget` | The page part comes in ET17. |
-| TC-PLN-032 | Planned | – | The page part comes in ET17. |
-| TC-PLN-033 | Planned | – | The page part comes in ET17. |
-| TC-PLN-034 | Planned | – | The page part comes in ET17. |
-| TC-PLN-035 | Planned | – | The page part comes in ET17. |
-| TC-PLN-036 | Partial | API: `PlanOverviewTests.Order_of_the_items` | The page part comes in ET17. |
+| TC-PLN-029 | Automated | Unit: `PlanBudgetCheckTests.The_plan_is_compared_with_the_overall_budget`, `PlanBudgetCheckTests.Planned_and_paid_items_count_with_their_planned_amount`<br>API: `PlanOverviewTests.A_warning_when_the_plan_is_over_the_budget`, `PlanOverviewTests.Paid_items_count_with_the_planned_amount_and_no_budget_means_no_warning`<br>UI: `PlannedOverviewTests.A_plan_over_the_budget_is_warned_about` |  |
+| TC-PLN-030 | Automated | Unit: `PlanBudgetCheckTests.Each_budget_is_checked_on_its_own`<br>API: `PlanOverviewTests.Each_budget_is_compared_on_its_own`<br>UI: `PlannedOverviewTests.Each_budget_is_compared_on_its_own` |  |
+| TC-PLN-031 | Automated | Unit: `PlanBudgetCheckTests.Other_currencies_are_not_compared_with_the_overall_budget`<br>API: `PlanOverviewTests.Other_currencies_are_not_compared_with_the_budget`<br>UI: `PlannedOverviewTests.Other_currencies_are_not_compared_with_the_budget` |  |
+| TC-PLN-032 | Automated | Unit: `PlannedApiTests.A_plan_is_read_from_the_answer`, `PlannedApiTests.An_error_status_gives_a_message_and_no_plan`, `PlannedApiTests.An_unreachable_server_gives_a_message`<br>UI: `PlannedMonthTests.A_plan_that_cannot_be_loaded_says_so_and_Try_again_shows_it`, `PlannedMonthTests.A_plan_without_its_names_is_not_shown` |  |
+| TC-PLN-033 | Automated | UI: `PlannedTimeZoneTests.The_page_opens_the_current_month_and_moves_by_one` |  |
+| TC-PLN-034 | Automated | UI: `PlannedMonthTests.Previous_and_Next_stop_at_the_first_and_the_last_month` |  |
+| TC-PLN-035 | Automated | UI: `PlannedMonthTests.A_slow_month_answer_moves_one_month_only` |  |
+| TC-PLN-036 | Automated | API: `PlanOverviewTests.Order_of_the_items`<br>UI: `PlannedOverviewTests.Items_are_ordered_by_date_and_then_as_added` |  |
 | TC-PLN-037 | Planned | – | The page part comes in ET17. |
 | TC-PLN-038 | Partial | API: `CopyPlannedTests.Only_the_chosen_items_are_copied_as_they_were_planned` | The page part comes in ET17. |
 | TC-PLN-039 | Passing in CI | Unit: `CopyDateRulesTests.The_date_moves_by_one_month`<br>API: `CopyPlannedTests.The_expected_date_moves_by_one_month` |  |
@@ -859,7 +859,7 @@ Tests of cases found while the budget was built. They count in no column of the 
 | TC-PLN-060 | Planned | – | The page part comes in ET17. |
 | TC-PLN-061 | Planned | – | The page part comes in ET17. |
 | TC-PLN-062 | Planned | – | The page part comes in ET17. |
-| TC-PLN-063 | Planned | – | The page part comes in ET17. |
+| TC-PLN-063 | Automated | UI: `PlannedMonthTests.The_month_of_the_plan_is_in_the_address`, `PlannedMonthTests.An_address_with_a_month_that_is_not_valid_opens_the_current_one` |  |
 
 ### Checks without a test case
 

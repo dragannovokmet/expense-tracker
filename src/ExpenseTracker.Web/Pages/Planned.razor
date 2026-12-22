@@ -1,0 +1,271 @@
+@page "/planned"
+@using System.Globalization
+@using ExpenseTracker.Core.Accounts
+@using ExpenseTracker.Core.Expenses
+@using ExpenseTracker.Core.Months
+@using ExpenseTracker.Core.Planned
+@using ExpenseTracker.Web.Accounts
+@using ExpenseTracker.Web.Categories
+@using ExpenseTracker.Web.Expenses
+@using ExpenseTracker.Web.Planned
+@inject PlannedApi Api
+@inject CategoriesApi CategoriesApi
+@inject AccountsApi AccountsApi
+@inject NavigationManager Navigation
+@inject TimeProvider Clock
+
+<PageTitle>Planned expenses - Expense Tracker</PageTitle>
+
+<h1 class="mb-3" data-testid="planned-title">Planned expenses</h1>
+
+<div class="d-flex gap-2 align-items-center mb-3">
+    <button type="button" class="btn btn-outline-secondary" data-testid="planned-previous"
+            disabled="@(MonthRules.Previous(Shown) is null)" @onclick="() => GoTo(MonthRules.Previous(month!.Value))">Previous</button>
+    <button type="button" class="btn btn-outline-secondary" data-testid="planned-next"
+            disabled="@(MonthRules.Next(Shown) is null)" @onclick="() => GoTo(MonthRules.Next(month!.Value))">Next</button>
+    <span class="fs-5 fw-semibold ms-2" data-testid="planned-month" aria-live="polite">@Name(Shown)</span>
+</div>
+
+@if (loadError is not null)
+{
+    <div class="alert alert-danger" role="alert" data-testid="planned-error">
+        @loadError
+        <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="planned-retry" @onclick="LoadAsync">Try again</button>
+    </div>
+}
+else if (plan is null)
+{
+    <p data-testid="planned-loading">Loading...</p>
+}
+else
+{
+    @* While another month loads, the old one stays on the screen, dimmed and marked busy, under its own name (AC15). *@
+    <div aria-busy="@(loading ? "true" : "false")" class="@(loading ? "opacity-50" : null)" data-testid="planned-results">
+        @foreach (var warning in plan.Warnings)
+        {
+            <div class="alert alert-warning" data-testid="planned-warning" @key="warning.CategoryId">@warning.Message</div>
+        }
+
+        @if (plan.Items.Count == 0)
+        {
+            <p data-testid="planned-empty">Nothing planned for this month.</p>
+        }
+        else
+        {
+            @* The pages of the app are narrow, so what describes an item is under its name and not in columns. *@
+            <div class="table-responsive">
+                <table class="table align-middle" data-testid="planned-list">
+                    <caption class="visually-hidden">Planned expenses</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Item</th>
+                            <th scope="col" class="text-end">Planned</th>
+                            <th scope="col" class="text-end">Paid</th>
+                            <th scope="col" class="text-end">Difference</th>
+                            <th scope="col">State</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in plan.Items)
+                        {
+                            <tr data-testid="planned-row" @key="item.Id">
+                                <th scope="row" class="fw-normal">
+                                    <div class="fw-semibold" data-testid="planned-description">@item.Description</div>
+                                    <div class="small">
+                                        @if (categories.GetValueOrDefault(item.CategoryId) is { } category)
+                                        {
+                                            <ColorSwatch Color="@category.Color" />
+                                            <span data-testid="planned-category">@category.Name</span>
+                                        }
+                                        @if (item.CategoryArchived)
+                                        {
+                                            <span class="badge text-bg-secondary ms-1" data-testid="planned-category-archived">Archived</span>
+                                        }
+                                        @if (item.ExpectedDate is { } date)
+                                        {
+                                            <span class="ms-2 text-nowrap" data-testid="planned-date">@date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</span>
+                                        }
+                                    </div>
+                                    @if (item.PaymentMethod is not null)
+                                    {
+                                        <div class="small text-muted">
+                                            <span data-testid="planned-payment">@PaymentText(item)</span>
+                                            @if (item.AccountArchived || item.CardArchived)
+                                            {
+                                                <span class="badge text-bg-secondary ms-1" data-testid="planned-payment-archived">Archived</span>
+                                            }
+                                        </div>
+                                    }
+                                    @if (item.Note.Length > 0)
+                                    {
+                                        <div class="small text-muted" data-testid="planned-note">@item.Note</div>
+                                    }
+                                </th>
+                                <td class="text-end text-nowrap" data-testid="planned-amount">@MoneyText.Format(item.Amount, item.Currency)</td>
+                                <td class="text-end text-nowrap" data-testid="planned-paid">
+                                    @if (item.PaidAmount is { } paid && item.PaidCurrency is { } currency)
+                                    {
+                                        @MoneyText.Format(paid, currency)
+                                    }
+                                </td>
+                                <td class="text-end text-nowrap" data-testid="planned-difference">
+                                    @if (item.Difference is { } difference)
+                                    {
+                                        @PlanSums.FormatDifference(difference)
+                                    }
+                                </td>
+                                <td data-testid="planned-state">@item.State</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (plan.Totals.Count > 0)
+            {
+                <h2 class="h5 mt-4">Sums</h2>
+                <div class="table-responsive">
+                    <table class="table w-auto" data-testid="planned-totals">
+                        <caption class="visually-hidden">Sums by currency</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Currency</th>
+                                <th scope="col" class="text-end">Planned</th>
+                                <th scope="col" class="text-end">Paid</th>
+                                <th scope="col" class="text-end">Still to pay</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var total in plan.Totals)
+                            {
+                                <tr data-testid="planned-total" @key="total.Currency">
+                                    <th scope="row" data-testid="planned-total-currency">@CurrencyLabels.Display(total.Currency)</th>
+                                    <td class="text-end text-nowrap" data-testid="planned-total-planned">@MoneyText.Format(total.Planned, total.Currency)</td>
+                                    <td class="text-end text-nowrap" data-testid="planned-total-paid">@MoneyText.Format(total.Paid, total.Currency)</td>
+                                    <td class="text-end text-nowrap" data-testid="planned-total-left">@MoneyText.Format(total.StillToPay, total.Currency)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        }
+
+        @if (plan.NotCompared.Count > 0)
+        {
+            <p data-testid="planned-not-compared">
+                Not compared with the budget: @string.Join(", ", plan.NotCompared.Select(a => MoneyText.Format(a.Amount, a.Currency)))
+            </p>
+        }
+    </div>
+}
+
+@code {
+    /// <summary>The month of the address (<c>?month=2027-01</c>), so it survives a reload and Back (AC18).</summary>
+    [SupplyParameterFromQuery(Name = "month")]
+    public string? MonthText { get; set; }
+
+    // The month that was asked for, and the one whose plan is on the screen.
+    private DateOnly? month;
+    private DateOnly? shown;
+    private PlanResponse? plan;
+    private IReadOnlyDictionary<Guid, CategorySummary> categories = new Dictionary<Guid, CategorySummary>();
+    private IReadOnlyDictionary<Guid, string> accounts = new Dictionary<Guid, string>();
+    private string? loadError;
+    private bool loading;
+    private int latestRequest;
+
+    private DateOnly Shown => shown ?? month ?? CurrentMonth;
+
+    // "Current" is decided in the user's time zone, not in the one of the device (AC13).
+    private DateOnly CurrentMonth
+    {
+        get
+        {
+            var today = MonthRules.Of(ExpenseDateRules.Today(Clock));
+
+            return today < MonthRules.First ? MonthRules.First : today > MonthRules.Last ? MonthRules.Last : today;
+        }
+    }
+
+    // Also when only the address changes while the page is open: Previous, Next, Back, the link of the menu.
+    protected override async Task OnParametersSetAsync()
+    {
+        // An address without a month, or with one that is not valid, opens the current month (AC18).
+        var requested = MonthRules.Parse(MonthText).Month ?? CurrentMonth;
+        if (requested == month)
+        {
+            return;
+        }
+
+        month = requested;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var request = ++latestRequest;
+        var requested = month!.Value;
+        loading = true;
+        loadError = null;
+
+        // Three calls, and all three must succeed: the plan has only the ids of the category and of the account, and a
+        // row without its names would look like lost data. The lists are read again with every month, so a rename in
+        // another tab shows up.
+        var planTask = Api.GetAsync(requested);
+        var categoryTask = CategoriesApi.ListAsync(CategoryStatusFilter.All);
+        var accountTask = AccountsApi.ListAsync(AccountStatusFilter.All);
+        var answer = await planTask;
+        var categoryList = await categoryTask;
+        var accountList = await accountTask;
+
+        // The answer of a month that was left in the meantime is dropped.
+        if (request != latestRequest)
+        {
+            return;
+        }
+
+        loading = false;
+
+        // A plan that cannot be loaded is never shown as a month without items (AC8).
+        if (answer.Plan is null || !categoryList.Succeeded || !accountList.Succeeded)
+        {
+            loadError = PlannedApi.LoadFailedMessage;
+            plan = null;
+            shown = null;
+            return;
+        }
+
+        plan = answer.Plan;
+        shown = requested;
+        categories = categoryList.Categories.ToDictionary(c => c.Id);
+        accounts = accountList.Accounts.ToDictionary(a => a.Id, a => a.Name);
+    }
+
+    // A second click while a month loads is ignored, so it moves by one month only (AC15).
+    private void GoTo(DateOnly? destination)
+    {
+        if (loading || destination is not { } next)
+        {
+            return;
+        }
+
+        // Set before the navigation, so a click that comes before the new address is applied is ignored too.
+        loading = true;
+        Navigation.NavigateTo($"planned?month={next.ToString("yyyy-MM", CultureInfo.InvariantCulture)}");
+    }
+
+    // For example "Card · UniCredit · Visa 4821", for an item with a payment method.
+    private string PaymentText(PlannedItem item)
+    {
+        var method = Enum.TryParse<PaymentMethod>(item.PaymentMethod, out var parsed)
+            ? PaymentMethodLabels.Display(parsed)
+            : item.PaymentMethod;
+        var account = item.AccountId is { } id ? accounts.GetValueOrDefault(id) : null;
+        var card = item.CardName is null ? null : $"{item.CardName} {item.CardLast4}";
+
+        return string.Join(" · ", new[] { method, account, card }.Where(part => part is not null));
+    }
+
+    private static string Name(DateOnly value) => value.ToString("MMMM yyyy", CultureInfo.InvariantCulture);
+}

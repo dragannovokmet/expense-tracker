@@ -1,0 +1,68 @@
+using System.Net;
+
+using ExpenseTracker.UnitTests.Web.Auth;
+using ExpenseTracker.Web.Planned;
+
+namespace ExpenseTracker.UnitTests.Web.Planned;
+
+/// <summary>
+/// The page of the plan must show a message and never crash, and never mistake a failure for a month without items
+/// (TC-PLN-032, error guessing). It must ask the API for exactly the month it shows.
+/// </summary>
+public sealed class PlannedApiTests
+{
+    // Copied from US-PLN-03/AC8.
+    private const string LoadFailed = "Could not load the plan. Try again.";
+
+    private static readonly DateOnly December = new(2026, 12, 1);
+
+    private static PlannedApi Api(HttpMessageHandler handler) => new(FakeHandler.Client(handler));
+
+    [Fact]
+    public async Task A_plan_is_read_from_the_answer()
+    {
+        var handler = FakeHandler.Always(() => FakeHandler.Json(HttpStatusCode.OK, """
+            {"month":"2026-12","kind":"current","nextMonthKind":"future",
+             "items":[{"id":"0b9a3c1e-5a43-4b7e-9c0e-2f6d1d2c7a10","month":"2026-12","expectedDate":"2026-12-25",
+                       "amount":122.54,"currency":"BAM","categoryId":"0b9a3c1e-5a43-4b7e-9c0e-2f6d1d2c7a11",
+                       "paymentMethod":null,"accountId":null,"cardId":null,"cardName":null,"cardLast4":null,
+                       "description":"Kasko insurance","note":"","state":"Paid","version":"AAAAAAAAB9E=",
+                       "expenseId":"0b9a3c1e-5a43-4b7e-9c0e-2f6d1d2c7a12","paidAmount":124.10,"paidCurrency":"BAM",
+                       "difference":1.56,"categoryArchived":false,"accountArchived":false,"cardArchived":false}],
+             "totals":[{"currency":"BAM","planned":122.54,"paid":124.10,"stillToPay":0}],
+             "warnings":[{"categoryId":null,"planned":122.54,"budget":100.00,
+                          "message":"Planned KM 122.54, budget KM 100.00."}],
+             "notCompared":[{"currency":"EUR","amount":15.00}]}
+            """));
+
+        var result = await Api(handler).GetAsync(December);
+
+        Assert.Null(result.Error);
+        var item = Assert.Single(result.Plan!.Items);
+        Assert.Equal((new DateOnly(2026, 12, 25), 122.54m, "Paid"), (item.ExpectedDate, item.Amount, item.State));
+        Assert.Equal((124.10m, 1.56m), (item.PaidAmount, item.Difference));
+        Assert.Equal(124.10m, Assert.Single(result.Plan.Totals).Paid);
+        Assert.Equal("Planned KM 122.54, budget KM 100.00.", Assert.Single(result.Plan.Warnings).Message);
+        Assert.Equal("EUR", Assert.Single(result.Plan.NotCompared).Currency);
+        Assert.Equal("?month=2026-12", Assert.Single(handler.Requests).RequestUri!.Query);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.InternalServerError)]
+    [InlineData(HttpStatusCode.BadRequest)]
+    public async Task An_error_status_gives_a_message_and_no_plan(HttpStatusCode status)
+    {
+        var result = await Api(FakeHandler.Always(() => FakeHandler.Empty(status))).GetAsync(December);
+
+        Assert.Null(result.Plan);
+        Assert.Equal(LoadFailed, result.Error);
+    }
+
+    [Fact]
+    public async Task An_unreachable_server_gives_a_message()
+    {
+        var result = await Api(FakeHandler.Throwing(FakeHandler.Unreachable())).GetAsync(December);
+
+        Assert.Equal(LoadFailed, result.Error);
+    }
+}

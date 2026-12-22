@@ -151,7 +151,7 @@ An expense belongs to one user and points to a category and, optionally, to an a
 
 ## Planned expenses
 
-`/api/planned-expenses` holds the plan of a month; there is no page for it yet. The answer of a month says whether that month and the next one are past, current or future, and `/api/planned-expenses/{id}` returns one item with the kind of its month. A planned item is not an expense: it counts in no report and no budget until it is paid.
+`/api/planned-expenses` holds the plan of a month. The page (`/planned`) shows it: the month is in the address (`?month=2027-01`), and the sums, the warnings and the order of the items come from the API; adding, changing, paying and copying are not on the page yet. The answer of a month says whether that month and the next one are past, current or future, and `/api/planned-expenses/{id}` returns one item with the kind of its month. A planned item is not an expense: it counts in no report and no budget until it is paid.
 
 - **Past, current, future.** The server decides by its own clock in `Europe/Sarajevo` (`MonthKinds`). `PlanOperationRules` (in `Core/Planned`) is the table of what each kind of month allows: a past month accepts no new item and only a change of the note; all items can be deleted only in a future month.
 - **Paying** (`POST /{id}/pay`) sends a whole expense, checked by the same `ExpenseValidator` as `POST /api/expenses`, and saves it and the link in one transaction. The state is checked first, so an item is paid once. A unique index on the expense id and a check constraint (*paid* exactly when there is an expense) guard the link.
