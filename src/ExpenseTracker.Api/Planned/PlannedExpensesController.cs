@@ -19,7 +19,8 @@ namespace ExpenseTracker.Api.Planned;
 /// <summary>
 /// The plan of the signed-in user (US-PLN-01 to US-PLN-05). Whether a month is past, current or future is decided
 /// here with the server's clock, never by the client. Every write takes the lock of the user's data first
-/// (<see cref="CategoryLock.LockUserDataAsync"/>), so the state it checks cannot change before it is saved.
+/// (<see cref="CategoryLock.LockUserDataAsync"/>), so the state it checks cannot change before it is saved. The two
+/// reads take it too: they read several tables, and what an item points to must not be deleted in between.
 /// </summary>
 [ApiController]
 [Route("api/planned-expenses")]
@@ -46,6 +47,9 @@ public sealed class PlannedExpensesController(AppDbContext db, TimeProvider cloc
         {
             return ValidationProblem(ModelState);
         }
+
+        // Only reads, so the transaction is never committed: it is there to hold the lock.
+        await using var transaction = await LockAsync();
 
         var items = await db.PlannedExpenses
             .Where(p => p.UserId == UserId && p.Month == shown)
@@ -86,6 +90,8 @@ public sealed class PlannedExpensesController(AppDbContext db, TimeProvider cloc
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetOne(Guid id)
     {
+        await using var transaction = await LockAsync();
+
         var item = await FindAsync(id);
         if (item is null)
         {

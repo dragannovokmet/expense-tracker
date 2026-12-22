@@ -1,3 +1,4 @@
+using System.Data.Common;
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
@@ -5,8 +6,13 @@ using System.Text.Json;
 
 using Dapper;
 
+using ExpenseTracker.Infrastructure.Persistence;
+
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 
@@ -20,6 +26,7 @@ public sealed class PlannedExpenseRuleTests(ApiFactory factory) : IClassFixture<
 {
     private const string Password = "Lozinka123";
     private const int Attempts = 15;
+    private const int ReadAttempts = 30;
 
     // Copied from US-PLN-01 to US-PLN-05.
     private const string Closed = "This month is closed.";
@@ -299,11 +306,117 @@ public sealed class PlannedExpenseRuleTests(ApiFactory factory) : IClassFixture<
         }
     }
 
-    private async Task<Session> StartAsync(DateTimeOffset utcNow)
+    // The plan and one item are read while the expense of a paid item is deleted. A read sees the state
+    // before the delete or after it, never an item whose expense is gone.
+    [Fact]
+    public async Task Reading_the_plan_while_an_expense_of_it_is_deleted()
+    {
+        using var session = await StartAsync(DateTimeOffset.UtcNow);
+        var date = DateTime.UtcNow.AddDays(-2).ToString("yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture);
+        for (var attempt = 0; attempt < ReadAttempts; attempt++)
+        {
+            var item = await session.SeedAsync("2090-12");
+            var expenseId = await session.PaidExpenseIdAsync(item.Id, date);
+
+            var reads = session.ReadMany("2090-12", item.Id);
+            var delete = session.SendAsync(HttpMethod.Delete, $"/api/expenses/{expenseId}");
+            var results = await Task.WhenAll(reads);
+
+            Assert.Equal(204, (await delete).Status);
+            Assert.All(results, r => Assert.True(r.Status == 200, r.Body));
+        }
+    }
+
+    // The expense is deleted just before it is read. Repetition alone misses that moment in some runs.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task An_expense_cannot_be_deleted_in_the_middle_of_a_read(bool oneItem)
+    {
+        var gate = new BeforeReadOf("Expenses");
+        using var session = await StartAsync(DateTimeOffset.UtcNow, gate);
+        var date = DateTime.UtcNow.AddDays(-2).ToString("yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture);
+        var item = await session.SeedAsync("2090-12");
+        var expenseId = await session.PaidExpenseIdAsync(item.Id, date);
+        Task<Result>? delete = null;
+        gate.Action = async readerSession =>
+        {
+            delete = session.SendAsync(HttpMethod.Delete, $"/api/expenses/{expenseId}");
+            await DoneOrBlockedByAsync(delete, readerSession);
+        };
+
+        var read = await session.SendAsync(
+            HttpMethod.Get,
+            oneItem ? $"/api/planned-expenses/{item.Id}" : "/api/planned-expenses?month=2090-12");
+
+        Assert.True(read.Status == 200, read.Body);
+        Assert.Contains("\"Paid\"", read.Body);
+        Assert.NotNull(delete);
+        Assert.Equal(204, (await delete).Status);
+    }
+
+    // The item with a card and then its account are deleted in the middle of a read, just before the
+    // cards are read. Repeating the requests does not hit that moment, so the order is forced here.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_card_cannot_be_deleted_in_the_middle_of_a_read(bool oneItem)
+    {
+        var gate = new BeforeReadOf("Cards");
+        using var session = await StartAsync(DateTimeOffset.UtcNow, gate);
+        var accountId = await session.NewAccountAsync("With a card");
+        var cardId = await session.NewCardAsync(accountId);
+        var itemId = await session.NewItemWithCardAsync("2090-12", cardId);
+        Task? delete = null;
+        gate.Action = async readerSession =>
+        {
+            delete = DeleteItemThenAccountAsync();
+            await DoneOrBlockedByAsync(delete, readerSession);
+        };
+
+        var read = await session.SendAsync(
+            HttpMethod.Get,
+            oneItem ? $"/api/planned-expenses/{itemId}" : "/api/planned-expenses?month=2090-12");
+
+        Assert.True(read.Status == 200, read.Body);
+        Assert.Contains("4821", read.Body);
+        Assert.NotNull(delete);
+        await delete;
+
+        async Task DeleteItemThenAccountAsync()
+        {
+            var item = await session.SendAsync(HttpMethod.Delete, $"/api/planned-expenses/{itemId}");
+            var account = await session.SendAsync(HttpMethod.Delete, $"/api/accounts/{accountId}");
+            Assert.Equal((204, 204), (item.Status, account.Status));
+        }
+    }
+
+    /// <summary>Returns when the task has ended, or when the database holds one of its requests behind a session.</summary>
+    private static async Task DoneOrBlockedByAsync(Task task, int sessionId)
+    {
+        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        await using var db = await TestDatabase.OpenConnectionAsync();
+        while (!task.IsCompleted
+            && await db.ExecuteScalarAsync<int>(
+                "SELECT COUNT(*) FROM sys.dm_exec_requests WHERE blocking_session_id = @sessionId",
+                new { sessionId }) == 0)
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(20), limit.Token);
+        }
+    }
+
+    private async Task<Session> StartAsync(DateTimeOffset utcNow, IInterceptor? interceptor = null)
     {
         var clock = new FakeTimeProvider(utcNow);
         var app = factory.WithWebHostBuilder(builder =>
-            builder.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(clock)));
+            builder.ConfigureTestServices(services =>
+            {
+                services.AddSingleton<TimeProvider>(clock);
+                if (interceptor is not null)
+                {
+                    services.ConfigureDbContext<AppDbContext>(options => options.AddInterceptors(interceptor));
+                }
+            }));
         var user = await factory.CreateUserAsync(Password);
         var client = app.CreateClient();
         using (var login = await ApiFactory.SignInAsync(client, user.Email!, Password))
@@ -317,6 +430,27 @@ public sealed class PlannedExpenseRuleTests(ApiFactory factory) : IClassFixture<
         await session.NewCategoryAsync("Food");
 
         return session;
+    }
+
+    /// <summary>Runs the action once, just before the next read of the table.</summary>
+    private sealed class BeforeReadOf(string table) : DbCommandInterceptor
+    {
+        public Func<int, Task>? Action { get; set; }
+
+        public override async ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
+            DbCommand command,
+            CommandEventData eventData,
+            InterceptionResult<DbDataReader> result,
+            CancellationToken cancellationToken = default)
+        {
+            if (Action is { } action && command.CommandText.Contains($"FROM [{table}]", StringComparison.Ordinal))
+            {
+                Action = null;
+                await action(((SqlConnection)command.Connection!).ServerProcessId);
+            }
+
+            return result;
+        }
     }
 
     private sealed record Item(
@@ -431,6 +565,41 @@ public sealed class PlannedExpenseRuleTests(ApiFactory factory) : IClassFixture<
             return json.RootElement.GetProperty("currencies").EnumerateArray()
                 .Sum(c => c.GetProperty("total").GetDecimal());
         }
+
+        /// <summary>The plan and the one item, four times each, all at once.</summary>
+        public Task<Result>[] ReadMany(string month, Guid id) =>
+        [
+            .. Enumerable.Range(0, 4).SelectMany(_ => new[]
+            {
+                SendAsync(HttpMethod.Get, $"/api/planned-expenses?month={month}"),
+                SendAsync(HttpMethod.Get, $"/api/planned-expenses/{id}"),
+            }),
+        ];
+
+        public async Task<Guid> PaidExpenseIdAsync(Guid itemId, string date)
+        {
+            var result = await PayAsync(itemId, date);
+            Assert.True(result.Status == 201, result.Body);
+            using var json = JsonDocument.Parse(result.Body);
+
+            return json.RootElement.GetProperty("id").GetGuid();
+        }
+
+        public Task<Guid> NewCardAsync(Guid accountId) => CreatedIdAsync(
+            $"/api/accounts/{accountId}/cards", new { name = "Visa", last4 = "4821", type = "Debit" });
+
+        public Task<Guid> NewItemWithCardAsync(string month, Guid cardId) => CreatedIdAsync(
+            "/api/planned-expenses",
+            new
+            {
+                month,
+                amount = 10m,
+                currency = "BAM",
+                categoryId = CategoryId,
+                paymentMethod = "Card",
+                cardId,
+                description = "Kasko insurance",
+            });
 
         public async Task<int> CountExpensesAsync()
         {
