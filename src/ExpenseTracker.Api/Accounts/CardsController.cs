@@ -1,5 +1,6 @@
 using System.Security.Claims;
 
+using ExpenseTracker.Api.Categories;
 using ExpenseTracker.Core.Accounts;
 using ExpenseTracker.Infrastructure.Accounts;
 using ExpenseTracker.Infrastructure.Persistence;
@@ -126,6 +127,10 @@ public sealed class CardsController(AppDbContext db, AccountUsage usage) : Contr
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Delete(Guid id)
     {
+        // Locked, so a planned item cannot start to use the card between the check and the delete (TC-PLN-012).
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        await db.LockUserDataAsync(UserId);
+
         var card = await FindAsync(id);
         if (card is null)
         {
@@ -144,6 +149,7 @@ public sealed class CardsController(AppDbContext db, AccountUsage usage) : Contr
 
         db.Cards.Remove(card);
         await db.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         return NoContent();
     }

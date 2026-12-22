@@ -8,6 +8,13 @@ namespace ExpenseTracker.Api.Categories;
 internal static class CategoryLock
 {
     /// <summary>
+    /// The lock of the user's data for changes that depend on each other: every write of the plan, and every delete of
+    /// something the plan may use. It is the lock of the categories, so one lock with one order for all of them, and
+    /// no deadlock. Needs a transaction.
+    /// </summary>
+    public static Task LockUserDataAsync(this AppDbContext db, string userId) => db.LockCategoriesAsync(userId);
+
+    /// <summary>
     /// All categories of the user, locked until the current transaction ends. A second request that takes the same
     /// lock waits and then sees what the first one did: two requests cannot together remove the last two active
     /// categories (TC-CAT-025), and a budget is not saved for a category that is being deleted. The index hint keeps

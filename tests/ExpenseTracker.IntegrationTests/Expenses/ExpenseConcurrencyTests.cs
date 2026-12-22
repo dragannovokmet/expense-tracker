@@ -55,6 +55,47 @@ public sealed class ExpenseConcurrencyTests(ApiFactory factory) : IClassFixture<
         }
     }
 
+    // A new expense and the delete of its category or account at the same moment: one of the two is refused, never a
+    // server error from the database.
+    [Theory]
+    [InlineData("categories")]
+    [InlineData("accounts")]
+    public async Task A_new_expense_and_the_delete_of_what_it_uses_never_give_a_server_error(string kind)
+    {
+        var user = await factory.CreateUserAsync(Password);
+        using var client = await SignedInClientAsync(user.Email!);
+        var food = await AddCategoryAsync(client);
+
+        for (var attempt = 0; attempt < Attempts * 3; attempt++)
+        {
+            object record = kind == "categories"
+                ? new { name = $"Hobby {attempt}" }
+                : new { type = "Online", name = $"PayPal {attempt}", currency = "BAM", provider = "PayPal" };
+            using var created = await client.PostAsJsonAsync(
+                $"/api/{kind}", record, TestContext.Current.CancellationToken);
+            using var json = JsonDocument.Parse(await created.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+            var id = json.RootElement.GetProperty("id").GetGuid();
+            var categoryId = kind == "categories" ? id : food;
+            Guid? accountId = kind == "accounts" ? id : null;
+
+            var add = client.PostAsJsonAsync(
+                "/api/expenses",
+                new { amount = 1m, currency = "BAM", date = "2026-11-30T12:00", categoryId, accountId, paymentMethod = "Card" },
+                TestContext.Current.CancellationToken);
+            var delete = client.DeleteAsync($"/api/{kind}/{id}", TestContext.Current.CancellationToken);
+            using var added = await add;
+            using var deleted = await delete;
+
+            Assert.Contains(
+                (added.StatusCode, deleted.StatusCode),
+                new[]
+                {
+                    (HttpStatusCode.Created, HttpStatusCode.Conflict),
+                    (HttpStatusCode.BadRequest, HttpStatusCode.NoContent),
+                });
+        }
+    }
+
     private async Task<HttpClient> SignedInClientAsync(string email)
     {
         var client = factory.CreateClient();

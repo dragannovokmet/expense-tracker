@@ -1,5 +1,6 @@
 using System.Security.Claims;
 
+using ExpenseTracker.Api.Categories;
 using ExpenseTracker.Core.Accounts;
 using ExpenseTracker.Core.Expenses;
 using ExpenseTracker.Infrastructure.Expenses;
@@ -164,6 +165,10 @@ public sealed class ExpensesController(AppDbContext db, TimeProvider clock) : Co
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Add(ExpenseRequest request)
     {
+        // Locked, so the category, account or card cannot be deleted between the check and the save.
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        await db.LockUserDataAsync(UserId);
+
         if (await ValidateAsync(request, existing: null) is not { } valid)
         {
             return ValidationProblem(ModelState);
@@ -187,6 +192,7 @@ public sealed class ExpensesController(AppDbContext db, TimeProvider clock) : Co
         };
         db.Expenses.Add(expense);
         await db.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         // The version is made by the database, so it is known only after saving.
         return CreatedAtAction(nameof(Get), new { id = expense.Id }, ToResponse(expense));
@@ -204,6 +210,9 @@ public sealed class ExpensesController(AppDbContext db, TimeProvider clock) : Co
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Change(Guid id, ExpenseRequest request)
     {
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        await db.LockUserDataAsync(UserId);
+
         var expense = await db.Expenses.SingleOrDefaultAsync(e => e.Id == id && e.UserId == UserId);
         if (expense is null)
         {
@@ -247,6 +256,8 @@ public sealed class ExpensesController(AppDbContext db, TimeProvider clock) : Co
                 ? Problem(detail: ChangedMessage, statusCode: StatusCodes.Status409Conflict)
                 : NotFound();
         }
+
+        await transaction.CommitAsync();
 
         return Ok(ToResponse(expense));
     }
