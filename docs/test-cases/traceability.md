@@ -23,7 +23,7 @@ The first two columns count acceptance criteria; the others count test cases (th
 | Expenses | 72 | 72 | 64 | 64 | 0 | 0 | 0 | 0 |
 | Reports | 37 | 37 | 33 | 33 | 0 | 0 | 0 | 0 |
 | Budget | 50 | 50 | 37 | 37 | 0 | 0 | 0 | 0 |
-| Planned Expenses | 92 | 92 | 63 | 25 | 13 | 18 | 7 | 0 |
+| Planned Expenses | 92 | 92 | 63 | 38 | 0 | 18 | 7 | 0 |
 | Groups | 41 | 41 | 26 | 0 | 0 | 0 | 26 | 0 |
 | Export | 18 | 18 | 16 | 0 | 0 | 0 | 15 | 1 |
 
@@ -700,20 +700,20 @@ Tests of cases found while the budget was built. They count in no column of the 
 
 | AC | Risks | Positive test cases | Negative test cases | Levels | Status |
 |---|---|---|---|---|---|
-| US-PLN-01/AC1 | R15 | TC-PLN-001 | TC-PLN-001 | API, UI, DB | Automated |
-| US-PLN-01/AC2 | R6 | TC-PLN-002 | TC-PLN-002 | API, UI | Automated |
-| US-PLN-01/AC3 | R6 | TC-PLN-002 | TC-PLN-002 | API, UI | Automated |
-| US-PLN-01/AC4 | R3 | TC-PLN-003 | TC-PLN-003 | Unit, API, UI | Automated |
-| US-PLN-01/AC5 | R6, R7, R15, R19, R20 | TC-PLN-001, TC-PLN-002, TC-PLN-004, TC-PLN-005, TC-PLN-006, TC-PLN-007 | TC-PLN-001, TC-PLN-002, TC-PLN-004, TC-PLN-005, TC-PLN-006, TC-PLN-007 | API, UI, DB | Automated |
+| US-PLN-01/AC1 | R15 | TC-PLN-001 | TC-PLN-001 | API, UI, DB | Passing in CI |
+| US-PLN-01/AC2 | R6 | TC-PLN-002 | TC-PLN-002 | API, UI | Passing in CI |
+| US-PLN-01/AC3 | R6 | TC-PLN-002 | TC-PLN-002 | API, UI | Passing in CI |
+| US-PLN-01/AC4 | R3 | TC-PLN-003 | TC-PLN-003 | Unit, API, UI | Passing in CI |
+| US-PLN-01/AC5 | R6, R7, R15, R19, R20 | TC-PLN-001, TC-PLN-002, TC-PLN-004, TC-PLN-005, TC-PLN-006, TC-PLN-007 | TC-PLN-001, TC-PLN-002, TC-PLN-004, TC-PLN-005, TC-PLN-006, TC-PLN-007 | API, UI, DB | Passing in CI |
 | US-PLN-01/AC6 | R13 | TC-PLN-008 | TC-PLN-008 | API, DB | Passing in CI |
-| US-PLN-01/AC7 | R17 | TC-PLN-009 | TC-PLN-009 | API, UI | Automated |
+| US-PLN-01/AC7 | R17 | TC-PLN-009 | TC-PLN-009 | API, UI | Passing in CI |
 | US-PLN-01/AC8 | R2 | TC-PLN-010 | TC-PLN-010 | API, DB | Passing in CI |
-| US-PLN-01/AC9 | R7 | TC-PLN-011, TC-PLN-012 | TC-PLN-011, TC-PLN-012 | Integration, API, UI, DB | Automated |
-| US-PLN-01/AC10 | R7 | TC-PLN-011 | TC-PLN-011 | API, UI | Automated |
-| US-PLN-01/AC11 | R20 | TC-PLN-006 | TC-PLN-006 | API, UI | Automated |
+| US-PLN-01/AC9 | R7 | TC-PLN-011, TC-PLN-012 | TC-PLN-011, TC-PLN-012 | Integration, API, UI, DB | Passing in CI |
+| US-PLN-01/AC10 | R7 | TC-PLN-011 | TC-PLN-011 | API, UI | Passing in CI |
+| US-PLN-01/AC11 | R20 | TC-PLN-006 | TC-PLN-006 | API, UI | Passing in CI |
 | US-PLN-01/AC12 | R6 | TC-PLN-013 | TC-PLN-013 | Unit, API | Passing in CI |
 | US-PLN-01/AC13 | R6 | TC-PLN-013 | TC-PLN-013 | Unit, API | Passing in CI |
-| US-PLN-01/AC14 | R15 | TC-PLN-001 | TC-PLN-001 | API, UI, DB | Automated |
+| US-PLN-01/AC14 | R15 | TC-PLN-001 | TC-PLN-001 | API, UI, DB | Passing in CI |
 | US-PLN-02/AC1 | R15, R20 | TC-PLN-014, TC-PLN-022 | TC-PLN-014, TC-PLN-022 | API, UI, DB | Planned |
 | US-PLN-02/AC2 | R15 | TC-PLN-014 | TC-PLN-014 | API, UI, DB | Partial |
 | US-PLN-02/AC3 | R15 | TC-PLN-015 | TC-PLN-015 | API, UI, DB | Partial |
@@ -775,7 +775,7 @@ Tests of cases found while the budget was built. They count in no column of the 
 | US-PLN-04/AC18 | R7 | TC-PLN-048 | TC-PLN-048 | API, UI | Partial |
 | US-PLN-04/AC19 | R18 | TC-PLN-061 | TC-PLN-061 | Unit, UI | Planned |
 | US-PLN-05/AC1 | R14 | TC-PLN-049 | TC-PLN-049 | Integration, API, DB | Passing in CI |
-| US-PLN-05/AC2 | R14 | TC-PLN-049, TC-PLN-051 | TC-PLN-049, TC-PLN-051 | Integration, API, UI, DB | Automated |
+| US-PLN-05/AC2 | R14 | TC-PLN-049, TC-PLN-051 | TC-PLN-049, TC-PLN-051 | Integration, API, UI, DB | Passing in CI |
 | US-PLN-05/AC3 | R14 | TC-PLN-049, TC-PLN-050, TC-PLN-051 | TC-PLN-049, TC-PLN-050, TC-PLN-051 | Integration, API, UI, DB | Planned |
 | US-PLN-05/AC4 | R14 | TC-PLN-049, TC-PLN-053 | TC-PLN-049, TC-PLN-053 | Integration, API, UI, DB | Planned |
 | US-PLN-05/AC5 | R14 | TC-PLN-049, TC-PLN-053 | TC-PLN-049, TC-PLN-053 | Integration, API, UI, DB | Planned |
@@ -784,30 +784,30 @@ Tests of cases found while the budget was built. They count in no column of the 
 | US-PLN-05/AC8 | R2, R14 | TC-PLN-049, TC-PLN-053, TC-PLN-054 | TC-PLN-049, TC-PLN-053, TC-PLN-054 | Integration, API, UI, DB | Planned |
 | US-PLN-05/AC9 | R14 | TC-PLN-049, TC-PLN-050 | TC-PLN-049, TC-PLN-050 | Integration, API, UI, DB | Planned |
 | US-PLN-05/AC10 | R3 | TC-PLN-052 | TC-PLN-052 | Integration | Passing in CI |
-| US-PLN-05/AC11 | R18 | TC-PLN-055 | TC-PLN-055 | API, UI, DB | Automated |
+| US-PLN-05/AC11 | R18 | TC-PLN-055 | TC-PLN-055 | API, UI, DB | Passing in CI |
 | US-PLN-05/AC12 | R18 | TC-PLN-056 | TC-PLN-056 | API, UI | Partial |
-| US-PLN-05/AC13 | R7 | TC-PLN-057 | TC-PLN-057 | API, UI | Automated |
+| US-PLN-05/AC13 | R7 | TC-PLN-057 | TC-PLN-057 | API, UI | Passing in CI |
 | US-PLN-05/AC14 | R3 | TC-PLN-052 | TC-PLN-052 | Integration | Passing in CI |
 | US-PLN-05/AC15 | R14 | TC-PLN-053 | TC-PLN-053 | UI | Planned |
-| US-PLN-05/AC16 | R6 | TC-PLN-058 | TC-PLN-058 | API, UI | Automated |
-| US-PLN-05/AC17 | R6 | TC-PLN-058 | TC-PLN-058 | API, UI | Automated |
-| US-PLN-05/AC18 | R15 | TC-PLN-059 | TC-PLN-059 | API, UI, DB | Automated |
+| US-PLN-05/AC16 | R6 | TC-PLN-058 | TC-PLN-058 | API, UI | Passing in CI |
+| US-PLN-05/AC17 | R6 | TC-PLN-058 | TC-PLN-058 | API, UI | Passing in CI |
+| US-PLN-05/AC18 | R15 | TC-PLN-059 | TC-PLN-059 | API, UI, DB | Passing in CI |
 
 ### Automated tests per test case
 
 | Test case | Status | Automated tests | Note |
 |---|---|---|---|
-| TC-PLN-001 | Automated | Integration: `PlannedExpenseStorageTests.All_fields_are_stored_exactly`<br>API: `AddPlannedTests.A_planned_item_is_saved_in_the_month_shown_and_only_there`<br>UI: `PlannedAddTests.An_item_is_added_to_the_month_shown_and_the_page_stays_there` |  |
-| TC-PLN-002 | Automated | Unit: `PlannedItemRulesTests.The_description_is_required_and_at_most_100_characters`, `PlannedItemRulesTests.No_date_is_allowed`<br>API: `AddPlannedTests.Required_and_optional_fields`<br>UI: `PlannedAddTests.An_empty_form_names_what_is_missing` |  |
-| TC-PLN-003 | Automated | Unit: `PlannedItemRulesTests.The_expected_date_is_in_the_planned_month`<br>API: `AddPlannedTests.The_first_and_the_last_month_and_the_dates_of_the_month_are_accepted`<br>UI: `PlannedAddTests.A_date_outside_the_planned_month_is_refused` |  |
-| TC-PLN-004 | Automated | API: `AddPlannedTests.The_amount_follows_the_rules_of_an_expense`<br>UI: `PlannedAddTests.An_amount_with_a_decimal_comma_or_point_is_saved_exactly`, `PlannedAddTests.A_rejected_amount_is_explained` |  |
+| TC-PLN-001 | Passing in CI | Integration: `PlannedExpenseStorageTests.All_fields_are_stored_exactly`<br>API: `AddPlannedTests.A_planned_item_is_saved_in_the_month_shown_and_only_there`<br>UI: `PlannedAddTests.An_item_is_added_to_the_month_shown_and_the_page_stays_there` |  |
+| TC-PLN-002 | Passing in CI | Unit: `PlannedItemRulesTests.The_description_is_required_and_at_most_100_characters`, `PlannedItemRulesTests.No_date_is_allowed`<br>API: `AddPlannedTests.Required_and_optional_fields`<br>UI: `PlannedAddTests.An_empty_form_names_what_is_missing` |  |
+| TC-PLN-003 | Passing in CI | Unit: `PlannedItemRulesTests.The_expected_date_is_in_the_planned_month`<br>API: `AddPlannedTests.The_first_and_the_last_month_and_the_dates_of_the_month_are_accepted`<br>UI: `PlannedAddTests.A_date_outside_the_planned_month_is_refused` |  |
+| TC-PLN-004 | Passing in CI | API: `AddPlannedTests.The_amount_follows_the_rules_of_an_expense`<br>UI: `PlannedAddTests.An_amount_with_a_decimal_comma_or_point_is_saved_exactly`, `PlannedAddTests.A_rejected_amount_is_explained` |  |
 | TC-PLN-005 | Passing in CI | Unit: `PlannedItemRulesTests.The_description_is_required_and_at_most_100_characters`<br>API: `AddPlannedTests.Maximum_lengths` |  |
-| TC-PLN-006 | Automated | Unit: `PlannedItemRulesTests.Account_and_card_follow_the_payment_method`<br>Integration: `PlannedExpenseStorageTests.Database_rejects_a_card_without_an_account`<br>API: `AddPlannedTests.Payment_method_account_and_card`<br>UI: `PlannedAddTests.Account_and_card_need_a_payment_method` |  |
-| TC-PLN-007 | Automated | API: `AddPlannedTests.A_new_item_cannot_use_an_archived_category_account_or_card`<br>UI: `PlannedAddTests.Archived_values_are_not_offered_for_a_new_item` |  |
+| TC-PLN-006 | Passing in CI | Unit: `PlannedItemRulesTests.Account_and_card_follow_the_payment_method`<br>Integration: `PlannedExpenseStorageTests.Database_rejects_a_card_without_an_account`<br>API: `AddPlannedTests.Payment_method_account_and_card`<br>UI: `PlannedAddTests.Account_and_card_need_a_payment_method` |  |
+| TC-PLN-007 | Passing in CI | API: `AddPlannedTests.A_new_item_cannot_use_an_archived_category_account_or_card`<br>UI: `PlannedAddTests.Archived_values_are_not_offered_for_a_new_item` |  |
 | TC-PLN-008 | Passing in CI | API: `AddPlannedTests.Items_in_different_currencies_and_from_different_accounts` |  |
-| TC-PLN-009 | Automated | UI: `PlannedAddTests.A_double_click_on_Save_plans_one_item` |  |
+| TC-PLN-009 | Passing in CI | UI: `PlannedAddTests.A_double_click_on_Save_plans_one_item` |  |
 | TC-PLN-010 | Passing in CI | API: `AddPlannedTests.Items_of_another_user` |  |
-| TC-PLN-011 | Automated | Integration: `PlannedExpenseStorageTests.What_only_the_plan_uses_cannot_be_deleted`, `PlannedExpenseStorageTests.The_message_about_expenses_comes_first`, `PlannedExpenseStorageTests.What_the_plan_no_longer_uses_can_be_deleted`<br>API: `AddPlannedTests.A_category_account_or_card_used_by_the_plan_cannot_be_deleted`<br>UI: `PlannedChangeTests.A_category_used_by_the_plan_cannot_be_deleted` |  |
+| TC-PLN-011 | Passing in CI | Integration: `PlannedExpenseStorageTests.What_only_the_plan_uses_cannot_be_deleted`, `PlannedExpenseStorageTests.The_message_about_expenses_comes_first`, `PlannedExpenseStorageTests.What_the_plan_no_longer_uses_can_be_deleted`<br>API: `AddPlannedTests.A_category_account_or_card_used_by_the_plan_cannot_be_deleted`<br>UI: `PlannedChangeTests.A_category_used_by_the_plan_cannot_be_deleted` |  |
 | TC-PLN-012 | Passing in CI | Integration: `PlannedExpenseRuleTests.Deleting_what_an_item_starts_to_use` |  |
 | TC-PLN-013 | Passing in CI | Unit: `MonthRulesTests.Only_a_month_from_2000_01_to_2100_12_is_accepted`, `PlannedItemRulesTests.A_value_that_is_not_a_date_is_not_valid`<br>API: `AddPlannedTests.A_month_that_is_not_valid`, `AddPlannedTests.A_date_that_is_not_valid`, `AddPlannedTests.The_first_and_the_last_month_and_the_dates_of_the_month_are_accepted` |  |
 | TC-PLN-014 | Partial | API: `PayPlannedTests.Paying_makes_one_linked_expense` | The page part comes in ET17. |
@@ -847,15 +847,15 @@ Tests of cases found while the budget was built. They count in no column of the 
 | TC-PLN-048 | Partial | API: `CopyPlannedTests.An_item_with_archived_records_is_copied_and_marked` | The page part comes in ET17. |
 | TC-PLN-049 | Passing in CI | Unit: `PlanOperationRulesTests.Items_can_be_added_only_to_an_open_month`, `PlanOperationRulesTests.In_a_past_month_only_the_note_can_be_changed`, `PlanOperationRulesTests.One_item_can_be_deleted_in_an_open_month`, `PlanOperationRulesTests.All_items_can_be_deleted_only_in_a_future_month`<br>Integration: `PlannedExpenseRuleTests.The_operation_table`<br>API: `ChangePlannedTests.One_cell_for_each_answer_of_the_operation_table` | The API test checks the refusals; the successful cells are also run by the other API tests. |
 | TC-PLN-050 | Planned | – | The page part comes in ET17. |
-| TC-PLN-051 | Automated | API: `ChangePlannedTests.In_a_past_month_only_the_note_can_be_changed`<br>UI: `PlannedChangeTests.In_a_past_month_only_the_note_can_be_changed` |  |
+| TC-PLN-051 | Passing in CI | API: `ChangePlannedTests.In_a_past_month_only_the_note_can_be_changed`<br>UI: `PlannedChangeTests.In_a_past_month_only_the_note_can_be_changed` |  |
 | TC-PLN-052 | Passing in CI | Unit: `MonthKindTests.The_month_is_compared_with_the_local_month_of_the_clock`<br>Integration: `PlannedExpenseRuleTests.The_month_closes_at_local_midnight` |  |
 | TC-PLN-053 | Planned | – | The page part comes in ET17. |
 | TC-PLN-054 | Passing in CI | API: `ChangePlannedTests.Delete_all_touches_one_month_of_one_user` |  |
-| TC-PLN-055 | Automated | Integration: `PlannedExpenseStorageTests.Version_changes_with_every_save`<br>API: `ChangePlannedTests.A_change_with_an_old_version_is_rejected`<br>UI: `PlannedChangeTests.The_second_save_from_two_tabs_is_rejected` |  |
+| TC-PLN-055 | Passing in CI | Integration: `PlannedExpenseStorageTests.Version_changes_with_every_save`<br>API: `ChangePlannedTests.A_change_with_an_old_version_is_rejected`<br>UI: `PlannedChangeTests.The_second_save_from_two_tabs_is_rejected` |  |
 | TC-PLN-056 | Partial | API: `ChangePlannedTests.Changing_or_deleting_a_deleted_item`<br>UI: `PlannedChangeTests.Saving_an_item_that_was_deleted_says_so_and_shows_the_plan` | Delete on the page comes with the actions of the list. |
-| TC-PLN-057 | Automated | API: `ChangePlannedTests.An_archived_record_stays_on_the_item_but_another_one_cannot_be_chosen`<br>UI: `PlannedChangeTests.Archived_values_stay_on_the_item_when_it_is_changed` |  |
-| TC-PLN-058 | Automated | API: `ChangePlannedTests.A_change_follows_the_rules_of_a_new_item`<br>UI: `PlannedChangeTests.A_refused_change_keeps_the_old_values` |  |
-| TC-PLN-059 | Automated | API: `ChangePlannedTests.A_change_of_a_paid_item_does_not_change_its_expense`<br>UI: `PlannedChangeTests.A_change_of_a_paid_item_does_not_change_its_expense` |  |
+| TC-PLN-057 | Passing in CI | API: `ChangePlannedTests.An_archived_record_stays_on_the_item_but_another_one_cannot_be_chosen`<br>UI: `PlannedChangeTests.Archived_values_stay_on_the_item_when_it_is_changed` |  |
+| TC-PLN-058 | Passing in CI | API: `ChangePlannedTests.A_change_follows_the_rules_of_a_new_item`<br>UI: `PlannedChangeTests.A_refused_change_keeps_the_old_values` |  |
+| TC-PLN-059 | Passing in CI | API: `ChangePlannedTests.A_change_of_a_paid_item_does_not_change_its_expense`<br>UI: `PlannedChangeTests.A_change_of_a_paid_item_does_not_change_its_expense` |  |
 | TC-PLN-060 | Planned | – | The page part comes in ET17. |
 | TC-PLN-061 | Planned | – | The page part comes in ET17. |
 | TC-PLN-062 | Planned | – | The page part comes in ET17. |
