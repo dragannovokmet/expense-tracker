@@ -67,13 +67,32 @@ public sealed class PlannedExpensesController(AppDbContext db, TimeProvider cloc
 
         return Ok(new PlanResponse(
             Text(shown),
-            MonthKinds.Of(shown, clock).ToString().ToLowerInvariant(),
+            KindOf(shown),
+            MonthRules.Next(shown) is { } next ? KindOf(next) : null,
             responses,
             PlanSums.Of(lines).Select(t => new PlanTotalResponse(t.Currency, t.Planned, t.Paid, t.StillToPay)).ToList(),
             check.Warnings
                 .Select(w => new PlanWarningResponse(w.CategoryId, w.Planned, w.Budget, w.Message))
                 .ToList(),
             check.NotCompared.Select(a => new PlanAmountResponse(a.Currency, a.Amount)).ToList()));
+    }
+
+    /// <summary>
+    /// <c>GET /api/planned-expenses/{id}</c>: one item and the kind of its month, for the pages that change or pay it.
+    /// An item of another user is not found.
+    /// </summary>
+    [HttpGet("{id:guid}")]
+    [ProducesResponseType<PlannedItemDetailsResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetOne(Guid id)
+    {
+        var item = await FindAsync(id);
+        if (item is null)
+        {
+            return NotFound();
+        }
+
+        return Ok(new PlannedItemDetailsResponse(KindOf(item.Month), (await ResponsesAsync([item]))[0]));
     }
 
     /// <summary>Adds an item (US-PLN-01). Every problem of the request is reported, under the name of its field.</summary>
@@ -519,12 +538,14 @@ public sealed class PlannedExpensesController(AppDbContext db, TimeProvider cloc
         var archivedAccounts = await db.Accounts
             .Where(a => a.UserId == UserId && a.IsArchived).Select(a => a.Id).ToListAsync();
         var cardIds = items.Where(p => p.CardId != null).Select(p => p.CardId!.Value).ToList();
-        var archivedCards = await db.Cards
-            .Where(c => cardIds.Contains(c.Id) && c.IsArchived).Select(c => c.Id).ToListAsync();
+        var cards = await db.Cards
+            .Where(c => cardIds.Contains(c.Id))
+            .ToDictionaryAsync(c => c.Id, c => new { c.Name, c.Last4, c.IsArchived });
 
         return items.Select(p =>
         {
             var expense = p.ExpenseId is { } expenseId ? paid[expenseId] : null;
+            var card = p.CardId is { } cardId ? cards[cardId] : null;
             var response = new PlannedItemResponse(
                 p.Id,
                 Text(p.Month),
@@ -535,6 +556,8 @@ public sealed class PlannedExpensesController(AppDbContext db, TimeProvider cloc
                 p.PaymentMethod?.ToString(),
                 p.AccountId,
                 p.CardId,
+                card?.Name,
+                card?.Last4,
                 p.Description,
                 p.Note,
                 p.State.ToString(),
@@ -545,11 +568,13 @@ public sealed class PlannedExpensesController(AppDbContext db, TimeProvider cloc
                 Difference: null,
                 archivedCategories.Contains(p.CategoryId),
                 p.AccountId is { } accountId && archivedAccounts.Contains(accountId),
-                p.CardId is { } cardId && archivedCards.Contains(cardId));
+                card is { IsArchived: true });
 
             return response with { Difference = PlanSums.Difference(ToLine(response)) };
         }).ToList();
     }
+
+    private string KindOf(DateOnly month) => MonthKinds.Of(month, clock).ToString().ToLowerInvariant();
 
     private static PlanLine ToLine(PlannedItemResponse item) => new(
         item.CategoryId,

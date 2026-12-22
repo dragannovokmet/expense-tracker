@@ -20,6 +20,7 @@ public sealed class AddPlannedTests : PlannedApiTestBase
         Assert.That(
             (stored.Id, stored.State, stored.Amount, stored.ExpectedDate, stored.Note, stored.AccountId, stored.CardId),
             Is.EqualTo((item.Id, "Planned", 122.54m, "2090-12-25", "Mobile banking", uc, card)));
+        Assert.That((stored.CardName, stored.CardLast4), Is.EqualTo(("Visa", "4821")));
         Assert.That((await PlanAsync(Me, "2090-11")).Items, Is.Empty);
         Assert.That((await PlanAsync(Me, January)).Items, Is.Empty);
         Assert.That(await CountExpensesAsync(Me), Is.Zero);
@@ -40,6 +41,7 @@ public sealed class AddPlannedTests : PlannedApiTestBase
         Assert.That(
             (control.ExpectedDate, control.PaymentMethod, control.AccountId, control.CardId, control.Note),
             Is.EqualTo(((string?)null, (string?)null, (string?)null, (string?)null, "")));
+        Assert.That((control.CardName, control.CardLast4), Is.EqualTo(((string?)null, (string?)null)));
         await AssertRejectedAsync(await AddItemRawAsync(Me, With(full, "description", null)), "description", "Description is required.");
         await AssertRejectedAsync(await AddItemRawAsync(Me, With(full, "description", "   ")), "description", "Description is required.");
         await AssertRejectedAsync(await AddItemRawAsync(Me, With(full, "amount", null)), "amount", "Amount is required.");
@@ -178,6 +180,13 @@ public sealed class AddPlannedTests : PlannedApiTestBase
         var plan = await PlanAsync(Me, December);
         Assert.That(plan.Items.Select(i => i.Id), Is.EqualTo(new[] { mine.Id }));
         Assert.That(plan.Totals.Single().Planned, Is.EqualTo(10m));
+
+        // Reading one item: my own is the control; another user's answers as one that does not exist.
+        var read = await ReadItemAsync(Me, mine.Id);
+        Assert.That(read.Status, Is.EqualTo(200), await read.TextAsync());
+        Assert.That((await ReadAsync<ItemDetails>(read)).Item.Id, Is.EqualTo(mine.Id));
+        Assert.That((await ReadItemAsync(Me, theirs.Id)).Status, Is.EqualTo(404));
+        Assert.That((await ReadItemAsync(Me, Guid.NewGuid().ToString())).Status, Is.EqualTo(404));
 
         var body = BodyOf(theirs);
         var expense = Body(await CategoryIdAsync(Me, "Bills"), 10m, date: TodayNoon);

@@ -122,6 +122,40 @@ public sealed class PlannedExpenseRuleTests(ApiFactory factory) : IClassFixture<
         Assert.Equal(status == 201 || targetHasItems ? 1 : 0, (await session.ItemsAsync(target)).Count);
     }
 
+    // TC-PLN-044, boundary values: the answer of a month says what the month after it is, where a copy would go.
+    [Theory]
+    [InlineData("2026-10", "past")]
+    [InlineData("2026-11", "current")]
+    [InlineData("2026-12", "future")]
+    [InlineData("2100-12", null)]
+    public async Task The_plan_says_what_the_next_month_is(string month, string? nextMonthKind)
+    {
+        using var session = await StartAsync(MidDecember);
+
+        var result = await session.SendAsync(HttpMethod.Get, $"/api/planned-expenses?month={month}");
+
+        Assert.True(result.Status == 200, result.Body);
+        using var json = JsonDocument.Parse(result.Body);
+        Assert.Equal(nextMonthKind, json.RootElement.GetProperty("nextMonthKind").GetString());
+    }
+
+    [Theory]
+    [InlineData(Past, "past")]
+    [InlineData(Current, "current")]
+    [InlineData(Future, "future")]
+    public async Task One_item_is_read_with_the_kind_of_its_month(string month, string kind)
+    {
+        using var session = await StartAsync(MidDecember);
+        var item = await session.SeedAsync(month);
+
+        var result = await session.SendAsync(HttpMethod.Get, $"/api/planned-expenses/{item.Id}");
+
+        Assert.True(result.Status == 200, result.Body);
+        using var json = JsonDocument.Parse(result.Body);
+        Assert.Equal(kind, json.RootElement.GetProperty("kind").GetString());
+        Assert.Equal(item.Id, json.RootElement.GetProperty("item").GetProperty("id").GetGuid());
+    }
+
     // TC-PLN-052, boundary values: the month changes at local midnight (22:59 and 23:00 UTC on 30 November).
     [Theory]
     [InlineData(22, 59, 200, 204, null, null)]

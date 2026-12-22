@@ -28,6 +28,7 @@ public sealed record CopyRequest(string? Month, List<Guid>? ItemIds, bool Replac
 
 /// <summary>A planned item with what it was paid with and what is archived.</summary>
 /// <param name="State"><c>Planned</c>, <c>Paid</c> or <c>Skipped</c>.</param>
+/// <param name="CardName">With <c>CardLast4</c>, what the card of <c>CardId</c> is called; <c>null</c> without a card.</param>
 /// <param name="ExpenseId">The expense that paid the item, with its amount and currency.</param>
 /// <param name="Difference">Paid minus planned; <c>null</c> when not paid or paid in another currency.</param>
 public sealed record PlannedItemResponse(
@@ -40,6 +41,8 @@ public sealed record PlannedItemResponse(
     string? PaymentMethod,
     Guid? AccountId,
     Guid? CardId,
+    string? CardName,
+    string? CardLast4,
     string Description,
     string Note,
     string State,
@@ -52,6 +55,10 @@ public sealed record PlannedItemResponse(
     bool AccountArchived,
     bool CardArchived);
 
+/// <summary>One item of the plan.</summary>
+/// <param name="Kind"><c>past</c>, <c>current</c> or <c>future</c>: the month of the item.</param>
+public sealed record PlannedItemDetailsResponse(string Kind, PlannedItemResponse Item);
+
 public sealed record PlanTotalResponse(string Currency, decimal Planned, decimal Paid, decimal StillToPay);
 
 /// <summary>A plan over a budget; a category of <c>null</c> is the overall budget.</summary>
@@ -61,12 +68,14 @@ public sealed record PlanAmountResponse(string Currency, decimal Amount);
 
 /// <summary>The plan of a month (US-PLN-03).</summary>
 /// <param name="Kind"><c>past</c>, <c>current</c> or <c>future</c>, decided by the server.</param>
+/// <param name="NextMonthKind">The same for the month after it, where a copy would go; <c>null</c> in December 2100.</param>
 /// <param name="Items">By expected date, items without a date last, then in the order they were added.</param>
 /// <param name="Totals">Per currency; skipped items are not counted.</param>
 /// <param name="NotCompared">Planned money in other currencies that a budget does not see.</param>
 public sealed record PlanResponse(
     string Month,
     string Kind,
+    string? NextMonthKind,
     IReadOnlyList<PlannedItemResponse> Items,
     IReadOnlyList<PlanTotalResponse> Totals,
     IReadOnlyList<PlanWarningResponse> Warnings,

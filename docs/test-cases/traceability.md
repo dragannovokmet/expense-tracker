@@ -23,7 +23,7 @@ The first two columns count acceptance criteria; the others count test cases (th
 | Expenses | 72 | 72 | 64 | 64 | 0 | 0 | 0 | 0 |
 | Reports | 37 | 37 | 33 | 33 | 0 | 0 | 0 | 0 |
 | Budget | 50 | 50 | 37 | 37 | 0 | 0 | 0 | 0 |
-| Planned Expenses | 92 | 92 | 63 | 12 | 0 | 38 | 13 | 0 |
+| Planned Expenses | 92 | 92 | 63 | 12 | 1 | 37 | 13 | 0 |
 | Groups | 41 | 41 | 26 | 0 | 0 | 0 | 26 | 0 |
 | Export | 18 | 18 | 16 | 0 | 0 | 0 | 15 | 1 |
 
@@ -707,7 +707,7 @@ Tests of cases found while the budget was built. They count in no column of the 
 | US-PLN-01/AC5 | R6, R7, R15, R19, R20 | TC-PLN-001, TC-PLN-002, TC-PLN-004, TC-PLN-005, TC-PLN-006, TC-PLN-007 | TC-PLN-001, TC-PLN-002, TC-PLN-004, TC-PLN-005, TC-PLN-006, TC-PLN-007 | API, UI, DB | Partial |
 | US-PLN-01/AC6 | R13 | TC-PLN-008 | TC-PLN-008 | API, DB | Passing in CI |
 | US-PLN-01/AC7 | R17 | TC-PLN-009 | TC-PLN-009 | API, UI | Planned |
-| US-PLN-01/AC8 | R2 | TC-PLN-010 | TC-PLN-010 | API, DB | Partial |
+| US-PLN-01/AC8 | R2 | TC-PLN-010 | TC-PLN-010 | API, DB | Automated |
 | US-PLN-01/AC9 | R7 | TC-PLN-011, TC-PLN-012 | TC-PLN-011, TC-PLN-012 | Integration, API, UI, DB | Partial |
 | US-PLN-01/AC10 | R7 | TC-PLN-011 | TC-PLN-011 | API, UI | Partial |
 | US-PLN-01/AC11 | R20 | TC-PLN-006 | TC-PLN-006 | API, UI | Partial |
@@ -806,7 +806,7 @@ Tests of cases found while the budget was built. They count in no column of the 
 | TC-PLN-007 | Partial | API: `AddPlannedTests.A_new_item_cannot_use_an_archived_category_account_or_card` | The page part comes in ET17. |
 | TC-PLN-008 | Passing in CI | API: `AddPlannedTests.Items_in_different_currencies_and_from_different_accounts` |  |
 | TC-PLN-009 | Planned | – | The page part comes in ET17. |
-| TC-PLN-010 | Partial | API: `AddPlannedTests.Items_of_another_user` | Reading one item comes in ET17. |
+| TC-PLN-010 | Automated | API: `AddPlannedTests.Items_of_another_user` |  |
 | TC-PLN-011 | Partial | Integration: `PlannedExpenseStorageTests.What_only_the_plan_uses_cannot_be_deleted`, `PlannedExpenseStorageTests.The_message_about_expenses_comes_first`, `PlannedExpenseStorageTests.What_the_plan_no_longer_uses_can_be_deleted`<br>API: `AddPlannedTests.A_category_account_or_card_used_by_the_plan_cannot_be_deleted` | The page part comes in ET17. |
 | TC-PLN-012 | Passing in CI | Integration: `PlannedExpenseRuleTests.Deleting_what_an_item_starts_to_use` |  |
 | TC-PLN-013 | Passing in CI | Unit: `MonthRulesTests.Only_a_month_from_2000_01_to_2100_12_is_accepted`, `PlannedItemRulesTests.A_value_that_is_not_a_date_is_not_valid`<br>API: `AddPlannedTests.A_month_that_is_not_valid`, `AddPlannedTests.A_date_that_is_not_valid`, `AddPlannedTests.The_first_and_the_last_month_and_the_dates_of_the_month_are_accepted` |  |
@@ -840,7 +840,7 @@ Tests of cases found while the budget was built. They count in no column of the 
 | TC-PLN-041 | Partial | API: `CopyPlannedTests.A_month_that_has_a_plan_is_not_changed` | The page part comes in ET17. |
 | TC-PLN-042 | Partial | API: `CopyPlannedTests.Delete_all_and_copy_replaces_the_plan` | The page part comes in ET17. |
 | TC-PLN-043 | Partial | API: `CopyPlannedTests.A_replacement_that_fails_keeps_the_old_plan` | The page part comes in ET17. |
-| TC-PLN-044 | Partial | Unit: `PlanOperationRulesTests.Which_month_can_be_copied_into`<br>Integration: `PlannedExpenseRuleTests.Which_month_can_be_copied_into` | The page part comes in ET17. |
+| TC-PLN-044 | Partial | Unit: `PlanOperationRulesTests.Which_month_can_be_copied_into`<br>Integration: `PlannedExpenseRuleTests.Which_month_can_be_copied_into`, `PlannedExpenseRuleTests.The_plan_says_what_the_next_month_is` | The page part comes in ET17. |
 | TC-PLN-045 | Partial | Integration: `PlannedExpenseRuleTests.Two_copies_at_the_same_moment_copy_once`, `PlannedExpenseRuleTests.A_copy_and_a_new_item_at_the_same_moment` | The page part comes in ET17. |
 | TC-PLN-046 | Passing in CI | API: `CopyPlannedTests.Items_that_cannot_be_copied` |  |
 | TC-PLN-047 | Partial | API: `CopyPlannedTests.The_last_month_has_no_month_to_copy_to` | The page part comes in ET17. |
@@ -871,6 +871,7 @@ Tests of cases found while the planned expenses were built. They count in no col
 | – | Deleting a user deletes their plan | Integration: `PlannedExpenseStorageTests.Deleting_a_user_deletes_their_plan` |
 | – | The database refuses to delete what the plan uses | Integration: `PlannedExpenseStorageTests.Database_refuses_to_delete_what_the_plan_uses` |
 | – (test plan) | The Test environment refuses a database without `E2E` in its name | Integration: `TestEndpointsTests.The_Test_environment_refuses_a_database_without_E2E_in_its_name` |
+| US-PLN-02, US-PLN-05 | One item is read with the kind of its month, for the pages that change or pay it | Integration: `PlannedExpenseRuleTests.One_item_is_read_with_the_kind_of_its_month` |
 
 ## Groups
 

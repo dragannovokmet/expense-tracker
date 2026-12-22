@@ -30,9 +30,12 @@ public abstract class PlannedApiTestBase : BudgetApiTestBase
 
     protected sealed record Item(
         string Id, string Month, string? ExpectedDate, decimal Amount, string Currency, string CategoryId,
-        string? PaymentMethod, string? AccountId, string? CardId, string Description, string Note, string State,
+        string? PaymentMethod, string? AccountId, string? CardId, string? CardName, string? CardLast4,
+        string Description, string Note, string State,
         string Version, string? ExpenseId, decimal? PaidAmount, string? PaidCurrency, decimal? Difference,
         bool CategoryArchived, bool AccountArchived, bool CardArchived);
+
+    protected sealed record ItemDetails(string Kind, Item Item);
 
     protected sealed record Total(string Currency, decimal Planned, decimal Paid, decimal StillToPay);
 
@@ -124,6 +127,9 @@ public abstract class PlannedApiTestBase : BudgetApiTestBase
 
     protected static async Task<Item> ItemAsync(TestUser user, string month, string id) =>
         (await PlanAsync(user, month)).Items.Single(i => i.Id == id);
+
+    protected static Task<IAPIResponse> ReadItemAsync(TestUser user, string id) =>
+        user.Api.GetAsync($"/api/planned-expenses/{id}");
 
     protected static Task<IAPIResponse> ChangeItemAsync(TestUser user, string id, object body) =>
         user.Api.PutAsync($"/api/planned-expenses/{id}", new() { DataObject = body });
