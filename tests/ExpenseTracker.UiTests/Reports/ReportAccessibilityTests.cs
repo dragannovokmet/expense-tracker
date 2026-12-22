@@ -1,6 +1,3 @@
-using Deque.AxeCore.Commons;
-using Deque.AxeCore.Playwright;
-
 using ExpenseTracker.UiTests.Support;
 
 using static Microsoft.Playwright.Assertions;
@@ -12,9 +9,6 @@ namespace ExpenseTracker.UiTests.Reports;
 [Parallelizable(ParallelScope.Self)]
 public sealed class ReportAccessibilityTests : ReportsUiTestBase
 {
-    // The rules of the test plan (5.1): WCAG 2.1 level A and AA.
-    private static readonly string[] Wcag21AaTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
-
     // EG: one test goes through every state of the page, because axe only checks what is on the screen at that moment.
     [Test]
     [Property("TestCase", "TC-REP-029")]
@@ -34,24 +28,15 @@ public sealed class ReportAccessibilityTests : ReportsUiTestBase
 
         await Reports.GotoAsync();
         await Expect(Reports.Sections).ToHaveCountAsync(2);
-        await AssertNoViolationsAsync("report with two currencies and an archived category");
+        await Page.AssertNoAccessibilityViolationsAsync("report with two currencies and an archived category");
 
         await Reports.ChooseDateAsync("2026-10-15");
         await Expect(Reports.EmptyMessage).ToBeVisibleAsync();
-        await AssertNoViolationsAsync("report of a period without expenses");
+        await Page.AssertNoAccessibilityViolationsAsync("report of a period without expenses");
 
         failing = true;
         await Reports.ChooseDateAsync("2026-09-15");
         await Expect(Reports.LoadError).ToContainTextAsync(LoadFailedMessage);
-        await AssertNoViolationsAsync("report that could not be loaded");
-    }
-
-    private async Task AssertNoViolationsAsync(string state)
-    {
-        var result = await Page.RunAxe(new AxeRunOptions { RunOnly = new RunOnlyOptions { Type = "tag", Values = [.. Wcag21AaTags] } });
-
-        var report = result.Violations
-            .Select(v => $"{v.Id} ({v.Impact}): {v.Help}; elements: {string.Join(" | ", v.Nodes.Select(n => $"{n.Html} {n.Any.FirstOrDefault()?.Message}"))}");
-        Assert.That(report, Is.Empty, $"Accessibility violations on: {state}");
+        await Page.AssertNoAccessibilityViolationsAsync("report that could not be loaded");
     }
 }

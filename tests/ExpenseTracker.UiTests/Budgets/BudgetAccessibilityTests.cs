@@ -1,5 +1,4 @@
-using Deque.AxeCore.Commons;
-using Deque.AxeCore.Playwright;
+using ExpenseTracker.UiTests.Support;
 
 using static Microsoft.Playwright.Assertions;
 
@@ -10,9 +9,6 @@ namespace ExpenseTracker.UiTests.Budgets;
 [Parallelizable(ParallelScope.Self)]
 public sealed class BudgetAccessibilityTests : BudgetUiTestBase
 {
-    // The rules of the test plan (5.1): WCAG 2.1 level A and AA.
-    private static readonly string[] Wcag21AaTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
-
     // EG: one test goes through every state of the page, because axe only checks what is on the screen at that moment.
     [Test]
     [Property("TestCase", "TC-BUD-027")]
@@ -39,34 +35,25 @@ public sealed class BudgetAccessibilityTests : BudgetUiTestBase
         await Budget.GotoAsync();
         await Expect(Budget.CategoryRows).ToHaveCountAsync(4);
         await Expect(Budget.NotIncluded).ToBeVisibleAsync();
-        await AssertNoViolationsAsync("budgets in all four states");
+        await Page.AssertNoAccessibilityViolationsAsync("budgets in all four states");
 
         await Budget.Save.ClickAsync();
         await Expect(Budget.AmountError).ToBeVisibleAsync();
-        await AssertNoViolationsAsync("form with a validation message");
+        await Page.AssertNoAccessibilityViolationsAsync("form with a validation message");
 
         await Budget.GoPreviousAsync("September 2026");
         await Expect(Budget.NoBudgetMessage).ToBeVisibleAsync();
-        await AssertNoViolationsAsync("month without a budget");
+        await Page.AssertNoAccessibilityViolationsAsync("month without a budget");
 
         await Budget.SubmitAsync("Overall", "500");
         // The check must not run before the dialog has taken the focus.
         await Expect(Budget.Question.Dialog).ToBeFocusedAsync();
-        await AssertNoViolationsAsync("question about past months");
+        await Page.AssertNoAccessibilityViolationsAsync("question about past months");
         await Budget.Question.CancelButton.ClickAsync();
 
         failing = true;
         await Budget.Previous.ClickAsync();
         await Expect(Budget.LoadError).ToBeVisibleAsync();
-        await AssertNoViolationsAsync("budget that could not be loaded");
-    }
-
-    private async Task AssertNoViolationsAsync(string state)
-    {
-        var result = await Page.RunAxe(new AxeRunOptions { RunOnly = new RunOnlyOptions { Type = "tag", Values = [.. Wcag21AaTags] } });
-
-        var report = result.Violations
-            .Select(v => $"{v.Id} ({v.Impact}): {v.Help}; elements: {string.Join(" | ", v.Nodes.Select(n => $"{n.Html} {n.Any.FirstOrDefault()?.Message}"))}");
-        Assert.That(report, Is.Empty, $"Accessibility violations on: {state}");
+        await Page.AssertNoAccessibilityViolationsAsync("budget that could not be loaded");
     }
 }
