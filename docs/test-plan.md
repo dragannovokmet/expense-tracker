@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Document version** | 0.10 (draft) |
+| **Document version** | 0.11 (draft) |
 | **Author / QA owner** | Dragan Novokmet |
 | **Status** | Draft, under review |
-| **Last updated** | 2026-12-21 |
+| **Last updated** | 2026-12-22 |
 
 ## 1. Purpose
 
@@ -102,7 +102,7 @@ Testing effort is driven by risk. Each risk is rated for likelihood (L) and impa
 | R15 | A group total differs from the sum of its expenses, planned amounts are counted as spent, or a planned item and the expense that paid it do not match | 2 | 3 | **6** | Invariant checks after adding, editing and deleting expenses in a group; reports checked with planned and paid items in the same month; state transition tests of a planned item and its expense |
 | R16 | A database migration loses or corrupts existing data | 1 | 3 | 3 | Migrations applied to a database that already contains data; row counts and key values checked before and after |
 | R17 | A double click or double submit creates the same expense or another record (an account, a card, a category, a budget, a planned item, a group) twice, or pays a planned item twice | 2 | 2 | 4 | UI test with a double click on save; API test with the same request sent twice; integration test with two requests at the same moment |
-| R18 | Two edits of the same expense or planned item overwrite each other (lost update), or a record deleted in another tab is not handled | 1 | 3 | 3 | Edit the same expense in two browser contexts; the second save is rejected (409) and the first change is kept; repeated delete of the same expense; the same for planned items; delete in one tab, change in another |
+| R18 | Two edits of the same expense or planned item overwrite each other (lost update), or a record changed or deleted in another tab is not handled | 1 | 3 | 3 | Edit the same expense in two browser contexts; the second save is rejected (409) and the first change is kept; repeated delete of the same expense; the same for planned items; delete in one tab, change in another |
 | R19 | An amount is read differently from what the user meant (decimal comma or point, thousands separator, pasted value, third decimal) | 2 | 3 | **6** | Equivalence partitions of input formats; boundary values on the number of decimals; UI tests for typing and pasting; API tests that reject three decimals; database check of the stored amount |
 | R20 | An expense or a planned item is linked to the wrong account or card (a card of another account, an account guessed by the app, an archived account cleared on edit or when a planned item is paid) | 2 | 2 | 4 | Decision table payment method × account type × card; API test with a card that does not belong to the account; edit of an expense, and payment of a planned item, with an archived account |
 
@@ -284,3 +284,4 @@ Defects found are also tracked by severity and by the level where they were foun
 | 0.8 | 2026-12-17 | After the Phase 1b user stories and the test cases for reports and budget:<br>- scope: budget validity and past months, paying items of past months, one group per expense, CSV format<br>- R6 also covers budget and report input<br>- R7 also covers renaming, budgets and report totals<br>- R8 also covers reports and budgets that are incomplete or cannot be loaded<br>- R14 also covers budget changes that reach other months<br>- R17 also covers budgets<br>Scores are unchanged |
 | 0.9 | 2026-12-18 | Reports and budget write amounts as the expense list does:<br>- R1 also covers how an amount is written (thousands separator)<br>Scores are unchanged |
 | 0.10 | 2026-12-21 | Aligned with the test cases for planned expenses, groups and export:<br>- R6 also covers the input of planned expenses, groups and the export<br>- R7 also covers planned expenses and deleting a group<br>- R8 also covers plans, groups and exported files<br>- R14 also covers changes of a closed month<br>- R15 also covers the link between a planned item and its expense<br>- R17 also covers planned items and groups, and paying twice<br>- R18 also covers planned items and records deleted in another tab<br>- R20 also covers planned items<br>- scope: comparing the plan with the budget, undoing a skip, how expenses are added to a group<br>- added the manual check of the exported file in Excel to the test levels<br>Scores are unchanged |
+| 0.11 | 2026-12-22 | Aligned with the test cases added before the planned expenses page:<br>- R18 also covers a record changed in another tab<br>Scores are unchanged |
