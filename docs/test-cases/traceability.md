@@ -873,6 +873,7 @@ Tests of cases found while the planned expenses were built. They count in no col
 | – (test plan) | The Test environment refuses a database without `E2E` in its name | Integration: `TestEndpointsTests.The_Test_environment_refuses_a_database_without_E2E_in_its_name` |
 | US-PLN-02, US-PLN-05 | One item is read with the kind of its month, for the pages that change or pay it | Integration: `PlannedExpenseRuleTests.One_item_is_read_with_the_kind_of_its_month` |
 | US-PLN-02, US-PLN-05 | The plan and one item are read while an expense or a card they use is deleted (R18): the answer shows the state before the delete or after it, never a server error | Integration: `PlannedExpenseRuleTests.Reading_the_plan_while_an_expense_of_it_is_deleted`, `PlannedExpenseRuleTests.An_expense_cannot_be_deleted_in_the_middle_of_a_read`, `PlannedExpenseRuleTests.A_card_cannot_be_deleted_in_the_middle_of_a_read` |
+| – | On a phone screen (390×844) every link of the menu and Sign out are on the screen | UI: `NavigationTests.The_whole_menu_fits_a_phone_screen` |
 
 ## Groups
 
