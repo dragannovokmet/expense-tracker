@@ -1,0 +1,195 @@
+@* Choosing the items of a month and copying them to the next one (US-PLN-04). *@
+@using ExpenseTracker.Core.Expenses
+@using ExpenseTracker.Core.Months
+@using ExpenseTracker.Core.Planned
+@using ExpenseTracker.Web.Expenses
+@using ExpenseTracker.Web.Planned
+@implements IDisposable
+@inject PlannedApi Api
+@inject NavigationManager Navigation
+
+<section aria-labelledby="copy-title" data-testid="copy-panel">
+    <h2 class="h5" id="copy-title" tabindex="-1" @ref="title">Copy to @PlanMonths.Name(Target)</h2>
+
+    @if (error is not null)
+    {
+        <div class="alert alert-danger" role="alert" data-testid="copy-error">@error</div>
+    }
+
+    <fieldset disabled="@busy">
+        <legend class="visually-hidden">Items to copy</legend>
+        <button type="button" class="btn btn-link p-0 mb-2" data-testid="copy-select-all"
+                @onclick="() => selection.SelectAll(Items.Select(i => i.Id))">Select all</button>
+
+        @foreach (var item in Items)
+        {
+            <div class="form-check mb-1" data-testid="copy-item" @key="item.Id">
+                <input class="form-check-input" type="checkbox" id="copy-@item.Id" checked="@selection.Contains(item.Id)"
+                       @onchange="e => selection.Set(item.Id, e.Value is true)" />
+                <label class="form-check-label" for="copy-@item.Id">
+                    @item.Description · @MoneyText.Format(item.Amount, item.Currency) · @item.State
+                </label>
+            </div>
+        }
+    </fieldset>
+
+    @if (hasPlan is not null)
+    {
+        <div class="alert alert-warning mt-3" role="alert" data-testid="copy-has-plan">
+            <p class="mb-2" data-testid="copy-has-plan-message">@hasPlan</p>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-primary" data-testid="copy-edit-existing" disabled="@busy"
+                        @onclick="OpenTarget">Edit existing</button>
+                @if (CanReplace)
+                {
+                    <button type="button" class="btn btn-outline-danger" data-testid="copy-replace" disabled="@(busy || selection.Count == 0)"
+                            @onclick="AskReplaceAsync">Delete all and copy</button>
+                }
+                <button type="button" class="btn btn-outline-secondary" data-testid="copy-cancel" disabled="@busy"
+                        @onclick="OnCancel">Cancel</button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <button type="button" class="btn btn-primary" data-testid="copy-confirm" disabled="@(busy || selection.Count == 0)"
+                    @onclick="() => CopyAsync(replace: false)">Copy</button>
+            <button type="button" class="btn btn-outline-secondary" data-testid="copy-cancel" disabled="@busy"
+                    @onclick="OnCancel">Cancel</button>
+        </div>
+    }
+</section>
+
+@if (question is not null)
+{
+    <ConfirmDialog Title="Delete all and copy" Message="@question" ConfirmText="Delete and copy"
+                   OnConfirm="ReplaceAsync" OnCancel="() => question = null" />
+}
+
+@code {
+    /// <summary>The month that is copied.</summary>
+    [Parameter, EditorRequired] public DateOnly Month { get; set; }
+
+    [Parameter, EditorRequired] public IReadOnlyList<PlannedItem> Items { get; set; } = default!;
+
+    /// <summary><c>past</c>, <c>current</c> or <c>future</c>: the month the copies go to, as the server says.</summary>
+    [Parameter] public string? NextKind { get; set; }
+
+    /// <summary>Reads the plan again, after the server refused because it was out of date.</summary>
+    [Parameter] public EventCallback OnRefresh { get; set; }
+
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private readonly CopySelection selection = new();
+    private ElementReference title;
+    private bool busy;
+    private bool disposed;
+    private string? error;
+    private string? hasPlan;
+    private string? question;
+
+    private DateOnly Target => MonthRules.Next(Month)!.Value;
+
+    private bool CanReplace => NextKind == "future";
+
+    protected override void OnParametersSet() => selection.KeepOnly(Items.Select(i => i.Id));
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // The button that opened this is gone, so the keyboard and the screen reader get a place here.
+        if (firstRender)
+        {
+            await title.FocusAsync();
+        }
+    }
+
+    // The number in the question is of the plan of that month as it is now: the refusal does not say it.
+    private async Task AskReplaceAsync()
+    {
+        if (busy || selection.Count == 0)
+        {
+            return;
+        }
+
+        busy = true;
+        error = null;
+        var answer = await Api.GetAsync(Target);
+        busy = false;
+
+        if (disposed)
+        {
+            return;
+        }
+
+        if (answer.Plan is null)
+        {
+            error = answer.Error;
+            return;
+        }
+
+        var count = answer.Plan.Items.Count;
+        if (count == 0)
+        {
+            // The plan was emptied in the meantime: there is nothing to ask about.
+            await CopyAsync(replace: false);
+            return;
+        }
+
+        var existing = count == 1 ? "1 planned item" : $"all {count} planned items";
+        question = $"Delete {existing} of {PlanMonths.Name(Target)} and copy {selection.Count}? " +
+            "Expenses that are already paid stay.";
+    }
+
+    private Task ReplaceAsync()
+    {
+        // The dialog is gone before the request starts, so Escape cannot cancel a copy that is already running.
+        question = null;
+
+        return CopyAsync(replace: true);
+    }
+
+    private async Task CopyAsync(bool replace)
+    {
+        // A second click is ignored (AC13).
+        if (busy || selection.Count == 0)
+        {
+            return;
+        }
+
+        busy = true;
+        error = null;
+        var result = await Api.CopyAsync(new CopyPlanRequest(PlanMonths.Text(Month), selection.Ids, replace));
+
+        // The month was left while the request ran: nothing here is on the screen any more.
+        if (disposed)
+        {
+            return;
+        }
+
+        if (result.Succeeded)
+        {
+            // Stays busy, so nothing can be sent again before the page of the other month is there (AC20).
+            OpenTarget();
+            return;
+        }
+
+        if (result.Message == PlanOperationRules.HasPlanMessage(Target))
+        {
+            hasPlan = result.Message;
+        }
+        else
+        {
+            hasPlan = null;
+            error = result.Message ?? string.Join(" ", result.FieldErrors.Values);
+        }
+
+        // Whatever was refused, the plan on the screen may be out of date (AC19).
+        await OnRefresh.InvokeAsync();
+        busy = false;
+    }
+
+    private void OpenTarget() => Navigation.NavigateTo(PlanMonths.PlanOf(PlanMonths.Text(Target)));
+
+    public void Dispose() => disposed = true;
+}

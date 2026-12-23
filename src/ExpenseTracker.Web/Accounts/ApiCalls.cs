@@ -14,7 +14,7 @@ internal static class ApiCalls
     // read; no field can show them, so they get the general message.
     private static readonly HashSet<string> FormFields = new(
         ["type", "name", "currency", "number", "country", "bankName", "provider", "last4", "accountId", "color",
-         "amount", "date", "categoryId", "paymentMethod", "cardId", "merchant", "description", "note", "version", "expectedDate"],
+         "amount", "date", "categoryId", "paymentMethod", "cardId", "merchant", "description", "note", "version", "expectedDate", "itemIds"],
         StringComparer.OrdinalIgnoreCase);
 
     /// <summary>

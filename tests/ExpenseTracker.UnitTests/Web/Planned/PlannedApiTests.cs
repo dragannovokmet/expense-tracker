@@ -127,6 +127,19 @@ public sealed class PlannedApiTests
         Assert.Equal("This item is already paid.", result.Message);
     }
 
+    // TC-PLN-061: the refusal names no field of a form; it must not become the general message.
+    [Fact]
+    public async Task A_copy_of_an_item_that_is_gone_says_that_the_item_is_not_valid()
+    {
+        var handler = FakeHandler.Always(() => FakeHandler.Json(HttpStatusCode.BadRequest, """
+            {"errors":{"itemIds":["Item is not valid."]}}
+            """));
+
+        var result = await Api(handler).CopyAsync(new CopyPlanRequest("2090-12", [Guid.NewGuid()], Replace: false));
+
+        Assert.Equal("Item is not valid.", result.FieldErrors["itemIds"]);
+    }
+
     // TC-PLN-023.
     [Fact]
     public async Task An_action_on_a_deleted_item_says_that_it_no_longer_exists()

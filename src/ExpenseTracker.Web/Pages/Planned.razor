@@ -52,161 +52,177 @@ else
 {
     @* While another month loads, the old one stays on the screen, dimmed and marked busy, under its own name (AC15). *@
     <div aria-busy="@(loading ? "true" : "false")" class="@(loading ? "opacity-50" : null)" data-testid="planned-results">
-        @foreach (var warning in plan.Warnings)
+        @if (copying)
         {
-            <div class="alert alert-warning" data-testid="planned-warning" @key="warning.CategoryId">@warning.Message</div>
-        }
-
-        @* Nothing can be added to a past month (US-PLN-05/AC3). The month is the one on the screen (US-PLN-01/AC14). *@
-        @if (Kind != MonthKind.Past)
-        {
-            <div class="d-flex flex-wrap gap-2 mb-3">
-                <a class="btn btn-primary" data-testid="planned-add" href="planned/new?month=@PlanMonths.Text(Shown)">Add</a>
-                @if (plan.Items.Count > 0 && PlanOperationRules.DeleteAll(Kind) is null)
-                {
-                    <button type="button" class="btn btn-outline-danger" data-testid="planned-delete-all" disabled="@busy"
-                            @onclick="AskDeleteAll">Delete all</button>
-                }
-            </div>
-        }
-
-        @if (plan.Items.Count == 0)
-        {
-            <p data-testid="planned-empty">Nothing planned for this month.</p>
+            <PlanCopy @key="Shown" Month="Shown" Items="plan.Items" NextKind="@plan.NextMonthKind"
+                      OnRefresh="LoadAsync" OnCancel="() => copying = false" />
         }
         else
         {
-            @* The pages of the app are narrow, so what describes an item is under its name and not in columns. *@
-            <div class="table-responsive">
-                <table class="table align-middle" data-testid="planned-list">
-                    <caption class="visually-hidden">Planned expenses</caption>
-                    <thead>
-                        <tr>
-                            <th scope="col">Item</th>
-                            <th scope="col" class="text-end">Planned</th>
-                            <th scope="col" class="text-end">Paid</th>
-                            <th scope="col" class="text-end">Difference</th>
-                            <th scope="col">State</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var item in plan.Items)
-                        {
-                            <tr data-testid="planned-row" @key="item.Id">
-                                <th scope="row" class="fw-normal">
-                                    <div class="fw-semibold" data-testid="planned-description">@item.Description</div>
-                                    <div class="small">
-                                        @if (categories.GetValueOrDefault(item.CategoryId) is { } category)
-                                        {
-                                            <ColorSwatch Color="@category.Color" />
-                                            <span data-testid="planned-category">@category.Name</span>
-                                        }
-                                        @if (item.CategoryArchived)
-                                        {
-                                            <span class="badge text-bg-secondary ms-1" data-testid="planned-category-archived">Archived</span>
-                                        }
-                                        @if (item.ExpectedDate is { } date)
-                                        {
-                                            <span class="ms-2 text-nowrap" data-testid="planned-date">@date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</span>
-                                        }
-                                    </div>
-                                    @if (item.PaymentMethod is not null)
-                                    {
-                                        <div class="small text-muted">
-                                            <span data-testid="planned-payment">@PaymentText(item)</span>
-                                            @if (item.AccountArchived || item.CardArchived)
-                                            {
-                                                <span class="badge text-bg-secondary ms-1" data-testid="planned-payment-archived">Archived</span>
-                                            }
-                                        </div>
-                                    }
-                                    @if (item.Note.Length > 0)
-                                    {
-                                        <div class="small text-muted" data-testid="planned-note">@item.Note</div>
-                                    }
-                                    @* The actions are under the name and not in a column, so the table gets no wider on a phone.
-                                       Delete (and Delete all above) comes from PlanOperationRules, as in the API. Pay, Skip and
-                                       Undo skip do NOT: their conditions are written here, so a change of those rules must be made
-                                       here too. The rules allow skipping a skipped item (it changes nothing), and the page does
-                                       not offer that. *@
-                                    <div class="d-flex flex-wrap column-gap-3 small">
-                                        @if (item.State == nameof(PlannedState.Planned))
-                                        {
-                                            <a data-testid="planned-pay" href="planned/@item.Id/pay" aria-label="Pay @item.Description">Pay</a>
-                                        }
-                                        <a data-testid="planned-edit" href="planned/@item.Id" aria-label="Edit @item.Description">Edit</a>
-                                        @if (item.State == nameof(PlannedState.Planned))
-                                        {
-                                            <button type="button" class="btn btn-link btn-sm p-0" data-testid="planned-skip" disabled="@busy"
-                                                    aria-label="Skip @item.Description" @onclick="() => SkipAsync(item)">Skip</button>
-                                        }
-                                        @if (item.State == nameof(PlannedState.Skipped))
-                                        {
-                                            <button type="button" class="btn btn-link btn-sm p-0" data-testid="planned-undo-skip" disabled="@busy"
-                                                    aria-label="Undo skip of @item.Description" @onclick="() => UndoSkipAsync(item)">Undo skip</button>
-                                        }
-                                        @if (PlanOperationRules.Delete(Kind, Enum.Parse<PlannedState>(item.State)) is null)
-                                        {
-                                            <button type="button" class="btn btn-link btn-sm p-0 link-danger" data-testid="planned-delete" disabled="@busy"
-                                                    aria-label="Delete @item.Description" @onclick="() => AskDelete(item)">Delete</button>
-                                        }
-                                    </div>
-                                </th>
-                                <td class="text-end text-nowrap" data-testid="planned-amount">@MoneyText.Format(item.Amount, item.Currency)</td>
-                                <td class="text-end text-nowrap" data-testid="planned-paid">
-                                    @if (item.PaidAmount is { } paid && item.PaidCurrency is { } currency)
-                                    {
-                                        @MoneyText.Format(paid, currency)
-                                    }
-                                </td>
-                                <td class="text-end text-nowrap" data-testid="planned-difference">
-                                    @if (item.Difference is { } difference)
-                                    {
-                                        @PlanSums.FormatDifference(difference)
-                                    }
-                                </td>
-                                <td data-testid="planned-state">@item.State</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-
-            @if (plan.Totals.Count > 0)
+            @foreach (var warning in plan.Warnings)
             {
-                <h2 class="h5 mt-4">Sums</h2>
+                <div class="alert alert-warning" data-testid="planned-warning" @key="warning.CategoryId">@warning.Message</div>
+            }
+
+            @* Nothing can be added to a past month (US-PLN-05/AC3). The month is the one on the screen (US-PLN-01/AC14). *@
+            @if (Kind != MonthKind.Past || CanCopy)
+            {
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    @if (Kind != MonthKind.Past)
+                    {
+                        <a class="btn btn-primary" data-testid="planned-add" href="planned/new?month=@PlanMonths.Text(Shown)">Add</a>
+                    }
+                    @if (CanCopy)
+                    {
+                        <button type="button" class="btn btn-outline-primary" data-testid="planned-copy" disabled="@busy"
+                                @onclick="StartCopy">Copy to @PlanMonths.Name(MonthRules.Next(Shown)!.Value)</button>
+                    }
+                    @if (plan.Items.Count > 0 && PlanOperationRules.DeleteAll(Kind) is null)
+                    {
+                        <button type="button" class="btn btn-outline-danger" data-testid="planned-delete-all" disabled="@busy"
+                                @onclick="AskDeleteAll">Delete all</button>
+                    }
+                </div>
+            }
+
+            @if (plan.Items.Count == 0)
+            {
+                <p data-testid="planned-empty">Nothing planned for this month.</p>
+            }
+            else
+            {
+                @* The pages of the app are narrow, so what describes an item is under its name and not in columns. *@
                 <div class="table-responsive">
-                    <table class="table w-auto" data-testid="planned-totals">
-                        <caption class="visually-hidden">Sums by currency</caption>
+                    <table class="table align-middle" data-testid="planned-list">
+                        <caption class="visually-hidden">Planned expenses</caption>
                         <thead>
                             <tr>
-                                <th scope="col">Currency</th>
+                                <th scope="col">Item</th>
                                 <th scope="col" class="text-end">Planned</th>
                                 <th scope="col" class="text-end">Paid</th>
-                                <th scope="col" class="text-end">Still to pay</th>
+                                <th scope="col" class="text-end">Difference</th>
+                                <th scope="col">State</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach (var total in plan.Totals)
+                            @foreach (var item in plan.Items)
                             {
-                                <tr data-testid="planned-total" @key="total.Currency">
-                                    <th scope="row" data-testid="planned-total-currency">@CurrencyLabels.Display(total.Currency)</th>
-                                    <td class="text-end text-nowrap" data-testid="planned-total-planned">@MoneyText.Format(total.Planned, total.Currency)</td>
-                                    <td class="text-end text-nowrap" data-testid="planned-total-paid">@MoneyText.Format(total.Paid, total.Currency)</td>
-                                    <td class="text-end text-nowrap" data-testid="planned-total-left">@MoneyText.Format(total.StillToPay, total.Currency)</td>
+                                <tr data-testid="planned-row" @key="item.Id">
+                                    <th scope="row" class="fw-normal">
+                                        <div class="fw-semibold" data-testid="planned-description">@item.Description</div>
+                                        <div class="small">
+                                            @if (categories.GetValueOrDefault(item.CategoryId) is { } category)
+                                            {
+                                                <ColorSwatch Color="@category.Color" />
+                                                <span data-testid="planned-category">@category.Name</span>
+                                            }
+                                            @if (item.CategoryArchived)
+                                            {
+                                                <span class="badge text-bg-secondary ms-1" data-testid="planned-category-archived">Archived</span>
+                                            }
+                                            @if (item.ExpectedDate is { } date)
+                                            {
+                                                <span class="ms-2 text-nowrap" data-testid="planned-date">@date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</span>
+                                            }
+                                        </div>
+                                        @if (item.PaymentMethod is not null)
+                                        {
+                                            <div class="small text-muted">
+                                                <span data-testid="planned-payment">@PaymentText(item)</span>
+                                                @if (item.AccountArchived || item.CardArchived)
+                                                {
+                                                    <span class="badge text-bg-secondary ms-1" data-testid="planned-payment-archived">Archived</span>
+                                                }
+                                            </div>
+                                        }
+                                        @if (item.Note.Length > 0)
+                                        {
+                                            <div class="small text-muted" data-testid="planned-note">@item.Note</div>
+                                        }
+                                        @* The actions are under the name and not in a column, so the table gets no wider on a phone.
+                                           Delete (and Delete all above) comes from PlanOperationRules, as in the API. Pay, Skip and
+                                           Undo skip do NOT: their conditions are written here, so a change of those rules must be made
+                                           here too. The rules allow skipping a skipped item (it changes nothing), and the page does
+                                           not offer that. *@
+                                        <div class="d-flex flex-wrap column-gap-3 small">
+                                            @if (item.State == nameof(PlannedState.Planned))
+                                            {
+                                                <a data-testid="planned-pay" href="planned/@item.Id/pay" aria-label="Pay @item.Description">Pay</a>
+                                            }
+                                            <a data-testid="planned-edit" href="planned/@item.Id" aria-label="Edit @item.Description">Edit</a>
+                                            @if (item.State == nameof(PlannedState.Planned))
+                                            {
+                                                <button type="button" class="btn btn-link btn-sm p-0" data-testid="planned-skip" disabled="@busy"
+                                                        aria-label="Skip @item.Description" @onclick="() => SkipAsync(item)">Skip</button>
+                                            }
+                                            @if (item.State == nameof(PlannedState.Skipped))
+                                            {
+                                                <button type="button" class="btn btn-link btn-sm p-0" data-testid="planned-undo-skip" disabled="@busy"
+                                                        aria-label="Undo skip of @item.Description" @onclick="() => UndoSkipAsync(item)">Undo skip</button>
+                                            }
+                                            @if (PlanOperationRules.Delete(Kind, Enum.Parse<PlannedState>(item.State)) is null)
+                                            {
+                                                <button type="button" class="btn btn-link btn-sm p-0 link-danger" data-testid="planned-delete" disabled="@busy"
+                                                        aria-label="Delete @item.Description" @onclick="() => AskDelete(item)">Delete</button>
+                                            }
+                                        </div>
+                                    </th>
+                                    <td class="text-end text-nowrap" data-testid="planned-amount">@MoneyText.Format(item.Amount, item.Currency)</td>
+                                    <td class="text-end text-nowrap" data-testid="planned-paid">
+                                        @if (item.PaidAmount is { } paid && item.PaidCurrency is { } currency)
+                                        {
+                                            @MoneyText.Format(paid, currency)
+                                        }
+                                    </td>
+                                    <td class="text-end text-nowrap" data-testid="planned-difference">
+                                        @if (item.Difference is { } difference)
+                                        {
+                                            @PlanSums.FormatDifference(difference)
+                                        }
+                                    </td>
+                                    <td data-testid="planned-state">@item.State</td>
                                 </tr>
                             }
                         </tbody>
                     </table>
                 </div>
-            }
-        }
 
-        @if (plan.NotCompared.Count > 0)
-        {
-            <p data-testid="planned-not-compared">
-                Not compared with the budget: @string.Join(", ", plan.NotCompared.Select(a => MoneyText.Format(a.Amount, a.Currency)))
-            </p>
+                @if (plan.Totals.Count > 0)
+                {
+                    <h2 class="h5 mt-4">Sums</h2>
+                    <div class="table-responsive">
+                        <table class="table w-auto" data-testid="planned-totals">
+                            <caption class="visually-hidden">Sums by currency</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Currency</th>
+                                    <th scope="col" class="text-end">Planned</th>
+                                    <th scope="col" class="text-end">Paid</th>
+                                    <th scope="col" class="text-end">Still to pay</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var total in plan.Totals)
+                                {
+                                    <tr data-testid="planned-total" @key="total.Currency">
+                                        <th scope="row" data-testid="planned-total-currency">@CurrencyLabels.Display(total.Currency)</th>
+                                        <td class="text-end text-nowrap" data-testid="planned-total-planned">@MoneyText.Format(total.Planned, total.Currency)</td>
+                                        <td class="text-end text-nowrap" data-testid="planned-total-paid">@MoneyText.Format(total.Paid, total.Currency)</td>
+                                        <td class="text-end text-nowrap" data-testid="planned-total-left">@MoneyText.Format(total.StillToPay, total.Currency)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            }
+
+            @if (plan.NotCompared.Count > 0)
+            {
+                <p data-testid="planned-not-compared">
+                    Not compared with the budget: @string.Join(", ", plan.NotCompared.Select(a => MoneyText.Format(a.Amount, a.Currency)))
+                </p>
+            }
         }
     </div>
 }
@@ -235,6 +251,7 @@ else
     private bool busy;
     private string? actionError;
     private Question? question;
+    private bool copying;
 
     private MonthKind Kind => Enum.Parse<MonthKind>(plan!.Kind, ignoreCase: true);
 
@@ -242,6 +259,11 @@ else
 
     // "Current" is decided in the user's time zone, not in the one of the device (AC13).
     private DateOnly CurrentMonth => PlanMonths.Current(Clock);
+
+    // A month without items has nothing to copy, December 2100 has no next month, and a past month takes no items
+    // (US-PLN-04/AC12, AC16).
+    private bool CanCopy => plan!.Items.Count > 0
+        && plan.NextMonthKind is { } next && Enum.Parse<MonthKind>(next, ignoreCase: true) != MonthKind.Past;
 
     // Also when only the address changes while the page is open: Previous, Next, Back, the link of the menu.
     protected override async Task OnParametersSetAsync()
@@ -259,6 +281,7 @@ else
         // A question or a message about another month must not stay: confirming it would delete there.
         question = null;
         actionError = null;
+        copying = false;
         await LoadAsync();
     }
 
@@ -313,6 +336,18 @@ else
         // Set before the navigation, so a click that comes before the new address is applied is ignored too.
         loading = true;
         Navigation.NavigateTo(PlanMonths.PlanOf(PlanMonths.Text(next)));
+    }
+
+    private void StartCopy()
+    {
+        if (busy || loading)
+        {
+            return;
+        }
+
+        notice = null;
+        actionError = null;
+        copying = true;
     }
 
     private Task SkipAsync(PlannedItem item) => ActAsync(() => Api.SkipAsync(item.Id));

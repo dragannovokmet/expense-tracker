@@ -189,6 +189,7 @@ A planned expense is money I **expect** to spend. It is a separate record, not a
 | AC17 | I got the message of AC7 | I choose Edit existing, or Cancel | Edit existing opens the plan of January 2027. Cancel leaves me on December. Nothing is changed |
 | AC18 | The category, account or card of an item is archived | I copy the item | It is copied with the same category, account and card, and they are marked "Archived" |
 | AC19 | I chose 2 items to copy, and one of them was deleted in another tab | I click Copy, or confirm Delete all and copy | I see "Item is not valid.". Nothing is copied or deleted, the plan is refreshed and the other item stays chosen. When no chosen item is left, Copy is disabled |
+| AC20 | I am copying a month | The items are copied, with or without Delete all and copy | The plan of the month they were copied to opens. After a refusal I stay on the month I am copying |
 
 **Risks:** R2, R6, R7, R14, R18
 **Notes:**
@@ -202,7 +203,10 @@ A planned expense is money I **expect** to spend. It is a separate record, not a
 - AC14 (decided 2026-12-21): nothing is chosen in advance, so a yearly payment (Kasko) is not copied by accident.
 - API: `POST /api/planned-expenses/copy` with `month` (the source), `itemIds` and `replace` answers 201 with the new items. An ID sent twice is copied once.
 - AC14 to AC18 were added in the review before the test cases (ET15, 2026-12-21).
+- Texts of the page (ET17, 2026-12-24): the button on the plan of December 2026 is "Copy to January 2027"; in the copy an item is written as "rent · KM 600.00 · Planned" (description, planned amount, state); the button that confirms the second question of AC8 is "Delete and copy".
+- AC8: when the next month was emptied after the message of AC7, there is no second question: the chosen items are copied and nothing is deleted.
 - AC19 was added before the web implementation (ET17, 2026-12-22).
+- AC20 was added during the web implementation (ET17, 2026-12-23).
 - AC8: accepted limitation (2026-12-22): an item added in another tab between the second question and the confirmation is deleted with the others, although the number in the question does not include it.
 
 ---

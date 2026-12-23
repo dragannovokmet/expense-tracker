@@ -39,6 +39,9 @@ public sealed class PlannedApi(HttpClient http)
     public Task<SaveResult> DeleteMonthAsync(DateOnly month) => ApiCalls.ChangeAsync(
         () => http.DeleteAsync($"api/planned-expenses?month={PlanMonths.Text(month)}"), NoLongerExistsMessage);
 
+    public Task<SaveResult> CopyAsync(CopyPlanRequest copy) =>
+        ApiCalls.ChangeAsync(() => http.PostAsJsonAsync("api/planned-expenses/copy", copy), NoLongerExistsMessage);
+
     public async Task<PlannedItemResult> GetOneAsync(Guid id)
     {
         try

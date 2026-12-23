@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 using ExpenseTracker.UiTests.Components;
 using ExpenseTracker.UiTests.Support;
 
@@ -28,6 +30,27 @@ public sealed class PlannedTotalRow(ILocator row)
     public ILocator StillToPay => row.GetByTestId("planned-total-left");
 }
 
+/// <summary>Choosing the items to copy to the next month.</summary>
+public sealed class PlannedCopyPanel(IPage page)
+{
+    /// <summary>The button of the plan that opens the panel.</summary>
+    public ILocator Open => page.GetByTestId("planned-copy");
+
+    public ILocator Panel => page.GetByTestId("copy-panel");
+    public ILocator Items => page.GetByTestId("copy-item");
+    public ILocator SelectAll => page.GetByTestId("copy-select-all");
+    public ILocator Confirm => page.GetByTestId("copy-confirm");
+    public ILocator Cancel => page.GetByTestId("copy-cancel");
+    public ILocator Error => page.GetByTestId("copy-error");
+    public ILocator HasPlanMessage => page.GetByTestId("copy-has-plan-message");
+    public ILocator EditExisting => page.GetByTestId("copy-edit-existing");
+    public ILocator Replace => page.GetByTestId("copy-replace");
+
+    /// <summary>The checkbox of an item: its label starts with the description.</summary>
+    public ILocator Item(string description) =>
+        Panel.GetByRole(AriaRole.Checkbox, new() { NameRegex = new Regex($"^{Regex.Escape(description)} ·") });
+}
+
 /// <summary>Page object for the planned expenses. It offers locators and actions; assertions are in the tests.</summary>
 public sealed class PlannedPage(IPage page)
 {
@@ -48,6 +71,7 @@ public sealed class PlannedPage(IPage page)
     public ILocator ActionError => page.GetByTestId("planned-action-error");
     public ILocator DeleteAll => page.GetByTestId("planned-delete-all");
     public ConfirmDialog Dialog { get; } = new(page);
+    public PlannedCopyPanel Copy { get; } = new(page);
 
     public ILocator EditLink(string description) =>
         page.GetByRole(AriaRole.Link, new() { Name = $"Edit {description}", Exact = true });

@@ -10,7 +10,8 @@ public sealed record PlanResponse(
     IReadOnlyList<PlannedItem> Items,
     IReadOnlyList<PlanTotal> Totals,
     IReadOnlyList<PlanWarning> Warnings,
-    IReadOnlyList<PlanAmount> NotCompared);
+    IReadOnlyList<PlanAmount> NotCompared,
+    string? NextMonthKind = null);
 
 /// <param name="State"><c>Planned</c>, <c>Paid</c> or <c>Skipped</c>.</param>
 public sealed record PlannedItem(
@@ -56,6 +57,10 @@ public sealed record PlannedRequest(
 
 /// <summary>One item, or the message why it could not be loaded. <c>NotFound</c> means it does not exist.</summary>
 public sealed record PlannedItemResult(PlannedItemDetails? Details, string? Error, bool NotFound = false);
+
+/// <summary>What is copied to the month after <paramref name="Month"/> (US-PLN-04).</summary>
+/// <param name="Replace">The items of that month may be deleted first.</param>
+public sealed record CopyPlanRequest(string Month, IReadOnlyList<Guid> ItemIds, bool Replace);
 
 public sealed record PlanTotal(string Currency, decimal Planned, decimal Paid, decimal StillToPay);
 

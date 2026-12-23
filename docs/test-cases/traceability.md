@@ -23,7 +23,7 @@ The first two columns count acceptance criteria; the others count test cases (th
 | Expenses | 72 | 72 | 64 | 64 | 0 | 0 | 0 | 0 |
 | Reports | 37 | 37 | 33 | 33 | 0 | 0 | 0 | 0 |
 | Budget | 50 | 50 | 37 | 37 | 0 | 0 | 0 | 0 |
-| Planned Expenses | 92 | 92 | 63 | 52 | 0 | 9 | 2 | 0 |
+| Planned Expenses | 93 | 93 | 63 | 52 | 10 | 0 | 1 | 0 |
 | Groups | 41 | 41 | 26 | 0 | 0 | 0 | 26 | 0 |
 | Export | 18 | 18 | 16 | 0 | 0 | 0 | 15 | 1 |
 
@@ -755,25 +755,26 @@ Tests of cases found while the budget was built. They count in no column of the 
 | US-PLN-03/AC16 | R8 | TC-PLN-036 | TC-PLN-036 | API, UI | Passing in CI |
 | US-PLN-03/AC17 | R12 | TC-PLN-037 | TC-PLN-037 | UI | Passing in CI |
 | US-PLN-03/AC18 | R6 | TC-PLN-063 | TC-PLN-063 | UI | Passing in CI |
-| US-PLN-04/AC1 | R14 | TC-PLN-038 | TC-PLN-038 | API, UI, DB | Partial |
-| US-PLN-04/AC2 | R14 | TC-PLN-040 | TC-PLN-040 | API, UI | Partial |
-| US-PLN-04/AC3 | R14 | TC-PLN-038 | TC-PLN-038 | API, UI, DB | Partial |
+| US-PLN-04/AC1 | R14 | TC-PLN-038 | TC-PLN-038 | API, UI, DB | Automated |
+| US-PLN-04/AC2 | R14 | TC-PLN-040 | TC-PLN-040 | API, UI | Automated |
+| US-PLN-04/AC3 | R14 | TC-PLN-038 | TC-PLN-038 | API, UI, DB | Automated |
 | US-PLN-04/AC4 | R14 | TC-PLN-039 | TC-PLN-039 | Unit, API | Passing in CI |
 | US-PLN-04/AC5 | R14 | TC-PLN-039 | TC-PLN-039 | Unit, API | Passing in CI |
-| US-PLN-04/AC6 | R14 | TC-PLN-038 | TC-PLN-038 | API, UI, DB | Partial |
-| US-PLN-04/AC7 | R14 | TC-PLN-041 | TC-PLN-041 | API, UI | Partial |
-| US-PLN-04/AC8 | R14 | TC-PLN-042 | TC-PLN-042 | API, UI, DB | Partial |
-| US-PLN-04/AC9 | R14 | TC-PLN-043 | TC-PLN-043 | API, UI, DB | Partial |
-| US-PLN-04/AC10 | R14 | TC-PLN-044 | TC-PLN-044 | Integration, UI | Partial |
-| US-PLN-04/AC11 | R14 | TC-PLN-044 | TC-PLN-044 | Integration, UI | Partial |
-| US-PLN-04/AC12 | R14 | TC-PLN-044 | TC-PLN-044 | Integration, UI | Partial |
-| US-PLN-04/AC13 | R14 | TC-PLN-045 | TC-PLN-045 | Integration, UI, DB | Partial |
-| US-PLN-04/AC14 | R14 | TC-PLN-040 | TC-PLN-040 | API, UI | Partial |
+| US-PLN-04/AC6 | R14 | TC-PLN-038 | TC-PLN-038 | API, UI, DB | Automated |
+| US-PLN-04/AC7 | R14 | TC-PLN-041 | TC-PLN-041 | API, UI | Automated |
+| US-PLN-04/AC8 | R14 | TC-PLN-042 | TC-PLN-042 | API, UI, DB | Automated |
+| US-PLN-04/AC9 | R14 | TC-PLN-043 | TC-PLN-043 | API, UI, DB | Automated |
+| US-PLN-04/AC10 | R14 | TC-PLN-044 | TC-PLN-044 | Integration, UI | Automated |
+| US-PLN-04/AC11 | R14 | TC-PLN-044 | TC-PLN-044 | Integration, UI | Automated |
+| US-PLN-04/AC12 | R14 | TC-PLN-044 | TC-PLN-044 | Integration, UI | Automated |
+| US-PLN-04/AC13 | R14 | TC-PLN-045 | TC-PLN-045 | Integration, UI, DB | Automated |
+| US-PLN-04/AC14 | R14 | TC-PLN-040 | TC-PLN-040 | API, UI | Automated |
 | US-PLN-04/AC15 | R2 | TC-PLN-046 | TC-PLN-046 | API, DB | Passing in CI |
-| US-PLN-04/AC16 | R6 | TC-PLN-047 | TC-PLN-047 | API, UI | Partial |
-| US-PLN-04/AC17 | R14 | TC-PLN-041 | TC-PLN-041 | API, UI | Partial |
-| US-PLN-04/AC18 | R7 | TC-PLN-048 | TC-PLN-048 | API, UI | Partial |
-| US-PLN-04/AC19 | R18 | TC-PLN-061 | TC-PLN-061 | Unit, UI | Planned |
+| US-PLN-04/AC16 | R6 | TC-PLN-047 | TC-PLN-047 | API, UI | Automated |
+| US-PLN-04/AC17 | R14 | TC-PLN-041 | TC-PLN-041 | API, UI | Automated |
+| US-PLN-04/AC18 | R7 | TC-PLN-048 | TC-PLN-048 | API, UI | Automated |
+| US-PLN-04/AC19 | R18 | TC-PLN-061 | TC-PLN-061 | Unit, UI | Automated |
+| US-PLN-04/AC20 | R14, R18 | TC-PLN-038, TC-PLN-061 | TC-PLN-038, TC-PLN-061 | Unit, API, UI, DB | Automated |
 | US-PLN-05/AC1 | R14 | TC-PLN-049 | TC-PLN-049 | Integration, API, DB | Passing in CI |
 | US-PLN-05/AC2 | R14 | TC-PLN-049, TC-PLN-051 | TC-PLN-049, TC-PLN-051 | Integration, API, UI, DB | Passing in CI |
 | US-PLN-05/AC3 | R14 | TC-PLN-049, TC-PLN-050, TC-PLN-051 | TC-PLN-049, TC-PLN-050, TC-PLN-051 | Integration, API, UI, DB | Passing in CI |
@@ -834,17 +835,17 @@ Tests of cases found while the budget was built. They count in no column of the 
 | TC-PLN-035 | Passing in CI | UI: `PlannedMonthTests.A_slow_month_answer_moves_one_month_only` |  |
 | TC-PLN-036 | Passing in CI | API: `PlanOverviewTests.Order_of_the_items`<br>UI: `PlannedOverviewTests.Items_are_ordered_by_date_and_then_as_added` |  |
 | TC-PLN-037 | Passing in CI | UI: `PlannedActionTests.The_state_of_an_item_is_written_as_text` |  |
-| TC-PLN-038 | Partial | API: `CopyPlannedTests.Only_the_chosen_items_are_copied_as_they_were_planned` | The page part comes in ET17. |
+| TC-PLN-038 | Automated | API: `CopyPlannedTests.Only_the_chosen_items_are_copied_as_they_were_planned`<br>UI: `PlannedCopyTests.Only_the_chosen_items_are_copied_as_they_were_planned` |  |
 | TC-PLN-039 | Passing in CI | Unit: `CopyDateRulesTests.The_date_moves_by_one_month`<br>API: `CopyPlannedTests.The_expected_date_moves_by_one_month` |  |
-| TC-PLN-040 | Partial | API: `CopyPlannedTests.Without_a_chosen_item_nothing_is_copied` | The page part comes in ET17. |
-| TC-PLN-041 | Partial | API: `CopyPlannedTests.A_month_that_has_a_plan_is_not_changed` | The page part comes in ET17. |
-| TC-PLN-042 | Partial | API: `CopyPlannedTests.Delete_all_and_copy_replaces_the_plan` | The page part comes in ET17. |
-| TC-PLN-043 | Partial | API: `CopyPlannedTests.A_replacement_that_fails_keeps_the_old_plan` | The page part comes in ET17. |
-| TC-PLN-044 | Partial | Unit: `PlanOperationRulesTests.Which_month_can_be_copied_into`<br>Integration: `PlannedExpenseRuleTests.Which_month_can_be_copied_into`, `PlannedExpenseRuleTests.The_plan_says_what_the_next_month_is` | The page part comes in ET17. |
-| TC-PLN-045 | Partial | Integration: `PlannedExpenseRuleTests.Two_copies_at_the_same_moment_copy_once`, `PlannedExpenseRuleTests.A_copy_and_a_new_item_at_the_same_moment` | The page part comes in ET17. |
+| TC-PLN-040 | Automated | API: `CopyPlannedTests.Without_a_chosen_item_nothing_is_copied`<br>UI: `PlannedCopyTests.Nothing_is_chosen_in_advance` |  |
+| TC-PLN-041 | Automated | API: `CopyPlannedTests.A_month_that_has_a_plan_is_not_changed`<br>UI: `PlannedCopyTests.A_month_that_has_a_plan_is_not_changed` |  |
+| TC-PLN-042 | Automated | API: `CopyPlannedTests.Delete_all_and_copy_replaces_the_plan`<br>UI: `PlannedCopyTests.Delete_all_and_copy_replaces_the_plan_of_the_month`, `PlannedCopyTests.Replacing_one_item_asks_in_the_singular`, `PlannedCopyTests.A_next_month_emptied_in_the_meantime_is_copied_to_without_a_question` |  |
+| TC-PLN-043 | Automated | API: `CopyPlannedTests.A_replacement_that_fails_keeps_the_old_plan`<br>UI: `PlannedCopyTests.Cancel_at_the_second_question_keeps_the_old_plan`, `PlannedCopyTests.When_the_next_month_cannot_be_read_nothing_is_asked_or_replaced` |  |
+| TC-PLN-044 | Automated | Unit: `PlanOperationRulesTests.Which_month_can_be_copied_into`<br>Integration: `PlannedExpenseRuleTests.Which_month_can_be_copied_into`, `PlannedExpenseRuleTests.The_plan_says_what_the_next_month_is`<br>UI: `PlannedCopyTests.A_past_target_gets_no_copy_and_the_current_month_no_replacement`, `PlannedCopyTests.The_current_month_without_a_plan_takes_a_copy` |  |
+| TC-PLN-045 | Automated | Integration: `PlannedExpenseRuleTests.Two_copies_at_the_same_moment_copy_once`, `PlannedExpenseRuleTests.A_copy_and_a_new_item_at_the_same_moment`<br>UI: `PlannedCopyTests.A_double_click_on_Copy_copies_once` |  |
 | TC-PLN-046 | Passing in CI | API: `CopyPlannedTests.Items_that_cannot_be_copied` |  |
-| TC-PLN-047 | Partial | API: `CopyPlannedTests.The_last_month_has_no_month_to_copy_to` | The page part comes in ET17. |
-| TC-PLN-048 | Partial | API: `CopyPlannedTests.An_item_with_archived_records_is_copied_and_marked` | The page part comes in ET17. |
+| TC-PLN-047 | Automated | API: `CopyPlannedTests.The_last_month_has_no_month_to_copy_to`<br>UI: `PlannedCopyTests.Copy_is_not_offered_without_items_or_after_the_last_month` |  |
+| TC-PLN-048 | Automated | API: `CopyPlannedTests.An_item_with_archived_records_is_copied_and_marked`<br>UI: `PlannedCopyTests.An_item_with_archived_records_is_copied_and_marked` |  |
 | TC-PLN-049 | Passing in CI | Unit: `PlanOperationRulesTests.Items_can_be_added_only_to_an_open_month`, `PlanOperationRulesTests.In_a_past_month_only_the_note_can_be_changed`, `PlanOperationRulesTests.One_item_can_be_deleted_in_an_open_month`, `PlanOperationRulesTests.All_items_can_be_deleted_only_in_a_future_month`<br>Integration: `PlannedExpenseRuleTests.The_operation_table`<br>API: `ChangePlannedTests.One_cell_for_each_answer_of_the_operation_table` | The API test checks the refusals; the successful cells are also run by the other API tests. |
 | TC-PLN-050 | Passing in CI | UI: `PlannedActionTests.The_page_offers_only_what_the_month_allows` |  |
 | TC-PLN-051 | Passing in CI | API: `ChangePlannedTests.In_a_past_month_only_the_note_can_be_changed`<br>UI: `PlannedChangeTests.In_a_past_month_only_the_note_can_be_changed` |  |
@@ -857,7 +858,7 @@ Tests of cases found while the budget was built. They count in no column of the 
 | TC-PLN-058 | Passing in CI | API: `ChangePlannedTests.A_change_follows_the_rules_of_a_new_item`<br>UI: `PlannedChangeTests.A_refused_change_keeps_the_old_values` |  |
 | TC-PLN-059 | Passing in CI | API: `ChangePlannedTests.A_change_of_a_paid_item_does_not_change_its_expense`<br>UI: `PlannedChangeTests.A_change_of_a_paid_item_does_not_change_its_expense` |  |
 | TC-PLN-060 | Planned | – | The page part comes in ET17. |
-| TC-PLN-061 | Planned | – | The page part comes in ET17. |
+| TC-PLN-061 | Automated | Unit: `PlannedApiTests.A_copy_of_an_item_that_is_gone_says_that_the_item_is_not_valid`, `CopySelectionTests.An_item_that_is_gone_is_no_longer_chosen`<br>UI: `PlannedCopyTests.A_chosen_item_that_was_deleted_stops_the_copy`, `PlannedCopyTests.When_no_chosen_item_is_left_Copy_is_disabled`, `PlannedCopyTests.A_replacement_with_a_deleted_item_deletes_nothing` |  |
 | TC-PLN-062 | Passing in CI | Unit: `PlannedApiTests.A_refused_action_gives_the_message_of_the_answer`<br>UI: `PlannedActionTests.An_action_on_an_out_of_date_list_is_refused_and_explained`, `PlannedActionTests.A_refused_Delete_all_is_explained` |  |
 | TC-PLN-063 | Passing in CI | UI: `PlannedMonthTests.The_month_of_the_plan_is_in_the_address`, `PlannedMonthTests.An_address_with_a_month_that_is_not_valid_opens_the_current_one` |  |
 
