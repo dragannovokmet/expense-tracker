@@ -23,7 +23,7 @@ The first two columns count acceptance criteria; the others count test cases (th
 | Expenses | 72 | 72 | 64 | 64 | 0 | 0 | 0 | 0 |
 | Reports | 37 | 37 | 33 | 33 | 0 | 0 | 0 | 0 |
 | Budget | 50 | 50 | 37 | 37 | 0 | 0 | 0 | 0 |
-| Planned Expenses | 92 | 92 | 63 | 43 | 9 | 9 | 2 | 0 |
+| Planned Expenses | 92 | 92 | 63 | 52 | 0 | 9 | 2 | 0 |
 | Groups | 41 | 41 | 26 | 0 | 0 | 0 | 26 | 0 |
 | Export | 18 | 18 | 16 | 0 | 0 | 0 | 15 | 1 |
 
@@ -714,28 +714,28 @@ Tests of cases found while the budget was built. They count in no column of the 
 | US-PLN-01/AC12 | R6 | TC-PLN-013 | TC-PLN-013 | Unit, API | Passing in CI |
 | US-PLN-01/AC13 | R6 | TC-PLN-013 | TC-PLN-013 | Unit, API | Passing in CI |
 | US-PLN-01/AC14 | R15 | TC-PLN-001 | TC-PLN-001 | API, UI, DB | Passing in CI |
-| US-PLN-02/AC1 | R15, R20 | TC-PLN-014, TC-PLN-022 | TC-PLN-014, TC-PLN-022 | API, UI, DB | Automated |
-| US-PLN-02/AC2 | R15 | TC-PLN-014 | TC-PLN-014 | API, UI, DB | Automated |
-| US-PLN-02/AC3 | R15 | TC-PLN-015 | TC-PLN-015 | API, UI, DB | Automated |
-| US-PLN-02/AC4 | R15 | TC-PLN-016 | TC-PLN-016 | API, UI, DB | Automated |
-| US-PLN-02/AC5 | R15 | TC-PLN-016 | TC-PLN-016 | API, UI, DB | Automated |
-| US-PLN-02/AC6 | R15 | TC-PLN-016 | TC-PLN-016 | API, UI, DB | Automated |
-| US-PLN-02/AC7 | R15 | TC-PLN-016 | TC-PLN-016 | API, UI, DB | Automated |
+| US-PLN-02/AC1 | R15, R20 | TC-PLN-014, TC-PLN-022 | TC-PLN-014, TC-PLN-022 | API, UI, DB | Passing in CI |
+| US-PLN-02/AC2 | R15 | TC-PLN-014 | TC-PLN-014 | API, UI, DB | Passing in CI |
+| US-PLN-02/AC3 | R15 | TC-PLN-015 | TC-PLN-015 | API, UI, DB | Passing in CI |
+| US-PLN-02/AC4 | R15 | TC-PLN-016 | TC-PLN-016 | API, UI, DB | Passing in CI |
+| US-PLN-02/AC5 | R15 | TC-PLN-016 | TC-PLN-016 | API, UI, DB | Passing in CI |
+| US-PLN-02/AC6 | R15 | TC-PLN-016 | TC-PLN-016 | API, UI, DB | Passing in CI |
+| US-PLN-02/AC7 | R15 | TC-PLN-016 | TC-PLN-016 | API, UI, DB | Passing in CI |
 | US-PLN-02/AC8 | R14 | TC-PLN-017 | TC-PLN-017 | Integration, API | Passing in CI |
 | US-PLN-02/AC9 | R14 | TC-PLN-017 | TC-PLN-017 | Integration, API | Passing in CI |
-| US-PLN-02/AC10 | R15 | TC-PLN-018 | TC-PLN-018 | API, UI, DB | Automated |
+| US-PLN-02/AC10 | R15 | TC-PLN-018 | TC-PLN-018 | API, UI, DB | Passing in CI |
 | US-PLN-02/AC11 | R15 | TC-PLN-019 | TC-PLN-019 | API | Passing in CI |
-| US-PLN-02/AC12 | R17 | TC-PLN-020 | TC-PLN-020 | Integration, UI, DB | Automated |
-| US-PLN-02/AC13 | R20 | TC-PLN-021 | TC-PLN-021 | API, UI | Automated |
-| US-PLN-02/AC14 | R20 | TC-PLN-021 | TC-PLN-021 | API, UI | Automated |
-| US-PLN-02/AC15 | R20 | TC-PLN-022 | TC-PLN-022 | UI | Automated |
-| US-PLN-02/AC16 | R15 | TC-PLN-016 | TC-PLN-016 | API, UI, DB | Automated |
-| US-PLN-02/AC17 | R17 | TC-PLN-020 | TC-PLN-020 | Integration, UI, DB | Automated |
-| US-PLN-02/AC18 | R18 | TC-PLN-023 | TC-PLN-023 | API, UI | Automated |
-| US-PLN-02/AC19 | R15 | TC-PLN-024 | TC-PLN-024 | API, UI | Automated |
-| US-PLN-02/AC20 | R15 | TC-PLN-015 | TC-PLN-015 | API, UI, DB | Automated |
-| US-PLN-02/AC21 | R15 | TC-PLN-014 | TC-PLN-014 | API, UI, DB | Automated |
-| US-PLN-02/AC22 | R15 | TC-PLN-014, TC-PLN-015 | TC-PLN-014, TC-PLN-015 | API, UI, DB | Automated |
+| US-PLN-02/AC12 | R17 | TC-PLN-020 | TC-PLN-020 | Integration, UI, DB | Passing in CI |
+| US-PLN-02/AC13 | R20 | TC-PLN-021 | TC-PLN-021 | API, UI | Passing in CI |
+| US-PLN-02/AC14 | R20 | TC-PLN-021 | TC-PLN-021 | API, UI | Passing in CI |
+| US-PLN-02/AC15 | R20 | TC-PLN-022 | TC-PLN-022 | UI | Passing in CI |
+| US-PLN-02/AC16 | R15 | TC-PLN-016 | TC-PLN-016 | API, UI, DB | Passing in CI |
+| US-PLN-02/AC17 | R17 | TC-PLN-020 | TC-PLN-020 | Integration, UI, DB | Passing in CI |
+| US-PLN-02/AC18 | R18 | TC-PLN-023 | TC-PLN-023 | API, UI | Passing in CI |
+| US-PLN-02/AC19 | R15 | TC-PLN-024 | TC-PLN-024 | API, UI | Passing in CI |
+| US-PLN-02/AC20 | R15 | TC-PLN-015 | TC-PLN-015 | API, UI, DB | Passing in CI |
+| US-PLN-02/AC21 | R15 | TC-PLN-014 | TC-PLN-014 | API, UI, DB | Passing in CI |
+| US-PLN-02/AC22 | R15 | TC-PLN-014, TC-PLN-015 | TC-PLN-014, TC-PLN-015 | API, UI, DB | Passing in CI |
 | US-PLN-02/AC23 | R18 | TC-PLN-062 | TC-PLN-062 | UI | Passing in CI |
 | US-PLN-03/AC1 | R1 | TC-PLN-025 | TC-PLN-025 | Unit, UI | Passing in CI |
 | US-PLN-03/AC2 | R1 | TC-PLN-026 | TC-PLN-026 | Unit, API, UI | Passing in CI |
@@ -810,17 +810,17 @@ Tests of cases found while the budget was built. They count in no column of the 
 | TC-PLN-011 | Passing in CI | Integration: `PlannedExpenseStorageTests.What_only_the_plan_uses_cannot_be_deleted`, `PlannedExpenseStorageTests.The_message_about_expenses_comes_first`, `PlannedExpenseStorageTests.What_the_plan_no_longer_uses_can_be_deleted`<br>API: `AddPlannedTests.A_category_account_or_card_used_by_the_plan_cannot_be_deleted`<br>UI: `PlannedChangeTests.A_category_used_by_the_plan_cannot_be_deleted` |  |
 | TC-PLN-012 | Passing in CI | Integration: `PlannedExpenseRuleTests.Deleting_what_an_item_starts_to_use` |  |
 | TC-PLN-013 | Passing in CI | Unit: `MonthRulesTests.Only_a_month_from_2000_01_to_2100_12_is_accepted`, `PlannedItemRulesTests.A_value_that_is_not_a_date_is_not_valid`<br>API: `AddPlannedTests.A_month_that_is_not_valid`, `AddPlannedTests.A_date_that_is_not_valid`, `AddPlannedTests.The_first_and_the_last_month_and_the_dates_of_the_month_are_accepted` |  |
-| TC-PLN-014 | Automated | API: `PayPlannedTests.Paying_makes_one_linked_expense`<br>UI: `PlannedPayTests.Paying_makes_one_linked_expense`, `PlannedPayTests.After_paying_an_item_of_another_month_its_plan_opens` |  |
-| TC-PLN-015 | Automated | API: `PayPlannedTests.A_payment_that_is_not_finished_changes_nothing`<br>UI: `PlannedPayTests.Cancel_pays_nothing_and_returns_to_the_plan`, `PlannedPayTests.A_date_in_the_future_is_refused_and_the_form_stays_open` |  |
-| TC-PLN-016 | Automated | Unit: `PlanOperationRulesTests.Pay`, `PlanOperationRulesTests.Skip`, `PlanOperationRulesTests.Undo_skip`<br>Integration: `PlannedExpenseStorageTests.Database_rejects_a_state_that_does_not_match_the_expense`<br>API: `PayPlannedTests.State_transitions`<br>UI: `PlannedActionTests.Skip_and_Undo_skip_follow_the_state_of_the_item`, `PlannedPayTests.The_pay_address_of_an_item_that_cannot_be_paid_says_why` |  |
+| TC-PLN-014 | Passing in CI | API: `PayPlannedTests.Paying_makes_one_linked_expense`<br>UI: `PlannedPayTests.Paying_makes_one_linked_expense`, `PlannedPayTests.After_paying_an_item_of_another_month_its_plan_opens` |  |
+| TC-PLN-015 | Passing in CI | API: `PayPlannedTests.A_payment_that_is_not_finished_changes_nothing`<br>UI: `PlannedPayTests.Cancel_pays_nothing_and_returns_to_the_plan`, `PlannedPayTests.A_date_in_the_future_is_refused_and_the_form_stays_open` |  |
+| TC-PLN-016 | Passing in CI | Unit: `PlanOperationRulesTests.Pay`, `PlanOperationRulesTests.Skip`, `PlanOperationRulesTests.Undo_skip`<br>Integration: `PlannedExpenseStorageTests.Database_rejects_a_state_that_does_not_match_the_expense`<br>API: `PayPlannedTests.State_transitions`<br>UI: `PlannedActionTests.Skip_and_Undo_skip_follow_the_state_of_the_item`, `PlannedPayTests.The_pay_address_of_an_item_that_cannot_be_paid_says_why` |  |
 | TC-PLN-017 | Passing in CI | Integration: `PlannedExpenseRuleTests.Paying_an_item_of_another_month`<br>API: `PayPlannedTests.Paying_an_item_of_another_month_makes_an_expense_of_today` |  |
-| TC-PLN-018 | Automated | API: `PayPlannedTests.Deleting_the_expense_returns_the_item_to_planned`<br>UI: `PlannedPayTests.Deleting_the_expense_of_an_item_asks_and_returns_it_to_planned`, `PlannedPayTests.Deleting_an_expense_without_a_plan_asks_the_usual_question` |  |
+| TC-PLN-018 | Passing in CI | API: `PayPlannedTests.Deleting_the_expense_returns_the_item_to_planned`<br>UI: `PlannedPayTests.Deleting_the_expense_of_an_item_asks_and_returns_it_to_planned`, `PlannedPayTests.Deleting_an_expense_without_a_plan_asks_the_usual_question` |  |
 | TC-PLN-019 | Passing in CI | API: `PayPlannedTests.A_change_of_the_expense_keeps_the_link` |  |
-| TC-PLN-020 | Automated | Integration: `PlannedExpenseRuleTests.An_item_is_paid_once_and_never_skipped_with_an_expense`, `PlannedExpenseStorageTests.One_expense_cannot_pay_two_items`<br>UI: `PlannedPayTests.Paying_in_two_tabs_makes_one_expense` |  |
-| TC-PLN-021 | Automated | API: `PayPlannedTests.Paying_with_an_archived_category_account_or_card`<br>UI: `PlannedPayTests.An_archived_value_is_left_empty_with_a_message`, `PlannedPayTests.Choosing_another_account_removes_the_message` |  |
-| TC-PLN-022 | Automated | UI: `PlannedPayTests.The_pay_form_takes_the_payment_method_of_the_item_or_Card` |  |
-| TC-PLN-023 | Automated | API: `PayPlannedTests.A_deleted_item_cannot_be_paid_or_skipped`<br>Unit: `PlannedApiTests.An_action_on_a_deleted_item_says_that_it_no_longer_exists`<br>UI: `PlannedActionTests.Skipping_an_item_that_was_deleted_says_so_and_removes_it`, `PlannedPayTests.Paying_an_item_that_was_deleted_says_so_and_links_to_the_plan`, `PlannedPayTests.The_pay_address_of_an_item_that_is_not_there_says_so` |  |
-| TC-PLN-024 | Automated | API: `PayPlannedTests.Paying_makes_one_linked_expense`, `PayPlannedTests.An_expense_without_a_plan_has_no_planned_item`<br>UI: `PlannedPayTests.The_expense_shows_the_planned_item_it_paid` |  |
+| TC-PLN-020 | Passing in CI | Integration: `PlannedExpenseRuleTests.An_item_is_paid_once_and_never_skipped_with_an_expense`, `PlannedExpenseStorageTests.One_expense_cannot_pay_two_items`<br>UI: `PlannedPayTests.Paying_in_two_tabs_makes_one_expense` |  |
+| TC-PLN-021 | Passing in CI | API: `PayPlannedTests.Paying_with_an_archived_category_account_or_card`<br>UI: `PlannedPayTests.An_archived_value_is_left_empty_with_a_message`, `PlannedPayTests.Choosing_another_account_removes_the_message` |  |
+| TC-PLN-022 | Passing in CI | UI: `PlannedPayTests.The_pay_form_takes_the_payment_method_of_the_item_or_Card` |  |
+| TC-PLN-023 | Passing in CI | API: `PayPlannedTests.A_deleted_item_cannot_be_paid_or_skipped`<br>Unit: `PlannedApiTests.An_action_on_a_deleted_item_says_that_it_no_longer_exists`<br>UI: `PlannedActionTests.Skipping_an_item_that_was_deleted_says_so_and_removes_it`, `PlannedPayTests.Paying_an_item_that_was_deleted_says_so_and_links_to_the_plan`, `PlannedPayTests.The_pay_address_of_an_item_that_is_not_there_says_so` |  |
+| TC-PLN-024 | Passing in CI | API: `PayPlannedTests.Paying_makes_one_linked_expense`, `PayPlannedTests.An_expense_without_a_plan_has_no_planned_item`<br>UI: `PlannedPayTests.The_expense_shows_the_planned_item_it_paid` |  |
 | TC-PLN-025 | Passing in CI | Unit: `PlanSumsTests.The_difference_is_paid_minus_planned_with_a_sign`, `PlanSumsTests.There_is_no_difference_without_a_payment_or_between_currencies`<br>UI: `PlannedOverviewTests.A_paid_item_shows_what_was_paid_and_the_difference` |  |
 | TC-PLN-026 | Passing in CI | Unit: `PlanSumsTests.Still_to_pay_is_the_sum_of_the_planned_items_and_not_planned_minus_paid`<br>API: `PlanOverviewTests.Planned_paid_and_still_to_pay`<br>UI: `PlannedOverviewTests.The_sums_follow_the_states_of_the_items` |  |
 | TC-PLN-027 | Passing in CI | Unit: `PlanSumsTests.Sums_are_per_currency_and_the_paid_amount_is_in_the_currency_of_the_expense`<br>API: `PlanOverviewTests.Sums_are_per_currency`<br>UI: `PlannedOverviewTests.Sums_are_per_currency` |  |
