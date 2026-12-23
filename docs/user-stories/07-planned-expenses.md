@@ -87,7 +87,7 @@ A planned expense is money I **expect** to spend. It is a separate record, not a
 | AC15 | An item has no payment method | I click Pay | The payment method is Card, as on the new expense form (US-EXP-01/AC1); account and card are empty |
 | AC16 | – | An API request skips an item that is already *skipped*, or undoes the skip of an item that is *planned* | It answers 204 and nothing changes |
 | AC17 | An item is *planned* | A request to pay it and a request to skip it arrive at the same moment | One succeeds, the other gets 409 with the message of AC6 or AC7. An item is never *skipped* with an expense |
-| AC18 | I deleted the item in another tab | I pay it, skip it or undo its skip | I see "This planned item no longer exists." and the plan is refreshed. No expense is created. The API answers 404 |
+| AC18 | I deleted the item in another tab | I pay it, skip it or undo its skip | I see "This planned item no longer exists." and the plan is refreshed. No expense is created. When I find out by saving the pay form, the message also says "No expense was saved." The API answers 404 |
 | AC19 | An expense is linked to a planned item | I open the expense | I see "Planned: Kasko insurance (December 2026)" with a link to that month |
 | AC20 | An item is planned for a future month | I pay it with the date of tomorrow | Saving fails with "Date cannot be in the future." No expense is created and the item stays *planned* |
 | AC21 | The pay form of AC1 is open | I change the date to yesterday and save | The expense has the date of yesterday and the item is *paid* |

@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 
 using ExpenseTracker.Web.Accounts;
+using ExpenseTracker.Web.Expenses;
 
 namespace ExpenseTracker.Web.Planned;
 
@@ -21,6 +22,10 @@ public sealed class PlannedApi(HttpClient http)
 
     public Task<SaveResult> ChangeAsync(Guid id, PlannedRequest item) =>
         ApiCalls.ChangeAsync(() => http.PutAsJsonAsync($"api/planned-expenses/{id}", item), NoLongerExistsMessage);
+
+    /// <summary>Pays the item with a new expense (US-PLN-02).</summary>
+    public Task<SaveResult> PayAsync(Guid id, ExpenseRequest expense) =>
+        ApiCalls.ChangeAsync(() => http.PostAsJsonAsync($"api/planned-expenses/{id}/pay", expense), NoLongerExistsMessage);
 
     public Task<SaveResult> SkipAsync(Guid id) =>
         ApiCalls.ChangeAsync(() => http.PostAsync($"api/planned-expenses/{id}/skip", null), NoLongerExistsMessage);

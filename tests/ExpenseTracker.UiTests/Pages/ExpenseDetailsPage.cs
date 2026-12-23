@@ -16,6 +16,8 @@ public sealed class ExpenseDetailsPage(IPage page)
     public ConfirmDialog Dialog { get; } = new(page);
 
     public ILocator Title => page.GetByTestId("expense-title");
+    public ILocator Planned => page.GetByTestId("expense-planned");
+    public ILocator PlannedLink => page.GetByTestId("expense-planned-link");
     public ILocator DeleteButton => page.GetByTestId("delete-expense");
     public ILocator BackLink => page.GetByTestId("back-to-expenses");
     public ILocator ActionError => page.GetByTestId("action-error");

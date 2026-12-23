@@ -1,6 +1,7 @@
 using System.Net;
 
 using ExpenseTracker.UnitTests.Web.Auth;
+using ExpenseTracker.Web.Expenses;
 using ExpenseTracker.Web.Planned;
 
 namespace ExpenseTracker.UnitTests.Web.Planned;
@@ -134,5 +135,7 @@ public sealed class PlannedApiTests
 
         Assert.Equal("This planned item no longer exists.", (await api.UndoSkipAsync(Guid.NewGuid())).Message);
         Assert.Equal("This planned item no longer exists.", (await api.DeleteAsync(Guid.NewGuid())).Message);
+        var expense = new ExpenseRequest(10m, "BAM", "2026-12-01T12:00", Guid.NewGuid(), "Cash", null, null, "", "", "");
+        Assert.Equal("This planned item no longer exists.", (await api.PayAsync(Guid.NewGuid(), expense)).Message);
     }
 }

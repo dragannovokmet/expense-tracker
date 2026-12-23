@@ -31,7 +31,7 @@ public sealed class ProtectedPagesTests : UiTestBase
 
     // Written down here: a route with a parameter needs data of its own to be opened. When a new one is added, this
     // test fails until it is added here and in Fill, together with the setup of the data it needs.
-    private static readonly string[] RoutesWithParameters = ["/accounts/{Id:guid}", "/categories/{Id:guid}", "/expenses/{Id:guid}", "/planned/{Id:guid}"];
+    private static readonly string[] RoutesWithParameters = ["/accounts/{Id:guid}", "/categories/{Id:guid}", "/expenses/{Id:guid}", "/planned/{Id:guid}", "/planned/{Id:guid}/pay"];
 
     [Test]
     public void Every_route_of_the_app_is_a_plain_path_or_one_the_test_knows_how_to_open()

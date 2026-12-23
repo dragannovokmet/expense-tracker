@@ -1,0 +1,106 @@
+@page "/planned/{Id:guid}/pay"
+@using ExpenseTracker.Core.Months
+@using ExpenseTracker.Core.Planned
+@using ExpenseTracker.Web.Accounts
+@using ExpenseTracker.Web.Expenses
+@using ExpenseTracker.Web.Planned
+@inject PlannedApi Api
+@inject NavigationManager Navigation
+
+<PageTitle>Pay planned expense - Expense Tracker</PageTitle>
+
+@if (loading)
+{
+    <p data-testid="pay-loading">Loading...</p>
+}
+else if (gone)
+{
+    @* Deleted in another tab, or never an item of this user. The link reads the plan again (US-PLN-02/AC18). *@
+    <div class="alert alert-warning" role="alert" data-testid="pay-unavailable">
+        @PlannedApi.NoLongerExistsMessage@(notSaved ? " No expense was saved." : null)
+    </div>
+    <p><a href="@PlanAddress" data-testid="back-to-plan">&larr; Planned expenses</a></p>
+}
+else if (details is null)
+{
+    <div class="alert alert-danger" role="alert" data-testid="pay-error">
+        @error
+        <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="pay-retry" @onclick="LoadAsync">Try again</button>
+    </div>
+}
+else
+{
+    <p><a href="@PlanAddress" data-testid="back-to-plan">&larr; Planned expenses</a></p>
+    <h1 data-testid="pay-title">Pay planned expense</h1>
+    <p class="fs-5" data-testid="pay-month">@PlanMonths.Name(MonthRules.Parse(details.Item.Month).Month!.Value)</p>
+
+    @if (Refusal is { } refusal)
+    {
+        @* Paid or skipped already, for example after Back from the plan: there is nothing to fill in. *@
+        <div class="alert alert-warning" role="alert" data-testid="pay-unavailable">@refusal</div>
+    }
+    else
+    {
+        <ExpenseForm Initial="draft" Save="SaveAsync" OnSaved="GoToPlan" CancelHref="@PlanAddress" />
+    }
+}
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+
+    private PlannedItemDetails? details;
+    private ExpenseDraft? draft;
+    private string? month;
+    private bool loading = true;
+    private bool gone;
+    // Found out by saving, so the form with what the user typed is gone: the message says what became of it.
+    private bool notSaved;
+    private string? error;
+
+    // The plan of the month of the item, also when it is not the current one (US-PLN-02/AC22).
+    private string PlanAddress => month is null ? "planned" : PlanMonths.PlanOf(month);
+
+    private string? Refusal => PlanOperationRules.Pay(Enum.Parse<PlannedState>(details!.Item.State)).Error;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // The router reuses this page when only the id in the address changes.
+        details = null;
+        month = null;
+        gone = false;
+        notSaved = false;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        error = null;
+
+        var result = await Api.GetOneAsync(Id);
+
+        gone = result.NotFound;
+        details = result.Details;
+        draft = details is null ? null : PaymentDraft.Of(details.Item);
+        month = details?.Item.Month;
+        error = result.Error;
+        loading = false;
+    }
+
+    private async Task<SaveResult> SaveAsync(ExpenseRequest expense)
+    {
+        var result = await Api.PayAsync(Id, expense);
+
+        // The form would only offer to pay something that is not there.
+        if (result.Message == PlannedApi.NoLongerExistsMessage)
+        {
+            gone = true;
+            notSaved = true;
+            StateHasChanged();
+        }
+
+        return result;
+    }
+
+    private void GoToPlan() => Navigation.NavigateTo(PlanAddress);
+}

@@ -17,6 +17,7 @@ public sealed class PlannedRow(ILocator row)
     public ILocator Skip => row.GetByTestId("planned-skip");
     public ILocator UndoSkip => row.GetByTestId("planned-undo-skip");
     public ILocator Delete => row.GetByTestId("planned-delete");
+    public ILocator Pay => row.GetByTestId("planned-pay");
 }
 
 /// <summary>The sums of one currency.</summary>

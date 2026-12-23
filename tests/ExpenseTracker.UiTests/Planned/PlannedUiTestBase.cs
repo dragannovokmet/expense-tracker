@@ -29,9 +29,10 @@ public abstract class PlannedUiTestBase : ExpensesUiTestBase
 
     /// <summary>
     /// Runs a test of the current month of the server. The month is read before and after: when it changed while the
-    /// test ran (midnight at the end of a month), a failure says nothing, so the test runs once more.
+    /// test ran (midnight at the end of a month), a failure says nothing, so the test runs once more, as a new user:
+    /// the accounts, expenses and past months of the first run would be in its way.
     /// </summary>
-    protected static async Task InTheCurrentMonthAsync(Func<string, Task> test)
+    protected async Task InTheCurrentMonthAsync(Func<string, Task> test)
     {
         var month = CurrentMonth();
         try
@@ -40,6 +41,7 @@ public abstract class PlannedUiTestBase : ExpensesUiTestBase
         }
         catch (Exception) when (month != CurrentMonth())
         {
+            await CreateSignedInUserAsync();
             await test(CurrentMonth());
         }
 

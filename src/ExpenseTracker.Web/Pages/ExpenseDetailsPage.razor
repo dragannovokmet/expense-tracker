@@ -1,6 +1,8 @@
 @page "/expenses/{Id:guid}"
+@using ExpenseTracker.Core.Months
 @using ExpenseTracker.Web.Accounts
 @using ExpenseTracker.Web.Expenses
+@using ExpenseTracker.Web.Planned
 @inject ExpensesApi Api
 @inject NavigationManager Navigation
 
@@ -33,6 +35,13 @@ else
 {
     <h1 data-testid="expense-title">Expense</h1>
 
+    @if (expense.PlannedItem is { } planned)
+    {
+        <p data-testid="expense-planned">
+            Planned: <a href="@PlanMonths.PlanOf(planned.Month)" data-testid="expense-planned-link">@planned.Description (@MonthName(planned.Month))</a>
+        </p>
+    }
+
     @if (actionError is not null)
     {
         <div class="alert alert-danger" role="alert" data-testid="action-error">@actionError</div>
@@ -48,7 +57,7 @@ else
     @if (confirmingDelete)
     {
         <ConfirmDialog Title="Delete expense"
-                       Message="Delete this expense? This cannot be undone."
+                       Message="@DeleteQuestion"
                        ConfirmText="Delete" OnConfirm="DeleteAsync" OnCancel="() => confirmingDelete = false" />
     }
 }
@@ -67,6 +76,13 @@ else
     private bool confirmingDelete;
     private Guid formKey = Guid.NewGuid();
     private Guid loadedId;
+
+    // The expense of a planned item returns the item to the plan, and the question says so (US-PLN-02/AC10).
+    private string DeleteQuestion => expense?.PlannedItem is { } planned
+        ? $"Delete this expense? {planned.Description} in the plan of {MonthName(planned.Month)} will be planned again."
+        : "Delete this expense? This cannot be undone.";
+
+    private static string MonthName(string month) => PlanMonths.Name(MonthRules.Parse(month).Month!.Value);
 
     protected override async Task OnParametersSetAsync()
     {

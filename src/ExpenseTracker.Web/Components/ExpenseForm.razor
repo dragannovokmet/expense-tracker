@@ -55,14 +55,14 @@ else
 
         <div class="mb-3">
             <label for="expense-category" class="form-label">Category</label>
-            <select id="expense-category" class="form-select" aria-invalid="@Invalid("categoryId")" aria-describedby="@Described("categoryId")" @bind="categoryId">
+            <select id="expense-category" class="form-select" aria-invalid="@Invalid("categoryId")" aria-describedby="@Described("categoryId")" @bind="categoryId" @bind:after="ForgetHints">
                 <option value="">Choose a category</option>
                 @foreach (var category in CategoryOptions)
                 {
                     <option value="@category.Id">@category.Name@(category.IsArchived ? " (archived)" : "")</option>
                 }
             </select>
-            <FieldError Message="@errors.GetValueOrDefault("categoryId")" TestId="category-error" Id="expense-categoryId-error" />
+            <FieldError Message="@Message("categoryId")" TestId="category-error" Id="expense-categoryId-error" />
         </div>
 
         <div class="mb-3">
@@ -88,7 +88,7 @@ else
                     <option value="@account.Id">@account.Name@(account.IsArchived ? " (archived)" : "")</option>
                 }
             </select>
-            <FieldError Message="@errors.GetValueOrDefault("accountId")" TestId="account-error" Id="expense-accountId-error" />
+            <FieldError Message="@Message("accountId")" TestId="account-error" Id="expense-accountId-error" />
         </div>
 
         @* A bank transfer is made from a bank account, not with a card (US-EXP-02/AC8): there is no card field. *@
@@ -104,7 +104,7 @@ else
                         <option value="@card.Id">@card.Name (@card.Last4)@(card.IsArchived ? " (archived)" : "")</option>
                     }
                 </select>
-                <FieldError Message="@errors.GetValueOrDefault("cardId")" TestId="card-error" Id="expense-cardId-error" />
+                <FieldError Message="@Message("cardId")" TestId="card-error" Id="expense-cardId-error" />
             </div>
         }
 
@@ -143,7 +143,7 @@ else
         }
 
         <button type="submit" class="btn btn-primary" data-testid="save" disabled="@busy">Save</button>
-        <a href="expenses" class="btn btn-link" data-testid="cancel">Cancel</a>
+        <a href="@CancelHref" class="btn btn-link" data-testid="cancel">Cancel</a>
     </form>
 }
 
@@ -155,6 +155,15 @@ else
 
     /// <summary>The expense being changed, or <c>null</c> for a new expense.</summary>
     [Parameter] public ExpenseDetails? Existing { get; set; }
+
+    /// <summary>
+    /// The values a new expense starts with, when it pays a planned item (US-PLN-02/AC1). Unlike
+    /// <see cref="Existing"/>, nothing of it is offered when archived, and there is no version.
+    /// </summary>
+    [Parameter] public ExpenseDraft? Initial { get; set; }
+
+    /// <summary>Where Cancel leads.</summary>
+    [Parameter] public string CancelHref { get; set; } = "expenses";
 
     /// <summary>Called when the expense was saved.</summary>
     [Parameter] public EventCallback OnSaved { get; set; }
@@ -180,6 +189,10 @@ else
     private string note = string.Empty;
 
     private Dictionary<string, string> errors = new(StringComparer.OrdinalIgnoreCase);
+
+    // Why a field of the draft starts empty. Not an error of a save, so saving does not remove it: it stays until a
+    // value is chosen (US-PLN-02/AC13, AC14).
+    private readonly Dictionary<string, string> hints = new(StringComparer.OrdinalIgnoreCase);
     private string? formError;
     private bool busy;
 
@@ -222,10 +235,51 @@ else
         }
         else
         {
+            if (Initial is not null)
+            {
+                Fill(Initial);
+            }
+
             dateText = ExpenseDateRules.Now(Clock).ToString("yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture);
         }
 
         await LoadOptionsAsync();
+    }
+
+    private void Fill(ExpenseDraft draft)
+    {
+        amountText = draft.Amount.ToString("0.00", CultureInfo.InvariantCulture);
+        currency = draft.Currency;
+        categoryId = draft.CategoryId?.ToString() ?? string.Empty;
+        method = draft.PaymentMethod;
+        accountId = draft.AccountId?.ToString() ?? string.Empty;
+        cardId = draft.CardId?.ToString() ?? string.Empty;
+        description = draft.Description;
+        note = draft.Note;
+
+        foreach (var (field, message) in draft.Hints)
+        {
+            hints[field] = message;
+        }
+    }
+
+    // A hint is about an empty field: it goes when the field gets a value, or when cash makes the field meaningless.
+    private void ForgetHints()
+    {
+        if (categoryId.Length > 0)
+        {
+            hints.Remove("categoryId");
+        }
+
+        if (accountId.Length > 0 || IsCash)
+        {
+            hints.Remove("accountId");
+        }
+
+        if (cardId.Length > 0 || IsCash)
+        {
+            hints.Remove("cardId");
+        }
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -319,6 +373,8 @@ else
                 accountId = string.Empty;
             }
         }
+
+        ForgetHints();
     }
 
     private void AccountChanged(ChangeEventArgs e)
@@ -330,6 +386,8 @@ else
         {
             cardId = string.Empty;
         }
+
+        ForgetHints();
     }
 
     private void CardChanged(ChangeEventArgs e)
@@ -341,6 +399,8 @@ else
         {
             accountId = card.AccountId.ToString();
         }
+
+        ForgetHints();
     }
 
     private async Task SubmitAsync()
@@ -432,9 +492,15 @@ else
             merchant, description, note, Existing?.Version);
     }
 
-    private string? Invalid(string field) => errors.ContainsKey(field) ? "true" : null;
+    // The error of the last save wins over the hint of the draft: "Category is required." over "archived".
+    private string? Message(string field) => errors.GetValueOrDefault(field) ?? hints.GetValueOrDefault(field);
 
-    private string? Described(string field) => errors.ContainsKey(field) ? $"expense-{field}-error" : null;
+    // A hint is not an error: an account or a card may stay empty. Only the category is required, so it is invalid
+    // while it is empty.
+    private string? Invalid(string field) =>
+        errors.ContainsKey(field) || (field == "categoryId" && hints.ContainsKey(field)) ? "true" : null;
+
+    private string? Described(string field) => Message(field) is not null ? $"expense-{field}-error" : null;
 
     public async ValueTask DisposeAsync()
     {

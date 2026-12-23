@@ -33,7 +33,26 @@ public sealed record ExpenseDetails(
     string Merchant,
     string Description,
     string Note,
-    byte[] Version);
+    byte[] Version,
+    LinkedPlanItem? PlannedItem = null);
+
+/// <summary>The planned item an expense paid. <c>Month</c> is written as <c>2026-12</c>.</summary>
+public sealed record LinkedPlanItem(Guid Id, string Description, string Month);
+
+/// <summary>
+/// The values the form of a new expense starts with, when it pays a planned item. <c>Hints</c> says, per field name,
+/// why a value of the item was left out.
+/// </summary>
+public sealed record ExpenseDraft(
+    decimal Amount,
+    string Currency,
+    Guid? CategoryId,
+    string PaymentMethod,
+    Guid? AccountId,
+    Guid? CardId,
+    string Description,
+    string Note,
+    IReadOnlyDictionary<string, string> Hints);
 
 /// <summary>The outcome of loading one expense: the expense, or a message. <c>NotFound</c> means it does not exist.</summary>
 public sealed record ExpenseResult(ExpenseDetails? Expense, string? Error, bool NotFound = false);

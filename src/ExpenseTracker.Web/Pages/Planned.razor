@@ -125,11 +125,15 @@ else
                                         <div class="small text-muted" data-testid="planned-note">@item.Note</div>
                                     }
                                     @* The actions are under the name and not in a column, so the table gets no wider on a phone.
-                                       Delete (and Delete all above) comes from PlanOperationRules, as in the API. Skip and Undo
-                                       skip do NOT: their conditions are written here, so a change of those rules must be made
+                                       Delete (and Delete all above) comes from PlanOperationRules, as in the API. Pay, Skip and
+                                       Undo skip do NOT: their conditions are written here, so a change of those rules must be made
                                        here too. The rules allow skipping a skipped item (it changes nothing), and the page does
                                        not offer that. *@
                                     <div class="d-flex flex-wrap column-gap-3 small">
+                                        @if (item.State == nameof(PlannedState.Planned))
+                                        {
+                                            <a data-testid="planned-pay" href="planned/@item.Id/pay" aria-label="Pay @item.Description">Pay</a>
+                                        }
                                         <a data-testid="planned-edit" href="planned/@item.Id" aria-label="Edit @item.Description">Edit</a>
                                         @if (item.State == nameof(PlannedState.Planned))
                                         {

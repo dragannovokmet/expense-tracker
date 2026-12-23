@@ -1,3 +1,4 @@
+using ExpenseTracker.UiTests.Pages;
 using ExpenseTracker.UiTests.Support;
 
 using Microsoft.Playwright;
@@ -35,7 +36,7 @@ public sealed class PlannedActionTests : PlannedUiTestBase
             Expect(Plan.Row(item).State).ToHaveTextAsync(state);
     });
 
-    // TC-PLN-016 (skip and undo skip; pay comes with the pay form), state transitions, current and past month.
+    // TC-PLN-016, state transitions, current and past month.
     [TestCase(false)]
     [TestCase(true)]
     [Property("TestCase", "TC-PLN-016")]
@@ -52,20 +53,33 @@ public sealed class PlannedActionTests : PlannedUiTestBase
         await Expect(rent.Skip).ToHaveCountAsync(0);
         await Expect(rent.UndoSkip).ToHaveCountAsync(0);
         await Expect(gym.UndoSkip).ToHaveCountAsync(0);
+        await Expect(rent.Pay).ToHaveCountAsync(0);
 
         await gym.Skip.ClickAsync();
 
         await Expect(gym.State).ToHaveTextAsync("Skipped");
         await Expect(gym.Skip).ToHaveCountAsync(0);
+        await Expect(gym.Pay).ToHaveCountAsync(0);
 
         await gym.UndoSkip.ClickAsync();
 
         await Expect(gym.State).ToHaveTextAsync("Planned");
         await Expect(gym.Skip).ToBeVisibleAsync();
         await Expect(Plan.ActionError).ToHaveCountAsync(0);
+
+        await gym.Pay.ClickAsync();
+        var pay = new PayPlannedPage(Page);
+        await pay.ShownAsync();
+        await pay.Form.SaveButton.ClickAsync();
+
+        await Plan.ShownAsync();
+        await Expect(gym.State).ToHaveTextAsync("Paid");
+        await Expect(gym.Pay).ToHaveCountAsync(0);
+        await Expect(gym.Skip).ToHaveCountAsync(0);
+        await Expect(gym.UndoSkip).ToHaveCountAsync(0);
     });
 
-    // TC-PLN-023 (skip and undo skip; pay comes with the pay form), error guessing.
+    // TC-PLN-023 (skip and undo skip; pay is in PlannedPayTests), error guessing.
     [TestCase(false)]
     [TestCase(true)]
     [Property("TestCase", "TC-PLN-023")]
