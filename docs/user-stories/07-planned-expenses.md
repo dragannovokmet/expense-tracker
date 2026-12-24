@@ -232,7 +232,7 @@ A planned expense is money I **expect** to spend. It is a separate record, not a
 | AC9 | I am on the plan of the current or a past month | I look for Delete all | It is not offered. An API request is rejected with status 409 and "All items can be deleted only in a future month." |
 | AC10 | It is 23:59 on 30 November in my time zone | One minute passes | November changes from the current to a past month and December from a future to the current month, although it is still 30 November in UTC |
 | AC11 | The same item is open in two tabs | I save a change in both | The second save is rejected with status 409 and "This item was changed in the meantime. Reload it." |
-| AC12 | I deleted the item in another tab | I change it or delete it | I see "This planned item no longer exists." and the plan is refreshed. The API answers 404 |
+| AC12 | I deleted the item in another tab | I change it or delete it | I see "This planned item no longer exists." and the plan is refreshed. When I find out by saving the form, the message also says "Your change was not saved." The API answers 404 |
 | AC13 | The category, account or card of an item is archived | I change another value of the item | The archived one stays and saving works. A change to a different archived one is rejected with the US-EXP-01/AC23 message |
 | AC14 | I opened the form of an item of November at 23:59 on 30 November | I save another amount after midnight | The server decides by its own clock: 409 and "This month is closed." Nothing is changed |
 | AC15 | I was asked to confirm a delete (one item or all) | I cancel | Nothing is deleted |
@@ -249,5 +249,6 @@ A planned expense is money I **expect** to spend. It is a separate record, not a
 - AC3 and AC14: the check of the month comes before the check of the values, so an invalid amount in a past month is also "This month is closed."
 - AC11: paying, skipping and undoing a skip also change the version, so a form opened before that must be reloaded. A delete does not check the version, as for an expense (US-EXP-03/AC9).
 - API: `PUT /api/planned-expenses/{id}` with `version` answers 200; `DELETE /api/planned-expenses/{id}` and `DELETE /api/planned-expenses?month=2027-01` answer 204, the second one also when the month has no items.
+- Keyboard and screen reader (all stories, ET17): an action of the list can remove the button that was used. The focus then goes to the same item if it is still there, otherwise to the item that took its place (or the last one), and to the title of the page when no item is left. Cancel of the copy returns to the Copy button. The pages that change and pay an item, and the month that opens after a copy, start at their title.
 - AC8: when the month has one item, the text is "Delete 1 planned item of January 2027? …" (and "Delete 1 planned item of January 2027 and copy 2? …" in US-PLN-04/AC8).
 - AC12 to AC18 were added in the review before the test cases (ET15, 2026-12-21).

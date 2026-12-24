@@ -17,7 +17,7 @@
 
 <PageTitle>Planned expenses - Expense Tracker</PageTitle>
 
-<h1 class="mb-3" data-testid="planned-title">Planned expenses</h1>
+<h1 @ref="heading" class="mb-3" tabindex="-1" data-testid="planned-title">Planned expenses</h1>
 
 <div class="d-flex gap-2 align-items-center mb-3">
     <button type="button" class="btn btn-outline-secondary" data-testid="planned-previous"
@@ -55,7 +55,7 @@ else
         @if (copying)
         {
             <PlanCopy @key="Shown" Month="Shown" Items="plan.Items" NextKind="@plan.NextMonthKind"
-                      OnRefresh="LoadAsync" OnCancel="() => copying = false" />
+                      OnRefresh="LoadAsync" OnCancel="CancelCopy" />
         }
         else
         {
@@ -74,7 +74,7 @@ else
                     }
                     @if (CanCopy)
                     {
-                        <button type="button" class="btn btn-outline-primary" data-testid="planned-copy" disabled="@busy"
+                        <button @ref="copyButton" type="button" class="btn btn-outline-primary" data-testid="planned-copy" disabled="@busy"
                                 @onclick="StartCopy">Copy to @PlanMonths.Name(MonthRules.Next(Shown)!.Value)</button>
                     }
                     @if (plan.Items.Count > 0 && PlanOperationRules.DeleteAll(Kind) is null)
@@ -93,23 +93,23 @@ else
             {
                 @* The pages of the app are narrow, so what describes an item is under its name and not in columns. *@
                 <div class="table-responsive">
-                    <table class="table align-middle" data-testid="planned-list">
+                    <table class="table align-middle stacked-table" role="table" data-testid="planned-list">
                         <caption class="visually-hidden">Planned expenses</caption>
-                        <thead>
-                            <tr>
-                                <th scope="col">Item</th>
-                                <th scope="col" class="text-end">Planned</th>
-                                <th scope="col" class="text-end">Paid</th>
-                                <th scope="col" class="text-end">Difference</th>
-                                <th scope="col">State</th>
+                        <thead role="rowgroup">
+                            <tr role="row">
+                                <th role="columnheader" scope="col">Item</th>
+                                <th role="columnheader" scope="col" class="text-end">Planned</th>
+                                <th role="columnheader" scope="col" class="text-end">Paid</th>
+                                <th role="columnheader" scope="col" class="text-end">Difference</th>
+                                <th role="columnheader" scope="col">State</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody role="rowgroup">
                             @foreach (var item in plan.Items)
                             {
-                                <tr data-testid="planned-row" @key="item.Id">
-                                    <th scope="row" class="fw-normal">
-                                        <div class="fw-semibold" data-testid="planned-description">@item.Description</div>
+                                <tr role="row" data-testid="planned-row" @key="item.Id">
+                                    <th role="rowheader" scope="row" class="fw-normal">
+                                        <div @ref="names[item.Id]" class="fw-semibold" tabindex="-1" data-testid="planned-description">@item.Description</div>
                                         <div class="small">
                                             @if (categories.GetValueOrDefault(item.CategoryId) is { } category)
                                             {
@@ -167,20 +167,20 @@ else
                                             }
                                         </div>
                                     </th>
-                                    <td class="text-end text-nowrap" data-testid="planned-amount">@MoneyText.Format(item.Amount, item.Currency)</td>
-                                    <td class="text-end text-nowrap" data-testid="planned-paid">
+                                    <td role="cell" data-label="Planned" class="text-end text-nowrap" data-testid="planned-amount">@MoneyText.Format(item.Amount, item.Currency)</td>
+                                    <td role="cell" data-label="Paid" class="text-end text-nowrap" data-testid="planned-paid">
                                         @if (item.PaidAmount is { } paid && item.PaidCurrency is { } currency)
                                         {
                                             @MoneyText.Format(paid, currency)
                                         }
                                     </td>
-                                    <td class="text-end text-nowrap" data-testid="planned-difference">
+                                    <td role="cell" data-label="Difference" class="text-end text-nowrap" data-testid="planned-difference">
                                         @if (item.Difference is { } difference)
                                         {
                                             @PlanSums.FormatDifference(difference)
                                         }
                                     </td>
-                                    <td data-testid="planned-state">@item.State</td>
+                                    <td role="cell" data-label="State" data-testid="planned-state">@item.State</td>
                                 </tr>
                             }
                         </tbody>
@@ -191,24 +191,24 @@ else
                 {
                     <h2 class="h5 mt-4">Sums</h2>
                     <div class="table-responsive">
-                        <table class="table w-auto" data-testid="planned-totals">
+                        <table class="table w-auto stacked-table" role="table" data-testid="planned-totals">
                             <caption class="visually-hidden">Sums by currency</caption>
-                            <thead>
-                                <tr>
-                                    <th scope="col">Currency</th>
-                                    <th scope="col" class="text-end">Planned</th>
-                                    <th scope="col" class="text-end">Paid</th>
-                                    <th scope="col" class="text-end">Still to pay</th>
+                            <thead role="rowgroup">
+                                <tr role="row">
+                                    <th role="columnheader" scope="col">Currency</th>
+                                    <th role="columnheader" scope="col" class="text-end">Planned</th>
+                                    <th role="columnheader" scope="col" class="text-end">Paid</th>
+                                    <th role="columnheader" scope="col" class="text-end">Still to pay</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody role="rowgroup">
                                 @foreach (var total in plan.Totals)
                                 {
-                                    <tr data-testid="planned-total" @key="total.Currency">
-                                        <th scope="row" data-testid="planned-total-currency">@CurrencyLabels.Display(total.Currency)</th>
-                                        <td class="text-end text-nowrap" data-testid="planned-total-planned">@MoneyText.Format(total.Planned, total.Currency)</td>
-                                        <td class="text-end text-nowrap" data-testid="planned-total-paid">@MoneyText.Format(total.Paid, total.Currency)</td>
-                                        <td class="text-end text-nowrap" data-testid="planned-total-left">@MoneyText.Format(total.StillToPay, total.Currency)</td>
+                                    <tr role="row" data-testid="planned-total" @key="total.Currency">
+                                        <th role="rowheader" scope="row" data-testid="planned-total-currency">@CurrencyLabels.Display(total.Currency)</th>
+                                        <td role="cell" data-label="Planned" class="text-end text-nowrap" data-testid="planned-total-planned">@MoneyText.Format(total.Planned, total.Currency)</td>
+                                        <td role="cell" data-label="Paid" class="text-end text-nowrap" data-testid="planned-total-paid">@MoneyText.Format(total.Paid, total.Currency)</td>
+                                        <td role="cell" data-label="Still to pay" class="text-end text-nowrap" data-testid="planned-total-left">@MoneyText.Format(total.StillToPay, total.Currency)</td>
                                     </tr>
                                 }
                             </tbody>
@@ -253,6 +253,14 @@ else
     private Question? question;
     private bool copying;
 
+    // A button that was used can be gone afterwards, and the keyboard would be left at the start of the page. These
+    // say where the focus goes after the next render.
+    private ElementReference heading;
+    private ElementReference copyButton;
+    private readonly Dictionary<Guid, ElementReference> names = [];
+    private ElementReference? focusTarget;
+    private bool focusCopyButton;
+
     private MonthKind Kind => Enum.Parse<MonthKind>(plan!.Kind, ignoreCase: true);
 
     private DateOnly Shown => shown ?? month ?? CurrentMonth;
@@ -275,6 +283,12 @@ else
             return;
         }
 
+        // A copy opens the next month by changing only the query, so nothing else moves the focus there.
+        if (copying)
+        {
+            focusTarget = heading;
+        }
+
         month = requested;
         // A message from the page that led here belongs to the month it led to, and to no other.
         notice = Notice.Take();
@@ -283,6 +297,26 @@ else
         actionError = null;
         copying = false;
         await LoadAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focusTarget is { } target)
+        {
+            focusTarget = null;
+            await target.FocusAsync();
+        }
+        else if (focusCopyButton)
+        {
+            focusCopyButton = false;
+            await copyButton.FocusAsync();
+        }
+    }
+
+    private void CancelCopy()
+    {
+        copying = false;
+        focusCopyButton = true;
     }
 
     private async Task LoadAsync()
@@ -321,6 +355,13 @@ else
 
         plan = answer.Plan;
         shown = requested;
+
+        // The references of rows that are no longer in the plan are dropped, so they do not pile up.
+        foreach (var gone in names.Keys.Except(plan.Items.Select(i => i.Id)).ToList())
+        {
+            names.Remove(gone);
+        }
+
         categories = categoryList.Categories.ToDictionary(c => c.Id);
         accounts = accountList.Accounts.ToDictionary(a => a.Id, a => a.Name);
     }
@@ -350,9 +391,9 @@ else
         copying = true;
     }
 
-    private Task SkipAsync(PlannedItem item) => ActAsync(() => Api.SkipAsync(item.Id));
+    private Task SkipAsync(PlannedItem item) => ActAsync(() => Api.SkipAsync(item.Id), item.Id);
 
-    private Task UndoSkipAsync(PlannedItem item) => ActAsync(() => Api.UndoSkipAsync(item.Id));
+    private Task UndoSkipAsync(PlannedItem item) => ActAsync(() => Api.UndoSkipAsync(item.Id), item.Id);
 
     private void AskDelete(PlannedItem item)
     {
@@ -363,7 +404,7 @@ else
 
         var consequence = item.State == nameof(PlannedState.Paid) ? "Its expense stays." : "This cannot be undone.";
         question = new("Delete planned item", $"Delete {item.Description} from the plan? {consequence}",
-            () => Api.DeleteAsync(item.Id));
+            () => Api.DeleteAsync(item.Id), item.Id);
     }
 
     private void AskDeleteAll()
@@ -378,7 +419,7 @@ else
         var items = count == 1 ? "1 planned item" : $"all {count} planned items";
         question = new("Delete all planned items",
             $"Delete {items} of {PlanMonths.Name(asked)}? Expenses that are already paid stay.",
-            () => Api.DeleteMonthAsync(asked));
+            () => Api.DeleteMonthAsync(asked), ItemId: null);
     }
 
     private Task ConfirmAsync()
@@ -387,14 +428,14 @@ else
         var confirmed = question;
         question = null;
 
-        return confirmed is null ? Task.CompletedTask : ActAsync(confirmed.Act);
+        return confirmed is null ? Task.CompletedTask : ActAsync(confirmed.Act, confirmed.ItemId);
     }
 
     /// <summary>
     /// One change of the plan. A second click is ignored until the plan was read again. Whatever the answer, the plan
     /// is read again: after a refusal it was out of date (US-PLN-02/AC18, AC23; US-PLN-05/AC12).
     /// </summary>
-    private async Task ActAsync(Func<Task<SaveResult>> change)
+    private async Task ActAsync(Func<Task<SaveResult>> change, Guid? itemId)
     {
         if (busy || loading)
         {
@@ -405,6 +446,7 @@ else
         actionError = null;
         notice = null;
         var actedOn = month;
+        var position = plan!.Items.ToList().FindIndex(i => i.Id == itemId);
 
         try
         {
@@ -415,12 +457,28 @@ else
             {
                 actionError = result.Succeeded ? null : result.Message ?? string.Join(" ", result.FieldErrors.Values);
                 await LoadAsync();
+                focusTarget = FocusAfterAction(itemId, position);
             }
         }
         finally
         {
             busy = false;
         }
+    }
+
+    // The same item, or the one that took its place (or the last one), or the title when no item is left.
+    private ElementReference FocusAfterAction(Guid? itemId, int position)
+    {
+        if (itemId is null || plan is null || plan.Items.Count == 0)
+        {
+            return heading;
+        }
+
+        var next = plan.Items.FirstOrDefault(i => i.Id == itemId)
+            ?? plan.Items[Math.Clamp(position, 0, plan.Items.Count - 1)];
+
+        // A new row has its reference only after the render; the rows here were already on the screen.
+        return names.TryGetValue(next.Id, out var name) ? name : heading;
     }
 
     // For example "Card · UniCredit · Visa 4821", for an item with a payment method.
@@ -435,5 +493,5 @@ else
         return string.Join(" · ", new[] { method, account, card }.Where(part => part is not null));
     }
 
-    private sealed record Question(string Title, string Message, Func<Task<SaveResult>> Act);
+    private sealed record Question(string Title, string Message, Func<Task<SaveResult>> Act, Guid? ItemId);
 }

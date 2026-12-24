@@ -327,4 +327,87 @@ public sealed class PlannedActionTests : PlannedUiTestBase
         await Expect(Plan.Row("gym").State).ToHaveTextAsync("Skipped");
         Assert.That(Volatile.Read(ref requests), Is.EqualTo(1), "The second click must not send a request.");
     }
+
+    // Keyboard and screen reader (story notes, risk R12): the used button is gone, and the focus is not lost with it.
+    // State transitions: the item stays, the next one takes its place, the last one is deleted, no item is left.
+    [Test]
+    public async Task The_focus_stays_in_the_plan_after_an_action()
+    {
+        var bills = await CategoryIdAsync("Bills");
+        foreach (var description in new[] { "First", "Second", "Third" })
+        {
+            await Planned.AddAsync("2090-12", description, 10m, bills);
+        }
+
+        await Plan.GotoAsync("2090-12");
+
+        await PressAsync(Plan.Row("Second").Skip);
+        await ExpectFocusOnAsync("Second");
+        await PressAsync(Plan.Row("Second").UndoSkip);
+        await ExpectFocusOnAsync("Second");
+
+        await DeleteByKeyboardAsync("Second");
+        await ExpectFocusOnAsync("Third");
+        await DeleteByKeyboardAsync("Third");
+        await ExpectFocusOnAsync("First");
+        await DeleteByKeyboardAsync("First");
+        await Expect(Plan.Title).ToBeFocusedAsync();
+
+        static async Task PressAsync(ILocator button)
+        {
+            await button.FocusAsync();
+            await button.PressAsync("Enter");
+        }
+
+        async Task DeleteByKeyboardAsync(string description)
+        {
+            await PressAsync(Plan.Row(description).Delete);
+            await Expect(Plan.Dialog.Dialog).ToBeFocusedAsync();
+            await PressAsync(Plan.Dialog.ConfirmButton);
+            await Expect(Plan.Row(description).State).ToHaveCountAsync(0);
+        }
+
+        Task ExpectFocusOnAsync(string description) =>
+            Expect(Plan.Descriptions.Filter(new() { HasText = description })).ToBeFocusedAsync();
+    }
+
+    [Test]
+    public async Task The_focus_goes_to_the_title_after_Delete_all_and_back_to_Copy_after_Cancel()
+    {
+        await Planned.AddAsync("2090-12", "Gym", 10m, await CategoryIdAsync("Bills"));
+        await Plan.GotoAsync("2090-12");
+
+        await Plan.Copy.Open.ClickAsync();
+        await Plan.Copy.Cancel.ClickAsync();
+        await Expect(Plan.Copy.Open).ToBeFocusedAsync();
+
+        await Plan.DeleteAll.ClickAsync();
+        await Plan.Dialog.ConfirmButton.ClickAsync();
+        await Expect(Plan.EmptyMessage).ToBeVisibleAsync();
+        await Expect(Plan.Title).ToBeFocusedAsync();
+    }
+
+    // The same for what opens without an action of the list: the pages of an item, and the month after a copy.
+    [Test]
+    public async Task The_focus_is_on_the_title_of_the_page_that_opens()
+    {
+        await Planned.AddAsync("2090-12", "Gym", 10m, await CategoryIdAsync("Bills"));
+        await Plan.GotoAsync("2090-12");
+
+        await Plan.EditLink("Gym").ClickAsync();
+        await Expect(Page.GetByTestId("planned-item-title")).ToBeFocusedAsync();
+        await Form.CancelButton.ClickAsync();
+        await Plan.ShowsAsync("December 2090");
+
+        await Plan.Row("Gym").Pay.ClickAsync();
+        await Expect(new PayPlannedPage(Page).Title).ToBeFocusedAsync();
+        await Page.GoBackAsync();
+        await Plan.ShowsAsync("December 2090");
+
+        await Plan.Copy.Open.ClickAsync();
+        await Plan.Copy.Item("Gym").CheckAsync();
+        await Plan.Copy.Confirm.ClickAsync();
+        await Plan.ShowsAsync("January 2091");
+        await Expect(Plan.Title).ToBeFocusedAsync();
+    }
 }

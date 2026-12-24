@@ -31,7 +31,7 @@ else if (details is null)
 else
 {
     <p><a href="@PlanAddress" data-testid="back-to-plan">&larr; Planned expenses</a></p>
-    <h1 data-testid="pay-title">Pay planned expense</h1>
+    <h1 @ref="title" tabindex="-1" data-testid="pay-title">Pay planned expense</h1>
     <p class="fs-5" data-testid="pay-month">@PlanMonths.Name(MonthRules.Parse(details.Item.Month).Month!.Value)</p>
 
     @if (Refusal is { } refusal)
@@ -56,6 +56,8 @@ else
     // Found out by saving, so the form with what the user typed is gone: the message says what became of it.
     private bool notSaved;
     private string? error;
+    private ElementReference title;
+    private bool focusTitle;
 
     // The plan of the month of the item, also when it is not the current one (US-PLN-02/AC22).
     private string PlanAddress => month is null ? "planned" : PlanMonths.PlanOf(month);
@@ -69,7 +71,19 @@ else
         month = null;
         gone = false;
         notSaved = false;
+        focusTitle = true;
         await LoadAsync();
+    }
+
+    // The title appears only when the item is read, after the navigation has already looked for it, so the focus is
+    // moved here (keyboard and screen reader).
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focusTitle && !loading && details is not null)
+        {
+            focusTitle = false;
+            await title.FocusAsync();
+        }
     }
 
     private async Task LoadAsync()

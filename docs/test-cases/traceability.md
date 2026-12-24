@@ -23,7 +23,7 @@ The first two columns count acceptance criteria; the others count test cases (th
 | Expenses | 72 | 72 | 64 | 64 | 0 | 0 | 0 | 0 |
 | Reports | 37 | 37 | 33 | 33 | 0 | 0 | 0 | 0 |
 | Budget | 50 | 50 | 37 | 37 | 0 | 0 | 0 | 0 |
-| Planned Expenses | 93 | 93 | 63 | 62 | 0 | 0 | 1 | 0 |
+| Planned Expenses | 93 | 93 | 63 | 62 | 1 | 0 | 0 | 0 |
 | Groups | 41 | 41 | 26 | 0 | 0 | 0 | 26 | 0 |
 | Export | 18 | 18 | 16 | 0 | 0 | 0 | 15 | 1 |
 
@@ -857,7 +857,7 @@ Tests of cases found while the budget was built. They count in no column of the 
 | TC-PLN-057 | Passing in CI | API: `ChangePlannedTests.An_archived_record_stays_on_the_item_but_another_one_cannot_be_chosen`<br>UI: `PlannedChangeTests.Archived_values_stay_on_the_item_when_it_is_changed` |  |
 | TC-PLN-058 | Passing in CI | API: `ChangePlannedTests.A_change_follows_the_rules_of_a_new_item`<br>UI: `PlannedChangeTests.A_refused_change_keeps_the_old_values` |  |
 | TC-PLN-059 | Passing in CI | API: `ChangePlannedTests.A_change_of_a_paid_item_does_not_change_its_expense`<br>UI: `PlannedChangeTests.A_change_of_a_paid_item_does_not_change_its_expense` |  |
-| TC-PLN-060 | Planned | – | The page part comes in ET17. |
+| TC-PLN-060 | Automated | UI: `PlannedAccessibilityTests.The_plan_pages_have_no_WCAG_2_1_AA_violations` |  |
 | TC-PLN-061 | Passing in CI | Unit: `PlannedApiTests.A_copy_of_an_item_that_is_gone_says_that_the_item_is_not_valid`, `CopySelectionTests.An_item_that_is_gone_is_no_longer_chosen`<br>UI: `PlannedCopyTests.A_chosen_item_that_was_deleted_stops_the_copy`, `PlannedCopyTests.When_no_chosen_item_is_left_Copy_is_disabled`, `PlannedCopyTests.A_replacement_with_a_deleted_item_deletes_nothing` |  |
 | TC-PLN-062 | Passing in CI | Unit: `PlannedApiTests.A_refused_action_gives_the_message_of_the_answer`<br>UI: `PlannedActionTests.An_action_on_an_out_of_date_list_is_refused_and_explained`, `PlannedActionTests.A_refused_Delete_all_is_explained` |  |
 | TC-PLN-063 | Passing in CI | UI: `PlannedMonthTests.The_month_of_the_plan_is_in_the_address`, `PlannedMonthTests.An_address_with_a_month_that_is_not_valid_opens_the_current_one` |  |
@@ -879,6 +879,8 @@ Tests of cases found while the planned expenses were built. They count in no col
 | US-PLN-05 | Adding to a past month by typing its address is refused with "This month is closed." | UI: `PlannedAddTests.Adding_to_a_past_month_by_its_address_is_refused` |
 | US-PLN-05 | Reload after a conflict, when the item was deleted in the meantime: the plan is shown with the message | UI: `PlannedChangeTests.Reload_of_an_item_that_was_deleted_says_so_and_shows_the_plan` |
 | US-PLN-02 | A double click on an action of the list sends one request (R17) | UI: `PlannedActionTests.A_double_click_on_Skip_sends_one_request` |
+| US-PLN-02, US-PLN-03, US-PLN-04, US-PLN-05 | The focus is not lost: after an action of the list, after Cancel of the copy, and on the page that opens (R12) | UI: `PlannedActionTests.The_focus_stays_in_the_plan_after_an_action`, `PlannedActionTests.The_focus_goes_to_the_title_after_Delete_all_and_back_to_Copy_after_Cancel`, `PlannedActionTests.The_focus_is_on_the_title_of_the_page_that_opens` |
+| US-PLN-03, US-PLN-04 | The plan and the copy fit the width of a phone (R12) | UI: `PlannedAccessibilityTests.The_plan_and_the_copy_fit_the_width_of_a_phone` |
 | US-PLN-05 | Delete all asks the API for the month on the screen | Unit: `PlannedApiTests.Delete_all_asks_for_the_month_on_the_screen` |
 | US-PLN-01, US-PLN-05 | A form of an item that cannot load its lists says so, and Try again shows it | UI: `PlannedAddTests.A_form_that_cannot_be_loaded_says_so_and_Try_again_shows_it` |
 

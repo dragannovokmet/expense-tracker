@@ -28,7 +28,7 @@ else if (details is null)
 else
 {
     <p><a href="@PlanMonths.PlanOf(details.Item.Month)" data-testid="back-to-plan">&larr; Planned expenses</a></p>
-    <h1 data-testid="planned-item-title">Planned expense</h1>
+    <h1 @ref="title" tabindex="-1" data-testid="planned-item-title">Planned expense</h1>
     <p class="fs-5" data-testid="planned-form-month">@PlanMonths.Name(Month)</p>
 
     @* A new key gives the form the values read again (after a reload). *@
@@ -43,6 +43,8 @@ else
     private bool loading = true;
     private bool notFound;
     private string? error;
+    private ElementReference title;
+    private bool focusTitle;
     private Guid formKey = Guid.NewGuid();
 
     private DateOnly Month => MonthRules.Parse(details!.Item.Month).Month!.Value;
@@ -52,7 +54,19 @@ else
         // The router reuses this page when only the id in the address changes.
         details = null;
         notFound = false;
+        focusTitle = true;
         await LoadAsync();
+    }
+
+    // The title appears only when the item is read, after the navigation has already looked for it, so the focus is
+    // moved here (keyboard and screen reader).
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focusTitle && !loading && details is not null)
+        {
+            focusTitle = false;
+            await title.FocusAsync();
+        }
     }
 
     private async Task LoadAsync()
@@ -74,9 +88,10 @@ else
         var result = await Api.ChangeAsync(Id, request);
 
         // Deleted in another tab: the plan is shown again, as it is now, with the reason (US-PLN-05/AC12).
+        // What was typed is lost with the form, so the message says that too.
         if (result.Message == PlannedApi.NoLongerExistsMessage)
         {
-            LeaveForDeleted(request.Month);
+            LeaveForDeleted(request.Month, $"{PlannedApi.NoLongerExistsMessage} Your change was not saved.");
         }
 
         return result;
@@ -89,13 +104,13 @@ else
 
         if (notFound)
         {
-            LeaveForDeleted(month);
+            LeaveForDeleted(month, PlannedApi.NoLongerExistsMessage);
         }
     }
 
-    private void LeaveForDeleted(string month)
+    private void LeaveForDeleted(string month, string message)
     {
-        Notice.Set(PlannedApi.NoLongerExistsMessage);
+        Notice.Set(message);
         Navigation.NavigateTo(PlanMonths.PlanOf(month));
     }
 

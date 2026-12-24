@@ -86,7 +86,7 @@ public sealed class PlannedChangeTests : PlannedUiTestBase
         await Form.SaveButton.ClickAsync();
 
         await Plan.ShowsAsync("December 2090");
-        await Expect(Plan.Notice).ToHaveTextAsync("This planned item no longer exists.");
+        await Expect(Plan.Notice).ToHaveTextAsync("This planned item no longer exists. Your change was not saved.");
         await Expect(Plan.Descriptions).ToHaveTextAsync(["Rent"]);
 
         // The message belongs to that visit: it is gone on the next month.

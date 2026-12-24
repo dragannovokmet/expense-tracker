@@ -118,3 +118,67 @@ code {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+
+/* The buttons of the question inside a warning: the Bootstrap colors on that yellow are under the contrast that
+   WCAG asks for (4.5:1). */
+.alert-warning .btn-outline-danger:not(:hover):not(:active) {
+    color: #a52834;
+    border-color: #a52834;
+}
+
+.alert-warning .btn-outline-secondary:not(:hover):not(:active) {
+    color: #495057;
+}
+
+/* The tables of the plan on a phone: each row is a block, and every value has the name of its column in front
+   (data-label). The roles are written in the markup, because a changed display can take them away. The header row
+   and the empty cells are only hidden from the eye, so a screen reader keeps the columns. */
+@media (max-width: 575.98px) {
+    .stacked-table,
+    .stacked-table tbody,
+    .stacked-table tr,
+    .stacked-table th {
+        display: block;
+    }
+
+    .table.stacked-table {
+        width: 100% !important;
+    }
+
+    .table.stacked-table > tbody > tr {
+        border-bottom: 1px solid #dee2e6;
+        padding: 0.5rem 0;
+    }
+
+    .table.stacked-table > tbody > tr > * {
+        border: 0;
+        padding: 0.1rem 0;
+        text-align: left !important;
+    }
+
+    .stacked-table td {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    .stacked-table td::before {
+        content: attr(data-label);
+        color: #495057;
+    }
+
+    /* As specific as the padding of the cells above, or a hidden empty cell would keep it. */
+    .table.stacked-table > tbody > tr > td:empty {
+        padding: 0;
+    }
+
+    .stacked-table thead,
+    .stacked-table td:empty {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
