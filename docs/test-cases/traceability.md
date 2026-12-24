@@ -23,7 +23,7 @@ The first two columns count acceptance criteria; the others count test cases (th
 | Expenses | 72 | 72 | 64 | 64 | 0 | 0 | 0 | 0 |
 | Reports | 37 | 37 | 33 | 33 | 0 | 0 | 0 | 0 |
 | Budget | 50 | 50 | 37 | 37 | 0 | 0 | 0 | 0 |
-| Planned Expenses | 93 | 93 | 63 | 62 | 1 | 0 | 0 | 0 |
+| Planned Expenses | 93 | 93 | 63 | 63 | 0 | 0 | 0 | 0 |
 | Groups | 41 | 41 | 26 | 0 | 0 | 0 | 26 | 0 |
 | Export | 18 | 18 | 16 | 0 | 0 | 0 | 15 | 1 |
 
@@ -857,7 +857,7 @@ Tests of cases found while the budget was built. They count in no column of the 
 | TC-PLN-057 | Passing in CI | API: `ChangePlannedTests.An_archived_record_stays_on_the_item_but_another_one_cannot_be_chosen`<br>UI: `PlannedChangeTests.Archived_values_stay_on_the_item_when_it_is_changed` |  |
 | TC-PLN-058 | Passing in CI | API: `ChangePlannedTests.A_change_follows_the_rules_of_a_new_item`<br>UI: `PlannedChangeTests.A_refused_change_keeps_the_old_values` |  |
 | TC-PLN-059 | Passing in CI | API: `ChangePlannedTests.A_change_of_a_paid_item_does_not_change_its_expense`<br>UI: `PlannedChangeTests.A_change_of_a_paid_item_does_not_change_its_expense` |  |
-| TC-PLN-060 | Automated | UI: `PlannedAccessibilityTests.The_plan_pages_have_no_WCAG_2_1_AA_violations` |  |
+| TC-PLN-060 | Passing in CI | UI: `PlannedAccessibilityTests.The_plan_pages_have_no_WCAG_2_1_AA_violations` |  |
 | TC-PLN-061 | Passing in CI | Unit: `PlannedApiTests.A_copy_of_an_item_that_is_gone_says_that_the_item_is_not_valid`, `CopySelectionTests.An_item_that_is_gone_is_no_longer_chosen`<br>UI: `PlannedCopyTests.A_chosen_item_that_was_deleted_stops_the_copy`, `PlannedCopyTests.When_no_chosen_item_is_left_Copy_is_disabled`, `PlannedCopyTests.A_replacement_with_a_deleted_item_deletes_nothing` |  |
 | TC-PLN-062 | Passing in CI | Unit: `PlannedApiTests.A_refused_action_gives_the_message_of_the_answer`<br>UI: `PlannedActionTests.An_action_on_an_out_of_date_list_is_refused_and_explained`, `PlannedActionTests.A_refused_Delete_all_is_explained` |  |
 | TC-PLN-063 | Passing in CI | UI: `PlannedMonthTests.The_month_of_the_plan_is_in_the_address`, `PlannedMonthTests.An_address_with_a_month_that_is_not_valid_opens_the_current_one` |  |
