@@ -28,6 +28,9 @@ public sealed record ExpenseRequest(
 /// <summary>The planned item an expense paid (US-PLN-02/AC10, AC19). <c>Month</c> is written as <c>2026-12</c>.</summary>
 public sealed record LinkedPlanItem(Guid Id, string Description, string Month);
 
+/// <summary>The group an expense is in (US-GRP-02/AC18).</summary>
+public sealed record ExpenseGroup(Guid Id, string Name);
+
 /// <param name="Date">With its offset, for example <c>2026-03-29T03:00:00+02:00</c>.</param>
 /// <param name="Version">Changes with every save; it is sent back when the expense is changed.</param>
 /// <param name="PlannedItem">The planned item this expense paid, or <c>null</c>.</param>
@@ -44,12 +47,14 @@ public sealed record ExpenseResponse(
     string Description,
     string Note,
     byte[] Version,
-    LinkedPlanItem? PlannedItem = null);
+    LinkedPlanItem? PlannedItem = null,
+    ExpenseGroup? Group = null);
 
 /// <summary>
 /// Parameters of the expense list (US-EXP-04). Every filter is optional; filters are combined with "and".
 /// Repeat <c>categoryId</c>, <c>paymentMethod</c> and <c>accountId</c> for several values. <c>noAccount=true</c> adds the
-/// expenses without an account to the chosen accounts. <c>from</c> and <c>to</c> are local dates and include both
+/// expenses without an account to the chosen accounts.
+/// <c>noGroup=true</c> leaves only the expenses that are in no group. <c>from</c> and <c>to</c> are local dates and include both
 /// days. <c>sort</c> is <c>date</c> (default) or <c>amount</c>; <c>direction</c> is <c>desc</c> (default) or <c>asc</c>.
 /// <c>pageSize</c> is 20 (default), 50 or 100.
 /// </summary>
@@ -72,6 +77,9 @@ public sealed class ExpenseListQuery
 
     [FromQuery(Name = "noAccount")]
     public bool NoAccount { get; init; }
+
+    [FromQuery(Name = "noGroup")]
+    public bool NoGroup { get; init; }
 
     [FromQuery(Name = "minAmount")]
     public decimal? MinAmount { get; init; }

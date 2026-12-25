@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Security.Claims;
 
 using ExpenseTracker.Api.Categories;
@@ -108,6 +107,11 @@ public sealed class ExpensesController(AppDbContext db, TimeProvider clock) : Co
             expenses = expenses.Where(e => accountIds.Contains(e.AccountId) || (noAccount && e.AccountId == null));
         }
 
+        if (query.NoGroup)
+        {
+            expenses = expenses.Where(e => !db.GroupExpenses.Any(m => m.ExpenseId == e.Id));
+        }
+
         if (query.MinAmount is { } min)
         {
             expenses = expenses.Where(e => e.Amount >= min);
@@ -148,10 +152,12 @@ public sealed class ExpensesController(AppDbContext db, TimeProvider clock) : Co
             .Select(g => new CurrencyTotal(g.Key, g.Sum(e => e.Amount)))
             .ToListAsync();
 
-        var linked = await LinkedItemsAsync(items.Select(e => e.Id).ToList());
+        var ids = items.Select(e => e.Id).ToList();
+        var linked = await db.LinkedPlanItemsAsync(UserId, ids);
+        var groups = await db.ExpenseGroupsAsync(UserId, ids);
 
         return Ok(new ExpenseListResponse(
-            items.Select(e => ToResponse(e, linked.GetValueOrDefault(e.Id))).ToList(),
+            items.Select(e => ToResponse(e, linked.GetValueOrDefault(e.Id), groups.GetValueOrDefault(e.Id))).ToList(),
             totalCount,
             query.Page,
             query.PageSize,
@@ -170,9 +176,7 @@ public sealed class ExpensesController(AppDbContext db, TimeProvider clock) : Co
             return NotFound();
         }
 
-        var linked = await LinkedItemsAsync([expense.Id]);
-
-        return Ok(ToResponse(expense, linked.GetValueOrDefault(expense.Id)));
+        return Ok(await WithLinksAsync(expense));
     }
 
     /// <summary>Adds an expense (US-EXP-01). Every problem of the request is reported, under the name of its field.</summary>
@@ -259,9 +263,8 @@ public sealed class ExpensesController(AppDbContext db, TimeProvider clock) : Co
         }
 
         await transaction.CommitAsync();
-        var link = await LinkedItemsAsync([expense.Id]);
 
-        return Ok(ToResponse(expense, link.GetValueOrDefault(expense.Id)));
+        return Ok(await WithLinksAsync(expense));
     }
 
     /// <summary>
@@ -286,6 +289,12 @@ public sealed class ExpensesController(AppDbContext db, TimeProvider clock) : Co
             await db.SaveChangesAsync();
         }
 
+        // The expense leaves its group first: the database does not do it, see GroupExpenseConfiguration. An
+        // expense that is not the user's is not touched.
+        await db.GroupExpenses
+            .Where(m => m.ExpenseId == id && db.Expenses.Any(e => e.Id == id && e.UserId == UserId))
+            .ExecuteDeleteAsync();
+
         var deleted = await db.Expenses.Where(e => e.Id == id && e.UserId == UserId).ExecuteDeleteAsync();
         if (deleted == 0)
         {
@@ -297,7 +306,8 @@ public sealed class ExpensesController(AppDbContext db, TimeProvider clock) : Co
         return NoContent();
     }
 
-    internal static ExpenseResponse ToResponse(Expense e, LinkedPlanItem? plannedItem = null) => new(
+    internal static ExpenseResponse ToResponse(
+        Expense e, LinkedPlanItem? plannedItem = null, ExpenseGroup? group = null) => new(
         e.Id,
         e.Amount,
         e.Currency,
@@ -310,7 +320,8 @@ public sealed class ExpensesController(AppDbContext db, TimeProvider clock) : Co
         e.Description,
         e.Note,
         e.Version,
-        plannedItem);
+        plannedItem,
+        group);
 
     private Task<ValidExpense?> ValidateAsync(ExpenseRequest request, Expense? existing) =>
         ExpenseValidator.ValidateAsync(db, clock, UserId, request, existing, ModelState);
@@ -323,11 +334,11 @@ public sealed class ExpensesController(AppDbContext db, TimeProvider clock) : Co
         }
     }
 
-    /// <summary>The planned items paid by these expenses, by the ID of the expense.</summary>
-    private async Task<Dictionary<Guid, LinkedPlanItem>> LinkedItemsAsync(IReadOnlyCollection<Guid> expenseIds) =>
-        await db.PlannedExpenses
-            .Where(p => p.UserId == UserId && p.ExpenseId != null && expenseIds.Contains(p.ExpenseId.Value))
-            .ToDictionaryAsync(
-                p => p.ExpenseId!.Value,
-                p => new LinkedPlanItem(p.Id, p.Description, p.Month.ToString("yyyy-MM", CultureInfo.InvariantCulture)));
+    private async Task<ExpenseResponse> WithLinksAsync(Expense expense)
+    {
+        var linked = await db.LinkedPlanItemsAsync(UserId, [expense.Id]);
+        var groups = await db.ExpenseGroupsAsync(UserId, [expense.Id]);
+
+        return ToResponse(expense, linked.GetValueOrDefault(expense.Id), groups.GetValueOrDefault(expense.Id));
+    }
 }

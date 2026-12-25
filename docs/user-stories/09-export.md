@@ -50,6 +50,6 @@
 - AC6: each record ends with CRLF. A line break inside a text is written as it was entered.
 - AC16: the server names the file, by the local date of its clock.
 - AC3: archived categories, accounts and cards are written with their name, without a mark.
-- API: `GET /api/expenses/export` takes the filters, search and sorting of the expense list. The page and the page size are not used.
+- API: `GET /api/expenses/export` takes the filters, search and sorting of the expense list. The page and the page size are not used, and neither is `noGroup`, which only serves adding expenses to a group (US-GRP-02/AC10).
 - AC11 to AC18 were added in the review before the test cases (ET15, 2026-12-21).
 - AC14 was widened and AC19 added in the implementation planning (ET18, 2026-12-24): the file follows the list on the screen.
