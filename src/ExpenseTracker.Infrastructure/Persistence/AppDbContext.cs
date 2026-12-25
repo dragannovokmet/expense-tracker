@@ -2,6 +2,7 @@ using ExpenseTracker.Infrastructure.Accounts;
 using ExpenseTracker.Infrastructure.Budgets;
 using ExpenseTracker.Infrastructure.Categories;
 using ExpenseTracker.Infrastructure.Expenses;
+using ExpenseTracker.Infrastructure.Groups;
 using ExpenseTracker.Infrastructure.Identity;
 using ExpenseTracker.Infrastructure.Planned;
 
@@ -34,6 +35,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
     public DbSet<Budget> Budgets => Set<Budget>();
 
     public DbSet<PlannedExpense> PlannedExpenses => Set<PlannedExpense>();
+
+    public DbSet<Group> Groups => Set<Group>();
+
+    public DbSet<GroupExpense> GroupExpenses => Set<GroupExpense>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

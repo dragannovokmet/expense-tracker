@@ -24,7 +24,7 @@ The first two columns count acceptance criteria; the others count test cases (th
 | Reports | 37 | 37 | 33 | 33 | 0 | 0 | 0 | 0 |
 | Budget | 50 | 50 | 37 | 37 | 0 | 0 | 0 | 0 |
 | Planned Expenses | 93 | 93 | 63 | 63 | 0 | 0 | 0 | 0 |
-| Groups | 46 | 46 | 28 | 0 | 0 | 0 | 28 | 0 |
+| Groups | 46 | 46 | 28 | 0 | 0 | 6 | 22 | 0 |
 | Export | 19 | 19 | 17 | 0 | 0 | 0 | 16 | 1 |
 
 A manual test case does not lower the status of an AC whose automated test cases cover it.
@@ -890,33 +890,33 @@ Tests of cases found while the planned expenses were built. They count in no col
 
 | AC | Risks | Positive test cases | Negative test cases | Levels | Status |
 |---|---|---|---|---|---|
-| US-GRP-01/AC1 | R6 | TC-GRP-001 | TC-GRP-001 | API, UI, DB | Planned |
-| US-GRP-01/AC2 | R6 | TC-GRP-001 | TC-GRP-001 | API, UI, DB | Planned |
-| US-GRP-01/AC3 | R6 | TC-GRP-002 | TC-GRP-002 | Unit, API, UI | Planned |
-| US-GRP-01/AC4 | R6 | TC-GRP-003 | TC-GRP-003 | API, UI, DB | Planned |
-| US-GRP-01/AC5 | R6 | TC-GRP-004 | TC-GRP-004 | Unit, API, UI | Planned |
-| US-GRP-01/AC6 | R7 | TC-GRP-006 | TC-GRP-006 | API, UI, DB | Planned |
+| US-GRP-01/AC1 | R6 | TC-GRP-001 | TC-GRP-001 | API, UI, DB | Partial |
+| US-GRP-01/AC2 | R6 | TC-GRP-001 | TC-GRP-001 | API, UI, DB | Partial |
+| US-GRP-01/AC3 | R6 | TC-GRP-002 | TC-GRP-002 | Unit, API, UI | Partial |
+| US-GRP-01/AC4 | R6 | TC-GRP-003 | TC-GRP-003 | API, UI, DB | Partial |
+| US-GRP-01/AC5 | R6 | TC-GRP-004 | TC-GRP-004 | Unit, API, UI | Partial |
+| US-GRP-01/AC6 | R7 | TC-GRP-006 | TC-GRP-006 | API, UI, DB | Partial |
 | US-GRP-01/AC7 | R2 | TC-GRP-007 | TC-GRP-007 | API, DB | Planned |
 | US-GRP-01/AC8 | R17 | TC-GRP-008 | TC-GRP-008 | Integration, UI | Planned |
-| US-GRP-01/AC9 | R6 | TC-GRP-002 | TC-GRP-002 | Unit, API, UI | Planned |
-| US-GRP-01/AC10 | R6 | TC-GRP-004 | TC-GRP-004 | Unit, API, UI | Planned |
-| US-GRP-01/AC11 | R6 | TC-GRP-004 | TC-GRP-004 | Unit, API, UI | Planned |
+| US-GRP-01/AC9 | R6 | TC-GRP-002 | TC-GRP-002 | Unit, API, UI | Partial |
+| US-GRP-01/AC10 | R6 | TC-GRP-004 | TC-GRP-004 | Unit, API, UI | Partial |
+| US-GRP-01/AC11 | R6 | TC-GRP-004 | TC-GRP-004 | Unit, API, UI | Partial |
 | US-GRP-01/AC12 | R15 | TC-GRP-005 | TC-GRP-005 | API, UI, DB | Planned |
 | US-GRP-01/AC13 | R8 | TC-GRP-009 | TC-GRP-009 | API, UI | Planned |
 | US-GRP-01/AC14 | R8 | TC-GRP-010 | TC-GRP-010 | Unit, UI | Planned |
 | US-GRP-01/AC15 | R8 | TC-GRP-010 | TC-GRP-010 | Unit, UI | Planned |
-| US-GRP-01/AC16 | R7 | TC-GRP-006 | TC-GRP-006 | API, UI, DB | Planned |
+| US-GRP-01/AC16 | R7 | TC-GRP-006 | TC-GRP-006 | API, UI, DB | Partial |
 | US-GRP-01/AC17 | R18 | TC-GRP-011 | TC-GRP-011 | API, UI | Planned |
-| US-GRP-01/AC18 | R6 | TC-GRP-004 | TC-GRP-004 | Unit, API, UI | Planned |
+| US-GRP-01/AC18 | R6 | TC-GRP-004 | TC-GRP-004 | Unit, API, UI | Partial |
 | US-GRP-01/AC19 | R6, R15 | TC-GRP-001, TC-GRP-005 | TC-GRP-001, TC-GRP-005 | API, UI, DB | Planned |
 | US-GRP-01/AC20 | R2 | TC-GRP-027 | TC-GRP-027 | UI | Planned |
 | US-GRP-01/AC21 | R6, R7, R15 | TC-GRP-001, TC-GRP-005, TC-GRP-006 | TC-GRP-001, TC-GRP-005, TC-GRP-006 | API, UI, DB | Planned |
-| US-GRP-01/AC22 | R6 | TC-GRP-004 | TC-GRP-004 | Unit, API, UI | Planned |
+| US-GRP-01/AC22 | R6 | TC-GRP-004 | TC-GRP-004 | Unit, API, UI | Partial |
 | US-GRP-02/AC1 | R15 | TC-GRP-012 | TC-GRP-012 | API, UI, DB | Planned |
 | US-GRP-02/AC2 | R15 | TC-GRP-012, TC-GRP-013 | TC-GRP-012, TC-GRP-013 | API, UI, DB | Planned |
 | US-GRP-02/AC3 | R15 | TC-GRP-013 | TC-GRP-013 | API | Planned |
 | US-GRP-02/AC4 | R13 | TC-GRP-014 | TC-GRP-014 | API, UI | Planned |
-| US-GRP-02/AC5 | R15 | TC-GRP-015 | TC-GRP-015 | API, UI, DB | Planned |
+| US-GRP-02/AC5 | R15 | TC-GRP-015 | TC-GRP-015 | API, UI, DB | Partial |
 | US-GRP-02/AC6 | R15 | TC-GRP-013, TC-GRP-016 | TC-GRP-013, TC-GRP-016 | API, UI, DB | Planned |
 | US-GRP-02/AC7 | R15 | TC-GRP-017 | TC-GRP-017 | API | Planned |
 | US-GRP-02/AC8 | R2 | TC-GRP-018 | TC-GRP-018 | API, DB | Planned |
@@ -941,12 +941,12 @@ Tests of cases found while the planned expenses were built. They count in no col
 
 | Test case | Status | Automated tests | Note |
 |---|---|---|---|
-| TC-GRP-001 | Planned | – |  |
-| TC-GRP-002 | Planned | – |  |
-| TC-GRP-003 | Planned | – |  |
-| TC-GRP-004 | Planned | – |  |
+| TC-GRP-001 | Partial | Integration: `GroupStorageTests.All_fields_are_stored_exactly` | Database part; API and UI wait for the next steps. |
+| TC-GRP-002 | Partial | Unit: `GroupRulesTests.Name_within_the_limits_is_accepted`, `GroupRulesTests.Name_that_breaks_a_rule_is_rejected` | API and UI wait for the next steps. |
+| TC-GRP-003 | Partial | Unit: `GroupRulesTests.Names_that_differ_only_in_case_diacritics_and_spaces_are_duplicates`, `GroupRulesTests.Different_names_are_not_duplicates`<br>Integration: `GroupStorageTests.Database_rejects_the_same_name_for_one_user`, `GroupStorageTests.Same_name_for_another_user_and_names_with_different_emoji_are_allowed` | API and UI wait for the next steps. |
+| TC-GRP-004 | Partial | Unit: `GroupRulesTests.Note_can_have_1000_characters`, `GroupRulesTests.Period_cannot_end_before_it_starts`, `GroupRulesTests.Text_that_is_not_a_date_is_rejected`, `GroupRulesTests.Date_is_read_as_written` | API and UI wait for the next steps. |
 | TC-GRP-005 | Planned | – |  |
-| TC-GRP-006 | Planned | – |  |
+| TC-GRP-006 | Partial | Integration: `GroupStorageTests.Deleting_a_group_keeps_its_expenses_and_the_other_groups` | Database part; API and UI wait for the next steps. |
 | TC-GRP-007 | Planned | – |  |
 | TC-GRP-008 | Planned | – |  |
 | TC-GRP-009 | Planned | – |  |
@@ -955,7 +955,7 @@ Tests of cases found while the planned expenses were built. They count in no col
 | TC-GRP-012 | Planned | – |  |
 | TC-GRP-013 | Planned | – |  |
 | TC-GRP-014 | Planned | – |  |
-| TC-GRP-015 | Planned | – |  |
+| TC-GRP-015 | Partial | Integration: `GroupStorageTests.Database_rejects_an_expense_in_a_second_group` | Database part; API and UI wait for the next steps. |
 | TC-GRP-016 | Planned | – |  |
 | TC-GRP-017 | Planned | – |  |
 | TC-GRP-018 | Planned | – |  |
