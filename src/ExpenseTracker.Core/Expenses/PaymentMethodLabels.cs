@@ -1,8 +1,9 @@
-using ExpenseTracker.Core.Expenses;
+namespace ExpenseTracker.Core.Expenses;
 
-namespace ExpenseTracker.Web.Expenses;
-
-/// <summary>How a payment method is written for the user. The API uses the names of <see cref="PaymentMethod"/>.</summary>
+/// <summary>
+/// How a payment method is written for the user, on the pages and in the exported file (US-CSV-01/AC11). The API
+/// uses the names of <see cref="PaymentMethod"/>.
+/// </summary>
 public static class PaymentMethodLabels
 {
     public static string Display(PaymentMethod method) => method switch

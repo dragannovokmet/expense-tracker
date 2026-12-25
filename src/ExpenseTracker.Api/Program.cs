@@ -22,7 +22,9 @@ builder.Services.AddHealthChecks()
 // for its origin. Credentials are never allowed for "any origin".
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 builder.Services.AddCors(options => options.AddPolicy(WebClientCorsPolicy, policy =>
-    policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
+    policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod().AllowCredentials()
+        // The name of the exported file (US-CSV-01/AC1). Without this the web app cannot read the header.
+        .WithExposedHeaders("Content-Disposition")));
 
 var app = builder.Build();
 

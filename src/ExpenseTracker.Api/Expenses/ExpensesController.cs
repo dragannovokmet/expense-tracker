@@ -3,6 +3,7 @@ using System.Security.Claims;
 using ExpenseTracker.Api.Categories;
 using ExpenseTracker.Core.Accounts;
 using ExpenseTracker.Core.Expenses;
+using ExpenseTracker.Core.Export;
 using ExpenseTracker.Core.Planned;
 using ExpenseTracker.Infrastructure.Expenses;
 using ExpenseTracker.Infrastructure.Persistence;
@@ -43,99 +44,22 @@ public sealed class ExpensesController(AppDbContext db, TimeProvider clock) : Co
     {
         AddError("pageSize", ExpenseListRules.ValidatePageSize(query.PageSize));
         AddError("page", ExpenseListRules.ValidatePage(query.Page));
-        AddError("period", ExpenseListRules.ValidatePeriod(query.From, query.To));
-        AddError("amount", ExpenseListRules.ValidateAmountRange(query.MinAmount, query.MaxAmount));
-        AddError("search", ExpenseListRules.ValidateSearch(query.Search));
-        if (query.Sort is not ("date" or "amount"))
-        {
-            AddError("sort", SortMessage);
-        }
-
-        if (query.Direction is not ("asc" or "desc"))
-        {
-            AddError("direction", DirectionMessage);
-        }
-
-        var methods = new List<PaymentMethod>();
-        foreach (var text in query.PaymentMethods)
-        {
-            if (PaymentRules.TryParse(text, out var method))
-            {
-                methods.Add(method);
-            }
-            else
-            {
-                AddError("paymentMethod", PaymentRules.NotValidMessage);
-            }
-        }
+        var methods = ValidateFilters(query);
 
         if (!ModelState.IsValid)
         {
             return ValidationProblem(ModelState);
         }
 
-        var expenses = db.Expenses.Where(e => e.UserId == UserId);
+        var expenses = Filtered(query, methods);
 
-        // The period is by local date: the date part of the stored local time, not the UTC date.
-        if (query.From is { } from)
-        {
-            var start = from.ToDateTime(TimeOnly.MinValue);
-            expenses = expenses.Where(e => e.Date.Date >= start);
-        }
-
-        if (query.To is { } to)
-        {
-            var end = to.ToDateTime(TimeOnly.MinValue);
-            expenses = expenses.Where(e => e.Date.Date <= end);
-        }
-
-        if (query.CategoryIds.Length > 0)
-        {
-            var categoryIds = query.CategoryIds;
-            expenses = expenses.Where(e => categoryIds.Contains(e.CategoryId));
-        }
-
-        if (methods.Count > 0)
-        {
-            expenses = expenses.Where(e => methods.Contains(e.PaymentMethod));
-        }
-
-        if (query.AccountIds.Length > 0 || query.NoAccount)
-        {
-            var accountIds = query.AccountIds.Select(id => (Guid?)id).ToList();
-            var noAccount = query.NoAccount;
-            expenses = expenses.Where(e => accountIds.Contains(e.AccountId) || (noAccount && e.AccountId == null));
-        }
-
+        // Only the list has it: the export must not depend on which expenses are in a group.
         if (query.NoGroup)
         {
             expenses = expenses.Where(e => !db.GroupExpenses.Any(m => m.ExpenseId == e.Id));
         }
 
-        if (query.MinAmount is { } min)
-        {
-            expenses = expenses.Where(e => e.Amount >= min);
-        }
-
-        if (query.MaxAmount is { } max)
-        {
-            expenses = expenses.Where(e => e.Amount <= max);
-        }
-
-        if (!string.IsNullOrWhiteSpace(query.Search))
-        {
-            var pattern = SearchPattern.ToLikePattern(query.Search);
-            expenses = expenses.Where(e => EF.Functions.Like(e.SearchText, pattern, SearchPattern.Escape.ToString()));
-        }
-
-        var ascending = query.Direction == "asc";
-        var ordered = (query.Sort, ascending) switch
-        {
-            ("amount", true) => expenses.OrderBy(e => e.Amount).ThenBy(e => e.Sequence),
-            ("amount", false) => expenses.OrderByDescending(e => e.Amount).ThenByDescending(e => e.Sequence),
-            (_, true) => expenses.OrderBy(e => e.Date).ThenBy(e => e.Sequence),
-            _ => expenses.OrderByDescending(e => e.Date).ThenByDescending(e => e.Sequence),
-        };
+        var ordered = Ordered(expenses, query);
 
         // Three separate reads (count, page, totals): for one user they cannot differ unless the same user changes
         // an expense between them, and then the next request shows the new state.
@@ -162,6 +86,49 @@ public sealed class ExpensesController(AppDbContext db, TimeProvider clock) : Co
             query.Page,
             query.PageSize,
             totals));
+    }
+
+    /// <summary>
+    /// All expenses that match the filters, as a CSV file (US-CSV-01): the same filters, search and sorting as the
+    /// list, without pages. The file is named by today's date in the user's time zone.
+    /// </summary>
+    [HttpGet("export")]
+    [Produces("text/csv", "application/problem+json")]
+    [ProducesResponseType<FileContentResult>(StatusCodes.Status200OK, "text/csv")]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    public async Task<IActionResult> Export([FromQuery] ExpenseFilterQuery query)
+    {
+        var methods = ValidateFilters(query);
+        if (!ModelState.IsValid)
+        {
+            return ValidationProblem(ModelState);
+        }
+
+        // One query, with the names looked up by the database: there is no limit on the number of expenses, and the
+        // names belong to the same read as the expenses.
+        var rows = await Ordered(Filtered(query, methods), query)
+            .Select(e => new ExpenseCsvRow(
+                e.Date,
+                e.Amount,
+                e.Currency,
+                db.Categories.Where(c => c.Id == e.CategoryId).Select(c => c.Name).First(),
+                e.PaymentMethod,
+                db.Accounts.Where(a => a.Id == e.AccountId).Select(a => a.Name).FirstOrDefault(),
+                db.Cards.Where(c => c.Id == e.CardId).Select(c => c.Name).FirstOrDefault(),
+                db.Cards.Where(c => c.Id == e.CardId).Select(c => c.Last4).FirstOrDefault(),
+                e.Merchant,
+                e.Description,
+                e.Note,
+                db.GroupExpenses
+                    .Where(m => m.ExpenseId == e.Id)
+                    .Join(db.Groups, m => m.GroupId, g => g.Id, (m, g) => g.Name)
+                    .FirstOrDefault()))
+            .ToListAsync();
+
+        return File(
+            ExpenseCsv.ToBytes(rows),
+            "text/csv; charset=utf-8",
+            ExpenseCsv.FileName(ExpenseDateRules.Today(clock)));
     }
 
     [HttpGet("{id:guid}")]
@@ -322,6 +289,106 @@ public sealed class ExpensesController(AppDbContext db, TimeProvider clock) : Co
         e.Version,
         plannedItem,
         group);
+
+    /// <summary>Checks the filters and returns the chosen payment methods. Problems are added to the model state.</summary>
+    private List<PaymentMethod> ValidateFilters(ExpenseFilterQuery query)
+    {
+        AddError("period", ExpenseListRules.ValidatePeriod(query.From, query.To));
+        AddError("amount", ExpenseListRules.ValidateAmountRange(query.MinAmount, query.MaxAmount));
+        AddError("search", ExpenseListRules.ValidateSearch(query.Search));
+        if (query.Sort is not ("date" or "amount"))
+        {
+            AddError("sort", SortMessage);
+        }
+
+        if (query.Direction is not ("asc" or "desc"))
+        {
+            AddError("direction", DirectionMessage);
+        }
+
+        var methods = new List<PaymentMethod>();
+        foreach (var text in query.PaymentMethods)
+        {
+            if (PaymentRules.TryParse(text, out var method))
+            {
+                methods.Add(method);
+            }
+            else
+            {
+                AddError("paymentMethod", PaymentRules.NotValidMessage);
+            }
+        }
+
+        return methods;
+    }
+
+    /// <summary>The user's expenses that match the filters and the search.</summary>
+    private IQueryable<Expense> Filtered(ExpenseFilterQuery query, List<PaymentMethod> methods)
+    {
+        var expenses = db.Expenses.Where(e => e.UserId == UserId);
+
+        // The period is by local date: the date part of the stored local time, not the UTC date.
+        if (query.From is { } from)
+        {
+            var start = from.ToDateTime(TimeOnly.MinValue);
+            expenses = expenses.Where(e => e.Date.Date >= start);
+        }
+
+        if (query.To is { } to)
+        {
+            var end = to.ToDateTime(TimeOnly.MinValue);
+            expenses = expenses.Where(e => e.Date.Date <= end);
+        }
+
+        if (query.CategoryIds.Length > 0)
+        {
+            var categoryIds = query.CategoryIds;
+            expenses = expenses.Where(e => categoryIds.Contains(e.CategoryId));
+        }
+
+        if (methods.Count > 0)
+        {
+            expenses = expenses.Where(e => methods.Contains(e.PaymentMethod));
+        }
+
+        if (query.AccountIds.Length > 0 || query.NoAccount)
+        {
+            var accountIds = query.AccountIds.Select(id => (Guid?)id).ToList();
+            var noAccount = query.NoAccount;
+            expenses = expenses.Where(e => accountIds.Contains(e.AccountId) || (noAccount && e.AccountId == null));
+        }
+
+        if (query.MinAmount is { } min)
+        {
+            expenses = expenses.Where(e => e.Amount >= min);
+        }
+
+        if (query.MaxAmount is { } max)
+        {
+            expenses = expenses.Where(e => e.Amount <= max);
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.Search))
+        {
+            var pattern = SearchPattern.ToLikePattern(query.Search);
+            expenses = expenses.Where(e => EF.Functions.Like(e.SearchText, pattern, SearchPattern.Escape.ToString()));
+        }
+
+        return expenses;
+    }
+
+    private static IOrderedQueryable<Expense> Ordered(IQueryable<Expense> expenses, ExpenseFilterQuery query)
+    {
+        var ascending = query.Direction == "asc";
+
+        return (query.Sort, ascending) switch
+        {
+            ("amount", true) => expenses.OrderBy(e => e.Amount).ThenBy(e => e.Sequence),
+            ("amount", false) => expenses.OrderByDescending(e => e.Amount).ThenByDescending(e => e.Sequence),
+            (_, true) => expenses.OrderBy(e => e.Date).ThenBy(e => e.Sequence),
+            _ => expenses.OrderByDescending(e => e.Date).ThenByDescending(e => e.Sequence),
+        };
+    }
 
     private Task<ValidExpense?> ValidateAsync(ExpenseRequest request, Expense? existing) =>
         ExpenseValidator.ValidateAsync(db, clock, UserId, request, existing, ModelState);

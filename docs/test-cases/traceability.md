@@ -25,7 +25,7 @@ The first two columns count acceptance criteria; the others count test cases (th
 | Budget | 50 | 50 | 37 | 37 | 0 | 0 | 0 | 0 |
 | Planned Expenses | 93 | 93 | 63 | 63 | 0 | 0 | 0 | 0 |
 | Groups | 46 | 46 | 28 | 0 | 27 | 0 | 1 | 0 |
-| Export | 19 | 19 | 17 | 0 | 0 | 0 | 16 | 1 |
+| Export | 19 | 19 | 17 | 0 | 9 | 3 | 4 | 1 |
 
 A manual test case does not lower the status of an AC whose automated test cases cover it.
 
@@ -976,44 +976,44 @@ Tests of cases found while the planned expenses were built. They count in no col
 
 | AC | Risks | Positive test cases | Negative test cases | Levels | Status |
 |---|---|---|---|---|---|
-| US-CSV-01/AC1 | R9 | TC-CSV-001 | TC-CSV-001 | API, UI | Planned |
-| US-CSV-01/AC2 | R8 | TC-CSV-002 | TC-CSV-002 | API, UI | Planned |
-| US-CSV-01/AC3 | R9 | TC-CSV-001 | TC-CSV-001 | API, UI | Planned |
-| US-CSV-01/AC4 | R9 | TC-CSV-003, TC-CSV-016 | TC-CSV-003, TC-CSV-016 | Unit, API, Manual | Planned |
-| US-CSV-01/AC5 | R9 | TC-CSV-005, TC-CSV-016 | TC-CSV-005, TC-CSV-016 | API, Manual | Planned |
-| US-CSV-01/AC6 | R9 | TC-CSV-006, TC-CSV-016 | TC-CSV-006, TC-CSV-016 | Unit, API, Manual | Planned |
-| US-CSV-01/AC7 | R9 | TC-CSV-007, TC-CSV-016 | TC-CSV-007, TC-CSV-016 | Unit, API, Manual | Planned |
-| US-CSV-01/AC8 | R8 | TC-CSV-008 | TC-CSV-008 | API, UI | Planned |
-| US-CSV-01/AC9 | R2 | TC-CSV-009 | TC-CSV-009 | API | Planned |
+| US-CSV-01/AC1 | R9 | TC-CSV-001 | TC-CSV-001 | API, UI | Partial |
+| US-CSV-01/AC2 | R8 | TC-CSV-002 | TC-CSV-002 | API, UI | Partial |
+| US-CSV-01/AC3 | R9 | TC-CSV-001 | TC-CSV-001 | API, UI | Partial |
+| US-CSV-01/AC4 | R9 | TC-CSV-003, TC-CSV-016 | TC-CSV-003, TC-CSV-016 | Unit, API, Manual | Automated |
+| US-CSV-01/AC5 | R9 | TC-CSV-005, TC-CSV-016 | TC-CSV-005, TC-CSV-016 | API, Manual | Automated |
+| US-CSV-01/AC6 | R9 | TC-CSV-006, TC-CSV-016 | TC-CSV-006, TC-CSV-016 | Unit, API, Manual | Automated |
+| US-CSV-01/AC7 | R9 | TC-CSV-007, TC-CSV-016 | TC-CSV-007, TC-CSV-016 | Unit, API, Manual | Automated |
+| US-CSV-01/AC8 | R8 | TC-CSV-008 | TC-CSV-008 | API, UI | Partial |
+| US-CSV-01/AC9 | R2 | TC-CSV-009 | TC-CSV-009 | API | Automated |
 | US-CSV-01/AC10 | R8 | TC-CSV-010 | TC-CSV-010 | Unit, UI | Planned |
-| US-CSV-01/AC11 | R9 | TC-CSV-003 | TC-CSV-003 | Unit, API | Planned |
-| US-CSV-01/AC12 | R9 | TC-CSV-011 | TC-CSV-011 | Unit, API | Planned |
-| US-CSV-01/AC13 | R9 | TC-CSV-004, TC-CSV-016 | TC-CSV-004, TC-CSV-016 | Unit, API, Manual | Planned |
+| US-CSV-01/AC11 | R9 | TC-CSV-003 | TC-CSV-003 | Unit, API | Automated |
+| US-CSV-01/AC12 | R9 | TC-CSV-011 | TC-CSV-011 | Unit, API | Automated |
+| US-CSV-01/AC13 | R9 | TC-CSV-004, TC-CSV-016 | TC-CSV-004, TC-CSV-016 | Unit, API, Manual | Automated |
 | US-CSV-01/AC14 | R8 | TC-CSV-012 | TC-CSV-012 | UI | Planned |
 | US-CSV-01/AC15 | R17 | TC-CSV-013 | TC-CSV-013 | UI | Planned |
-| US-CSV-01/AC16 | R9 | TC-CSV-014 | TC-CSV-014 | Integration | Planned |
-| US-CSV-01/AC17 | R6 | TC-CSV-015 | TC-CSV-015 | API | Planned |
-| US-CSV-01/AC18 | R9 | TC-CSV-003 | TC-CSV-003 | Unit, API | Planned |
+| US-CSV-01/AC16 | R9 | TC-CSV-014 | TC-CSV-014 | Integration | Automated |
+| US-CSV-01/AC17 | R6 | TC-CSV-015 | TC-CSV-015 | API | Automated |
+| US-CSV-01/AC18 | R9 | TC-CSV-003 | TC-CSV-003 | Unit, API | Automated |
 | US-CSV-01/AC19 | R8 | TC-CSV-017 | TC-CSV-017 | UI | Planned |
 
 ### Automated tests per test case
 
 | Test case | Status | Automated tests | Note |
 |---|---|---|---|
-| TC-CSV-001 | Planned | – |  |
-| TC-CSV-002 | Planned | – |  |
-| TC-CSV-003 | Planned | – |  |
-| TC-CSV-004 | Planned | – |  |
-| TC-CSV-005 | Planned | – |  |
-| TC-CSV-006 | Planned | – |  |
-| TC-CSV-007 | Planned | – |  |
-| TC-CSV-008 | Planned | – |  |
-| TC-CSV-009 | Planned | – |  |
+| TC-CSV-001 | Partial | API: `ExportApiTests.The_export_is_a_file_named_by_today_with_a_header_and_a_row_per_expense` | UI part in step G. |
+| TC-CSV-002 | Partial | API: `ExportApiTests.The_file_has_all_matching_expenses_of_all_pages_in_the_order_of_the_list`<br>Integration: `ExportTests.More_than_2100_expenses_are_all_exported` | UI part in step G. The integration test shows only that the number of rows has no limit. |
+| TC-CSV-003 | Automated | Unit: `ExpenseCsvTests.A_row_has_every_value_in_its_column`, `ExpenseCsvTests.A_payment_method_is_written_as_on_the_page`, `ExpenseCsvTests.The_local_time_is_written_whatever_the_offset`<br>API: `ExportApiTests.A_row_is_written_with_the_texts_of_the_page`, `ExportApiTests.A_date_in_summer_time_is_written_as_the_local_time` |  |
+| TC-CSV-004 | Automated | Unit: `ExpenseCsvTests.An_amount_has_two_decimals_and_no_thousands_separator`<br>API: `ExportApiTests.Amounts_have_two_decimals_and_no_thousands_separator` |  |
+| TC-CSV-005 | Automated | Unit: `ExpenseCsvTests.The_file_is_utf8_with_one_bom`<br>API: `ExportApiTests.Local_letters_are_written_in_utf8_after_one_bom` |  |
+| TC-CSV-006 | Automated | Unit: `ExpenseCsvTests.A_text_is_quoted_only_when_it_has_to_be`<br>API: `ExportApiTests.Texts_with_separators_quotes_and_line_breaks_are_read_back_as_entered` |  |
+| TC-CSV-007 | Automated | Unit: `ExpenseCsvTests.A_text_that_would_run_as_a_formula_starts_with_an_apostrophe`, `ExpenseCsvTests.Every_text_column_is_protected_and_the_amount_is_not_changed`<br>API: `ExportApiTests.A_text_of_any_column_never_runs_as_a_formula` |  |
+| TC-CSV-008 | Partial | Unit: `ExpenseCsvTests.Without_expenses_the_file_is_the_header_row`<br>API: `ExportApiTests.Without_matching_expenses_the_file_has_only_the_header_row` | UI part in step G. |
+| TC-CSV-009 | Automated | API: `ExportApiTests.Expenses_of_another_user_are_not_exported` |  |
 | TC-CSV-010 | Planned | – |  |
-| TC-CSV-011 | Planned | – |  |
+| TC-CSV-011 | Automated | Unit: `ExpenseCsvTests.Empty_values_leave_their_columns_empty`<br>API: `ExportApiTests.An_expense_with_only_the_required_fields_has_empty_columns` |  |
 | TC-CSV-012 | Planned | – |  |
 | TC-CSV-013 | Planned | – |  |
-| TC-CSV-014 | Planned | – |  |
-| TC-CSV-015 | Planned | – |  |
+| TC-CSV-014 | Automated | Integration: `ExportTests.The_file_is_named_by_the_local_date`<br>Unit: `ExpenseCsvTests.The_file_name_has_the_given_date` |  |
+| TC-CSV-015 | Automated | API: `ExportApiTests.A_filter_that_is_not_valid_gives_the_message_of_the_list_and_no_file`, `ExportApiTests.A_search_of_101_characters_gives_no_file`, `ExportApiTests.The_page_and_noGroup_are_not_filters_of_the_export` |  |
 | TC-CSV-016 | Manual | – | Done by hand before the exit of Phase 1. |
 | TC-CSV-017 | Planned | – |  |

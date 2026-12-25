@@ -51,14 +51,13 @@ public sealed record ExpenseResponse(
     ExpenseGroup? Group = null);
 
 /// <summary>
-/// Parameters of the expense list (US-EXP-04). Every filter is optional; filters are combined with "and".
-/// Repeat <c>categoryId</c>, <c>paymentMethod</c> and <c>accountId</c> for several values. <c>noAccount=true</c> adds the
-/// expenses without an account to the chosen accounts.
-/// <c>noGroup=true</c> leaves only the expenses that are in no group. <c>from</c> and <c>to</c> are local dates and include both
-/// days. <c>sort</c> is <c>date</c> (default) or <c>amount</c>; <c>direction</c> is <c>desc</c> (default) or <c>asc</c>.
-/// <c>pageSize</c> is 20 (default), 50 or 100.
+/// The filters, search and sorting of expenses (US-EXP-04), used by the list and by the export (US-CSV-01/AC2).
+/// Every filter is optional; filters are combined with "and". Repeat <c>categoryId</c>, <c>paymentMethod</c> and
+/// <c>accountId</c> for several values. <c>noAccount=true</c> adds the expenses without an account to the chosen
+/// accounts. <c>from</c> and <c>to</c> are local dates and include both days. <c>sort</c> is <c>date</c> (default) or
+/// <c>amount</c>; <c>direction</c> is <c>desc</c> (default) or <c>asc</c>.
 /// </summary>
-public sealed class ExpenseListQuery
+public class ExpenseFilterQuery
 {
     [FromQuery(Name = "from")]
     public DateOnly? From { get; init; }
@@ -78,9 +77,6 @@ public sealed class ExpenseListQuery
     [FromQuery(Name = "noAccount")]
     public bool NoAccount { get; init; }
 
-    [FromQuery(Name = "noGroup")]
-    public bool NoGroup { get; init; }
-
     [FromQuery(Name = "minAmount")]
     public decimal? MinAmount { get; init; }
 
@@ -95,6 +91,17 @@ public sealed class ExpenseListQuery
 
     [FromQuery(Name = "direction")]
     public string Direction { get; init; } = "desc";
+}
+
+/// <summary>
+/// Parameters of the expense list: the filters and the page. <c>pageSize</c> is 20 (default), 50 or 100.
+/// <c>noGroup=true</c> leaves only the expenses that are in no group; it serves adding expenses to a group and is not
+/// a filter of the export.
+/// </summary>
+public sealed class ExpenseListQuery : ExpenseFilterQuery
+{
+    [FromQuery(Name = "noGroup")]
+    public bool NoGroup { get; init; }
 
     [FromQuery(Name = "page")]
     public int Page { get; init; } = 1;
