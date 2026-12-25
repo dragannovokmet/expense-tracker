@@ -24,8 +24,8 @@ The first two columns count acceptance criteria; the others count test cases (th
 | Reports | 37 | 37 | 33 | 33 | 0 | 0 | 0 | 0 |
 | Budget | 50 | 50 | 37 | 37 | 0 | 0 | 0 | 0 |
 | Planned Expenses | 93 | 93 | 63 | 63 | 0 | 0 | 0 | 0 |
-| Groups | 41 | 41 | 26 | 0 | 0 | 0 | 26 | 0 |
-| Export | 18 | 18 | 16 | 0 | 0 | 0 | 15 | 1 |
+| Groups | 46 | 46 | 28 | 0 | 0 | 0 | 28 | 0 |
+| Export | 19 | 19 | 17 | 0 | 0 | 0 | 16 | 1 |
 
 A manual test case does not lower the status of an AC whose automated test cases cover it.
 
@@ -909,6 +909,9 @@ Tests of cases found while the planned expenses were built. They count in no col
 | US-GRP-01/AC17 | R18 | TC-GRP-011 | TC-GRP-011 | API, UI | Planned |
 | US-GRP-01/AC18 | R6 | TC-GRP-004 | TC-GRP-004 | Unit, API, UI | Planned |
 | US-GRP-01/AC19 | R6, R15 | TC-GRP-001, TC-GRP-005 | TC-GRP-001, TC-GRP-005 | API, UI, DB | Planned |
+| US-GRP-01/AC20 | R2 | TC-GRP-027 | TC-GRP-027 | UI | Planned |
+| US-GRP-01/AC21 | R6, R7, R15 | TC-GRP-001, TC-GRP-005, TC-GRP-006 | TC-GRP-001, TC-GRP-005, TC-GRP-006 | API, UI, DB | Planned |
+| US-GRP-01/AC22 | R6 | TC-GRP-004 | TC-GRP-004 | Unit, API, UI | Planned |
 | US-GRP-02/AC1 | R15 | TC-GRP-012 | TC-GRP-012 | API, UI, DB | Planned |
 | US-GRP-02/AC2 | R15 | TC-GRP-012, TC-GRP-013 | TC-GRP-012, TC-GRP-013 | API, UI, DB | Planned |
 | US-GRP-02/AC3 | R15 | TC-GRP-013 | TC-GRP-013 | API | Planned |
@@ -931,6 +934,8 @@ Tests of cases found while the planned expenses were built. They count in no col
 | US-GRP-02/AC20 | R15 | TC-GRP-016 | TC-GRP-016 | API, UI, DB | Planned |
 | US-GRP-02/AC21 | R8 | TC-GRP-020 | TC-GRP-020 | API, UI | Planned |
 | US-GRP-02/AC22 | R8 | TC-GRP-025 | TC-GRP-025 | UI | Planned |
+| US-GRP-02/AC23 | R2, R18 | TC-GRP-018, TC-GRP-028 | TC-GRP-018, TC-GRP-028 | API, UI, DB | Planned |
+| US-GRP-02/AC24 | R8 | TC-GRP-020 | TC-GRP-020 | API, UI | Planned |
 
 ### Automated tests per test case
 
@@ -962,6 +967,8 @@ Tests of cases found while the planned expenses were built. They count in no col
 | TC-GRP-024 | Planned | – |  |
 | TC-GRP-025 | Planned | – |  |
 | TC-GRP-026 | Planned | – |  |
+| TC-GRP-027 | Planned | – |  |
+| TC-GRP-028 | Planned | – |  |
 
 ## Export
 
@@ -987,6 +994,7 @@ Tests of cases found while the planned expenses were built. They count in no col
 | US-CSV-01/AC16 | R9 | TC-CSV-014 | TC-CSV-014 | Integration | Planned |
 | US-CSV-01/AC17 | R6 | TC-CSV-015 | TC-CSV-015 | API | Planned |
 | US-CSV-01/AC18 | R9 | TC-CSV-003 | TC-CSV-003 | Unit, API | Planned |
+| US-CSV-01/AC19 | R8 | TC-CSV-017 | TC-CSV-017 | UI | Planned |
 
 ### Automated tests per test case
 
@@ -1008,3 +1016,4 @@ Tests of cases found while the planned expenses were built. They count in no col
 | TC-CSV-014 | Planned | – |  |
 | TC-CSV-015 | Planned | – |  |
 | TC-CSV-016 | Manual | – | Done by hand before the exit of Phase 1. |
+| TC-CSV-017 | Planned | – |  |

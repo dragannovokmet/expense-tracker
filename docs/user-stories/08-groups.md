@@ -34,9 +34,12 @@ A group (for example "Basket" or "Trip to Mostar") collects real expenses. Each 
 | AC14 | I have no groups | I open the list of groups | I see "No groups yet." and an Add group button |
 | AC15 | The server cannot return the groups, or one group | I open the page | I see "Could not load the groups. Try again." or "Could not load the group. Try again." and a Try again button, not "No groups yet." |
 | AC16 | I am asked to confirm the delete of a group | I cancel | The group and its expenses stay as they were |
-| AC17 | I deleted the group in another tab | I change it, delete it again or add expenses to it | I see "This group no longer exists." and the list is refreshed. The API answers 404 |
+| AC17 | I deleted the group in another tab | I change it, delete it again or add expenses to it | I see the list of groups, refreshed, with "This group no longer exists." After Save the message also says "Your change was not saved.", and when I add expenses "No expense was added." The API answers 404 |
 | AC18 | – | An API request sends a start or an end of the period that is not a date (`2026-02-30`, `abc`) | It is rejected with status 400 and "Date is not valid." |
 | AC19 | A group has a period | I have an expense inside the period, or add one from outside it | The period changes nothing: the first is not added by itself, and the second is accepted |
+| AC20 | A group does not exist, or belongs to another user | I open its address | I see "Group not found." and nothing of that group |
+| AC21 | – | I save a new group or a change, or confirm a delete | After a save I see the page of the group, where I can add expenses. After a delete I see the list of groups |
+| AC22 | I am on the group form | I enter only a part of a date of the period, for example without the year, and save | Saving fails with "Date is not valid." It is not saved as an empty date |
 
 **Risks:** R2, R6, R7, R8, R15, R17, R18
 **Notes:**
@@ -48,6 +51,7 @@ A group (for example "Basket" or "Trip to Mostar") collects real expenses. Each 
 - Two tabs: the last saved change of a group wins, as for categories. A group has no version, because its money comes from the expenses and cannot be lost this way.
 - API: `GET /api/groups`, `GET /api/groups/{id}`, `POST` (201), `PUT /{id}` (200), `DELETE /{id}` (204); 400 for invalid input, 404 for a group that does not exist or belongs to another user, 409 for a duplicate name.
 - AC9 to AC19 were added in the review before the test cases (ET15, 2026-12-21).
+- AC20 to AC22 were added in the implementation planning (ET18, 2026-12-24). The pages are `/groups`, `/groups/new`, `/groups/{id}`, `/groups/{id}/edit` and `/groups/{id}/add`.
 
 ---
 
@@ -70,19 +74,21 @@ A group (for example "Basket" or "Trip to Mostar") collects real expenses. Each 
 | AC7 | Expenses are in a group | I open reports and the budget | Every expense is counted once, in its own category and on its own date. The group changes nothing |
 | AC8 | – | An API request adds an expense of another user to my group | It is rejected with status 400 and "Expense is not valid.", the same as for an expense that does not exist |
 | AC9 | A group has no expenses | I open it | I see "No expenses in this group." |
-| AC10 | I am on the page of a group | I click Add expenses | I see my expenses without a group, newest first, 20 per page, with the search of the expense list (US-EXP-04/AC9, AC10). I can choose several, also from different pages, and add them at once |
+| AC10 | I am on the page of a group | I click Add expenses | I see my expenses without a group, newest first, 20 per page, with the search of the expense list (US-EXP-04/AC9, AC10). I can choose several, also from different pages, and add them at once. As on the expense list, a new search goes back to page 1, a search that is too long is rejected, and a second click on Next or Previous before the page has loaded moves one page only (US-EXP-04/AC17, AC19, AC25) |
 | AC11 | I am choosing expenses for a group | I choose none | Add is disabled. An API request without expenses is rejected with status 400 and "Choose at least one expense." |
-| AC12 | – | An API request adds several expenses and one of them is not valid (AC8) or already in a group (AC5) | It is rejected with the message of that AC and none of them is added |
+| AC12 | – | An API request adds several expenses and one of them is not valid (AC8) or already in a group (AC5) | It is rejected with the message of that AC and none of them is added. When the request has both, the answer is the 400 of AC8. An ID sent twice is added once. The answer names in `rejectedExpenseIds` all the expenses that cannot be added, and no expense that can |
 | AC13 | An expense has no group | Two requests add it to two groups at the same moment | It is in one group. The other request gets 409 and "This expense is already in a group." |
 | AC14 | I am choosing expenses for a group | I click Add twice quickly | Each expense is added once, and I see no error |
 | AC15 | An expense is in a group | I edit the expense and save | It stays in the group |
 | AC16 | The edit form of an expense is open in one tab | I add the expense to a group, or remove it, in another tab, then save the form | The form is saved. A change of the group is not a change of the expense, so there is no "This expense was changed in the meantime." |
-| AC17 | A group has expenses | I open it | They are sorted by date, newest first, and all are shown on one page. The total is over all of them |
+| AC17 | A group has expenses | I open it | They are sorted by date, newest first (for the same date the one entered later is on top, as on the expense list), and all are shown on one page. The total is over all of them |
 | AC18 | An expense is in a group | I open the expense | I see the name of its group with a link to the group |
 | AC19 | All my expenses are in a group, or I have none | I click Add expenses | I see "No expenses to add." |
 | AC20 | An expense is not in this group, for example because I removed it in another tab | I remove it from the group | It is rejected with status 404 and nothing changes. On the page I see "This expense is no longer in this group." and the group is refreshed |
 | AC21 | I am choosing expenses for a group | I search for a text that no expense without a group has | I see "No expenses found.", not "No expenses to add." |
 | AC22 | The server cannot return the expenses | I click Add expenses | I see "Could not load the expenses. Try again." and a Try again button, not "No expenses to add." |
+| AC23 | I am choosing expenses, and one that I chose is deleted or added to a group in another tab | I click Add | I see the message of AC8 or AC5 and nothing is added. All the expenses that cannot be added are dropped from my choice and the list is refreshed. The others stay chosen. When one was deleted and another is in a group, I see only "Expense is not valid.", although both are dropped |
+| AC24 | I am choosing expenses for a group | I choose some, then change the search or the page | They stay chosen, also those that are not on the screen. The page always shows how many are chosen: "0 chosen" before the first, then "1 chosen", "2 chosen" |
 
 **Risks:** R2, R8, R13, R15, R17, R18
 **Notes:**
@@ -95,3 +101,6 @@ A group (for example "Basket" or "Trip to Mostar") collects real expenses. Each 
 - AC13 and AC16: the membership is stored in its own table with a unique expense, not as a column of the expense. A column would change the version of the expense (US-EXP-03/AC6) and an open form could not be saved.
 - API: `POST /api/groups/{id}/expenses` with `expenseIds` and `DELETE /api/groups/{id}/expenses/{expenseId}` answer 204. The expense list gets the parameter `noGroup=true`.
 - AC10 to AC22 were added in the review before the test cases (ET15, 2026-12-21).
+- AC23 and AC24 were added in the implementation planning (ET18, 2026-12-24).
+- AC12 and AC23: the page uses `rejectedExpenseIds` to know which expenses to drop. An expense of another user and one that does not exist still look the same (AC8).
+- AC23 (accepted on purpose, 2026-12-24): with both problems at once only one message is shown, so the user is not told why the expense that is in a group disappeared from the choice. It needs two changes in another tab, and nothing is lost.

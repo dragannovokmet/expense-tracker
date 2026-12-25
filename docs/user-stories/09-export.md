@@ -29,11 +29,12 @@
 | AC11 | I have an expense for each payment method, one of them with the card "Visa" ending in 4821 | I export | The payment methods are written as on the page: `Cash`, `Card`, `Mobile wallet`, `Online account`, `Bank transfer`, `Other`. The card is `Visa ****4821` |
 | AC12 | An expense has no account, card, merchant, description, note or group | I export | The fields are empty, and the row still has 11 columns |
 | AC13 | Expenses have the amounts 5, 1000 and 999999.99 | I export | They are written `5,00`, `1000,00` and `999999,99`: always two decimals and no thousands separator |
-| AC14 | A filter field has a value that is not valid, so the list was not changed (US-EXP-04/AC24) | I export | The file has the expenses of the list on the screen |
+| AC14 | A filter field was changed but the list was not: the value is not applied yet, or it is not valid (US-EXP-04/AC24) | I export | The file has the expenses of the list on the screen |
 | AC15 | – | I click Export twice quickly | One file is downloaded |
 | AC16 | It is 00:30 on 1 December 2026 in my time zone (still 30 November in UTC) | I export | The file is `expenses-2026-12-01.csv` |
 | AC17 | – | An API request exports with a filter, search or sorting that is not valid | It is rejected with status 400 and the message of the expense list (US-EXP-04/AC19), and there is no file |
 | AC18 | An expense is in the group "Basket" | I export | The Group column of its row has `Basket` |
+| AC19 | The list is still loading, or could not be loaded | I try to click Export | Export is disabled. It can be clicked when the list is shown, also an empty one |
 
 **Risks:** R2, R6, R8, R9, R17
 **Notes:**
@@ -51,3 +52,4 @@
 - AC3: archived categories, accounts and cards are written with their name, without a mark.
 - API: `GET /api/expenses/export` takes the filters, search and sorting of the expense list. The page and the page size are not used.
 - AC11 to AC18 were added in the review before the test cases (ET15, 2026-12-21).
+- AC14 was widened and AC19 added in the implementation planning (ET18, 2026-12-24): the file follows the list on the screen.
