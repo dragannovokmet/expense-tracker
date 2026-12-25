@@ -119,7 +119,9 @@ public sealed class ManageGroupTests : GroupApiTestBase
     public async Task A_changed_group_keeps_its_expenses_and_the_period_decides_nothing()
     {
         var id = await IdAsync(await AddGroupAsync(Me, Group("Basket", "Weekly", "2026-11-01", "2026-11-02")));
-        await PutInOkAsync(Me, id, await BingoAsync(), await PharmacyAsync());
+        var bingo = await BingoAsync();
+        var pharmacy = await PharmacyAsync();
+        await PutInOkAsync(Me, id, bingo, pharmacy);
 
         var changed = await ChangeGroupAsync(Me, id, Group("Big basket", "Monthly", "2026-11-20", "2026-11-21"));
 
@@ -128,6 +130,7 @@ public sealed class ManageGroupTests : GroupApiTestBase
         Assert.That((group.Name, group.Note, group.From, group.To),
             Is.EqualTo(("Big basket", "Monthly", "2026-11-20", "2026-11-21")));
         Assert.That(group.Totals, Is.EqualTo(new[] { new Sum("BAM", 60.58m) }));
+        Assert.That(await CountMembershipsAsync(bingo, pharmacy), Is.EqualTo(2), "both are outside the new period");
 
         await PutInOkAsync(Me, id, await SpendAsync(Me, 10m, date: November(5)));
         Assert.That((await ChangeGroupAsync(Me, id, Group("Big basket"))).Status, Is.EqualTo(200));

@@ -1,0 +1,156 @@
+@using ExpenseTracker.Core.Expenses
+@using ExpenseTracker.Core.Groups
+@using ExpenseTracker.Web.Accounts
+@using ExpenseTracker.Web.Groups
+@implements IAsyncDisposable
+@inject IJSRuntime Js
+
+<form @onsubmit="SubmitAsync" novalidate data-testid="group-form">
+    <div class="mb-3">
+        <label for="group-name" class="form-label">Name</label>
+        @* data-typed-max stops typing at the limit (see index.html), and a longer pasted name is kept whole and reported. *@
+        <input id="group-name" class="form-control" autocomplete="off" data-typed-max="@GroupRules.NameMaxLength"
+               aria-invalid="@Invalid("name")" aria-describedby="@Described("name")" @bind="name" @bind:event="oninput" />
+        <FieldError Message="@errors.GetValueOrDefault("name")" TestId="name-error" Id="group-name-error" />
+    </div>
+
+    <div class="mb-3">
+        <label for="group-note" class="form-label">Note</label>
+        <textarea id="group-note" class="form-control" rows="4" data-typed-max="@ExpenseTextRules.NoteMaxLength"
+                  aria-invalid="@Invalid("note")" aria-describedby="@Described("note")" @bind="note" @bind:event="oninput"></textarea>
+        <FieldError Message="@errors.GetValueOrDefault("note")" TestId="note-error" Id="group-note-error" />
+    </div>
+
+    <fieldset class="mb-3" aria-describedby="@(errors.ContainsKey("period") ? "group-period-error" : null)">
+        <legend class="form-label fs-6">Period</legend>
+        <div class="row g-3">
+            <div class="col-auto">
+                <label for="group-from" class="form-label">From</label>
+                @* Not bound while the user types: the browser gives an empty value for a half-typed date, and writing that
+                   back would wipe what is on the screen. The field is read when the form is saved. *@
+                <input @ref="fromInput" id="group-from" type="date" class="form-control" value="@savedFrom"
+                       aria-invalid="@Invalid("from")" aria-describedby="@Described("from")" />
+                <FieldError Message="@errors.GetValueOrDefault("from")" TestId="from-error" Id="group-from-error" />
+            </div>
+            <div class="col-auto">
+                <label for="group-to" class="form-label">To</label>
+                <input @ref="toInput" id="group-to" type="date" class="form-control" value="@savedTo"
+                       aria-invalid="@Invalid("to")" aria-describedby="@Described("to")" />
+                <FieldError Message="@errors.GetValueOrDefault("to")" TestId="to-error" Id="group-to-error" />
+            </div>
+        </div>
+        <FieldError Message="@errors.GetValueOrDefault("period")" TestId="period-error" Id="group-period-error" />
+    </fieldset>
+
+    @if (formError is not null)
+    {
+        <div class="alert alert-danger" role="alert" data-testid="form-error">@formError</div>
+    }
+
+    <button type="submit" class="btn btn-primary" data-testid="save" disabled="@busy">Save</button>
+    <a href="@CancelHref" class="btn btn-link" data-testid="cancel">Cancel</a>
+</form>
+
+@code {
+    /// <summary>Sends the group; the page decides what saving means (add or change) and where to go.</summary>
+    [Parameter, EditorRequired] public Func<GroupRequest, Task<SaveResult>> Save { get; set; } = default!;
+
+    /// <summary>The group being changed, or <c>null</c> for a new group.</summary>
+    [Parameter] public GroupDetails? Existing { get; set; }
+
+    [Parameter, EditorRequired] public string CancelHref { get; set; } = default!;
+
+    private string name = string.Empty;
+    private string note = string.Empty;
+    private string savedFrom = string.Empty;
+    private string savedTo = string.Empty;
+    private ElementReference fromInput;
+    private ElementReference toInput;
+    private IJSObjectReference? module;
+    private Dictionary<string, string> errors = new(StringComparer.OrdinalIgnoreCase);
+    private string? formError;
+    private bool busy;
+
+    protected override void OnInitialized()
+    {
+        if (Existing is not null)
+        {
+            name = Existing.Name;
+            note = Existing.Note;
+            savedFrom = Existing.From is { } from ? GroupText.Date(from) : string.Empty;
+            savedTo = Existing.To is { } to ? GroupText.Date(to) : string.Empty;
+        }
+    }
+
+    private string? Invalid(string field) => errors.ContainsKey(field) ? "true" : null;
+
+    private string? Described(string field) => errors.ContainsKey(field) ? $"group-{field}-error" : null;
+
+    private async Task SubmitAsync()
+    {
+        // The flag is set before the first await, so a second click that arrives while the first request
+        // is still running finds it set (US-GRP-01/AC8). It stays set after a success: the page is left.
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        formError = null;
+
+        // null: something is typed in the field, but it is not a whole date (US-GRP-01/AC22).
+        module ??= await Js.InvokeAsync<IJSObjectReference>("import", "./js/date-input.js");
+        var fromText = await module.InvokeAsync<string?>("readDate", fromInput);
+        var toText = await module.InvokeAsync<string?>("readDate", toInput);
+
+        errors = Validate(fromText, toText);
+        if (errors.Count > 0)
+        {
+            busy = false;
+            return;
+        }
+
+        var result = await Save(new GroupRequest(name.Trim(), note.Trim(), fromText!, toText!));
+
+        if (result.Succeeded)
+        {
+            return;
+        }
+
+        errors = new Dictionary<string, string>(result.FieldErrors, StringComparer.OrdinalIgnoreCase);
+        formError = result.Message;
+        busy = false;
+    }
+
+    // The same rules as the API (from Core), so the user sees the problems at once. The API checks them again.
+    private Dictionary<string, string> Validate(string? fromText, string? toText)
+    {
+        var found = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var from = fromText is null ? new GroupDateResult(null, ExpenseDateRules.NotValidMessage) : GroupRules.ParseDate(fromText);
+        var to = toText is null ? new GroupDateResult(null, ExpenseDateRules.NotValidMessage) : GroupRules.ParseDate(toText);
+
+        Add("name", GroupRules.ValidateName(name));
+        Add("note", ExpenseTextRules.ValidateNote(note));
+        Add("from", from.Error);
+        Add("to", to.Error);
+        Add("period", GroupRules.ValidatePeriod(from.Date, to.Date));
+
+        return found;
+
+        void Add(string field, string? message)
+        {
+            if (message is not null)
+            {
+                found[field] = message;
+            }
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (module is not null)
+        {
+            await module.DisposeAsync();
+        }
+    }
+}

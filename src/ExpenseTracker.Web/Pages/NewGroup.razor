@@ -1,0 +1,25 @@
+@page "/groups/new"
+@using ExpenseTracker.Web.Accounts
+@using ExpenseTracker.Web.Groups
+@inject GroupsApi Api
+@inject NavigationManager Navigation
+
+<PageTitle>New group - Expense Tracker</PageTitle>
+
+<h1 data-testid="new-group-title">New group</h1>
+
+<GroupForm Save="SaveAsync" CancelHref="groups" />
+
+@code {
+    private async Task<SaveResult> SaveAsync(GroupRequest request)
+    {
+        var (result, id) = await Api.AddAsync(request);
+
+        if (result.Succeeded)
+        {
+            Navigation.NavigateTo(id is { } added ? $"groups/{added}" : "groups");
+        }
+
+        return result;
+    }
+}

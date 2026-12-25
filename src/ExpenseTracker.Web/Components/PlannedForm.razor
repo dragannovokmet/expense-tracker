@@ -194,6 +194,7 @@ else
     private ElementReference dateInput;
     private IJSObjectReference? module;
     private IJSObjectReference? amountGuard;
+    private IJSObjectReference? dateReader;
     private bool guardStarted;
     private bool disposed;
 
@@ -359,8 +360,8 @@ else
         formError = null;
 
         // null: something is typed in the field, but it is not a whole date.
-        module ??= await Js.InvokeAsync<IJSObjectReference>("import", "./Components/ExpenseForm.razor.js");
-        var dateText = await module.InvokeAsync<string?>("readDate", dateInput);
+        dateReader ??= await Js.InvokeAsync<IJSObjectReference>("import", "./js/date-input.js");
+        var dateText = await dateReader.InvokeAsync<string?>("readDate", dateInput);
 
         var request = Validate(dateText, out var found);
         errors = found;
@@ -448,6 +449,11 @@ else
         {
             await amountGuard.InvokeVoidAsync("dispose");
             await amountGuard.DisposeAsync();
+        }
+
+        if (dateReader is not null)
+        {
+            await dateReader.DisposeAsync();
         }
 
         if (module is not null)

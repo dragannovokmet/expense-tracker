@@ -32,7 +32,7 @@ public sealed class NavigationTests : UiTestBase
 
         foreach (var item in new[]
         {
-            "nav-expenses", "nav-accounts", "nav-categories", "nav-reports", "nav-budget", "nav-planned", "sign-out",
+            "nav-expenses", "nav-accounts", "nav-categories", "nav-reports", "nav-budget", "nav-planned", "nav-groups", "sign-out",
         })
         {
             await Expect(Page.GetByTestId(item)).ToBeInViewportAsync(new() { Ratio = 1 });

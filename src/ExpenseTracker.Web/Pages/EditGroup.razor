@@ -1,0 +1,89 @@
+@page "/groups/{Id:guid}/edit"
+@using ExpenseTracker.Web.Accounts
+@using ExpenseTracker.Web.Groups
+@inject GroupsApi Api
+@inject NavigationManager Navigation
+@inject GroupNotice Notice
+
+<PageTitle>Edit group - Expense Tracker</PageTitle>
+
+@if (loading)
+{
+    <p data-testid="group-loading">Loading...</p>
+}
+else if (notFound)
+{
+    <p data-testid="group-not-found">Group not found.</p>
+    <p><a href="groups" data-testid="back-to-groups">&larr; Groups</a></p>
+}
+else if (group is null)
+{
+    <div class="alert alert-danger" role="alert" data-testid="group-error">
+        @error
+        <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="group-retry" @onclick="LoadAsync">Try again</button>
+    </div>
+}
+else
+{
+    <h1 @ref="title" tabindex="-1" data-testid="edit-group-title">Edit group</h1>
+
+    <GroupForm @key="Id" Existing="group" Save="SaveAsync" CancelHref="@($"groups/{Id}")" />
+}
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+
+    private GroupDetails? group;
+    private bool loading = true;
+    private bool notFound;
+    private string? error;
+    private ElementReference title;
+    private bool focusTitle;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        focusTitle = true;
+        await LoadAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focusTitle && !loading && group is not null)
+        {
+            focusTitle = false;
+            await title.FocusAsync();
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        error = null;
+        group = null;
+
+        var result = await Api.GetAsync(Id);
+
+        notFound = result.NotFound;
+        group = result.Group;
+        error = result.Error;
+        loading = false;
+    }
+
+    private async Task<SaveResult> SaveAsync(GroupRequest request)
+    {
+        var result = await Api.ChangeAsync(Id, request);
+
+        if (result.Succeeded)
+        {
+            Navigation.NavigateTo($"groups/{Id}");
+        }
+        else if (result.Message == GroupsApi.NoLongerExistsMessage)
+        {
+            // What was typed is lost with the form, so the message says that too (US-GRP-01/AC17).
+            Notice.Set($"{GroupsApi.NoLongerExistsMessage} Your change was not saved.");
+            Navigation.NavigateTo("groups");
+        }
+
+        return result;
+    }
+}

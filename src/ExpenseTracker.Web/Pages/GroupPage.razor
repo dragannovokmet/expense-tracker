@@ -1,0 +1,190 @@
+@page "/groups/{Id:guid}"
+@using System.Globalization
+@using ExpenseTracker.Core.Expenses
+@using ExpenseTracker.Web.Categories
+@using ExpenseTracker.Web.Groups
+@inject GroupsApi Api
+@inject CategoriesApi Categories
+@inject NavigationManager Navigation
+@inject GroupNotice Notice
+
+<PageTitle>@(group?.Name ?? "Group") - Expense Tracker</PageTitle>
+
+<p><a href="groups" data-testid="back-to-groups">&larr; Groups</a></p>
+
+@if (loading)
+{
+    <p data-testid="group-loading">Loading...</p>
+}
+else if (notFound)
+{
+    @* The same page for a group that does not exist and for one of another user (US-GRP-01/AC20). *@
+    <p data-testid="group-not-found">Group not found.</p>
+}
+else if (group is null)
+{
+    <div class="alert alert-danger" role="alert" data-testid="group-error">
+        @error
+        <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="group-retry" @onclick="LoadAsync">Try again</button>
+    </div>
+}
+else
+{
+    <h1 @ref="title" tabindex="-1" class="text-break" data-testid="group-title">@group.Name</h1>
+    @if (GroupText.Period(group.From, group.To) is { } period)
+    {
+        <p data-testid="group-period">@period</p>
+    }
+    @if (group.Note.Length > 0)
+    {
+        <p class="text-break" style="white-space: pre-wrap" data-testid="group-note">@group.Note</p>
+    }
+
+    @if (actionError is not null)
+    {
+        <div class="alert alert-danger" role="alert" data-testid="action-error">@actionError</div>
+    }
+
+    <div class="d-flex gap-2 mb-3">
+        <a href="groups/@group.Id/edit" class="btn btn-outline-secondary" data-testid="edit-group">Edit</a>
+        <button type="button" class="btn btn-outline-danger" data-testid="delete-group" disabled="@busy" @onclick="() => confirmingDelete = true">Delete</button>
+    </div>
+
+    @if (group.Expenses.Count == 0)
+    {
+        <p data-testid="group-empty">No expenses in this group.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle stacked-table" role="table" data-testid="group-expenses">
+                <caption class="visually-hidden">Expenses of the group</caption>
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th role="columnheader" scope="col">Date</th>
+                        <th role="columnheader" scope="col">Merchant</th>
+                        <th role="columnheader" scope="col">Category</th>
+                        <th role="columnheader" scope="col" class="text-end">Amount</th>
+                    </tr>
+                </thead>
+                <tbody role="rowgroup">
+                    @foreach (var expense in group.Expenses)
+                    {
+                        <tr role="row" data-testid="group-expense" @key="expense.Id">
+                            <th role="rowheader" scope="row" class="fw-normal">
+                                <a href="expenses/@expense.Id" data-testid="expense-date">@expense.Date.DateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)</a>
+                            </th>
+                            <td role="cell" data-label="Merchant" class="text-break" data-testid="expense-merchant">@expense.Merchant</td>
+                            <td role="cell" data-label="Category" data-testid="expense-category">@categories.GetValueOrDefault(expense.CategoryId)</td>
+                            <td role="cell" data-label="Amount" class="text-end text-nowrap" data-testid="expense-amount">@MoneyText.Format(expense.Amount, expense.Currency)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @* One total per currency, computed by the server from these expenses. *@
+        <p class="fw-semibold" data-testid="group-totals">@GroupText.Totals(group.Totals)</p>
+    }
+
+    @if (confirmingDelete)
+    {
+        <ConfirmDialog Title="Delete group"
+                       Message="@($"Delete the group {group.Name}? Its expenses stay.")"
+                       ConfirmText="Delete" OnConfirm="DeleteAsync" OnCancel="() => confirmingDelete = false" />
+    }
+}
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+
+    private GroupDetails? group;
+    private Dictionary<Guid, string> categories = [];
+    private bool loading = true;
+    private bool notFound;
+    private string? error;
+    private string? actionError;
+    private bool confirmingDelete;
+    private bool busy;
+    private ElementReference title;
+    private bool focusTitle;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        focusTitle = true;
+        confirmingDelete = false;
+        actionError = null;
+        await LoadAsync();
+    }
+
+    // The title appears only when the group is read, after the navigation has already looked for it, so the focus is
+    // moved here (keyboard and screen reader).
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focusTitle && !loading && group is not null)
+        {
+            focusTitle = false;
+            await title.FocusAsync();
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        error = null;
+        group = null;
+
+        var result = await Api.GetAsync(Id);
+
+        notFound = result.NotFound;
+        error = result.Error;
+
+        if (result.Group is not null)
+        {
+            // Without the names of the categories the expenses cannot be shown, so that is a failed load too.
+            var names = await Categories.ListAsync(CategoryStatusFilter.All);
+            if (names.Succeeded)
+            {
+                categories = names.Categories.ToDictionary(c => c.Id, c => c.Name);
+                group = result.Group;
+            }
+            else
+            {
+                error = GroupsApi.LoadOneFailedMessage;
+            }
+        }
+
+        loading = false;
+    }
+
+    private async Task DeleteAsync()
+    {
+        confirmingDelete = false;
+
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        actionError = null;
+
+        var result = await Api.DeleteAsync(Id);
+        busy = false;
+
+        if (result.Succeeded)
+        {
+            Navigation.NavigateTo("groups");
+        }
+        else if (result.Message == GroupsApi.NoLongerExistsMessage)
+        {
+            // Deleted in another tab: the list is shown as it is now, with the reason (US-GRP-01/AC17).
+            Notice.Set(GroupsApi.NoLongerExistsMessage);
+            Navigation.NavigateTo("groups");
+        }
+        else
+        {
+            actionError = result.Message;
+        }
+    }
+}

@@ -1,0 +1,78 @@
+@page "/groups"
+@using ExpenseTracker.Web.Groups
+@inject GroupsApi Api
+@inject GroupNotice Notice
+
+<PageTitle>Groups - Expense Tracker</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0" data-testid="groups-title">Groups</h1>
+    <a href="groups/new" class="btn btn-primary" data-testid="add-group">Add group</a>
+</div>
+
+@if (notice is not null)
+{
+    <div class="alert alert-warning" role="alert" data-testid="groups-notice">@notice</div>
+}
+
+@if (loading)
+{
+    <p data-testid="groups-loading">Loading...</p>
+}
+else if (error is not null)
+{
+    <div class="alert alert-danger" role="alert" data-testid="groups-error">
+        @error
+        <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="groups-retry" @onclick="LoadAsync">Try again</button>
+    </div>
+}
+else if (groups.Count == 0)
+{
+    <p data-testid="groups-empty">No groups yet.</p>
+}
+else
+{
+    <ul class="list-group" data-testid="group-list">
+        @foreach (var group in groups)
+        {
+            <li class="list-group-item" data-testid="group-row" @key="group.Id">
+                <div class="d-flex justify-content-between gap-3">
+                    <a href="groups/@group.Id" class="text-break" data-testid="group-name">@group.Name</a>
+                    <span class="text-end" data-testid="group-totals">@GroupText.Totals(group.Totals)</span>
+                </div>
+                <div class="text-muted small d-flex gap-3">
+                    <span data-testid="group-count">@(group.ExpenseCount == 1 ? "1 expense" : $"{group.ExpenseCount} expenses")</span>
+                    @if (GroupText.Period(group.From, group.To) is { } period)
+                    {
+                        <span data-testid="group-period">@period</span>
+                    }
+                </div>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private IReadOnlyList<GroupSummary> groups = [];
+    private string? notice;
+    private string? error;
+    private bool loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        notice = Notice.Take();
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        error = null;
+
+        var result = await Api.ListAsync();
+
+        groups = result.Groups;
+        error = result.Error;
+        loading = false;
+    }
+}
