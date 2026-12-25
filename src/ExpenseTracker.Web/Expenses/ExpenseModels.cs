@@ -34,7 +34,11 @@ public sealed record ExpenseDetails(
     string Description,
     string Note,
     byte[] Version,
-    LinkedPlanItem? PlannedItem = null);
+    LinkedPlanItem? PlannedItem = null,
+    LinkedGroup? Group = null);
+
+/// <summary>The group an expense is in.</summary>
+public sealed record LinkedGroup(Guid Id, string Name);
 
 /// <summary>The planned item an expense paid. <c>Month</c> is written as <c>2026-12</c>.</summary>
 public sealed record LinkedPlanItem(Guid Id, string Description, string Month);

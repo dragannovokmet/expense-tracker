@@ -13,6 +13,9 @@ public sealed class GroupsApi(HttpClient http)
     public const string LoadOneFailedMessage = "Could not load the group. Try again.";
     public const string NoLongerExistsMessage = "This group no longer exists.";
 
+    /// <summary>The answer for removing an expense that is not in the group any more (US-GRP-02/AC20).</summary>
+    public const string NotInGroupMessage = "This expense is no longer in this group.";
+
     public async Task<GroupListResult> ListAsync()
     {
         try
@@ -97,4 +100,15 @@ public sealed class GroupsApi(HttpClient http)
 
     public Task<SaveResult> DeleteAsync(Guid id) =>
         ApiCalls.ChangeAsync(() => http.DeleteAsync($"api/groups/{id}"), NoLongerExistsMessage);
+
+    public Task<SaveResult> AddExpensesAsync(Guid id, IReadOnlyCollection<Guid> expenseIds) =>
+        ApiCalls.ChangeAsync(
+            () => http.PostAsJsonAsync($"api/groups/{id}/expenses", new { expenseIds }), NoLongerExistsMessage);
+
+    /// <summary>
+    /// A 404 means that the expense is not in the group, or that the group is gone; the page reads the group again
+    /// to tell which.
+    /// </summary>
+    public Task<SaveResult> RemoveExpenseAsync(Guid id, Guid expenseId) =>
+        ApiCalls.ChangeAsync(() => http.DeleteAsync($"api/groups/{id}/expenses/{expenseId}"), NotInGroupMessage);
 }

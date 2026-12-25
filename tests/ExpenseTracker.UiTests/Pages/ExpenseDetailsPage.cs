@@ -18,6 +18,8 @@ public sealed class ExpenseDetailsPage(IPage page)
     public ILocator Title => page.GetByTestId("expense-title");
     public ILocator Planned => page.GetByTestId("expense-planned");
     public ILocator PlannedLink => page.GetByTestId("expense-planned-link");
+    public ILocator Group => page.GetByTestId("expense-group");
+    public ILocator GroupLink => page.GetByTestId("expense-group-link");
     public ILocator DeleteButton => page.GetByTestId("delete-expense");
     public ILocator BackLink => page.GetByTestId("back-to-expenses");
     public ILocator ActionError => page.GetByTestId("action-error");

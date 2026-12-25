@@ -86,8 +86,22 @@ internal static class ApiCalls
             var archivedId = root.TryGetProperty("archivedCategoryId", out var a)
                 && a.ValueKind == JsonValueKind.String && a.TryGetGuid(out var guid) ? guid : (Guid?)null;
 
+            // The expenses that cannot be added to a group (US-GRP-02/AC12).
+            List<Guid>? rejectedIds = null;
+            if (root.TryGetProperty("rejectedExpenseIds", out var r) && r.ValueKind == JsonValueKind.Array)
+            {
+                rejectedIds = [];
+                foreach (var item in r.EnumerateArray())
+                {
+                    if (item.ValueKind == JsonValueKind.String && item.TryGetGuid(out var rejected))
+                    {
+                        rejectedIds.Add(rejected);
+                    }
+                }
+            }
+
             return fieldErrors.Count > 0
-                ? new SaveResult(false, fieldErrors, null, archivedId)
+                ? new SaveResult(false, fieldErrors, null, archivedId, rejectedIds)
                 : SaveResult.Failure(detail ?? UnexpectedErrorMessage);
         }
         catch (JsonException)

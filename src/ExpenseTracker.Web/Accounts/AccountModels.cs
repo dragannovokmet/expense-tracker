@@ -91,7 +91,8 @@ public sealed record AccountDetailsResult(AccountDetails? Account, string? Error
 /// <param name="Message">A message for the whole form, for example "This account has expenses. Archive it instead."</param>
 /// <param name="ArchivedCategoryId">Set when a new category has the name of an archived one: the one to restore instead.</param>
 public sealed record SaveResult(
-    bool Succeeded, IReadOnlyDictionary<string, string> FieldErrors, string? Message, Guid? ArchivedCategoryId = null)
+    bool Succeeded, IReadOnlyDictionary<string, string> FieldErrors, string? Message, Guid? ArchivedCategoryId = null,
+    IReadOnlyList<Guid>? RejectedExpenseIds = null)
 {
     public static SaveResult Success { get; } = new(true, new Dictionary<string, string>(), null);
 

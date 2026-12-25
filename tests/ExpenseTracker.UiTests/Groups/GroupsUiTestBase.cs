@@ -16,6 +16,8 @@ public abstract class GroupsUiTestBase : UiTestBase
 
     protected GroupPage Group { get; private set; } = null!;
 
+    protected AddExpensesPage Choose { get; private set; } = null!;
+
     [SetUp]
     public async Task SignInNewUser()
     {
@@ -24,6 +26,7 @@ public abstract class GroupsUiTestBase : UiTestBase
         List = new GroupsPage(Page);
         Form = new GroupFormPage(Page);
         Group = new GroupPage(Page);
+        Choose = new AddExpensesPage(Page);
     }
 
     /// <summary>An expense with a fixed date in the past, added through the API.</summary>

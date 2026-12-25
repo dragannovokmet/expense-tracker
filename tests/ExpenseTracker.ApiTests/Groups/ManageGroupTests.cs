@@ -199,6 +199,7 @@ public sealed class ManageGroupTests : GroupApiTestBase
         Assert.That((await DeleteGroupAsync(Me, deleted)).Status, Is.EqualTo(404));
         Assert.That((await PutInAsync(Me, deleted, expense)).Status, Is.EqualTo(404));
         Assert.That(await CountMembershipsAsync(expense), Is.Zero);
+        Assert.That((await TakeOutAsync(Me, deleted, expense)).Status, Is.EqualTo(404));
 
         Assert.That((await ChangeGroupAsync(Me, existing, Group("Trip 2"))).Status, Is.EqualTo(200));
         await PutInOkAsync(Me, existing, expense);

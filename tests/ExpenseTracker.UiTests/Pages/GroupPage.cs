@@ -20,6 +20,11 @@ public sealed class GroupPage(IPage page)
     public ILocator EditButton => page.GetByTestId("edit-group");
     public ILocator DeleteButton => page.GetByTestId("delete-group");
 
+    public ILocator AddExpensesButton => page.GetByTestId("add-expenses");
+    public ILocator ActionError => page.GetByTestId("action-error");
+    public ILocator RemoveButton(string merchant) =>
+        page.GetByRole(AriaRole.Button, new() { Name = $" {merchant}" });
+
     public ILocator Expenses => page.GetByTestId("group-expense");
     public ILocator Dates => page.GetByTestId("expense-date");
     public ILocator Merchants => page.GetByTestId("expense-merchant");

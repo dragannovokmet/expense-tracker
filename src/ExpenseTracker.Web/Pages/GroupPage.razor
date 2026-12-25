@@ -1,6 +1,7 @@
 @page "/groups/{Id:guid}"
 @using System.Globalization
 @using ExpenseTracker.Core.Expenses
+@using ExpenseTracker.Web.Expenses
 @using ExpenseTracker.Web.Categories
 @using ExpenseTracker.Web.Groups
 @inject GroupsApi Api
@@ -45,7 +46,8 @@ else
         <div class="alert alert-danger" role="alert" data-testid="action-error">@actionError</div>
     }
 
-    <div class="d-flex gap-2 mb-3">
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a href="groups/@group.Id/add" class="btn btn-primary" data-testid="add-expenses">Add expenses</a>
         <a href="groups/@group.Id/edit" class="btn btn-outline-secondary" data-testid="edit-group">Edit</a>
         <button type="button" class="btn btn-outline-danger" data-testid="delete-group" disabled="@busy" @onclick="() => confirmingDelete = true">Delete</button>
     </div>
@@ -65,6 +67,7 @@ else
                         <th role="columnheader" scope="col">Merchant</th>
                         <th role="columnheader" scope="col">Category</th>
                         <th role="columnheader" scope="col" class="text-end">Amount</th>
+                        <th role="columnheader" scope="col"><span class="visually-hidden">Actions</span></th>
                     </tr>
                 </thead>
                 <tbody role="rowgroup">
@@ -72,11 +75,16 @@ else
                     {
                         <tr role="row" data-testid="group-expense" @key="expense.Id">
                             <th role="rowheader" scope="row" class="fw-normal">
-                                <a href="expenses/@expense.Id" data-testid="expense-date">@expense.Date.DateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)</a>
+                                <a @ref="links[expense.Id]" href="expenses/@expense.Id" data-testid="expense-date">@DateText(expense)</a>
                             </th>
                             <td role="cell" data-label="Merchant" class="text-break" data-testid="expense-merchant">@expense.Merchant</td>
                             <td role="cell" data-label="Category" data-testid="expense-category">@categories.GetValueOrDefault(expense.CategoryId)</td>
                             <td role="cell" data-label="Amount" class="text-end text-nowrap" data-testid="expense-amount">@MoneyText.Format(expense.Amount, expense.Currency)</td>
+                            <td role="cell" class="text-end">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-testid="remove-expense"
+                                        aria-label="@($"Remove {DateText(expense)} {expense.Merchant}".TrimEnd())"
+                                        @onclick="() => RemoveAsync(expense.Id)">Remove</button>
+                            </td>
                         </tr>
                     }
                 </tbody>
@@ -108,6 +116,11 @@ else
     private bool busy;
     private ElementReference title;
     private bool focusTitle;
+    private bool removing;
+
+    // The Remove button that was used is gone with its row, so the focus is moved after the next render.
+    private readonly Dictionary<Guid, ElementReference> links = [];
+    private ElementReference? focusTarget;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -126,20 +139,39 @@ else
             focusTitle = false;
             await title.FocusAsync();
         }
+        else if (focusTarget is { } target)
+        {
+            focusTarget = null;
+            await target.FocusAsync();
+        }
     }
 
-    private async Task LoadAsync()
+    private static string DateText(ExpenseDetails expense) =>
+        expense.Date.DateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+
+    private Task LoadAsync()
     {
         loading = true;
-        error = null;
         group = null;
+
+        return ReadAsync();
+    }
+
+    // Also used after a removal: the group on the screen stays until the answer is here, so there is no "Loading...".
+    private async Task ReadAsync()
+    {
+        error = null;
 
         var result = await Api.GetAsync(Id);
 
         notFound = result.NotFound;
         error = result.Error;
 
-        if (result.Group is not null)
+        if (result.Group is null)
+        {
+            group = null;
+        }
+        else
         {
             // Without the names of the categories the expenses cannot be shown, so that is a failed load too.
             var names = await Categories.ListAsync(CategoryStatusFilter.All);
@@ -151,10 +183,61 @@ else
             else
             {
                 error = GroupsApi.LoadOneFailedMessage;
+                group = null;
             }
         }
 
         loading = false;
+    }
+
+    // A second click before the group was read again is ignored, or it would report that the expense is not in the
+    // group any more (US-GRP-02/AC20).
+    private async Task RemoveAsync(Guid expenseId)
+    {
+        if (removing || busy || group is null)
+        {
+            return;
+        }
+
+        removing = true;
+        actionError = null;
+
+        try
+        {
+            var position = group.Expenses.ToList().FindIndex(e => e.Id == expenseId);
+            var result = await Api.RemoveExpenseAsync(Id, expenseId);
+
+            if (!result.Succeeded)
+            {
+                actionError = result.Message ?? string.Join(" ", result.FieldErrors.Values);
+            }
+
+            await ReadAsync();
+
+            if (notFound)
+            {
+                // The whole group was deleted in another tab (US-GRP-01/AC17).
+                Notice.Set(GroupsApi.NoLongerExistsMessage);
+                Navigation.NavigateTo("groups");
+            }
+            else if (group is not null)
+            {
+                foreach (var gone in links.Keys.Except(group.Expenses.Select(e => e.Id)).ToList())
+                {
+                    links.Remove(gone);
+                }
+
+                // The expense that took the place of the removed one, or the title when none is left.
+                focusTarget = group.Expenses.Count > 0
+                    && links.TryGetValue(group.Expenses[Math.Clamp(position, 0, group.Expenses.Count - 1)].Id, out var link)
+                        ? link
+                        : title;
+            }
+        }
+        finally
+        {
+            removing = false;
+        }
     }
 
     private async Task DeleteAsync()

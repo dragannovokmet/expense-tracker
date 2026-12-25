@@ -34,7 +34,7 @@ A group (for example "Basket" or "Trip to Mostar") collects real expenses. Each 
 | AC14 | I have no groups | I open the list of groups | I see "No groups yet." and an Add group button |
 | AC15 | The server cannot return the groups, or one group | I open the page | I see "Could not load the groups. Try again." or "Could not load the group. Try again." and a Try again button, not "No groups yet." |
 | AC16 | I am asked to confirm the delete of a group | I cancel | The group and its expenses stay as they were |
-| AC17 | I deleted the group in another tab | I change it, delete it again or add expenses to it | I see the list of groups, refreshed, with "This group no longer exists." After Save the message also says "Your change was not saved.", and when I add expenses "No expense was added." The API answers 404 |
+| AC17 | I deleted the group in another tab | I change it, delete it again, add expenses to it or remove one from it | I see the list of groups, refreshed, with "This group no longer exists." After Save the message also says "Your change was not saved.", and when I add expenses "No expense was added." The API answers 404 |
 | AC18 | – | An API request sends a start or an end of the period that is not a date (`2026-02-30`, `abc`) | It is rejected with status 400 and "Date is not valid." |
 | AC19 | A group has a period | I have an expense inside the period, or add one from outside it | The period changes nothing: the first is not added by itself, and the second is accepted |
 | AC20 | A group does not exist, or belongs to another user | I open its address | I see "Group not found." and nothing of that group |
@@ -88,7 +88,7 @@ A group (for example "Basket" or "Trip to Mostar") collects real expenses. Each 
 | AC21 | I am choosing expenses for a group | I search for a text that no expense without a group has | I see "No expenses found.", not "No expenses to add." |
 | AC22 | The server cannot return the expenses | I click Add expenses | I see "Could not load the expenses. Try again." and a Try again button, not "No expenses to add." |
 | AC23 | I am choosing expenses, and one that I chose is deleted or added to a group in another tab | I click Add | I see the message of AC8 or AC5 and nothing is added. All the expenses that cannot be added are dropped from my choice and the list is refreshed. The others stay chosen. When one was deleted and another is in a group, I see only "Expense is not valid.", although both are dropped |
-| AC24 | I am choosing expenses for a group | I choose some, then change the search or the page | They stay chosen, also those that are not on the screen. The page always shows how many are chosen: "0 chosen" before the first, then "1 chosen", "2 chosen" |
+| AC24 | I am choosing expenses for a group | I choose some, then change the search or the page | They stay chosen, also those that are not on the screen. While there are expenses to choose from, or something is chosen, the page shows how many are chosen: "0 chosen" before the first, then "1 chosen", "2 chosen". With "No expenses to add." and nothing chosen, neither the number nor Add is shown |
 
 **Risks:** R2, R8, R13, R15, R17, R18
 **Notes:**

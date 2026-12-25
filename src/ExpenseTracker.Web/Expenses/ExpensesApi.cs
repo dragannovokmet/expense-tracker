@@ -18,11 +18,13 @@ public sealed class ExpensesApi(HttpClient http)
     /// <summary>The message of the API for a save with an old version (US-EXP-03/AC6).</summary>
     public const string ChangedMessage = "This expense was changed in the meantime. Reload it.";
 
-    public async Task<ExpenseListResult> ListAsync(ExpenseListQuery query)
+    /// <summary><paramref name="withoutGroup"/> leaves only the expenses that can be added to a group.</summary>
+    public async Task<ExpenseListResult> ListAsync(ExpenseListQuery query, bool withoutGroup = false)
     {
         try
         {
-            using var response = await http.GetAsync($"api/expenses?{BuildQuery(query)}");
+            using var response = await http.GetAsync(
+                $"api/expenses?{BuildQuery(query)}{(withoutGroup ? "&noGroup=true" : null)}");
 
             // A 401 has already been handled by UnauthorizedHandler (the user is sent to the sign-in page).
             if (!response.IsSuccessStatusCode)

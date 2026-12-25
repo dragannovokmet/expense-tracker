@@ -109,7 +109,7 @@ public sealed class GroupPageTests : GroupsUiTestBase
         await Expect(Group.EmptyMessage).ToBeVisibleAsync();
     }
 
-    // AC17: save and delete. Adding to a deleted group comes with the page for adding.
+    // AC17: save and delete. Adding is in GroupExpensesTests.
     [Test]
     [Property("TestCase", "TC-GRP-011")]
     public async Task A_group_deleted_in_another_tab_is_reported_on_the_list()
@@ -211,6 +211,7 @@ public sealed class GroupPageTests : GroupsUiTestBase
         foreach (var address in new[]
         {
             GroupPage.AddressOf(foreign), GroupPage.AddressOf(Guid.NewGuid()), GroupFormPage.EditAddress(foreign),
+            AddExpensesPage.AddressOf(foreign),
         })
         {
             await Page.GotoAsync(address);

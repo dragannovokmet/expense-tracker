@@ -1,0 +1,331 @@
+@page "/groups/{Id:guid}/add"
+@using System.Globalization
+@using ExpenseTracker.Core.Expenses
+@using ExpenseTracker.Web.Categories
+@using ExpenseTracker.Web.Expenses
+@using ExpenseTracker.Web.Groups
+@inject GroupsApi Api
+@inject ExpensesApi Expenses
+@inject CategoriesApi Categories
+@inject NavigationManager Navigation
+@inject GroupNotice Notice
+
+<PageTitle>Add expenses - Expense Tracker</PageTitle>
+
+@if (groupLoading)
+{
+    <p data-testid="group-loading">Loading...</p>
+}
+else if (notFound)
+{
+    <p data-testid="group-not-found">Group not found.</p>
+    <p><a href="groups" data-testid="back-to-groups">&larr; Groups</a></p>
+}
+else if (group is null)
+{
+    <div class="alert alert-danger" role="alert" data-testid="group-error">
+        @groupError
+        <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="group-retry" @onclick="LoadGroupAsync">Try again</button>
+    </div>
+}
+else
+{
+    <p><a href="groups/@Id" data-testid="back-to-group">&larr; @group.Name</a></p>
+    <h1 @ref="title" tabindex="-1" class="text-break" data-testid="add-expenses-title">Add expenses to @group.Name</h1>
+
+    @if (actionError is not null)
+    {
+        <div class="alert alert-danger" role="alert" data-testid="action-error">@actionError</div>
+    }
+
+    var nothingToAdd = list is { TotalCount: 0 } && appliedSearch.Length == 0;
+
+    @if (list is not null && !nothingToAdd)
+    {
+        <form @onsubmit="SearchAsync" novalidate class="row g-2 mb-3">
+            <div class="col-12">
+                <label for="choose-search" class="form-label">Search</label>
+            </div>
+            <div class="col">
+                <input id="choose-search" class="form-control" autocomplete="off"
+                       aria-invalid="@(searchError is null ? null : "true")" aria-describedby="@(searchError is null ? null : "choose-search-error")"
+                       @bind="searchText" @bind:event="oninput" />
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-primary" data-testid="search-expenses">Search</button>
+            </div>
+            <div class="col-12">
+                <FieldError Message="@searchError" TestId="search-error" Id="choose-search-error" />
+            </div>
+        </form>
+    }
+
+    @* The choice stays through searches and pages, so its size is always on the screen (US-GRP-02/AC24). *@
+    @if (!nothingToAdd || chosen.Count > 0)
+    {
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <button type="button" class="btn btn-primary" data-testid="add-chosen" disabled="@(chosen.Count == 0 || busy)" @onclick="AddAsync">Add</button>
+            <span role="status" data-testid="chosen-count">@chosen.Count chosen</span>
+        </div>
+    }
+
+    @if (listError is not null)
+    {
+        <div class="alert alert-danger" role="alert" data-testid="expenses-error">
+            @listError
+            <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="expenses-retry" @onclick="LoadListAsync">Try again</button>
+        </div>
+    }
+    else if (list is null)
+    {
+        <p data-testid="expenses-loading">Loading...</p>
+    }
+    else
+    {
+        <div aria-busy="@(listLoading ? "true" : "false")" class="@(listLoading ? "opacity-50" : null)" data-testid="expense-results">
+        @if (nothingToAdd)
+        {
+            <p data-testid="expenses-nothing-to-add">No expenses to add.</p>
+        }
+        else if (list.TotalCount == 0)
+        {
+            <p data-testid="expenses-no-results">No expenses found.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle stacked-table" role="table" data-testid="choose-list">
+                    <caption class="visually-hidden">Expenses without a group</caption>
+                    <thead role="rowgroup">
+                        <tr role="row">
+                            <th role="columnheader" scope="col"><span class="visually-hidden">Choose</span></th>
+                            <th role="columnheader" scope="col">Date</th>
+                            <th role="columnheader" scope="col">Merchant</th>
+                            <th role="columnheader" scope="col">Category</th>
+                            <th role="columnheader" scope="col" class="text-end">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody role="rowgroup">
+                        @foreach (var expense in list.Items)
+                        {
+                            <tr role="row" data-testid="choose-row" @key="expense.Id">
+                                <td role="cell" data-label="Choose">
+                                    <input type="checkbox" class="form-check-input" aria-label="@Label(expense)"
+                                           checked="@chosen.Contains(expense.Id)" @onchange="e => Toggle(expense.Id, e.Value)" />
+                                </td>
+                                <th role="rowheader" scope="row" class="fw-normal" data-testid="expense-date">@DateText(expense)</th>
+                                <td role="cell" data-label="Merchant" class="text-break" data-testid="expense-merchant">@expense.Merchant</td>
+                                <td role="cell" data-label="Category" data-testid="expense-category">@categories.GetValueOrDefault(expense.CategoryId)</td>
+                                <td role="cell" data-label="Amount" class="text-end text-nowrap" data-testid="expense-amount">@MoneyText.Format(expense.Amount, expense.Currency)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (TotalPages > 1)
+            {
+                <nav aria-label="Pages" class="d-flex align-items-center gap-3">
+                    <button type="button" class="btn btn-outline-secondary" data-testid="page-previous" disabled="@(list.Page <= 1)" @onclick="() => GoToPageAsync(page - 1)">Previous</button>
+                    <span data-testid="page-info">Page @list.Page of @TotalPages</span>
+                    <button type="button" class="btn btn-outline-secondary" data-testid="page-next" disabled="@(list.Page >= TotalPages)" @onclick="() => GoToPageAsync(page + 1)">Next</button>
+                </nav>
+            }
+        }
+        </div>
+    }
+}
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+
+    private GroupDetails? group;
+    // Read once, not with every page and search.
+    private Dictionary<Guid, string> categories = [];
+    private bool groupLoading = true;
+    private bool notFound;
+    private string? groupError;
+
+    private ExpenseListResponse? list;
+    private bool listLoading;
+    private string? listError;
+    private int latestRequest;
+
+    // The choice, the search and the page belong to this page only; the filters of the expense list are not touched.
+    private readonly HashSet<Guid> chosen = [];
+    private string searchText = string.Empty;
+    private string appliedSearch = string.Empty;
+    private string? searchError;
+    private int page = 1;
+
+    private bool busy;
+    private string? actionError;
+    private ElementReference title;
+    private bool focusTitle = true;
+
+    private int TotalPages => list is null ? 1 : Math.Max(1, (int)Math.Ceiling(list.TotalCount / (double)list.PageSize));
+
+    protected override Task OnInitializedAsync() => LoadGroupAsync();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focusTitle && group is not null)
+        {
+            focusTitle = false;
+            await title.FocusAsync();
+        }
+    }
+
+    private async Task LoadGroupAsync()
+    {
+        groupLoading = true;
+        groupError = null;
+
+        var result = await Api.GetAsync(Id);
+
+        notFound = result.NotFound;
+        group = result.Group;
+        groupError = result.Error;
+        groupLoading = false;
+
+        if (group is not null)
+        {
+            await LoadListAsync();
+        }
+    }
+
+    private async Task LoadListAsync()
+    {
+        var request = ++latestRequest;
+        listLoading = true;
+        listError = null;
+
+        var result = await Expenses.ListAsync(
+            ExpenseListQuery.Default with { Search = appliedSearch, Page = page }, withoutGroup: true);
+
+        // Only the answer of the newest request is shown.
+        if (request != latestRequest)
+        {
+            return;
+        }
+
+        // Expenses that were taken in the meantime can leave the page after the last one.
+        if (result.List is { Items.Count: 0, TotalCount: > 0 } empty && empty.Page > 1)
+        {
+            page = (int)Math.Ceiling(empty.TotalCount / (double)empty.PageSize);
+            await LoadListAsync();
+            return;
+        }
+
+        // The names are read again only when an expense has a category that was added in another tab meanwhile.
+        // Without them the expenses cannot be shown, so that is a failed load too.
+        var namesMissing = false;
+        if (result.List is not null && result.List.Items.Any(e => !categories.ContainsKey(e.CategoryId)))
+        {
+            var names = await Categories.ListAsync(CategoryStatusFilter.All);
+            if (request != latestRequest)
+            {
+                return;
+            }
+
+            namesMissing = !names.Succeeded;
+            if (names.Succeeded)
+            {
+                categories = names.Categories.ToDictionary(c => c.Id, c => c.Name);
+            }
+        }
+
+        listLoading = false;
+
+        if (namesMissing || result.List is null)
+        {
+            list = null;
+            listError = ExpensesApi.LoadFailedMessage;
+            return;
+        }
+
+        list = result.List;
+        page = list.Page;
+    }
+
+    private async Task SearchAsync()
+    {
+        searchError = ExpenseListRules.ValidateSearch(searchText);
+        if (searchError is not null)
+        {
+            return;
+        }
+
+        appliedSearch = searchText.Trim();
+        page = 1;
+        await LoadListAsync();
+    }
+
+    // A second click while a page loads is ignored, so it moves by one page only.
+    private async Task GoToPageAsync(int destination)
+    {
+        if (listLoading)
+        {
+            return;
+        }
+
+        page = destination;
+        await LoadListAsync();
+    }
+
+    private void Toggle(Guid id, object? isChecked)
+    {
+        if (isChecked is true)
+        {
+            chosen.Add(id);
+        }
+        else
+        {
+            chosen.Remove(id);
+        }
+    }
+
+    // A second click is ignored until the answer is here, and after a success the page is left (US-GRP-02/AC14).
+    private async Task AddAsync()
+    {
+        if (busy || chosen.Count == 0)
+        {
+            return;
+        }
+
+        busy = true;
+        actionError = null;
+
+        var result = await Api.AddExpensesAsync(Id, chosen.ToList());
+
+        if (result.Succeeded)
+        {
+            Navigation.NavigateTo($"groups/{Id}");
+            return;
+        }
+
+        if (result.Message == GroupsApi.NoLongerExistsMessage)
+        {
+            Notice.Set($"{GroupsApi.NoLongerExistsMessage} No expense was added.");
+            Navigation.NavigateTo("groups");
+            return;
+        }
+
+        actionError = result.Message ?? string.Join(" ", result.FieldErrors.Values);
+
+        // The expenses that cannot be added leave the choice, the others stay chosen (US-GRP-02/AC23).
+        if (result.RejectedExpenseIds is { Count: > 0 } rejected)
+        {
+            chosen.ExceptWith(rejected);
+            await LoadListAsync();
+        }
+
+        busy = false;
+    }
+
+    private static string DateText(ExpenseDetails expense) =>
+        expense.Date.DateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+
+    private static string Label(ExpenseDetails expense) =>
+        $"Choose {DateText(expense)} {expense.Merchant}, {MoneyText.Format(expense.Amount, expense.Currency)}";
+}

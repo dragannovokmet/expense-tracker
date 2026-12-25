@@ -78,4 +78,19 @@ public sealed class GroupsApiTests
         Assert.True(result.NotFound);
         Assert.Null(result.Error);
     }
+
+    [Fact]
+    [Trait("TestCase", "TC-GRP-028")]
+    public async Task A_refused_add_names_the_expenses_that_cannot_be_added()
+    {
+        var rejected = Guid.NewGuid();
+        var api = Api(FakeHandler.Always(() => FakeHandler.Json(HttpStatusCode.Conflict,
+            $$"""{"errors":{"expenseIds":["This expense is already in a group."]},"rejectedExpenseIds":["{{rejected}}"]}""")));
+
+        var result = await api.AddExpensesAsync(Guid.NewGuid(), [rejected, Guid.NewGuid()]);
+
+        Assert.False(result.Succeeded);
+        Assert.Equal("This expense is already in a group.", result.FieldErrors["expenseIds"]);
+        Assert.Equal([rejected], result.RejectedExpenseIds);
+    }
 }

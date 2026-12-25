@@ -24,7 +24,7 @@ The first two columns count acceptance criteria; the others count test cases (th
 | Reports | 37 | 37 | 33 | 33 | 0 | 0 | 0 | 0 |
 | Budget | 50 | 50 | 37 | 37 | 0 | 0 | 0 | 0 |
 | Planned Expenses | 93 | 93 | 63 | 63 | 0 | 0 | 0 | 0 |
-| Groups | 46 | 46 | 28 | 0 | 15 | 11 | 2 | 0 |
+| Groups | 46 | 46 | 28 | 0 | 27 | 0 | 1 | 0 |
 | Export | 19 | 19 | 17 | 0 | 0 | 0 | 16 | 1 |
 
 A manual test case does not lower the status of an AC whose automated test cases cover it.
@@ -906,36 +906,36 @@ Tests of cases found while the planned expenses were built. They count in no col
 | US-GRP-01/AC14 | R8 | TC-GRP-010 | TC-GRP-010 | Unit, UI | Automated |
 | US-GRP-01/AC15 | R8 | TC-GRP-010 | TC-GRP-010 | Unit, UI | Automated |
 | US-GRP-01/AC16 | R7 | TC-GRP-006 | TC-GRP-006 | API, UI, DB | Automated |
-| US-GRP-01/AC17 | R18 | TC-GRP-011 | TC-GRP-011 | API, UI | Partial |
+| US-GRP-01/AC17 | R18 | TC-GRP-011 | TC-GRP-011 | API, UI | Automated |
 | US-GRP-01/AC18 | R6 | TC-GRP-004 | TC-GRP-004 | Unit, API, UI | Automated |
 | US-GRP-01/AC19 | R6, R15 | TC-GRP-001, TC-GRP-005 | TC-GRP-001, TC-GRP-005 | API, UI, DB | Automated |
-| US-GRP-01/AC20 | R2 | TC-GRP-027 | TC-GRP-027 | UI | Partial |
+| US-GRP-01/AC20 | R2 | TC-GRP-027 | TC-GRP-027 | UI | Automated |
 | US-GRP-01/AC21 | R6, R7, R15 | TC-GRP-001, TC-GRP-005, TC-GRP-006 | TC-GRP-001, TC-GRP-005, TC-GRP-006 | API, UI, DB | Automated |
 | US-GRP-01/AC22 | R6 | TC-GRP-004 | TC-GRP-004 | Unit, API, UI | Automated |
-| US-GRP-02/AC1 | R15 | TC-GRP-012 | TC-GRP-012 | API, UI, DB | Partial |
-| US-GRP-02/AC2 | R15 | TC-GRP-012, TC-GRP-013 | TC-GRP-012, TC-GRP-013 | API, UI, DB | Partial |
+| US-GRP-02/AC1 | R15 | TC-GRP-012 | TC-GRP-012 | API, UI, DB | Automated |
+| US-GRP-02/AC2 | R15 | TC-GRP-012, TC-GRP-013 | TC-GRP-012, TC-GRP-013 | API, UI, DB | Automated |
 | US-GRP-02/AC3 | R15 | TC-GRP-013 | TC-GRP-013 | API | Automated |
 | US-GRP-02/AC4 | R13 | TC-GRP-014 | TC-GRP-014 | API, UI | Automated |
-| US-GRP-02/AC5 | R15 | TC-GRP-015 | TC-GRP-015 | API, UI, DB | Partial |
-| US-GRP-02/AC6 | R15 | TC-GRP-013, TC-GRP-016 | TC-GRP-013, TC-GRP-016 | API, UI, DB | Partial |
+| US-GRP-02/AC5 | R15 | TC-GRP-015 | TC-GRP-015 | API, UI, DB | Automated |
+| US-GRP-02/AC6 | R15 | TC-GRP-013, TC-GRP-016 | TC-GRP-013, TC-GRP-016 | API, UI, DB | Automated |
 | US-GRP-02/AC7 | R15 | TC-GRP-017 | TC-GRP-017 | API | Automated |
 | US-GRP-02/AC8 | R2 | TC-GRP-018 | TC-GRP-018 | API, DB | Automated |
 | US-GRP-02/AC9 | R8 | TC-GRP-023 | TC-GRP-023 | API, UI | Automated |
-| US-GRP-02/AC10 | R8 | TC-GRP-020 | TC-GRP-020 | API, UI | Partial |
-| US-GRP-02/AC11 | R8 | TC-GRP-020 | TC-GRP-020 | API, UI | Partial |
+| US-GRP-02/AC10 | R8 | TC-GRP-020 | TC-GRP-020 | API, UI | Automated |
+| US-GRP-02/AC11 | R8 | TC-GRP-020 | TC-GRP-020 | API, UI | Automated |
 | US-GRP-02/AC12 | R2 | TC-GRP-018 | TC-GRP-018 | API, DB | Automated |
-| US-GRP-02/AC13 | R17 | TC-GRP-019 | TC-GRP-019 | Integration, UI, DB | Partial |
-| US-GRP-02/AC14 | R17 | TC-GRP-019 | TC-GRP-019 | Integration, UI, DB | Partial |
-| US-GRP-02/AC15 | R15 | TC-GRP-021 | TC-GRP-021 | API, UI, DB | Partial |
-| US-GRP-02/AC16 | R18 | TC-GRP-022 | TC-GRP-022 | API, UI | Partial |
+| US-GRP-02/AC13 | R17 | TC-GRP-019 | TC-GRP-019 | Integration, UI, DB | Automated |
+| US-GRP-02/AC14 | R17 | TC-GRP-019 | TC-GRP-019 | Integration, UI, DB | Automated |
+| US-GRP-02/AC15 | R15 | TC-GRP-021 | TC-GRP-021 | API, UI, DB | Automated |
+| US-GRP-02/AC16 | R18 | TC-GRP-022 | TC-GRP-022 | API, UI | Automated |
 | US-GRP-02/AC17 | R8 | TC-GRP-023 | TC-GRP-023 | API, UI | Automated |
-| US-GRP-02/AC18 | R15 | TC-GRP-024 | TC-GRP-024 | API, UI | Partial |
-| US-GRP-02/AC19 | R8 | TC-GRP-020 | TC-GRP-020 | API, UI | Partial |
-| US-GRP-02/AC20 | R15 | TC-GRP-016 | TC-GRP-016 | API, UI, DB | Partial |
-| US-GRP-02/AC21 | R8 | TC-GRP-020 | TC-GRP-020 | API, UI | Partial |
-| US-GRP-02/AC22 | R8 | TC-GRP-025 | TC-GRP-025 | UI | Planned |
-| US-GRP-02/AC23 | R2, R18 | TC-GRP-018, TC-GRP-028 | TC-GRP-018, TC-GRP-028 | API, UI, DB | Partial |
-| US-GRP-02/AC24 | R8 | TC-GRP-020 | TC-GRP-020 | API, UI | Partial |
+| US-GRP-02/AC18 | R15 | TC-GRP-024 | TC-GRP-024 | API, UI | Automated |
+| US-GRP-02/AC19 | R8 | TC-GRP-020 | TC-GRP-020 | API, UI | Automated |
+| US-GRP-02/AC20 | R15 | TC-GRP-016 | TC-GRP-016 | API, UI, DB | Automated |
+| US-GRP-02/AC21 | R8 | TC-GRP-020 | TC-GRP-020 | API, UI | Automated |
+| US-GRP-02/AC22 | R8 | TC-GRP-025 | TC-GRP-025 | UI | Automated |
+| US-GRP-02/AC23 | R2, R18 | TC-GRP-018, TC-GRP-028 | TC-GRP-018, TC-GRP-028 | API, UI, DB | Automated |
+| US-GRP-02/AC24 | R8 | TC-GRP-020 | TC-GRP-020 | API, UI | Automated |
 
 ### Automated tests per test case
 
@@ -951,24 +951,24 @@ Tests of cases found while the planned expenses were built. They count in no col
 | TC-GRP-008 | Automated | Integration: `GroupConcurrencyTests.Two_groups_with_one_name_at_the_same_moment_make_one_group`<br>UI: `GroupFormTests.A_double_click_on_Save_creates_one_group` |  |
 | TC-GRP-009 | Automated | API: `ManageGroupTests.Groups_are_sorted_by_name_with_their_number_of_expenses_and_totals`<br>UI: `GroupPageTests.The_list_shows_groups_by_name_with_period_number_and_totals` |  |
 | TC-GRP-010 | Automated | Unit: `GroupsApiTests.A_user_without_groups_gets_an_empty_list_and_no_error`, `GroupsApiTests.A_failed_answer_is_a_message_and_not_an_empty_result`, `GroupsApiTests.A_group_that_does_not_exist_is_not_a_failed_load`<br>UI: `GroupPageTests.A_new_user_has_no_groups_and_can_add_one`, `GroupPageTests.A_list_that_cannot_be_loaded_is_not_shown_as_empty`, `GroupPageTests.A_group_that_cannot_be_loaded_is_not_shown_as_empty` |  |
-| TC-GRP-011 | Partial | API: `ManageGroupTests.A_deleted_group_answers_404_to_every_change`<br>UI: `GroupPageTests.A_group_deleted_in_another_tab_is_reported_on_the_list` | Adding to a deleted group waits for step E. |
-| TC-GRP-012 | Partial | API: `GroupExpenseTests.The_group_lists_the_added_expenses_and_their_total` | The UI part waits for step E. |
+| TC-GRP-011 | Automated | API: `ManageGroupTests.A_deleted_group_answers_404_to_every_change`<br>UI: `GroupPageTests.A_group_deleted_in_another_tab_is_reported_on_the_list`, `GroupExpensesTests.Adding_to_a_group_deleted_in_another_tab_is_reported_on_the_list`, `GroupExpensesTests.Removing_from_a_group_deleted_in_another_tab_is_reported_on_the_list` |  |
+| TC-GRP-012 | Automated | API: `GroupExpenseTests.The_group_lists_the_added_expenses_and_their_total`<br>UI: `GroupExpensesTests.Chosen_expenses_are_added_to_the_group_with_their_total` |  |
 | TC-GRP-013 | Automated | Integration: `GroupConcurrencyTests.An_expense_deleted_while_it_is_added_never_fails_the_server`, `GroupStorageTests.Database_rejects_deleting_an_expense_that_is_still_in_a_group`<br>API: `GroupExpenseTests.The_total_follows_every_change_of_the_expenses` |  |
 | TC-GRP-014 | Automated | API: `GroupExpenseTests.Each_currency_has_its_own_total`<br>UI: `GroupPageTests.Each_currency_has_its_own_total_on_the_page` |  |
-| TC-GRP-015 | Partial | Integration: `GroupStorageTests.Database_rejects_an_expense_in_a_second_group`<br>API: `GroupExpenseTests.An_expense_is_in_one_group_only` | The UI part waits for step E. |
-| TC-GRP-016 | Partial | API: `GroupExpenseTests.A_removed_expense_is_unchanged_and_can_join_another_group` | The UI part waits for step E. |
+| TC-GRP-015 | Automated | Integration: `GroupStorageTests.Database_rejects_an_expense_in_a_second_group`<br>API: `GroupExpenseTests.An_expense_is_in_one_group_only`<br>UI: `GroupExpensesTests.An_expense_of_another_group_is_not_offered` |  |
+| TC-GRP-016 | Automated | API: `GroupExpenseTests.A_removed_expense_is_unchanged_and_can_join_another_group`<br>UI: `GroupExpensesTests.A_removed_expense_leaves_the_group_and_can_join_another_one`, `GroupExpensesTests.The_focus_stays_in_the_list_after_a_removal`, `GroupExpensesTests.A_double_click_on_Remove_shows_no_error`, `GroupExpensesTests.Removing_an_expense_that_another_tab_removed_says_so` |  |
 | TC-GRP-017 | Automated | API: `GroupExpenseTests.A_group_changes_nothing_in_reports_and_the_budget` |  |
 | TC-GRP-018 | Automated | API: `GroupExpenseTests.An_expense_that_cannot_be_added_stops_the_whole_request`, `GroupExpenseTests.A_very_long_list_of_unknown_expenses_is_rejected_and_not_a_server_error` |  |
-| TC-GRP-019 | Partial | Integration: `GroupConcurrencyTests.An_expense_added_to_two_groups_at_the_same_moment_is_in_one`, `GroupConcurrencyTests.An_expense_deleted_while_it_is_added_never_fails_the_server` | The UI part waits for step E. |
-| TC-GRP-020 | Partial | API: `GroupExpenseTests.A_request_without_expenses_is_rejected`, `GroupExpenseTests.The_expense_list_can_show_only_expenses_without_a_group` | The UI part waits for step E. |
-| TC-GRP-021 | Partial | API: `GroupExpenseTests.An_edited_expense_stays_in_its_group` | The UI part waits for step E. |
-| TC-GRP-022 | Partial | API: `GroupExpenseTests.Adding_and_removing_do_not_change_the_version_of_the_expense` | The UI part waits for step E. |
+| TC-GRP-019 | Automated | Integration: `GroupConcurrencyTests.An_expense_added_to_two_groups_at_the_same_moment_is_in_one`, `GroupConcurrencyTests.An_expense_deleted_while_it_is_added_never_fails_the_server`<br>UI: `GroupExpensesTests.A_double_click_on_Add_adds_each_expense_once` |  |
+| TC-GRP-020 | Automated | API: `GroupExpenseTests.A_request_without_expenses_is_rejected`, `GroupExpenseTests.The_expense_list_can_show_only_expenses_without_a_group`<br>UI: `GroupExpensesTests.Expenses_without_a_group_are_offered_on_pages_newest_first`, `GroupExpensesTests.The_choice_stays_through_pages_and_searches`, `GroupExpensesTests.A_search_that_is_too_long_is_rejected`, `GroupExpensesTests.A_user_whose_expenses_are_all_grouped_has_nothing_to_add`, `GroupExpensesTests.The_number_of_chosen_stays_while_something_is_chosen`, `GroupExpensesTests.A_category_added_in_another_tab_is_named_after_a_search` |  |
+| TC-GRP-021 | Automated | API: `GroupExpenseTests.An_edited_expense_stays_in_its_group`<br>UI: `GroupExpensesTests.An_expense_edited_on_its_form_stays_in_its_group` |  |
+| TC-GRP-022 | Automated | API: `GroupExpenseTests.Adding_and_removing_do_not_change_the_version_of_the_expense`<br>UI: `GroupExpensesTests.Adding_to_a_group_does_not_block_an_open_expense_form` |  |
 | TC-GRP-023 | Automated | API: `GroupExpenseTests.All_expenses_are_listed_newest_first_and_the_later_entered_one_on_top`<br>UI: `GroupPageTests.All_expenses_of_a_group_are_on_one_page_newest_first`, `GroupPageTests.Each_expense_has_its_own_date_merchant_category_and_amount` |  |
-| TC-GRP-024 | Partial | API: `GroupExpenseTests.An_expense_shows_its_group` | The UI part waits for step E. |
-| TC-GRP-025 | Planned | – |  |
+| TC-GRP-024 | Automated | API: `GroupExpenseTests.An_expense_shows_its_group`<br>UI: `GroupExpensesTests.The_page_of_an_expense_shows_its_group_with_a_link` |  |
+| TC-GRP-025 | Automated | UI: `GroupExpensesTests.Expenses_that_cannot_be_loaded_are_not_shown_as_nothing_to_add` |  |
 | TC-GRP-026 | Planned | – |  |
-| TC-GRP-027 | Partial | UI: `GroupPageTests.The_address_of_a_group_that_cannot_be_shown_says_not_found` | The address of the page for adding waits for step E. |
-| TC-GRP-028 | Partial | API: `GroupExpenseTests.The_answer_names_the_chosen_expenses_that_can_no_longer_be_added` | The UI part waits for step E. |
+| TC-GRP-027 | Automated | UI: `GroupPageTests.The_address_of_a_group_that_cannot_be_shown_says_not_found` |  |
+| TC-GRP-028 | Automated | Unit: `GroupsApiTests.A_refused_add_names_the_expenses_that_cannot_be_added`<br>API: `GroupExpenseTests.The_answer_names_the_chosen_expenses_that_can_no_longer_be_added`<br>UI: `GroupExpensesTests.Expenses_that_can_no_longer_be_added_leave_the_choice` |  |
 
 ## Export
 
