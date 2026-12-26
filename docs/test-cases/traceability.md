@@ -24,7 +24,7 @@ The first two columns count acceptance criteria; the others count test cases (th
 | Reports | 37 | 37 | 33 | 33 | 0 | 0 | 0 | 0 |
 | Budget | 50 | 50 | 37 | 37 | 0 | 0 | 0 | 0 |
 | Planned Expenses | 93 | 93 | 63 | 63 | 0 | 0 | 0 | 0 |
-| Groups | 46 | 46 | 28 | 0 | 27 | 0 | 1 | 0 |
+| Groups | 46 | 46 | 28 | 0 | 28 | 0 | 0 | 0 |
 | Export | 19 | 19 | 17 | 0 | 16 | 0 | 0 | 1 |
 
 A manual test case does not lower the status of an AC whose automated test cases cover it.
@@ -966,7 +966,7 @@ Tests of cases found while the planned expenses were built. They count in no col
 | TC-GRP-023 | Automated | API: `GroupExpenseTests.All_expenses_are_listed_newest_first_and_the_later_entered_one_on_top`<br>UI: `GroupPageTests.All_expenses_of_a_group_are_on_one_page_newest_first`, `GroupPageTests.Each_expense_has_its_own_date_merchant_category_and_amount` |  |
 | TC-GRP-024 | Automated | API: `GroupExpenseTests.An_expense_shows_its_group`<br>UI: `GroupExpensesTests.The_page_of_an_expense_shows_its_group_with_a_link` |  |
 | TC-GRP-025 | Automated | UI: `GroupExpensesTests.Expenses_that_cannot_be_loaded_are_not_shown_as_nothing_to_add` |  |
-| TC-GRP-026 | Planned | – |  |
+| TC-GRP-026 | Automated | UI: `GroupAccessibilityTests.The_group_pages_have_no_WCAG_2_1_AA_violations` |  |
 | TC-GRP-027 | Automated | UI: `GroupPageTests.The_address_of_a_group_that_cannot_be_shown_says_not_found` |  |
 | TC-GRP-028 | Automated | Unit: `GroupsApiTests.A_refused_add_names_the_expenses_that_cannot_be_added`<br>API: `GroupExpenseTests.The_answer_names_the_chosen_expenses_that_can_no_longer_be_added`<br>UI: `GroupExpensesTests.Expenses_that_can_no_longer_be_added_leave_the_choice` |  |
 

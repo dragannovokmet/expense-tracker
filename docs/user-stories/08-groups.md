@@ -1,7 +1,7 @@
 # Expense Groups
 
 **Phase:** 1b
-**Status:** Reviewed
+**Status:** Implemented
 **Related risks:** R2 (data of another user), R6 (validation gaps), R7 (deleting a group), R8 (incomplete results), R12 (accessibility), R13 (currencies), R15 (group total), R17 (double submit), R18 (concurrent edits)
 
 A group (for example "Basket" or "Trip to Mostar") collects real expenses. Each expense keeps its own date, merchant, category and amount, so reports stay correct and nothing is counted twice.
