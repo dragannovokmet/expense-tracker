@@ -1,7 +1,7 @@
 # Export
 
 **Phase:** 1b
-**Status:** Implemented
+**Status:** Tested
 **Related risks:** R2 (data of another user), R6 (validation gaps), R8 (incomplete results), R9 (CSV content), R17 (double submit)
 
 ---

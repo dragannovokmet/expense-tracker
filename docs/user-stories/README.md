@@ -15,8 +15,8 @@ One file per feature area:
 | [05-reports.md](05-reports.md) | Daily, weekly and monthly reports, split by category and account, chart | 1b | Tested |
 | [06-budget.md](06-budget.md) | Monthly budget, comparison with spending, warnings | 1b | Tested |
 | [07-planned-expenses.md](07-planned-expenses.md) | Planned expenses: pay, skip, compare, copy a month, change and delete | 1b | Tested |
-| [08-groups.md](08-groups.md) | Groups of expenses and their totals | 1b | Implemented |
-| [09-export.md](09-export.md) | Export of expenses to CSV | 1b | Implemented |
+| [08-groups.md](08-groups.md) | Groups of expenses and their totals | 1b | Tested |
+| [09-export.md](09-export.md) | Export of expenses to CSV | 1b | Tested |
 
 ## Story format
 
