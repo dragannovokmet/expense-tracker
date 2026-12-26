@@ -75,6 +75,9 @@ public sealed record ExpenseListResponse(
 /// <summary>The outcome of loading a page of the list: the page, or a message the page can show.</summary>
 public sealed record ExpenseListResult(ExpenseListResponse? List, string? Error);
 
+/// <summary>The exported file, or the message why there is none.</summary>
+public sealed record ExpenseExportResult(byte[]? Content, string? FileName, string? Error);
+
 /// <summary>
 /// What the list asks for: the filters, the order, and the page. <c>Sort</c> is <c>date</c> or <c>amount</c>,
 /// <c>Direction</c> is <c>desc</c> or <c>asc</c>, as the API names them.

@@ -12,6 +12,8 @@ public sealed class ExpensesApi(HttpClient http)
     public const string LoadFailedMessage = "Could not load the expenses. Try again.";
     public const string LoadOneFailedMessage = "Could not load the expense. Try again.";
 
+    public const string ExportFailedMessage = "Could not export the expenses. Try again.";
+
     /// <summary>The answer for a change or a delete of an expense that was deleted in the meantime (US-EXP-03/AC7).</summary>
     public const string NoLongerExistsMessage = "This expense no longer exists.";
 
@@ -24,7 +26,7 @@ public sealed class ExpensesApi(HttpClient http)
         try
         {
             using var response = await http.GetAsync(
-                $"api/expenses?{BuildQuery(query)}{(withoutGroup ? "&noGroup=true" : null)}");
+                $"api/expenses?{BuildFilters(query)}&{BuildPage(query)}{(withoutGroup ? "&noGroup=true" : null)}");
 
             // A 401 has already been handled by UnauthorizedHandler (the user is sent to the sign-in page).
             if (!response.IsSuccessStatusCode)
@@ -42,8 +44,40 @@ public sealed class ExpensesApi(HttpClient http)
         }
     }
 
+    /// <summary>
+    /// The CSV file of all expenses that match the filters, search and sorting of the list (US-CSV-01). The server
+    /// names the file, so an answer without a name is a failure.
+    /// </summary>
+    public async Task<ExpenseExportResult> ExportAsync(ExpenseListQuery query)
+    {
+        var failed = new ExpenseExportResult(null, null, ExportFailedMessage);
+        try
+        {
+            using var response = await http.GetAsync($"api/expenses/export?{BuildFilters(query)}");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return failed;
+            }
+
+            // The API is on another origin: the header is readable because CORS exposes it.
+            var fileName = response.Content.Headers.ContentDisposition?.FileName?.Trim('"');
+
+            return string.IsNullOrEmpty(fileName)
+                ? failed
+                : new ExpenseExportResult(await response.Content.ReadAsByteArrayAsync(), fileName, null);
+        }
+        catch (Exception ex) when (ApiCalls.IsCommunicationFailure(ex))
+        {
+            return failed;
+        }
+    }
+
+    private static string BuildPage(ExpenseListQuery query) => string.Create(
+        CultureInfo.InvariantCulture, $"page={query.Page}&pageSize={query.PageSize}");
+
     // The parameters of the list as the API names them (US-EXP-04 notes). Values that are texts are escaped.
-    private static string BuildQuery(ExpenseListQuery query)
+    private static string BuildFilters(ExpenseListQuery query)
     {
         var parts = new List<string>();
 
@@ -96,8 +130,6 @@ public sealed class ExpensesApi(HttpClient http)
 
         Add("sort", query.Sort);
         Add("direction", query.Direction);
-        Add("page", query.Page.ToString(CultureInfo.InvariantCulture));
-        Add("pageSize", query.PageSize.ToString(CultureInfo.InvariantCulture));
 
         return string.Join('&', parts);
     }

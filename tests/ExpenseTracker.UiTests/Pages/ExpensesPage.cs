@@ -27,6 +27,8 @@ public sealed class ExpensesPage(IPage page)
     public ILocator ClearFilters => page.GetByTestId("clear-filters");
 
     public ILocator AddExpenseLink => page.GetByTestId("add-expense");
+    public ILocator ExportButton => page.GetByTestId("export-expenses");
+    public ILocator ExportError => page.GetByTestId("export-error");
     public ILocator LoadError => page.GetByTestId("expenses-error");
     public ILocator RetryButton => page.GetByTestId("expenses-retry");
 

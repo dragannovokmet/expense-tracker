@@ -45,7 +45,8 @@
 - AC7: spaces, tabs and line breaks around merchant, description and note are removed when an expense is saved, so a saved text cannot start with a tab or a line break. The rule still covers them, for texts that will come from an import (Phase 4).
 - AC6 and AC7: the apostrophe is added first, then the text is quoted (`=1;2` becomes `"'=1;2"`).
 - AC8: Export is offered also when the list is empty.
-- AC10: an error answer and a lost connection give the same message.
+- AC10: an error answer and a lost connection give the same message, and so does a file that the browser cannot save.
+- AC14: the file is of the list on the screen at the moment of the click. A filter that is applied while the file is being made does not change it, and the message of a failed export still appears. A message already shown is removed when the list is loaded again.
 - AC4: the date is the local date and time of the expense, without the offset.
 - AC6: each record ends with CRLF. A line break inside a text is written as it was entered.
 - AC16: the server names the file, by the local date of its clock.

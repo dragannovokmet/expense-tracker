@@ -9,13 +9,25 @@
 @inject CategoriesApi CategoriesApi
 @inject AccountsApi AccountsApi
 @inject ExpenseListState State
+@inject IJSRuntime Js
 
 <PageTitle>Expenses - Expense Tracker</PageTitle>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="mb-0" data-testid="expenses-title">Expenses</h1>
-    <a href="expenses/new" class="btn btn-primary" data-testid="add-expense">Add expense</a>
+    <div class="d-flex gap-2">
+        @* Offered also for an empty list, but only for a list that is on the screen (US-CSV-01/AC8, AC19). It is not
+           disabled while the file is made, so it keeps the keyboard focus. *@
+        <button type="button" class="btn btn-outline-secondary" data-testid="export-expenses" disabled="@(!CanExport)"
+                aria-busy="@(exporting ? "true" : "false")" @onclick="ExportClickedAsync">Export</button>
+        <a href="expenses/new" class="btn btn-primary" data-testid="add-expense">Add expense</a>
+    </div>
 </div>
+
+@if (exportError is not null)
+{
+    <div class="alert alert-danger" role="alert" data-testid="export-error">@exportError</div>
+}
 
 @if (error is not null)
 {
@@ -213,6 +225,9 @@ else
     private string? error;
     private bool loading;
 
+    private bool exporting;
+    private string? exportError;
+
     // What is typed in the filters, before Apply. The filters of the list are in State.Query.
     private string fromText = string.Empty;
     private string toText = string.Empty;
@@ -229,6 +244,48 @@ else
     private int latestRequest;
 
     private int TotalPages => list is null ? 1 : Math.Max(1, (int)Math.Ceiling(list.TotalCount / (double)list.PageSize));
+
+    // While a new filter or page loads, State.Query is already ahead of the list on the screen (AC14, AC19).
+    private bool CanExport => optionsLoaded && list is not null && error is null && !loading;
+
+    // A double click makes one file (AC15), also when the first one was already made before the second click: the
+    // browser counts the clicks of a double click. A click from the keyboard has the count 0.
+    private Task ExportClickedAsync(MouseEventArgs e) => e.Detail > 1 ? Task.CompletedTask : ExportAsync();
+
+    private async Task ExportAsync()
+    {
+        if (exporting || !CanExport)
+        {
+            return;
+        }
+
+        exporting = true;
+        exportError = null;
+
+        try
+        {
+            var result = await Api.ExportAsync(State.Query);
+
+            if (result.Error is null)
+            {
+                // Loaded for this export only (the browser keeps the script itself), so the file is also saved when the
+                // user has left the list in the meantime.
+                await using var download = await Js.InvokeAsync<IJSObjectReference>("import", "./js/download.js");
+                await download.InvokeVoidAsync("downloadFile", result.FileName, result.Content);
+            }
+
+            exportError = result.Error;
+        }
+        catch (JSException)
+        {
+            // The browser could not save the file (AC10).
+            exportError = ExpensesApi.ExportFailedMessage;
+        }
+        finally
+        {
+            exporting = false;
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -274,6 +331,7 @@ else
         var request = ++latestRequest;
         loading = true;
         error = null;
+        exportError = null;
 
         var result = await Api.ListAsync(State.Query);
 
