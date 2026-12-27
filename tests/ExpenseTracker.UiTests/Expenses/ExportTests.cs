@@ -76,8 +76,9 @@ public sealed class ExportTests : ExpensesUiTestBase
         var fuel = await CategoryIdAsync("Fuel");
         for (var i = 1; i <= 21; i++)
         {
-            // Amounts in another order than the dates, so the sorting by amount is visible.
-            await Expenses.AddAsync((i * 8 % 21) + 1, food, date: $"2026-11-{i:00}T12:00", merchant: "Bingo");
+            // Amounts in another order than the dates, so the sorting by amount is visible. The newest expense must not have
+            // the lowest amount: the wait for the sorted list below would then pass before the list is sorted.
+            await Expenses.AddAsync(((i + 1) * 8 % 21) + 1, food, date: $"2026-11-{i:00}T12:00", merchant: "Bingo");
         }
 
         await Expenses.AddAsync(500m, fuel, date: "2026-11-05T12:00", merchant: "Pump");
