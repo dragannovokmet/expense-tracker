@@ -27,7 +27,9 @@ public sealed class SignInTests : ApiTestBase
     }
 
     // TC-AUTH-016, equivalence partitioning: correct password (control) and wrong password.
+    // Smoke: registration and sign-in work, and the API does not let everyone in.
     [Test]
+    [Category("Smoke")]
     public async Task Wrong_password_is_rejected()
     {
         var email = UniqueEmail();

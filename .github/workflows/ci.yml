@@ -84,6 +84,17 @@ jobs:
       - name: Install Playwright browsers
         run: pwsh tests/ExpenseTracker.UiTests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
 
+      # The smoke set comes first: when it fails, the full API and UI tests are not started (test plan, section 5.1).
+      # A step that finds no smoke test at all fails too. A test that lost its [Category("Smoke")] is not noticed here.
+      # The API step needs the database, because adding an expense is also checked with SQL.
+      - name: API smoke tests
+        env:
+          E2E_DB_CONNECTION_STRING: Server=localhost,1433;Database=ExpenseTracker_E2E;User Id=sa;Password=${{ env.SQL_PASSWORD }};TrustServerCertificate=True
+        run: dotnet test --project tests/ExpenseTracker.ApiTests --no-build --configuration Release --filter "TestCategory=Smoke"
+
+      - name: UI smoke tests
+        run: dotnet test --project tests/ExpenseTracker.UiTests --no-build --configuration Release --filter "TestCategory=Smoke"
+
       - name: API tests
         env:
           E2E_DB_CONNECTION_STRING: Server=localhost,1433;Database=ExpenseTracker_E2E;User Id=sa;Password=${{ env.SQL_PASSWORD }};TrustServerCertificate=True

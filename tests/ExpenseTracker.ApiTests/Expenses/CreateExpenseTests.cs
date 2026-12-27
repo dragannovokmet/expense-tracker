@@ -7,6 +7,7 @@ public sealed class CreateExpenseTests : ExpenseApiTestBase
 {
     // TC-EXP-001 (API and database part): exactly 35.58 is stored, with the defaults of the API request.
     [Test]
+    [Category("Smoke")]
     public async Task Added_expense_is_stored_with_exactly_the_amount_sent()
     {
         var food = await CategoryIdAsync(Me, "Food");
