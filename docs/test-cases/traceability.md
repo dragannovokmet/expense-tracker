@@ -26,7 +26,7 @@ The first two columns count acceptance criteria; the others count test cases (th
 | Planned Expenses | 93 | 93 | 63 | 63 | 0 | 0 | 0 | 0 |
 | Groups | 46 | 46 | 28 | 28 | 0 | 0 | 0 | 0 |
 | Export | 19 | 19 | 17 | 16 | 0 | 0 | 0 | 1 |
-| Dashboard | 51 | 51 | 28 | 0 | 0 | 0 | 28 | 0 |
+| Dashboard | 51 | 51 | 28 | 0 | 3 | 0 | 25 | 0 |
 
 A manual test case does not lower the status of an AC whose automated test cases cover it.
 
@@ -1075,9 +1075,9 @@ Tests of cases found while the planned expenses were built. They count in no col
 | US-DSH-02/AC5 | R7 | TC-DSH-018 | TC-DSH-018 | UI | Planned |
 | US-DSH-02/AC6 | R1 | TC-DSH-019, TC-DSH-020 | TC-DSH-019, TC-DSH-020 | Unit, UI | Planned |
 | US-DSH-02/AC7 | R1 | TC-DSH-019, TC-DSH-020 | TC-DSH-019, TC-DSH-020 | Unit, UI | Planned |
-| US-DSH-02/AC8 | R1 | TC-DSH-019 | TC-DSH-019 | Unit | Planned |
+| US-DSH-02/AC8 | R1 | TC-DSH-019 | TC-DSH-019 | Unit | Automated |
 | US-DSH-02/AC9 | R1 | TC-DSH-019, TC-DSH-020 | TC-DSH-019, TC-DSH-020 | Unit, UI | Planned |
-| US-DSH-02/AC10 | R1 | TC-DSH-019 | TC-DSH-019 | Unit | Planned |
+| US-DSH-02/AC10 | R1 | TC-DSH-019 | TC-DSH-019 | Unit | Automated |
 | US-DSH-02/AC11 | R1 | TC-DSH-020 | TC-DSH-020 | UI | Planned |
 | US-DSH-02/AC12 | R13 | TC-DSH-026 | TC-DSH-026 | UI | Planned |
 | US-DSH-02/AC13 | R7 | TC-DSH-018 | TC-DSH-018 | UI | Planned |
@@ -1097,12 +1097,12 @@ Tests of cases found while the planned expenses were built. They count in no col
 
 ### Automated tests per test case
 
-The level in front of a name is the test project. Nothing is automated yet: the dashboard is built in ET19.
+The level in front of a name is the test project. The rules in `Core` are automated (TC-DSH-002, 019 and 027); the page is built in the next steps of ET19.
 
 | Test case | Status | Automated tests | Note |
 |---|---|---|---|
 | TC-DSH-001 | Planned | – |  |
-| TC-DSH-002 | Planned | – |  |
+| TC-DSH-002 | Automated | Unit: `DailyFiguresTests.Daily_average_and_what_is_left_per_day` |  |
 | TC-DSH-003 | Planned | – |  |
 | TC-DSH-004 | Planned | – |  |
 | TC-DSH-005 | Planned | – |  |
@@ -1119,7 +1119,7 @@ The level in front of a name is the test project. Nothing is automated yet: the 
 | TC-DSH-016 | Planned | – |  |
 | TC-DSH-017 | Planned | – |  |
 | TC-DSH-018 | Planned | – |  |
-| TC-DSH-019 | Planned | – |  |
+| TC-DSH-019 | Automated | Unit: `SpendingSplitTests.The_five_largest_are_shown_one_by_one_and_the_rest_together`, `SpendingSplitTests.The_share_of_the_rest_is_calculated_from_its_sum`, `SpendingSplitTests.A_category_without_spending_is_not_in_the_split` |  |
 | TC-DSH-020 | Planned | – |  |
 | TC-DSH-021 | Planned | – |  |
 | TC-DSH-022 | Planned | – |  |
@@ -1127,5 +1127,5 @@ The level in front of a name is the test project. Nothing is automated yet: the 
 | TC-DSH-024 | Planned | – | No acceptance criterion of its own: it checks the accessibility rule of the test plan (R12) |
 | TC-DSH-025 | Planned | – |  |
 | TC-DSH-026 | Planned | – |  |
-| TC-DSH-027 | Planned | – |  |
+| TC-DSH-027 | Automated | Unit: `DailyFiguresTests.Only_the_current_month_has_a_passed_part_and_days_left` |  |
 | TC-DSH-028 | Planned | – |  |

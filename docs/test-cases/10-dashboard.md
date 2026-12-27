@@ -50,8 +50,10 @@ Amounts are in KM unless another currency is written. "Budget" without a categor
 | 14 | Jan 2027 | 31 Dec 2026 | 1700 | 0 | 300.00 | – | – | – | – |
 | 15 | Dec 2026 | 17 Dec 2026 | none | 850.00 | 300.00 | 54.8% | 50.00 | 15 | – |
 | 16 | Nov 2026 | 17 Dec 2026 | 1700 | 0.15 | 0 | – | 0.01 | – | – |
+| 17 | Feb 2028 (leap year) | 1 Mar 2028 | 1000 | 290.00 | 0 | – | 10.00 | – | – |
+| 18 | Dec 2025 | 17 Dec 2026 | 1700 | 310.00 | 0 | – | 10.00 | – | – |
 
-Row 11 checks that a percentage is cut (28 / 29 is 96.55%), and row 16 that an average is rounded half up (0.15 / 30 is 0.005; rounding to the even digit would give 0.00). Rows 7 and 8 are the two sides of "more to pay than what remains" and "exactly as much". In row 15 the page shows neither the share of the month nor the days (AC9); the rule still knows them.
+Row 11 checks that a percentage is cut (28 / 29 is 96.55%), and row 16 that an average is rounded half up (0.15 / 30 is 0.005; rounding to the even digit would give 0.00). Rows 7 and 8 are the two sides of "more to pay than what remains" and "exactly as much". In row 15 the page shows neither the share of the month nor the days (AC9); the rule still knows them. Row 17 checks that a past month is divided by its own number of days (29, not 28, 30 or 31), and row 18 that the same month of another year is past, not current.
 
 ---
 
@@ -77,6 +79,9 @@ Row 11 checks that a percentage is cut (28 / 29 is 96.55%), and row 16 that an a
 | 5 | Food 1000.00, Fuel 0.01 | Food 100.0%, Fuel `<0.1%` |
 | 6 | Other 10.00, Travel 10.00 | Travel 50.0%, Other 50.0% (same amounts: "Other" last) |
 | 7 | Nothing | An empty split |
+| 8 | Food 599.20, Housing, Bills, Fuel and Health 100.00 each, Clothing 0.40, Travel 0.40 | "All others (2)" 0.80 and 0.1%: the share comes from the sum, although each of the two alone is `<0.1%` |
+| 9 | Five categories of 1.00 and one with a budget but without spending | The five, 20.0% each; no "All others" |
+| 10 | Food and Bills have a budget but no spending | An empty split |
 
 ---
 
