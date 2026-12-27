@@ -5,6 +5,7 @@ namespace ExpenseTracker.ApiTests;
 public sealed class HealthTests : ApiTestBase
 {
     [Test]
+    [Category("Smoke")]
     public async Task Health_endpoint_returns_healthy()
     {
         var response = await Api.GetAsync("/health");

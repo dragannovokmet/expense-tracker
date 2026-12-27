@@ -19,6 +19,7 @@ public sealed class NewExpenseFormTests : ExpensesUiTestBase
 
     // Smoke: the whole way of a user: open the form, fill the minimum, save, find the expense at the top of the list.
     [Test]
+    [Category("Smoke")]
     [Property("TestCase", "TC-EXP-001")]
     public async Task A_new_expense_is_saved_and_is_the_first_row_of_the_list()
     {

@@ -9,6 +9,7 @@ public sealed class LoginPageTests : UiTestBase
 {
     // Replaces the old home-page check: the API status moved to the footer of the sign-in page.
     [Test]
+    [Category("Smoke")]
     public async Task Login_page_shows_healthy_api_status()
     {
         var login = new LoginPage(Page);
