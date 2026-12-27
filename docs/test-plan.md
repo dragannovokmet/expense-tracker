@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Document version** | 0.12 (draft) |
+| **Document version** | 0.13 (draft) |
 | **Author / QA owner** | Dragan Novokmet |
 | **Status** | Draft, under review |
 | **Last updated** | 2026-12-27 |
@@ -134,8 +134,8 @@ Testing effort is driven by risk. Each risk is rated for likelihood (L) and impa
 | Manual check | Microsoft Excel | The exported CSV file opens correctly with a double click; not possible in CI | Before Phase 1 exit and after a change of the format |
 | Exploratory | Manual, session-based | Areas where scripted tests are weak: usability, unexpected input, combinations | Once per feature area, before Phase 1 exit |
 
-**Smoke tests.** A small set of existing API and UI tests is marked with `[Category("Smoke")]`. These tests check the health endpoint, that the web app loads and reaches the API (the sign-in page), registration, sign-in, adding an expense that then appears in the list, and the dashboard with the figures of the month. No separate smoke tests are written. The smoke set runs:
-- first in CI. If it fails, the full UI suite is not started (fail fast).
+**Smoke tests.** A small set of existing API and UI tests is marked with `[Category("Smoke")]`. On the API they check the health endpoint, sign-in and adding an expense that is then in the database. In the UI they check that the web app loads and reaches the API (the sign-in page), registration, sign-in, adding an expense that then appears in the list, and the dashboard with the figures of the month. No separate smoke tests are written. The smoke set runs:
+- first in CI. If it fails, the full API and UI suites are not started (fail fast).
 - locally before an exploratory session.
 - after a deployment, once a public demo exists.
 
@@ -287,3 +287,4 @@ Defects found are also tracked by severity and by the level where they were foun
 | 0.10 | 2026-12-21 | Aligned with the test cases for planned expenses, groups and export:<br>- R6 also covers the input of planned expenses, groups and the export<br>- R7 also covers planned expenses and deleting a group<br>- R8 also covers plans, groups and exported files<br>- R14 also covers changes of a closed month<br>- R15 also covers the link between a planned item and its expense<br>- R17 also covers planned items and groups, and paying twice<br>- R18 also covers planned items and records deleted in another tab<br>- R20 also covers planned items<br>- scope: comparing the plan with the budget, undoing a skip, how expenses are added to a group<br>- added the manual check of the exported file in Excel to the test levels<br>Scores are unchanged |
 | 0.11 | 2026-12-22 | Aligned with the test cases added before the planned expenses page:<br>- R18 also covers a record changed in another tab<br>Scores are unchanged |
 | 0.12 | 2026-12-27 | The dashboard enters Phase 1b (decided 2026-12-27):<br>- added the dashboard to the scope and the milestones<br>- R3 also covers the daily figures of the dashboard<br>- R8 also covers a dashboard that is incomplete or cannot be loaded<br>- the smoke set names registration, which was already in it, and gets the dashboard<br>Scores are unchanged |
+| 0.13 | 2026-12-27 | The smoke set runs first in CI:<br>- the full API suite is also not started when the smoke set fails<br>- sign-in and adding an expense through the API are in the smoke set<br>Scores are unchanged |
