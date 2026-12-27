@@ -15,6 +15,7 @@ Test cases turn the acceptance criteria from `docs/user-stories/` into concrete 
 | [07-planned-expenses.md](07-planned-expenses.md) | Planned expenses: pay, skip, compare with the budget, copy a month, change and delete | 1b | Reviewed |
 | [08-groups.md](08-groups.md) | Groups of expenses and their totals | 1b | Reviewed |
 | [09-export.md](09-export.md) | Export of expenses to CSV | 1b | Reviewed |
+| [10-dashboard.md](10-dashboard.md) | The start page: daily figures, budgets of categories, split of the spending, what is to pay, latest expenses | 1b | Reviewed |
 | [traceability.md](traceability.md) | Acceptance criterion → test cases → automated tests → risks | 1a, 1b | Reviewed |
 
 ## Test case format

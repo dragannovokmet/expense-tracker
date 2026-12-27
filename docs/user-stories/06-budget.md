@@ -1,7 +1,7 @@
 # Budget
 
 **Phase:** 1b
-**Status:** Tested
+**Status:** Implemented
 **Related risks:** R1 (money), R2 (data of another user), R3 (month boundaries), R6 (validation gaps), R7 (archiving and deleting a category), R8 (incomplete results), R10 (warnings), R12 (accessibility), R13 (currencies), R14 (earlier months), R17 (double submit), R19 (amount input)
 
 ---
@@ -87,6 +87,7 @@
 | AC18 | The budget is 0.01 and I spent KM 999,999.99 | I open Budget | Used is `9,999,999,900.0%`: the whole number, with a comma between thousands, without an upper limit |
 | AC19 | A month is slow to load | I click Next twice before the first answer arrives | Next moves one month only, and the figures on the screen always belong to the month in the header |
 | AC20 | A category has no budget and no KM or other expenses in the month | I open Budget | It is not listed. It is still offered in the form, if it is active |
+| AC21 | The address of the Budget page names a month (`/budget?month=2026-11`) | I open the address, reload the page, go to another month and press Back | The budget of the month in the address is shown, and Previous and Next change the address. An address without a month, with a value that is not a month (`2026-13`, `abc`) or with a month outside `2000-01` to `2100-12` opens the current month, without an error |
 
 **Risks:** R1, R2, R3, R7, R8, R10, R13
 **Notes:**
@@ -96,6 +97,7 @@
 - Amounts are shown as in the expense list and in reports: two decimals and a comma between thousands (`KM 1,700.00`), until localization (Phase 5). Corrected on 2026-12-18; the first version of this note said "without a thousands separator", which did not match the expense list. The input field does not accept the separator (US-EXP-01/AC18).
 - The page lists the overall budget first, then the categories in the order of the category list (by name, "Other" last).
 - AC11 and AC12 of US-BUD-02 and AC14 of US-BUD-01 were added after the review of the stories (2026-12-18); AC15 to AC17 of US-BUD-01 and AC13, AC14 of US-BUD-02 after the second review; AC15 of US-BUD-02 on 2026-12-18, with the amount format (US-REP-01/AC21). AC17 took the cancel step out of AC5 and AC14, so each AC has one behavior. AC18 to AC21 of US-BUD-01 and AC16 to AC20 of US-BUD-02 were added at the start of the implementation (ET14, 2026-12-21).
+- AC21 (decided 2026-12-27): the same rule as for the plan (US-PLN-03/AC18). The dashboard needs it to open the budget of the month it shows (US-DSH-01/AC18).
 - AC20: the list has only the categories that have a budget or expenses in the month (decided 2026-12-21), so it stays short.
 - AC17: restoring an archived category changes nothing in its budgets; only the mark disappears.
 - AC19: until the answer arrives, further clicks on Previous and Next are ignored, as in the expense list (US-EXP-04/AC25) and in reports (US-REP-01/AC19).

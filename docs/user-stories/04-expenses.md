@@ -1,7 +1,7 @@
 # Expenses
 
 **Phase:** 1a
-**Status:** Tested
+**Status:** Implemented
 **Related risks:** R1 (money), R2 (data of another user), R3 (dates), R6 (validation gaps), R7 (deleting a category or account), R8 (list results), R13 (currencies), R17 (double submit), R18 (concurrent edits), R19 (amount input), R20 (wrong account or card)
 
 ---
@@ -172,12 +172,15 @@
 | AC24 | I am on the expense list | I enter a minimum or maximum amount in the filter | The amount follows the rules of the amount field (US-EXP-01/AC15, AC18): `10,5` and `10.55` are accepted, `0` is accepted, an empty field means no limit. `1,000`, `1.000` and `10.555` are rejected with "Amount can have at most 2 decimals."; `1.234,56`, `1 000`, `abc`, `-5` and `1e3` with "Amount is not a valid number." The list does not change until the amount is corrected |
 | AC25 | The list has several pages | I go to another page, or change the sorting, the page size or a filter, with the mouse or the keyboard | The current results stay on the screen, dimmed and marked as busy, and are not replaced by "Loading...". The keyboard focus stays on the button or field I used. A second click on Next or Previous before the page has loaded moves one page only |
 | AC26 | I filtered, searched or sorted the list and my session ended by itself (it expired, the API answered 401) | Another user signs in in the same open page, without a reload | The other user sees their own list from page 1, with no filter, search or sorting of the previous user |
+| AC27 | I have expenses | I open the expense list | The filters are closed, and I see a "Filters" button and the list. A click, Enter or Space on the button opens and closes them, and a screen reader says whether they are open. After Apply filters they stay open |
+| AC28 | The list is filtered by a period and by two categories | I look at the button, also after I leave the list and come back | It says "Filters (2)": the number of kinds of filters in use (period, amount, search, categories, payment methods, accounts), not of the chosen values. A value that is typed but not applied is not counted. Without filters it says "Filters" |
 
 **Risks:** R8, R3, R13, R2, R19, R12, R11
 **Notes:**
 - Filter combinations are tested with pairwise selection (test plan, section 5.2).
 - AC19–AC22 were added after the review of the test cases (2026-12-13, AC22 on 2026-12-14). AC22 is the same behavior as the account list (TC-ACC-080).
-- AC23: added 2026-12-14, same behavior as the account list (US-ACC-04/AC14). The text already exists on the page and is checked by TC-AUTH-001; TC-EXP-061 now owns it.
+- AC27 and AC28 (decided 2026-12-27): the filters took the whole first screen, so the list was not visible without scrolling. They are closed every time the list is opened, also when it comes back with filters; the number on the button says that the list is not complete. They stay open after Apply filters, so the keyboard focus is not lost. To clear filters that are in use (AC13), the filters are opened first. A user without expenses has no Filters button (AC23).
+- AC23: added 2026-12-14, same behavior as the account list (US-ACC-04/AC14). It is checked by TC-EXP-061.
 - AC24, AC25 and AC26 were added on 2026-12-16 after the review of the expense list (ET11, step C). AC24: unlike the amount of an expense, a filter may be 0 and may be above 999,999.99 (it then just finds nothing). The digits after the separator are counted, not the value: `1,000` has the value 1 but is rejected, because it looks like a thousands separator. The form follows the same rule (US-EXP-01/AC18, decided 2026-12-17), so the filter and the form never read the same text in different ways.
 - AC25: the paging buttons stay on the screen, so a second click while a page loads is ignored; otherwise Next twice would skip page 2. The sorting, page size and filters show the newest answer only.
 - AC26: signing out with the button reloads the page, which drops everything the app kept in memory. A session that ends by itself does not reload the page, so the state of the list is cleared whenever the sign-in state changes.

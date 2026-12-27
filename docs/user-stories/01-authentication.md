@@ -1,7 +1,7 @@
 # Authentication and Access Control
 
 **Phase:** 1a
-**Status:** Tested
+**Status:** Implemented
 **Related risks:** R2 (data of another user), R11 (session problems), R6 (validation gaps)
 
 ---
@@ -16,7 +16,7 @@
 
 | ID | Given | When | Then |
 |---|---|---|---|
-| AC1 | I am not signed in | I register with a valid email and a valid password, and confirm the password | My account is created, I am signed in and I see my (empty) expense list |
+| AC1 | I am not signed in | I register with a valid email and a valid password, and confirm the password | My account is created, I am signed in and I see the dashboard of the current month, which is still empty (US-DSH-01/AC20) |
 | AC2 | An account with `ana@example.com` already exists | I register with `ana@example.com` | Registration fails with the message "An account with this email already exists." and no second account is created |
 | AC3 | An account with `ana@example.com` already exists | I register with ` Ana@Example.COM ` (different case, spaces around it) | It is treated as the same email: registration fails as in AC2 |
 | AC4 | I am on the registration form | I enter an email in an invalid format (for example `ana@`, `ana.example.com`, empty) | Registration fails with "Enter a valid email address." |
@@ -47,7 +47,7 @@
 
 | ID | Given | When | Then |
 |---|---|---|---|
-| AC1 | I have an account | I sign in with the correct email and password | I am signed in and see my expense list |
+| AC1 | I have an account | I sign in with the correct email and password | I am signed in and see the dashboard of the current month (US-DSH-01/AC1) |
 | AC2 | I have an account | I sign in with my email in a different case or with spaces around it | I am signed in (same as AC1) |
 | AC3 | I have an account | I sign in with a wrong password | Sign-in fails with "Invalid email or password." |
 | AC4 | No account exists for `nobody@example.com` | I sign in with `nobody@example.com` | Sign-in fails with the same message as in AC3, so it is not revealed whether the email has an account |
@@ -66,6 +66,7 @@
 - A session lasts 7 days without activity; every request moves the end forward (sliding expiration). Signing out ends only the current session.
 - AC10 is what the web app relies on (US-AUTH-03/AC4): because the page cannot read or delete the cookie, only the server can end the session. Without HttpOnly, a script injected into the page could steal the session; without Secure in production, the cookie could be sent over an unencrypted connection.
 - In AC10, "local development" includes the Test environment, in which the automated tests run on `http://localhost`.
+- AC1 (and US-AUTH-01/AC1): the start page was the expense list until the dashboard was added (decided 2026-12-27).
 - AC9 only returns to pages inside the app. A return address pointing to another site is ignored (protection against open redirect).
 
 ---

@@ -17,15 +17,16 @@ The first two columns count acceptance criteria; the others count test cases (th
 
 | Area | ACs | ACs with + and − test cases | Test cases | Passing in CI | Automated | Partial | Planned | Manual |
 |---|---|---|---|---|---|---|---|---|
-| Authentication | 29 | 29 | 38 | 38 | 0 | 0 | 0 | 0 |
+| Authentication | 29 | 29 | 38 | 36 | 0 | 2 | 0 | 0 |
 | Accounts | 62 | 62 | 82 | 82 | 0 | 0 | 0 | 0 |
 | Categories | 31 | 31 | 33 | 33 | 0 | 0 | 0 | 0 |
-| Expenses | 72 | 72 | 64 | 64 | 0 | 0 | 0 | 0 |
+| Expenses | 74 | 74 | 66 | 64 | 0 | 0 | 2 | 0 |
 | Reports | 37 | 37 | 33 | 33 | 0 | 0 | 0 | 0 |
-| Budget | 50 | 50 | 37 | 37 | 0 | 0 | 0 | 0 |
+| Budget | 51 | 51 | 38 | 37 | 0 | 0 | 1 | 0 |
 | Planned Expenses | 93 | 93 | 63 | 63 | 0 | 0 | 0 | 0 |
 | Groups | 46 | 46 | 28 | 28 | 0 | 0 | 0 | 0 |
 | Export | 19 | 19 | 17 | 16 | 0 | 0 | 0 | 1 |
+| Dashboard | 51 | 51 | 28 | 0 | 0 | 0 | 28 | 0 |
 
 A manual test case does not lower the status of an AC whose automated test cases cover it.
 
@@ -35,7 +36,7 @@ A manual test case does not lower the status of an AC whose automated test cases
 
 | AC | Risks | Positive test cases | Negative test cases | Levels | Status |
 |---|---|---|---|---|---|
-| US-AUTH-01/AC1 | R6 | TC-AUTH-001, TC-AUTH-002, TC-AUTH-034 | TC-AUTH-003, TC-AUTH-010, TC-AUTH-034 | UI, API, DB | Passing in CI |
+| US-AUTH-01/AC1 | R6 | TC-AUTH-001, TC-AUTH-002, TC-AUTH-034 | TC-AUTH-003, TC-AUTH-010, TC-AUTH-034 | UI, API, DB | Partial |
 | US-AUTH-01/AC2 | R2 | TC-AUTH-002 | TC-AUTH-003, TC-AUTH-033 | API, Integration, DB | Passing in CI |
 | US-AUTH-01/AC3 | R2 | TC-AUTH-004 (first registration stored normalized) | TC-AUTH-004 | API, DB | Passing in CI |
 | US-AUTH-01/AC4 | R6 | TC-AUTH-005 (valid emails), TC-AUTH-002 (API), TC-AUTH-001 (UI) | TC-AUTH-005, TC-AUTH-006, TC-AUTH-011 | Unit, API, UI | Passing in CI |
@@ -45,7 +46,7 @@ A manual test case does not lower the status of an AC whose automated test cases
 | US-AUTH-01/AC8 | R6 | TC-AUTH-001 (matching confirmation) | TC-AUTH-010 | UI, API (confirmation is not sent to the API) | Passing in CI |
 | US-AUTH-01/AC9 | R2 | TC-AUTH-012 (user can sign in) | TC-AUTH-012 (plain password not stored, password and hash not returned) | Integration, DB | Passing in CI |
 | US-AUTH-01/AC10 | R2 | TC-AUTH-013 | TC-AUTH-013 (no changes of another user copied) | API | Passing in CI |
-| US-AUTH-02/AC1 | R11 | TC-AUTH-014 (UI), TC-AUTH-016 (API control) | TC-AUTH-036 (UI), TC-AUTH-016 (API) | UI, API | Passing in CI |
+| US-AUTH-02/AC1 | R11 | TC-AUTH-014 (UI), TC-AUTH-016 (API control) | TC-AUTH-036 (UI), TC-AUTH-016 (API) | UI, API | Partial |
 | US-AUTH-02/AC2 | R11 | TC-AUTH-015 | TC-AUTH-015 (one character different) | API | Passing in CI |
 | US-AUTH-02/AC3 | R2, R11 | TC-AUTH-016 (control: correct password), TC-AUTH-014 (UI) | TC-AUTH-016, TC-AUTH-036 (UI) | API, UI | Passing in CI |
 | US-AUTH-02/AC4 | R2, R11 | TC-AUTH-016 (control: known email), TC-AUTH-014 (UI) | TC-AUTH-017, TC-AUTH-036 (UI) | API, UI | Passing in CI |
@@ -67,11 +68,11 @@ A manual test case does not lower the status of an AC whose automated test cases
 
 ### Automated tests per test case
 
-The level in front of a name is the test project (`tests/ExpenseTracker.UnitTests`, `IntegrationTests`, `ApiTests`, `UiTests`). All 38 test cases are passing in CI. TC-AUTH-025 checks the expense list of a real expense since the expense pages exist (ET11).
+The level in front of a name is the test project (`tests/ExpenseTracker.UnitTests`, `IntegrationTests`, `ApiTests`, `UiTests`). 36 of the 38 test cases are passing in CI; TC-AUTH-001 and TC-AUTH-014 wait for the dashboard. TC-AUTH-025 checks the expense list of a real expense since the expense pages exist (ET11).
 
 | Test case | Status | Automated tests | Note |
 |---|---|---|---|
-| TC-AUTH-001 | Passing in CI | UI: `RegisterTests.Registering_through_the_form_signs_the_user_in_and_shows_the_empty_expense_list` |  |
+| TC-AUTH-001 | Partial | UI: `RegisterTests.Registering_through_the_form_signs_the_user_in_and_shows_the_empty_expense_list` | Partial: signing in works; the page shown after it changes from the expense list to the dashboard (ET19) |
 | TC-AUTH-002 | Passing in CI | API: `RegisterTests.Registration_stores_exactly_one_user` |  |
 | TC-AUTH-003 | Passing in CI | API: `RegisterTests.Registration_with_an_existing_email_is_rejected` |  |
 | TC-AUTH-004 | Passing in CI | API: `RegisterTests.Email_is_compared_without_case_and_surrounding_spaces`<br>Unit: `EmailRulesTests.Email_is_normalized_to_trimmed_lower_case` |  |
@@ -81,10 +82,10 @@ The level in front of a name is the test project (`tests/ExpenseTracker.UnitTest
 | TC-AUTH-008 | Passing in CI | Unit: `PasswordRulesTests.Password_without_a_letter_or_a_digit_is_rejected`<br>Unit: `PasswordRulesTests.Password_with_a_letter_and_a_digit_is_accepted` |  |
 | TC-AUTH-009 | Passing in CI | API: `RegisterTests.Password_length_boundary_is_8_characters` |  |
 | TC-AUTH-010 | Passing in CI | UI: `RegisterTests.Different_password_confirmation_is_rejected_and_no_user_is_created` |  |
-| TC-AUTH-011 | Passing in CI | UI: `RegisterTests.Validation_messages_are_shown_next_to_the_fields_and_nothing_is_sent_until_fixed` |  |
+| TC-AUTH-011 | Passing in CI | UI: `RegisterTests.Validation_messages_are_shown_next_to_the_fields_and_nothing_is_sent_until_fixed` | The automated control waits for the page after registration, which becomes the dashboard (ET19) |
 | TC-AUTH-012 | Passing in CI | Integration: `RegistrationTests.Registration_response_contains_neither_the_password_nor_the_hash`<br>Integration: `UserStorageTests.Password_is_stored_only_as_a_hash` |  |
 | TC-AUTH-013 | Passing in CI | API: `PredefinedCategoryTests.User_registered_later_gets_exactly_the_predefined_categories` |  |
-| TC-AUTH-014 | Passing in CI | UI: `SignInTests.Signing_in_through_the_form_shows_the_expense_list` |  |
+| TC-AUTH-014 | Partial | UI: `SignInTests.Signing_in_through_the_form_shows_the_expense_list` | Partial: signing in works; the page shown after it changes from the expense list to the dashboard (ET19) |
 | TC-AUTH-015 | Passing in CI | API: `SignInTests.Email_case_and_surrounding_spaces_are_ignored_at_sign_in` |  |
 | TC-AUTH-016 | Passing in CI | API: `SignInTests.Wrong_password_is_rejected` |  |
 | TC-AUTH-017 | Passing in CI | API: `SignInTests.Unknown_email_gets_the_same_answer_as_a_wrong_password` |  |
@@ -93,11 +94,11 @@ The level in front of a name is the test project (`tests/ExpenseTracker.UnitTest
 | TC-AUTH-020 | Passing in CI | Integration: `LockoutTests.Counter_starts_again_after_the_lockout_ends` |  |
 | TC-AUTH-021 | Passing in CI | Integration: `LockoutTests.Successful_sign_in_resets_the_counter` |  |
 | TC-AUTH-022 | Passing in CI | UI: `SignInTests.After_signing_in_the_user_returns_to_the_page_they_asked_for`<br>Unit: `ReturnUrlRulesTests.Address_inside_the_app_is_accepted` |  |
-| TC-AUTH-023 | Passing in CI | UI: `SignInTests.Return_address_to_another_site_is_ignored`<br>Unit: `ReturnUrlRulesTests.Address_to_another_site_is_replaced_with_the_start_page`<br>Unit: `ReturnUrlRulesTests.Encoded_slashes_are_not_decoded_and_stay_inside_the_app`<br>Unit: `ReturnUrlRulesTests.Invisible_and_look_alike_characters_stay_inside_the_app` |  |
+| TC-AUTH-023 | Passing in CI | UI: `SignInTests.Return_address_to_another_site_is_ignored`<br>Unit: `ReturnUrlRulesTests.Address_to_another_site_is_replaced_with_the_start_page`<br>Unit: `ReturnUrlRulesTests.Encoded_slashes_are_not_decoded_and_stay_inside_the_app`<br>Unit: `ReturnUrlRulesTests.Invisible_and_look_alike_characters_stay_inside_the_app` | The start page becomes the dashboard (ET19) |
 | TC-AUTH-024 | Passing in CI | UI: `SignOutTests.Signing_out_shows_the_sign_in_page_at_exactly_login` |  |
-| TC-AUTH-025 | Passing in CI | UI: `SignOutTests.After_signing_out_the_back_button_and_a_direct_address_lead_to_sign_in` | There are no expenses yet: the placeholder page is checked, not that an expense disappears |
+| TC-AUTH-025 | Passing in CI | UI: `SignOutTests.After_signing_out_the_back_button_and_a_direct_address_lead_to_sign_in` | Checks a real expense since ET11: it is visible before sign-out and not after it |
 | TC-AUTH-026 | Passing in CI | API: `SessionTests.Old_session_is_rejected_after_sign_out` |  |
-| TC-AUTH-027 | Passing in CI | UI: `ProtectedPagesTests.Protected_page_needs_sign_in` | Covers every page that exists today, including `/accounts/{id}` and `/categories/{id}` (the test creates an account or a category through the API); new pages are picked up automatically. Extended on 2026-12-11 and 2026-12-15 |
+| TC-AUTH-027 | Passing in CI | UI: `ProtectedPagesTests.Protected_page_needs_sign_in` | Covers every page that exists today, including `/accounts/{id}` and `/categories/{id}` (the test creates an account or a category through the API); new pages are picked up automatically. Extended on 2026-12-11 and 2026-12-15. `/` still leads to `/expenses`; it opens the dashboard with ET19 |
 | TC-AUTH-028 | Passing in CI | API: `EndpointProtectionTests.Every_endpoint_requires_a_session` |  |
 | TC-AUTH-029 | Passing in CI | API: `SessionTests.Public_endpoints_work_without_a_session` |  |
 | TC-AUTH-030 | Passing in CI | API: `ExpenseListTests.List_and_totals_contain_only_the_users_own_expenses`, `ExpenseListTests.A_filter_by_another_users_account_or_category_returns_nothing_and_is_not_an_error` | The accounts part is TC-ACC-072, the categories part TC-CAT-031 |
@@ -109,6 +110,15 @@ The level in front of a name is the test project (`tests/ExpenseTracker.UnitTest
 | TC-AUTH-036 | Passing in CI | UI: `SignInTests.Wrong_credentials_show_one_message_and_keep_the_user_signed_out` |  |
 | TC-AUTH-037 | Passing in CI | UI: `SignOutTests.Sign_out_that_the_server_does_not_confirm_keeps_the_user_signed_in`<br>Unit: `AuthApiTests.Sign_out_fails_when_the_server_answers_with_an_error`<br>Unit: `AuthApiTests.Sign_out_fails_when_the_server_cannot_be_reached`<br>Unit: `AuthApiTests.Sign_out_fails_on_timeout` |  |
 | TC-AUTH-038 | Passing in CI | Integration: `SessionCookieTests.Session_cookie_is_HttpOnly_and_SameSite_Lax_and_Secure_in_production`<br>UI: `SessionCookieTests.Session_cookie_is_not_readable_by_page_scripts_after_signing_in` |  |
+
+### Checks without a test case
+
+They count in no column of the summary. Both are in the smoke set (test plan, section 5.1).
+
+| Related to | What is checked | Automated tests |
+|---|---|---|
+| – (test plan, 5.1) | The API answers and reaches its database | API: `HealthTests.Health_endpoint_returns_healthy` |
+| – (test plan, 5.1) | The web app loads: the sign-in page opens and shows that the API is healthy | UI: `LoginPageTests.Login_page_shows_healthy_api_status` |
 
 ## Accounts and Cards
 
@@ -426,10 +436,12 @@ The level in front of a name is the test project. All 33 test cases are passing 
 | US-EXP-04/AC24 | R19 | TC-EXP-062 | TC-EXP-062 | Unit, UI | Passing in CI |
 | US-EXP-04/AC25 | R12 | TC-EXP-063 | TC-EXP-063 | UI | Passing in CI |
 | US-EXP-04/AC26 | R11 | TC-EXP-064 | TC-EXP-064 | UI | Passing in CI |
+| US-EXP-04/AC27 | R12 | TC-EXP-065 | TC-EXP-065 | UI | Planned |
+| US-EXP-04/AC28 | R8 | TC-EXP-066 | TC-EXP-066 | UI | Planned |
 
 ### Automated tests per test case
 
-The level in front of a name is the test project. All 64 test cases are passing in CI: the expense endpoints, rules and storage since ET10, and the expense pages (form, details, list) since ET11. TC-EXP-062 to TC-EXP-064 came from the review of the expense list.
+The level in front of a name is the test project. 64 of the 66 test cases are passing in CI (TC-EXP-065 and TC-EXP-066 are planned with ET19): the expense endpoints, rules and storage since ET10, and the expense pages (form, details, list) since ET11. TC-EXP-062 to TC-EXP-064 came from the review of the expense list.
 
 | Test case | Status | Automated tests | Note |
 |---|---|---|---|
@@ -493,10 +505,12 @@ The level in front of a name is the test project. All 64 test cases are passing 
 | TC-EXP-058 | Passing in CI | UI: `ExpenseListTests.When_the_list_cannot_be_loaded_the_page_says_so_and_can_try_again` |  |
 | TC-EXP-059 | Passing in CI | UI: `ExpenseListTests.Deleting_the_only_expense_on_the_last_page_shows_page_1_not_an_empty_page`, `ExpenseListTests.Deleting_one_of_two_expenses_on_page_2_keeps_page_2_open` |  |
 | TC-EXP-060 | Passing in CI | UI: `AccessibilityTests.Expense_pages_have_no_WCAG_2_1_AA_violations` | No acceptance criterion of its own: it checks the accessibility rule of the test plan (R12), as TC-ACC-075 |
-| TC-EXP-061 | Passing in CI | UI: `ExpenseListTests.A_user_without_expenses_sees_an_invitation_and_not_no_results` | The same text is also checked as a step in TC-AUTH-001 (registration ends on an empty list). |
+| TC-EXP-061 | Passing in CI | UI: `ExpenseListTests.A_user_without_expenses_sees_an_invitation_and_not_no_results` |  |
 | TC-EXP-062 | Passing in CI | Unit: `ExpenseListRulesTests.A_filter_amount_accepts_a_decimal_comma_or_point`, `ExpenseListRulesTests.An_empty_filter_amount_means_no_limit`, `ExpenseListRulesTests.A_filter_amount_that_could_be_misread_is_rejected`. UI: `ExpenseListStateTests.A_filter_amount_that_could_be_misread_is_reported`, `ExpenseListStateTests.A_filter_amount_with_a_decimal_comma_filters_the_list` |  |
 | TC-EXP-063 | Passing in CI | UI: `ExpenseListStateTests.The_focus_stays_on_the_Next_button_when_the_next_page_loads`, `ExpenseListStateTests.A_double_click_on_Next_moves_one_page_only` |  |
 | TC-EXP-064 | Passing in CI | UI: `ExpenseListStateTests.A_user_who_signs_in_after_the_session_ended_does_not_inherit_the_previous_filters` |  |
+| TC-EXP-065 | Planned | – |  |
+| TC-EXP-066 | Planned | – |  |
 
 ## Reports
 
@@ -629,6 +643,7 @@ The level in front of a name is the test project. All 33 test cases are passing 
 | US-BUD-02/AC18 | R1 | TC-BUD-034 | TC-BUD-034 | Unit, UI | Passing in CI |
 | US-BUD-02/AC19 | R8 | TC-BUD-035 | TC-BUD-035 | UI | Passing in CI |
 | US-BUD-02/AC20 | R8 | TC-BUD-036 | TC-BUD-036 | API, UI | Passing in CI |
+| US-BUD-02/AC21 | R3 | TC-BUD-038 | TC-BUD-038 | UI | Planned |
 | US-BUD-03/AC1 | R10 | TC-BUD-022, TC-BUD-024 | TC-BUD-022, TC-BUD-024 | Unit, API, UI | Passing in CI |
 | US-BUD-03/AC2 | R10 | TC-BUD-022, TC-BUD-024 | TC-BUD-022, TC-BUD-024 | Unit, API, UI | Passing in CI |
 | US-BUD-03/AC3 | R10 | TC-BUD-022 | TC-BUD-022 | Unit, API | Passing in CI |
@@ -641,7 +656,7 @@ The level in front of a name is the test project. All 33 test cases are passing 
 
 ### Automated tests per test case
 
-The level in front of a name is the test project. All 37 test cases are passing in CI.
+The level in front of a name is the test project. 37 of the 38 test cases are passing in CI; TC-BUD-038 is planned with ET19.
 
 | Test case | Status | Automated tests | Note |
 |---|---|---|---|
@@ -682,6 +697,7 @@ The level in front of a name is the test project. All 37 test cases are passing 
 | TC-BUD-035 | Passing in CI | UI: `BudgetLoadingTests.A_slow_month_answer_moves_one_month_only` | The answer is held back with `Page.RouteAsync`. |
 | TC-BUD-036 | Passing in CI | API: `BudgetComparisonTests.A_category_budget_counts_its_category_and_the_overall_budget_counts_all`<br>UI: `BudgetComparisonTests.Only_categories_with_a_budget_or_expenses_are_listed` |  |
 | TC-BUD-037 | Passing in CI | UI: `BudgetChangeTests.A_budget_is_set_from_the_month_shown` |  |
+| TC-BUD-038 | Planned | – |  |
 
 ### Checks without a test case
 
@@ -1017,3 +1033,96 @@ Tests of cases found while the planned expenses were built. They count in no col
 | TC-CSV-015 | Passing in CI | API: `ExportApiTests.A_filter_that_is_not_valid_gives_the_message_of_the_list_and_no_file`, `ExportApiTests.A_search_of_101_characters_gives_no_file`, `ExportApiTests.The_page_and_noGroup_are_not_filters_of_the_export` |  |
 | TC-CSV-016 | Manual | – | Done by hand before the exit of Phase 1. |
 | TC-CSV-017 | Passing in CI | UI: `ExportTests.Export_waits_for_the_list`, `ExportTests.Export_is_offered_to_a_user_without_expenses` |  |
+
+## Dashboard
+
+### Acceptance criteria
+
+| AC | Risks | Positive test cases | Negative test cases | Levels | Status |
+|---|---|---|---|---|---|
+| US-DSH-01/AC1 | R11 | TC-DSH-001 | TC-DSH-001 | UI | Planned |
+| US-DSH-01/AC2 | R1, R3 | TC-DSH-027, TC-DSH-003 | TC-DSH-027, TC-DSH-003 | Unit, UI | Planned |
+| US-DSH-01/AC3 | R1 | TC-DSH-002, TC-DSH-003 | TC-DSH-002, TC-DSH-003 | Unit, UI | Planned |
+| US-DSH-01/AC4 | R1, R15 | TC-DSH-002, TC-DSH-004 | TC-DSH-002, TC-DSH-004 | Unit, UI | Planned |
+| US-DSH-01/AC5 | R1 | TC-DSH-002, TC-DSH-003 | TC-DSH-002, TC-DSH-003 | Unit, UI | Planned |
+| US-DSH-01/AC6 | R1, R10, R15 | TC-DSH-002, TC-DSH-004, TC-DSH-015 | TC-DSH-002, TC-DSH-004, TC-DSH-015 | Unit, UI | Planned |
+| US-DSH-01/AC7 | R1, R3 | TC-DSH-002, TC-DSH-027, TC-DSH-005 | TC-DSH-002, TC-DSH-027, TC-DSH-005 | Unit, UI | Planned |
+| US-DSH-01/AC8 | R1, R3 | TC-DSH-002, TC-DSH-027, TC-DSH-005 | TC-DSH-002, TC-DSH-027, TC-DSH-005 | Unit, UI | Planned |
+| US-DSH-01/AC9 | R1 | TC-DSH-002, TC-DSH-006 | TC-DSH-002, TC-DSH-006 | Unit, UI | Planned |
+| US-DSH-01/AC10 | R13 | TC-DSH-007 | TC-DSH-007 | UI | Planned |
+| US-DSH-01/AC11 | R3 | TC-DSH-027, TC-DSH-008 | TC-DSH-027, TC-DSH-008 | Unit, UI | Planned |
+| US-DSH-01/AC12 | R3 | TC-DSH-008 | TC-DSH-008 | UI | Planned |
+| US-DSH-01/AC13 | R3 | TC-DSH-009 | TC-DSH-009 | UI | Planned |
+| US-DSH-01/AC14 | R8 | TC-DSH-010 | TC-DSH-010 | UI | Planned |
+| US-DSH-01/AC15 | R8 | TC-DSH-011 | TC-DSH-011 | UI | Planned |
+| US-DSH-01/AC16 | R1 | TC-DSH-012 | TC-DSH-012 | UI | Planned |
+| US-DSH-01/AC17 | R2 | TC-DSH-013 | TC-DSH-013 | UI | Planned |
+| US-DSH-01/AC18 | R14 | TC-DSH-014 | TC-DSH-014 | UI | Planned |
+| US-DSH-01/AC19 | R10 | TC-DSH-015 | TC-DSH-015 | UI | Planned |
+| US-DSH-01/AC20 | R8 | TC-DSH-016 | TC-DSH-016 | UI | Planned |
+| US-DSH-01/AC21 | R12 | TC-DSH-025 | TC-DSH-025 | UI | Planned |
+| US-DSH-01/AC22 | R1, R8 | TC-DSH-002, TC-DSH-016 | TC-DSH-002, TC-DSH-016 | Unit, UI | Planned |
+| US-DSH-01/AC23 | R10 | TC-DSH-015 | TC-DSH-015 | UI | Planned |
+| US-DSH-01/AC24 | R15 | TC-DSH-004 | TC-DSH-004 | UI | Planned |
+| US-DSH-01/AC25 | R11 | TC-DSH-001 | TC-DSH-001 | UI | Planned |
+| US-DSH-02/AC1 | R10 | TC-DSH-017 | TC-DSH-017 | UI | Planned |
+| US-DSH-02/AC2 | R10 | TC-DSH-017 | TC-DSH-017 | UI | Planned |
+| US-DSH-02/AC3 | R10 | TC-DSH-017 | TC-DSH-017 | UI | Planned |
+| US-DSH-02/AC4 | R7 | TC-DSH-018 | TC-DSH-018 | UI | Planned |
+| US-DSH-02/AC5 | R7 | TC-DSH-018 | TC-DSH-018 | UI | Planned |
+| US-DSH-02/AC6 | R1 | TC-DSH-019, TC-DSH-020 | TC-DSH-019, TC-DSH-020 | Unit, UI | Planned |
+| US-DSH-02/AC7 | R1 | TC-DSH-019, TC-DSH-020 | TC-DSH-019, TC-DSH-020 | Unit, UI | Planned |
+| US-DSH-02/AC8 | R1 | TC-DSH-019 | TC-DSH-019 | Unit | Planned |
+| US-DSH-02/AC9 | R1 | TC-DSH-019, TC-DSH-020 | TC-DSH-019, TC-DSH-020 | Unit, UI | Planned |
+| US-DSH-02/AC10 | R1 | TC-DSH-019 | TC-DSH-019 | Unit | Planned |
+| US-DSH-02/AC11 | R1 | TC-DSH-020 | TC-DSH-020 | UI | Planned |
+| US-DSH-02/AC12 | R13 | TC-DSH-026 | TC-DSH-026 | UI | Planned |
+| US-DSH-02/AC13 | R7 | TC-DSH-018 | TC-DSH-018 | UI | Planned |
+| US-DSH-02/AC14 | R13 | TC-DSH-026 | TC-DSH-026 | UI | Planned |
+| US-DSH-02/AC15 | R1 | TC-DSH-012 | TC-DSH-012 | UI | Planned |
+| US-DSH-02/AC16 | R13 | TC-DSH-026 | TC-DSH-026 | UI | Planned |
+| US-DSH-02/AC17 | R3 | TC-DSH-028 | TC-DSH-028 | UI | Planned |
+| US-DSH-03/AC1 | R15 | TC-DSH-021 | TC-DSH-021 | UI | Planned |
+| US-DSH-03/AC2 | R15 | TC-DSH-021 | TC-DSH-021 | UI | Planned |
+| US-DSH-03/AC3 | R15 | TC-DSH-022 | TC-DSH-022 | UI | Planned |
+| US-DSH-03/AC4 | R15 | TC-DSH-021 | TC-DSH-021 | UI | Planned |
+| US-DSH-03/AC5 | R15 | TC-DSH-022 | TC-DSH-022 | UI | Planned |
+| US-DSH-03/AC6 | R8 | TC-DSH-023 | TC-DSH-023 | UI | Planned |
+| US-DSH-03/AC7 | R8 | TC-DSH-023 | TC-DSH-023 | UI | Planned |
+| US-DSH-03/AC8 | R8 | TC-DSH-023 | TC-DSH-023 | UI | Planned |
+| US-DSH-03/AC9 | R15 | TC-DSH-022 | TC-DSH-022 | UI | Planned |
+
+### Automated tests per test case
+
+The level in front of a name is the test project. Nothing is automated yet: the dashboard is built in ET19.
+
+| Test case | Status | Automated tests | Note |
+|---|---|---|---|
+| TC-DSH-001 | Planned | – |  |
+| TC-DSH-002 | Planned | – |  |
+| TC-DSH-003 | Planned | – |  |
+| TC-DSH-004 | Planned | – |  |
+| TC-DSH-005 | Planned | – |  |
+| TC-DSH-006 | Planned | – |  |
+| TC-DSH-007 | Planned | – |  |
+| TC-DSH-008 | Planned | – |  |
+| TC-DSH-009 | Planned | – |  |
+| TC-DSH-010 | Planned | – |  |
+| TC-DSH-011 | Planned | – |  |
+| TC-DSH-012 | Planned | – |  |
+| TC-DSH-013 | Planned | – |  |
+| TC-DSH-014 | Planned | – |  |
+| TC-DSH-015 | Planned | – |  |
+| TC-DSH-016 | Planned | – |  |
+| TC-DSH-017 | Planned | – |  |
+| TC-DSH-018 | Planned | – |  |
+| TC-DSH-019 | Planned | – |  |
+| TC-DSH-020 | Planned | – |  |
+| TC-DSH-021 | Planned | – |  |
+| TC-DSH-022 | Planned | – |  |
+| TC-DSH-023 | Planned | – |  |
+| TC-DSH-024 | Planned | – | No acceptance criterion of its own: it checks the accessibility rule of the test plan (R12) |
+| TC-DSH-025 | Planned | – |  |
+| TC-DSH-026 | Planned | – |  |
+| TC-DSH-027 | Planned | – |  |
+| TC-DSH-028 | Planned | – |  |

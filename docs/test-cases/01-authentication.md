@@ -10,7 +10,7 @@
 
 | ID | Title | Covers | Type | Technique | Level | Test data | Expected result | Risk | Priority |
 |---|---|---|---|---|---|---|---|---|---|
-| TC-AUTH-001 | Register through the form and land on the empty expense list | AC1 | + | – | UI | `ana@example.com`, `Lozinka123` twice | Signed in; empty expense list is shown. Smoke test | R6 | High (Smoke) |
+| TC-AUTH-001 | Register through the form and land on the empty dashboard | AC1 | + | – | UI | `ana@example.com`, `Lozinka123` twice | Signed in; the dashboard of the current month is shown at `/`, with "Nothing here yet for …". Smoke test | R6 | High (Smoke) |
 | TC-AUTH-002 | Register through the API stores exactly one user | AC1 | + | – | API, DB | `ana@example.com`, `Lozinka123` | Success status; one row in the users table with the email in normalized form | R6 | Medium |
 | TC-AUTH-003 | Register with an email that already exists | AC2 | + / − | – | API, DB | `ana@example.com` registered first, then again | First registration: 201. Second: 409 with "An account with this email already exists."; still one user in the database | R2 | High |
 | TC-AUTH-004 | Email is compared without case and surrounding spaces | AC3 | + / − | EP | API, DB | First register ` Ana@Example.COM ` → accepted and stored as `ana@example.com`; then register `ANA@EXAMPLE.COM`, `ana@example.com `, `ana@example.com` → rejected | Rejected variants give the message from TC-AUTH-003; one user in the database | R2 | High |
@@ -20,7 +20,7 @@
 | TC-AUTH-008 | Password composition | AC7 | + / − | EP | Unit | `abcdefgh` (no digit) → rejected; `12345678` (no letter) → rejected; `abcdefg1` → accepted; `šćčđžab1` (local letters) → accepted | Same message as TC-AUTH-007 for rejected values | R6 | Medium |
 | TC-AUTH-009 | Password length boundary at the API | AC5 | + / − | BVA | API, DB | `abcdef1` (7 characters), then `abcdefg1` (8 characters) | 7: 400 with the password message, no user is created. 8: 201, one user is created | R6 | Medium |
 | TC-AUTH-010 | Password and confirmation do not match | AC8 | − | – | UI, API | `Lozinka123` and `Lozinka124` | "Passwords do not match."; no user is created | R6 | Medium |
-| TC-AUTH-011 | Validation messages are shown next to the fields on the form | AC4, AC5 | − | – | UI | Email `ana@`, password `abc` | Both messages are visible; the form stays open; nothing is sent until fixed | R6 | Medium |
+| TC-AUTH-011 | Validation messages are shown next to the fields on the form | AC4, AC5 | + / − | – | UI | Email `ana@`, password `abc`. Control: both fields are fixed and the same form is sent | Both messages are visible; the form stays open; nothing is sent. Control: one request is sent and the user is registered | R6 | Medium |
 | TC-AUTH-012 | Password is stored only as a hash and never returned | AC9 | + / − | – | Integration, DB | `Lozinka123` | The stored value is not `Lozinka123` and does not contain it; the registration response contains neither the password nor the hash; the user can still sign in | R2 | High |
 | TC-AUTH-013 | New user gets exactly the predefined categories | AC10 | + / − | – | API | User A has renamed Food to Groceries and added Kindergarten; then user B registers | User B's list contains exactly Food, Fuel, Bills, Housing, Health, Clothing, Entertainment, Travel, Other; none of user A's changes | R2 | High |
 | TC-AUTH-033 | Two registrations with the same email at the same moment | AC2 | − | EG | Integration, DB | Two parallel requests with `ana@example.com` | One succeeds, the other is rejected; exactly one user in the database | R2 | High |
@@ -30,7 +30,7 @@
 
 | ID | Title | Covers | Type | Technique | Level | Test data | Expected result | Risk | Priority |
 |---|---|---|---|---|---|---|---|---|---|
-| TC-AUTH-014 | Sign in through the form | AC1 | + | – | UI | Registered `ana@example.com`, `Lozinka123` | Expense list is shown. Smoke test | R11 | High (Smoke) |
+| TC-AUTH-014 | Sign in through the form | AC1 | + | – | UI | Registered `ana@example.com`, `Lozinka123` | The dashboard of the current month is shown at `/`. Smoke test | R11 | High (Smoke) |
 | TC-AUTH-015 | Sign in with email in different case or with spaces | AC2 | + / − | EP | API | ` ANA@example.com ` → signed in; `ana@example.co` (one character different) → rejected | First: signed in. Second: 401 with "Invalid email or password." Only case and surrounding spaces are ignored | R11 | Low |
 | TC-AUTH-016 | Wrong password | AC3 | + / − | EP | API | `ana@example.com` with `Lozinka123` → signed in (control); with `Lozinka124` → rejected | Correct password: signed in. Wrong password: 401 with "Invalid email or password." | R2 | High |
 | TC-AUTH-017 | Unknown email gets the same answer as a wrong password | AC4 | − | EG | API | `nobody@example.com` | Same status code and same message as TC-AUTH-016; the two responses cannot be told apart | R2 | High |
@@ -57,7 +57,7 @@
 
 | ID | Title | Covers | Type | Technique | Level | Test data | Expected result | Risk | Priority |
 |---|---|---|---|---|---|---|---|---|---|
-| TC-AUTH-027 | Protected pages need sign-in | AC1 | + / − | EP | UI | Every page except sign-in and registration (`/expenses`, `/accounts`, `/categories`, ...), signed in and signed out | Signed in: each page opens. Signed out: sign-in page for each | R11 | Low |
+| TC-AUTH-027 | Protected pages need sign-in | AC1 | + / − | EP | UI | Every page except sign-in and registration (`/`, `/expenses`, `/accounts`, `/categories`, ...), signed in and signed out | Signed in: each page opens. Signed out: sign-in page for each | R11 | Low |
 | TC-AUTH-028 | Every API endpoint requires a session | AC2 | + / − | EP | API | Every endpoint from the OpenAPI description, except health, registration and sign-in; first with a valid session (control), then without one | With a session: not 401. Without a session: 401 for each. New endpoints are included automatically | R2 | High |
 | TC-AUTH-029 | Public endpoints work without a session | AC2 | + | EP | API | `/health`, registration, sign-in | Not 401 | R2 | High |
 | TC-AUTH-030 | Lists return only the user's own data | AC3 | + / − | – | API | Users A and B, each with their own accounts, categories and expenses | A sees only A's items; B sees only B's | R2 | High |
@@ -76,8 +76,9 @@
   - TC-AUTH-013 (user A's changed categories) needs categories (US-CAT).
   - TC-AUTH-030 to TC-AUTH-032 need accounts, categories and expenses.
   - TC-AUTH-025 and TC-AUTH-027 need the expense list and the other pages.
-  - TC-AUTH-001, TC-AUTH-014, TC-AUTH-022 and TC-AUTH-036 use the expense list as the page shown after sign-in. Until the expense list exists, a simple placeholder page at `/expenses` is used, so these tests do not change later.
+  - TC-AUTH-001, TC-AUTH-014, TC-AUTH-022 and TC-AUTH-036 used the expense list as the page shown after sign-in (the first two until ET19). Until the expense list exists, a simple placeholder page at `/expenses` is used, so these tests do not change later.
 
   With authentication, the parts that are already possible are automated. The rest stays Planned in the traceability matrix and is completed with the feature it depends on. Authentication is not marked Tested until then.
+- The start page is the dashboard (`/`) since ET19; before that it was the expense list. TC-AUTH-001 and TC-AUTH-014 check it. TC-AUTH-023 ends on it too.
 - TC-AUTH-033: a duplicate check in code does not stop two requests that arrive at the same moment (race condition). Only a unique index on the normalized email in the database does.
 - TC-AUTH-027 is Low because R11 (score 3) covers exactly this case. If it should be more important, the likelihood of R11 is raised in the test plan; the priority is not changed by hand.
