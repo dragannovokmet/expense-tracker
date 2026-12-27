@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Document version** | 0.11 (draft) |
+| **Document version** | 0.12 (draft) |
 | **Author / QA owner** | Dragan Novokmet |
 | **Status** | Draft, under review |
-| **Last updated** | 2026-12-22 |
+| **Last updated** | 2026-12-27 |
 
 ## 1. Purpose
 
@@ -35,6 +35,7 @@ The plan is a living document. It is updated when scope, risks or the approach c
 | Planned expenses | Planned items for the current and future months with an optional expected date and an amount in any currency; statuses planned → paid / skipped, and a skip can be undone; "Pay" creates a linked actual expense; plan vs actual per item and per month; the plan compared with the budget; copying selected items to the next month; delete and edit rules for future, current and past months; an unpaid item of a past month can still be paid or skipped |
 | Expense groups | Groups such as "Basket" that collect real expenses, each keeping its own date and category; an expense is in at most one group; expenses are added on the page of the group; the group total is always calculated, per currency |
 | Export | Export of the filtered expense list, from all its pages, to CSV (UTF-8 with BOM, `;`, decimal comma) |
+| Dashboard | The start page for one month, in KM: budget, spent, remaining, daily average and the amount per day that is left after unpaid planned items; budgets of categories with their states; the spending split by category; what is still to pay; the latest expenses |
 
 ### 2.2 Out of scope for Phase 1
 
@@ -87,12 +88,12 @@ Testing effort is driven by risk. Each risk is rated for likelihood (L) and impa
 |---|---|---|---|---|---|
 | R1 | Money is calculated, rounded or written incorrectly (totals, budget percentages, remaining amount, the thousands separator in amounts on the page) | 2 | 3 | **6** | Unit tests with boundary values and decimal edge cases; API and SQL checks that stored amounts match what was entered |
 | R2 | A user can see or change another user's data (accounts, expenses, categories, banks): through a missing authorization check, or by getting into another user's account (weak sign-in protection, duplicate accounts, an exposed password, a redirect to a fake site) | 2 | 3 | **6** | Dedicated API tests for every endpoint with two users; unauthenticated requests rejected (401); foreign resources not found (404); tests for wrong credentials, lockout, duplicate emails, password storage and return addresses |
-| R3 | Report periods or date rules are wrong at boundaries (week start, month end, leap year, year change, time of day, daylight saving time, a local time that does not exist or happens twice) | 3 | 2 | **6** | Controlled clock (`TimeProvider`); boundary value tests on period start and end; decision table for period × date; days when daylight saving time starts and ends; just after local midnight, when the local and the UTC date differ |
+| R3 | Report periods, the daily figures of the dashboard or date rules are wrong at boundaries (week start, month end, leap year, year change, time of day, daylight saving time, a local time that does not exist or happens twice) | 3 | 2 | **6** | Controlled clock (`TimeProvider`); boundary value tests on period start and end; decision table for period × date; days when daylight saving time starts and ends; just after local midnight, when the local and the UTC date differ |
 | R4 | Invalid account numbers are accepted or valid ones rejected (check digits, length, country format) | 2 | 2 | 4 | Data-driven tests with valid and invalid IBANs and BBANs; equivalence partitions per country; mod 97 boundary cases |
 | R5 | Bank is recognized incorrectly from the account number | 2 | 2 | 4 | Data-driven tests over the bank code catalog; unknown codes fall back to manual entry |
 | R6 | Validation gaps let invalid data into the database (registration: email and password rules; accounts and cards: names, duplicate names, last 4 digits, a full card number, provider, account type; categories: names, duplicate names, colors, the last active category; expenses: zero or negative amounts, future dates, too-long text, missing required fields; budgets and reports: amounts, months, periods and dates; planned expenses, groups and the export: required fields, names, months, dates and filters) | 2 | 2 | 4 | Boundary values and equivalence partitions at API and UI level; database checks |
 | R7 | Deleting, archiving or renaming a category, account or card corrupts or hides related expenses, budgets, planned expenses or report totals, or deleting a group deletes its expenses | 2 | 3 | **6** | State transition tests for categories and accounts; checks that history and reports stay correct; a category, account or card used by a planned expense cannot be deleted; deleting a group keeps its expenses |
-| R8 | Filters, search, sorting or paging return wrong or incomplete results, or a report, budget, plan, group or exported file is incomplete or looks empty when it could not be loaded | 2 | 2 | 4 | Combination tests with pairwise selection; boundaries of page size and last page; search with and without diacritics, in different letter case and with special characters; return to page 1 after a filter change |
+| R8 | Filters, search, sorting or paging return wrong or incomplete results, or a report, budget, plan, group, dashboard or exported file is incomplete or looks empty when it could not be loaded | 2 | 2 | 4 | Combination tests with pairwise selection; boundaries of page size and last page; search with and without diacritics, in different letter case and with special characters; return to page 1 after a filter change |
 | R9 | CSV export is wrong or unsafe (decimal separator, encoding of local characters such as č, ć, š, đ, ž; formula injection through text fields) | 2 | 2 | 4 | Content checks of the exported file; values starting with `=`, `+`, `-`, `@` are neutralized |
 | R10 | Budget warnings appear at the wrong moment or not at all | 2 | 2 | 4 | Boundary values around 80% and 100% (just below, exactly at, just above) |
 | R11 | Sign-in and session problems: sign-in does not behave as described, the user stays signed in after sign-out, or protected pages are reachable without signing in | 1 | 3 | 3 | UI and API tests for sign-out and for direct navigation to protected URLs |
@@ -133,7 +134,7 @@ Testing effort is driven by risk. Each risk is rated for likelihood (L) and impa
 | Manual check | Microsoft Excel | The exported CSV file opens correctly with a double click; not possible in CI | Before Phase 1 exit and after a change of the format |
 | Exploratory | Manual, session-based | Areas where scripted tests are weak: usability, unexpected input, combinations | Once per feature area, before Phase 1 exit |
 
-**Smoke tests.** A small set of existing API and UI tests is marked with `[Category("Smoke")]`. These tests check the health endpoint, that the web app loads, sign-in, and adding an expense that then appears in the list. No separate smoke tests are written. The smoke set runs:
+**Smoke tests.** A small set of existing API and UI tests is marked with `[Category("Smoke")]`. These tests check the health endpoint, that the web app loads and reaches the API (the sign-in page), registration, sign-in, adding an expense that then appears in the list, and the dashboard with the figures of the month. No separate smoke tests are written. The smoke set runs:
 - first in CI. If it fails, the full UI suite is not started (fail fast).
 - locally before an exploratory session.
 - after a deployment, once a public demo exists.
@@ -266,7 +267,7 @@ Defects found are also tracked by severity and by the level where they were foun
 1. ✅ Project skeleton, health check and CI
 2. ✅ Test plan and Phase 1a user stories reviewed
 3. ✅ Phase 1a: authentication → accounts → categories → expenses, each with its tests
-4. Phase 1b user stories, then Phase 1b: reports → budget → budget vs actual → planned expenses and copying a month → expense groups → CSV export, each with its tests
+4. Phase 1b user stories, then Phase 1b: reports → budget → budget vs actual → planned expenses and copying a month → expense groups → CSV export → dashboard, each with its tests
 5. Exploratory sessions, defect fixing, stability gate (10 green runs)
 6. Test summary report and Phase 1 exit
 
@@ -285,3 +286,4 @@ Defects found are also tracked by severity and by the level where they were foun
 | 0.9 | 2026-12-18 | Reports and budget write amounts as the expense list does:<br>- R1 also covers how an amount is written (thousands separator)<br>Scores are unchanged |
 | 0.10 | 2026-12-21 | Aligned with the test cases for planned expenses, groups and export:<br>- R6 also covers the input of planned expenses, groups and the export<br>- R7 also covers planned expenses and deleting a group<br>- R8 also covers plans, groups and exported files<br>- R14 also covers changes of a closed month<br>- R15 also covers the link between a planned item and its expense<br>- R17 also covers planned items and groups, and paying twice<br>- R18 also covers planned items and records deleted in another tab<br>- R20 also covers planned items<br>- scope: comparing the plan with the budget, undoing a skip, how expenses are added to a group<br>- added the manual check of the exported file in Excel to the test levels<br>Scores are unchanged |
 | 0.11 | 2026-12-22 | Aligned with the test cases added before the planned expenses page:<br>- R18 also covers a record changed in another tab<br>Scores are unchanged |
+| 0.12 | 2026-12-27 | The dashboard enters Phase 1b (decided 2026-12-27):<br>- added the dashboard to the scope and the milestones<br>- R3 also covers the daily figures of the dashboard<br>- R8 also covers a dashboard that is incomplete or cannot be loaded<br>- the smoke set names registration, which was already in it, and gets the dashboard<br>Scores are unchanged |
