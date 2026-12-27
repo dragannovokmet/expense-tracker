@@ -4,8 +4,9 @@
 
 @* A bar chart of the categories of one currency (US-REP-03), drawn here as SVG without a chart library. Every bar has the
    name and the amount next to it as text, so two categories of the same color can be told apart. The chart only
-   repeats what the table under it says, so a screen reader skips it (AC4). *@
-<svg viewBox="0 0 @ViewWidth @Height" width="100%" class="d-block mb-3" aria-hidden="true" focusable="false"
+   repeats what the table under it says, so a screen reader skips it (AC4). It never grows over its own size: on a wide
+   page its text would be bigger than the rest. *@
+<svg viewBox="0 0 @ViewWidth @Height" width="100%" style="max-width: @(ViewWidth)px" class="d-block mb-3" aria-hidden="true" focusable="false"
      data-testid="category-chart" data-currency="@Currency">
     @for (var i = 0; i < Lines.Count; i++)
     {

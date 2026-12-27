@@ -20,7 +20,7 @@ The first two columns count acceptance criteria; the others count test cases (th
 | Authentication | 29 | 29 | 38 | 36 | 0 | 2 | 0 | 0 |
 | Accounts | 62 | 62 | 82 | 82 | 0 | 0 | 0 | 0 |
 | Categories | 31 | 31 | 33 | 33 | 0 | 0 | 0 | 0 |
-| Expenses | 74 | 74 | 66 | 64 | 0 | 0 | 2 | 0 |
+| Expenses | 74 | 74 | 66 | 64 | 2 | 0 | 0 | 0 |
 | Reports | 37 | 37 | 33 | 33 | 0 | 0 | 0 | 0 |
 | Budget | 51 | 51 | 38 | 37 | 0 | 0 | 1 | 0 |
 | Planned Expenses | 93 | 93 | 63 | 63 | 0 | 0 | 0 | 0 |
@@ -436,12 +436,12 @@ The level in front of a name is the test project. All 33 test cases are passing 
 | US-EXP-04/AC24 | R19 | TC-EXP-062 | TC-EXP-062 | Unit, UI | Passing in CI |
 | US-EXP-04/AC25 | R12 | TC-EXP-063 | TC-EXP-063 | UI | Passing in CI |
 | US-EXP-04/AC26 | R11 | TC-EXP-064 | TC-EXP-064 | UI | Passing in CI |
-| US-EXP-04/AC27 | R12 | TC-EXP-065 | TC-EXP-065 | UI | Planned |
-| US-EXP-04/AC28 | R8 | TC-EXP-066 | TC-EXP-066 | UI | Planned |
+| US-EXP-04/AC27 | R12 | TC-EXP-065 | TC-EXP-065 | UI | Automated |
+| US-EXP-04/AC28 | R8 | TC-EXP-066 | TC-EXP-066 | Unit, UI | Automated |
 
 ### Automated tests per test case
 
-The level in front of a name is the test project. 64 of the 66 test cases are passing in CI (TC-EXP-065 and TC-EXP-066 are planned with ET19): the expense endpoints, rules and storage since ET10, and the expense pages (form, details, list) since ET11. TC-EXP-062 to TC-EXP-064 came from the review of the expense list.
+The level in front of a name is the test project. 64 of the 66 test cases are passing in CI (TC-EXP-065 and TC-EXP-066, from ET19, are automated): the expense endpoints, rules and storage since ET10, and the expense pages (form, details, list) since ET11. TC-EXP-062 to TC-EXP-064 came from the review of the expense list.
 
 | Test case | Status | Automated tests | Note |
 |---|---|---|---|
@@ -509,8 +509,8 @@ The level in front of a name is the test project. 64 of the 66 test cases are pa
 | TC-EXP-062 | Passing in CI | Unit: `ExpenseListRulesTests.A_filter_amount_accepts_a_decimal_comma_or_point`, `ExpenseListRulesTests.An_empty_filter_amount_means_no_limit`, `ExpenseListRulesTests.A_filter_amount_that_could_be_misread_is_rejected`. UI: `ExpenseListStateTests.A_filter_amount_that_could_be_misread_is_reported`, `ExpenseListStateTests.A_filter_amount_with_a_decimal_comma_filters_the_list` |  |
 | TC-EXP-063 | Passing in CI | UI: `ExpenseListStateTests.The_focus_stays_on_the_Next_button_when_the_next_page_loads`, `ExpenseListStateTests.A_double_click_on_Next_moves_one_page_only` |  |
 | TC-EXP-064 | Passing in CI | UI: `ExpenseListStateTests.A_user_who_signs_in_after_the_session_ended_does_not_inherit_the_previous_filters` |  |
-| TC-EXP-065 | Planned | – |  |
-| TC-EXP-066 | Planned | – |  |
+| TC-EXP-065 | Automated | UI: `ExpenseFiltersTests.The_filters_are_closed_until_the_button_opens_them_and_stay_open_after_Apply`, `ExpenseFiltersTests.A_user_without_expenses_has_no_Filters_button` |  |
+| TC-EXP-066 | Automated | Unit: `ExpenseListQueryTests.Kinds_of_filters_are_counted_and_not_their_values`<br>UI: `ExpenseFiltersTests.The_button_says_how_many_kinds_of_filters_are_applied` |  |
 
 ## Reports
 
@@ -891,6 +891,9 @@ Tests of cases found while the planned expenses were built. They count in no col
 | US-PLN-02, US-PLN-05 | One item is read with the kind of its month, for the pages that change or pay it | Integration: `PlannedExpenseRuleTests.One_item_is_read_with_the_kind_of_its_month` |
 | US-PLN-02, US-PLN-05 | The plan and one item are read while an expense or a card they use is deleted (R18): the answer shows the state before the delete or after it, never a server error | Integration: `PlannedExpenseRuleTests.Reading_the_plan_while_an_expense_of_it_is_deleted`, `PlannedExpenseRuleTests.An_expense_cannot_be_deleted_in_the_middle_of_a_read`, `PlannedExpenseRuleTests.A_card_cannot_be_deleted_in_the_middle_of_a_read` |
 | – | On a phone screen (390×844) every link of the menu and Sign out are on the screen | UI: `NavigationTests.The_whole_menu_fits_a_phone_screen` |
+| – | On a wide screen, pages with lists use up to 1200 px, the chart of the reports keeps its own size, and pages with a form stay narrow | UI: `WideScreenTests.Pages_with_lists_are_wide_and_the_chart_of_the_reports_keeps_its_size`, `WideScreenTests.Pages_with_a_form_are_narrow`, `WideScreenTests.Sign_in_and_registration_are_narrow` |
+| – | On a phone screen (390×844) the open filters of the expense list are not wider than the screen | UI: `GroupAccessibilityTests.The_group_pages_and_the_expense_list_fit_the_width_of_a_phone` |
+| US-DSH-01/AC1 | The app name in the header is a link to the start page. It opens the expense list until the dashboard exists (TC-DSH-001) | UI: `WideScreenTests.The_app_name_opens_the_start_page` |
 | US-PLN-01, US-PLN-05 | A partly typed expected date is refused with a message, also when a part of a saved date is deleted (R6) | UI: `PlannedAddTests.A_half_typed_date_is_not_saved_as_no_date`, `PlannedChangeTests.A_date_with_a_deleted_part_is_not_saved_as_no_date` |
 | US-PLN-05 | Adding to a past month by typing its address is refused with "This month is closed." | UI: `PlannedAddTests.Adding_to_a_past_month_by_its_address_is_refused` |
 | US-PLN-05 | Reload after a conflict, when the item was deleted in the meantime: the plan is shown with the message | UI: `PlannedChangeTests.Reload_of_an_item_that_was_deleted_says_so_and_shows_the_plan` |

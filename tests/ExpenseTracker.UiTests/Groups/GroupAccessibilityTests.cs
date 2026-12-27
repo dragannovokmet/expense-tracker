@@ -121,11 +121,22 @@ public sealed class GroupAccessibilityTests : GroupsUiTestBase
         var expenses = new ExpensesPage(Page);
         await expenses.GotoAsync();
         await Expect(expenses.ExportButton).ToBeEnabledAsync();
+        await ExpectThePageDoesNotScrollSidewaysAsync();
+        await Expect(expenses.ExportButton).ToBeInViewportAsync(new() { Ratio = 1 });
+        await Expect(expenses.AddExpenseLink).ToBeInViewportAsync(new() { Ratio = 1 });
+
+        // The filters are closed when the list is opened, so they are measured separately.
+        await expenses.OpenFiltersAsync();
+        await ExpectThePageDoesNotScrollSidewaysAsync();
+        await Page.AssertNoAccessibilityViolationsAsync("expense filters on a phone");
+    }
+
+    // For the expense list: its table is allowed to scroll inside its own box.
+    private async Task ExpectThePageDoesNotScrollSidewaysAsync()
+    {
         var overflow = await Page.EvaluateAsync<bool>(
             "() => document.documentElement.scrollWidth > document.documentElement.clientWidth");
         Assert.That(overflow, Is.False, "the expense list page does not scroll sideways");
-        await Expect(expenses.ExportButton).ToBeInViewportAsync(new() { Ratio = 1 });
-        await Expect(expenses.AddExpenseLink).ToBeInViewportAsync(new() { Ratio = 1 });
     }
 
     // Measures the page and every scrolling box of a table: a table that only scrolls inside its box counts too.

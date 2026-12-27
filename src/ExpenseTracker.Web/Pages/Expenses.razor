@@ -48,37 +48,49 @@ else if (list.TotalCount == 0 && !State.Query.HasFilters)
 }
 else
 {
-    <form @onsubmit="ApplyAsync" novalidate class="card card-body mb-3" data-testid="expense-filters">
+    @* Closed every time the list is opened, so the list is on the first screen (AC27). The number says that the list is
+       not complete (AC28). The form is hidden and not removed, so the button always names an element that exists. *@
+    <div class="mb-3 @(filtersOpen ? "dropup" : null)">
+        <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-testid="toggle-filters"
+                aria-expanded="@(filtersOpen ? "true" : "false")" aria-controls="expense-filters"
+                @onclick="() => filtersOpen = !filtersOpen">@FiltersText</button>
+    </div>
+
+    <form id="expense-filters" hidden="@(!filtersOpen)" @onsubmit="ApplyAsync" novalidate class="card card-body mb-3" data-testid="expense-filters">
         <div class="row g-3">
-            <div class="col-sm-6 col-lg-3">
-                <label for="filter-from" class="form-label">From</label>
-                <input id="filter-from" type="date" class="form-control" aria-invalid="@Invalid("period")" aria-describedby="@Described("period")"
-                       value="@fromText" @oninput="e => fromText = e.Value?.ToString() ?? string.Empty" />
-            </div>
-            <div class="col-sm-6 col-lg-3">
-                <label for="filter-to" class="form-label">To</label>
-                <input id="filter-to" type="date" class="form-control" aria-invalid="@Invalid("period")" aria-describedby="@Described("period")"
-                       value="@toText" @oninput="e => toText = e.Value?.ToString() ?? string.Empty" />
-            </div>
-            <div class="col-12">
+            <div class="col-lg-6">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label for="filter-from" class="form-label">From</label>
+                        <input id="filter-from" type="date" class="form-control" aria-invalid="@Invalid("period")" aria-describedby="@Described("period")"
+                               value="@fromText" @oninput="e => fromText = e.Value?.ToString() ?? string.Empty" />
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="filter-to" class="form-label">To</label>
+                        <input id="filter-to" type="date" class="form-control" aria-invalid="@Invalid("period")" aria-describedby="@Described("period")"
+                               value="@toText" @oninput="e => toText = e.Value?.ToString() ?? string.Empty" />
+                    </div>
+                </div>
                 <FieldError Message="@filterErrors.GetValueOrDefault("period")" TestId="period-error" Id="filter-period-error" />
             </div>
 
-            <div class="col-sm-6 col-lg-3">
-                <label for="filter-min" class="form-label">Minimum amount</label>
-                <input id="filter-min" class="form-control" inputmode="decimal" autocomplete="off" aria-invalid="@Invalid("amount")" aria-describedby="@Described("amount")"
-                       @bind="minText" @bind:event="oninput" />
-            </div>
-            <div class="col-sm-6 col-lg-3">
-                <label for="filter-max" class="form-label">Maximum amount</label>
-                <input id="filter-max" class="form-control" inputmode="decimal" autocomplete="off" aria-invalid="@Invalid("amount")" aria-describedby="@Described("amount")"
-                       @bind="maxText" @bind:event="oninput" />
-            </div>
-            <div class="col-12">
+            <div class="col-lg-6">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label for="filter-min" class="form-label">Minimum amount</label>
+                        <input id="filter-min" class="form-control" inputmode="decimal" autocomplete="off" aria-invalid="@Invalid("amount")" aria-describedby="@Described("amount")"
+                               @bind="minText" @bind:event="oninput" />
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="filter-max" class="form-label">Maximum amount</label>
+                        <input id="filter-max" class="form-control" inputmode="decimal" autocomplete="off" aria-invalid="@Invalid("amount")" aria-describedby="@Described("amount")"
+                               @bind="maxText" @bind:event="oninput" />
+                    </div>
+                </div>
                 <FieldError Message="@filterErrors.GetValueOrDefault("amount")" TestId="amount-error" Id="filter-amount-error" />
             </div>
 
-            <div class="col-lg-6">
+            <div class="col-sm-6 col-lg-3">
                 <label for="filter-search" class="form-label">Search</label>
                 <input id="filter-search" class="form-control" autocomplete="off" aria-invalid="@Invalid("search")" aria-describedby="@Described("search")"
                        @bind="searchText" @bind:event="oninput" />
@@ -227,6 +239,10 @@ else
 
     private bool exporting;
     private string? exportError;
+
+    private bool filtersOpen;
+
+    private string FiltersText => State.Query.ActiveFilterCount is > 0 and var count ? $"Filters ({count})" : "Filters";
 
     // What is typed in the filters, before Apply. The filters of the list are in State.Query.
     private string fromText = string.Empty;

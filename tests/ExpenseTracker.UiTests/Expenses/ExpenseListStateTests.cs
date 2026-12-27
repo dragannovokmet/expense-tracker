@@ -24,6 +24,7 @@ public sealed class ExpenseListStateTests : UiTestBase
         var expenses = new ExpensesPage(Page);
         await expenses.GotoAsync();
 
+        await expenses.OpenFiltersAsync();
         await expenses.MinimumAmount.FillAsync(text);
         await expenses.ApplyFilters.ClickAsync();
 
@@ -46,6 +47,7 @@ public sealed class ExpenseListStateTests : UiTestBase
         await expenses.GotoAsync();
         await Expect(expenses.TotalCount).ToHaveTextAsync("3 expenses");
 
+        await expenses.OpenFiltersAsync();
         await expenses.MinimumAmount.FillAsync("10,5");
         await expenses.ApplyFilters.ClickAsync();
 
@@ -120,6 +122,7 @@ public sealed class ExpenseListStateTests : UiTestBase
         var expenses = new ExpensesPage(Page);
         await expenses.GotoAsync();
 
+        await expenses.OpenFiltersAsync();
         await expenses.Search.FillAsync("nothing-matches-this");
         await expenses.ApplyFilters.ClickAsync();
         await Expect(expenses.NoResultsMessage).ToBeVisibleAsync();

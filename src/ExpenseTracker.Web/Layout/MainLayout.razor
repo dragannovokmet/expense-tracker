@@ -3,7 +3,8 @@
 @inject NavigationManager Navigation
 
 <header class="navbar navbar-dark bg-dark px-3">
-    <span class="navbar-brand mb-0" data-testid="app-name">Expense Tracker</span>
+    @* An empty address is the start page: it is relative to the base address of the app, like the links below. *@
+    <a class="navbar-brand mb-0" href="" data-testid="app-name">Expense Tracker</a>
 
     <AuthorizeView>
         <Authorized>

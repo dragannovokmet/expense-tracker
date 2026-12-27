@@ -101,10 +101,22 @@ public sealed record ExpenseListQuery(
         new(null, null, [], [], [], false, null, null, string.Empty, "date", "desc", 1, 20);
 
     /// <summary>Sorting and the page size are not filters: "No expenses yet." depends only on the filters.</summary>
-    public bool HasFilters =>
-        From is not null || To is not null || CategoryIds.Count > 0 || PaymentMethods.Count > 0
-        || AccountIds.Count > 0 || NoAccount || MinAmount is not null || MaxAmount is not null
-        || !string.IsNullOrWhiteSpace(Search);
+    public bool HasFilters => ActiveFilterCount > 0;
+
+    /// <summary>
+    /// How many kinds of filters are in use, not how many values: a period with both days is one, and two categories
+    /// are one (US-EXP-04/AC28). "No account" belongs to the accounts.
+    /// </summary>
+    public int ActiveFilterCount =>
+        new[]
+        {
+            From is not null || To is not null,
+            MinAmount is not null || MaxAmount is not null,
+            !string.IsNullOrWhiteSpace(Search),
+            CategoryIds.Count > 0,
+            PaymentMethods.Count > 0,
+            AccountIds.Count > 0 || NoAccount,
+        }.Count(inUse => inUse);
 
     /// <summary>The same sorting and page size, without any filter, on page 1.</summary>
     public ExpenseListQuery WithoutFilters() =>

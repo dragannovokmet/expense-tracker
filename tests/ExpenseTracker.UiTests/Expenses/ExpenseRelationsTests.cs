@@ -299,6 +299,7 @@ public sealed class ExpenseRelationsTests : ExpensesUiTestBase
         await Expect(list.Row("Hotel").GetByTestId("expense-category")).ToHaveTextAsync("Travel");
         await Expect(list.Row("Taxi").GetByTestId("expense-category")).ToHaveTextAsync("Travel");
 
+        await list.OpenFiltersAsync();
         await list.FilterOption("Travel (archived)").CheckAsync();
         await list.ApplyFilters.ClickAsync();
 

@@ -86,6 +86,7 @@ public sealed class ExportTests : ExpensesUiTestBase
         await Expenses.AddAsync(700m, food, date: "2026-10-05T12:00", merchant: "Bingo");
         var list = await OpenListAsync();
 
+        await list.OpenFiltersAsync();
         await list.From.FillAsync("2026-11-01");
         await list.To.FillAsync("2026-11-30");
         await list.FilterOption("Food").CheckAsync();
@@ -121,6 +122,7 @@ public sealed class ExportTests : ExpensesUiTestBase
         await Expenses.AddAsync(10m, await CategoryIdAsync("Food"), merchant: "Bingo");
         var list = await OpenListAsync();
 
+        await list.OpenFiltersAsync();
         await list.Search.FillAsync("nothing");
         await list.ApplyFilters.ClickAsync();
         await Expect(list.NoResultsMessage).ToBeVisibleAsync();
@@ -209,6 +211,7 @@ public sealed class ExportTests : ExpensesUiTestBase
         await Expenses.AddAsync(5m, food, date: "2026-11-01T12:00");
         await Expenses.AddAsync(50m, food, date: "2026-11-02T12:00");
         var list = await OpenListAsync();
+        await list.OpenFiltersAsync();
         await list.MinimumAmount.FillAsync("10");
         await list.ApplyFilters.ClickAsync();
         await Expect(list.Rows).ToHaveCountAsync(1);

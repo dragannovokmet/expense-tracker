@@ -1,0 +1,8 @@
+@inherits LayoutComponentBase
+@layout MainLayout
+
+@* For pages that are one form: the fields stay short and easy to read on a wide screen. It is inside MainLayout, so
+   the header and the messages are the same as on every page. *@
+<div class="narrow" data-testid="narrow-content">
+    @Body
+</div>

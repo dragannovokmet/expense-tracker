@@ -95,6 +95,7 @@ public sealed class ExpenseListTests : ExpensesUiTestBase
         var list = await OpenListAsync();
         await Expect(list.Rows).ToHaveCountAsync(3);
 
+        await list.OpenFiltersAsync();
         await list.FilterOption("Food").CheckAsync();
         await list.ApplyFilters.ClickAsync();
 
@@ -123,6 +124,7 @@ public sealed class ExpenseListTests : ExpensesUiTestBase
         var list = await OpenListAsync();
         await Expect(list.Rows).ToHaveCountAsync(4);
 
+        await list.OpenFiltersAsync();
         await list.Search.FillAsync("bingo");
         await list.ApplyFilters.ClickAsync();
 
@@ -151,6 +153,7 @@ public sealed class ExpenseListTests : ExpensesUiTestBase
         await Expenses.AddAsync(4m, food, date: "2026-12-01T00:00", merchant: "AfterNov");
         var list = await OpenListAsync();
 
+        await list.OpenFiltersAsync();
         await list.From.FillAsync("2026-11-01");
         await list.To.FillAsync("2026-11-30");
         await list.ApplyFilters.ClickAsync();
@@ -176,6 +179,7 @@ public sealed class ExpenseListTests : ExpensesUiTestBase
         var list = await OpenListAsync();
         await Expect(list.Rows).ToHaveCountAsync(2);
 
+        await list.OpenFiltersAsync();
         await list.Search.FillAsync("nothing-matches-this");
         await list.ApplyFilters.ClickAsync();
 
@@ -226,6 +230,7 @@ public sealed class ExpenseListTests : ExpensesUiTestBase
         var list = await OpenListAsync();
         await Expect(list.Rows).ToHaveCountAsync(3);
 
+        await list.OpenFiltersAsync();
         await list.FilterOption("No account").CheckAsync();
         await list.ApplyFilters.ClickAsync();
 
@@ -248,6 +253,7 @@ public sealed class ExpenseListTests : ExpensesUiTestBase
         var list = await OpenListAsync();
         await Expect(list.Rows).ToHaveCountAsync(3);
 
+        await list.OpenFiltersAsync();
         await list.FilterOption("UC").CheckAsync();
         await list.ApplyFilters.ClickAsync();
         await Expect(list.Rows).ToHaveCountAsync(1);
@@ -279,6 +285,7 @@ public sealed class ExpenseListTests : ExpensesUiTestBase
         await Expect(list.PageInfo).ToHaveTextAsync("Page 3 of 3");
         await Expect(list.Rows).ToHaveCountAsync(5);
 
+        await list.OpenFiltersAsync();
         await list.FilterOption("Food").CheckAsync();
         await list.ApplyFilters.ClickAsync();
         await Expect(list.PageInfo).ToHaveTextAsync("Page 1 of 3");
@@ -403,6 +410,7 @@ public sealed class ExpenseListTests : ExpensesUiTestBase
         await Expect(list.Row("Konzum")).ToHaveCountAsync(1);
         await Expect(list.EmptyMessage).ToHaveCountAsync(0);
 
+        await list.OpenFiltersAsync();
         await list.Search.FillAsync("nothing-matches-this");
         await list.ApplyFilters.ClickAsync();
 

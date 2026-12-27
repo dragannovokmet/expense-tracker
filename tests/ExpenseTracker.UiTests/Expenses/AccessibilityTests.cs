@@ -28,7 +28,10 @@ public sealed class AccessibilityTests : ExpensesUiTestBase
         await Page.ReloadAsync();
         await Expect(list.Rows).ToHaveCountAsync(2);
         await Expect(list.Totals).ToBeVisibleAsync();
-        await Page.AssertNoAccessibilityViolationsAsync("expense list with filters and totals");
+        await Page.AssertNoAccessibilityViolationsAsync("expense list with closed filters and totals");
+
+        await list.OpenFiltersAsync();
+        await Page.AssertNoAccessibilityViolationsAsync("expense list with open filters");
 
         await list.Search.FillAsync("nothing-matches-this");
         await list.ApplyFilters.ClickAsync();

@@ -1,3 +1,4 @@
+/* Pages with lists and tables use the whole width up to 1200 px. Forms are narrower: see NarrowLayout. */
 main {
-    max-width: 40rem;
+    max-width: 1200px;
 }
