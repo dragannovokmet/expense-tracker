@@ -158,6 +158,8 @@ public sealed class DashboardMonthTests : DashboardUiTestBase
     // TC-DSH-011, error guessing: one part that cannot be loaded is enough, and nothing is shown.
     [TestCase("budgets")]
     [TestCase("planned-expenses")]
+    [TestCase("expenses")]
+    [TestCase("categories")]
     [Property("TestCase", "TC-DSH-011")]
     public async Task A_dashboard_that_cannot_be_loaded_shows_no_figures_and_Try_again_shows_it(string part)
     {

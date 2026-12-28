@@ -5,9 +5,13 @@
 @using ExpenseTracker.Core.Months
 @using ExpenseTracker.Core.Planned
 @using ExpenseTracker.Web.Budgets
+@using ExpenseTracker.Web.Categories
+@using ExpenseTracker.Web.Expenses
 @using ExpenseTracker.Web.Planned
 @inject BudgetsApi BudgetsApi
 @inject PlannedApi PlannedApi
+@inject ExpensesApi ExpensesApi
+@inject CategoriesApi CategoriesApi
 @inject NavigationManager Navigation
 @inject TimeProvider Clock
 
@@ -58,12 +62,29 @@ else
                 </p>
             }
 
-            <CategoryBudgets Lines="data.Budget.Categories" />
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                <a class="btn btn-primary" data-testid="dashboard-add-expense" href="expenses/new">Add expense</a>
+                @* Without a budget the card has "Set budget", which opens the same page. *@
+                @if (data.Budget.Overall.Amount is not null)
+                {
+                    <a class="btn btn-outline-primary" data-testid="dashboard-edit-budget" href="@BudgetAddress">Edit budget</a>
+                }
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-6"><CategoryBudgets Lines="data.Budget.Categories" /></div>
+                <div class="col-lg-6"><MonthSpending Lines="data.Budget.Categories" /></div>
+                <div class="col-lg-4"><ItemsToPay Items="data.Plan.Items" Month="Shown" /></div>
+                <div class="col-lg-8"><LatestExpenses Expenses="data.Latest" CategoryNames="data.CategoryNames" Month="Shown" /></div>
+            </div>
         }
     </div>
 }
 
 @code {
+    /// <summary>How many of the newest expenses are shown (US-DSH-03/AC6).</summary>
+    private const int LatestCount = 6;
+
     /// <summary>The month of the address (<c>/?month=2027-01</c>), so it survives a reload and Back (AC13).</summary>
     [SupplyParameterFromQuery(Name = "month")]
     public string? MonthText { get; set; }
@@ -120,8 +141,14 @@ else
 
         var budgetTask = BudgetsApi.GetAsync(requested);
         var planTask = PlannedApi.GetAsync(requested);
+        // 20 is the smallest page the API gives. The newest are first.
+        var expenseTask = ExpensesApi.ListAsync(
+            ExpenseListQuery.Default with { From = requested, To = requested.AddMonths(1).AddDays(-1) });
+        var categoryTask = CategoriesApi.ListAsync(CategoryStatusFilter.All);
         var budget = (await budgetTask).Budget;
         var plan = (await planTask).Plan;
+        var expenses = (await expenseTask).List;
+        var categories = await categoryTask;
 
         // The answer of a month that was left in the meantime is dropped.
         if (request != latestRequest)
@@ -133,7 +160,7 @@ else
         KeepFocus(requested);
 
         // Without one of the parts nothing is shown: a missing plan would read as "nothing to pay" (AC15).
-        if (budget is null || plan is null)
+        if (budget is null || plan is null || expenses is null || !categories.Succeeded)
         {
             loadFailed = true;
             data = null;
@@ -142,7 +169,12 @@ else
         }
 
         // Past, current and future come from the clock of the user, not from the answer of the plan.
-        data = new Figures(budget, plan, MonthProgress.Of(requested, ExpenseDateRules.Today(Clock)));
+        data = new Figures(
+            budget,
+            plan,
+            [.. expenses.Items.Take(LatestCount)],
+            categories.Categories.ToDictionary(c => c.Id, c => c.Name),
+            MonthProgress.Of(requested, ExpenseDateRules.Today(Clock)));
         shown = requested;
     }
 
@@ -173,7 +205,12 @@ else
         Navigation.NavigateTo($"?month={PlanMonths.Text(next)}");
     }
 
-    private sealed record Figures(BudgetResponse Budget, PlanResponse Plan, MonthProgress Progress)
+    private sealed record Figures(
+        BudgetResponse Budget,
+        PlanResponse Plan,
+        IReadOnlyList<ExpenseDetails> Latest,
+        IReadOnlyDictionary<Guid, string> CategoryNames,
+        MonthProgress Progress)
     {
         // Only KM can be taken off a budget in KM (AC24).
         public decimal StillToPay => Plan.Totals.Where(t => t.Currency == "BAM").Sum(t => t.StillToPay);

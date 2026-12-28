@@ -165,6 +165,8 @@ code {
     .stacked-table td::before {
         content: attr(data-label);
         color: #495057;
+        /* A long value wraps; the name of the field stays in one piece. */
+        flex-shrink: 0;
     }
 
     /* As specific as the padding of the cells above, or a hidden empty cell would keep it. */

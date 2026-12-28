@@ -37,6 +37,34 @@ public sealed class BudgetLoadingTests : BudgetUiTestBase
         await Expect(Budget.LoadError).ToHaveCountAsync(0);
     }
 
+    // TC-BUD-021, error guessing: the next month fails while this one is on the screen. The message belongs to the new
+    // month, and no figure of the old one stays.
+    [Test]
+    [Property("TestCase", "TC-BUD-021")]
+    public async Task When_the_next_month_cannot_be_loaded_its_name_and_no_figures_are_shown()
+    {
+        await Budgets.SetAsync("2026-12", 1700m);
+        await Budgets.SetAsync("2027-01", 1900m);
+        await SetLocalNowAsync(2026, 12, 17);
+        await Budget.GotoAsync();
+        var failing = true;
+        await Page.RouteAsync("**/api/budgets?month=2027-01", route => failing
+            ? route.FulfillAsync(new() { Status = 500, Body = "{}", ContentType = "application/json" })
+            : route.ContinueAsync());
+
+        await Budget.Next.ClickAsync();
+
+        await Expect(Budget.LoadError).ToContainTextAsync("Could not load the budget. Try again.");
+        await Expect(Budget.Month).ToHaveTextAsync("January 2027");
+        await Expect(Budget.Results).ToHaveCountAsync(0);
+
+        failing = false;
+        await Budget.RetryButton.ClickAsync();
+
+        await Budget.ShowsAsync("January 2027");
+        await Expect(Budget.Overall.Amount).ToHaveTextAsync("KM 1,900.00");
+    }
+
     // TC-BUD-032, boundary values: Previous and Next stop at the first and the last month. Control: a month between.
     [TestCase(2000, 1, "January 2000", false, true)]
     [TestCase(2100, 12, "December 2100", true, false)]
@@ -95,5 +123,37 @@ public sealed class BudgetLoadingTests : BudgetUiTestBase
         // Control: without a delay Next moves on.
         await Budget.GoNextAsync("December 2026");
         await Expect(Budget.Overall.Amount).ToHaveTextAsync("KM 3,000.00");
+    }
+
+    // TC-BUD-035, error guessing: the answer of a month that was left in the meantime comes too late and is dropped.
+    [Test]
+    [Property("TestCase", "TC-BUD-035")]
+    public async Task A_late_answer_does_not_replace_the_month_the_user_went_back_to()
+    {
+        await Budgets.SetAsync("2026-12", 1700m);
+        await Budgets.SetAsync("2027-01", 1900m);
+        await SetLocalNowAsync(2026, 12, 17);
+        await Budget.GotoAsync();
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await Page.RouteAsync("**/api/budgets?month=2027-01", async route =>
+        {
+            await release.Task;
+            await route.ContinueAsync();
+        });
+        var late = Page.WaitForResponseAsync(r => r.Url.Contains("/api/budgets?month=2027-01"));
+
+        await Budget.Next.ClickAsync();
+        await Expect(Page).ToHaveURLAsync($"{TestSettings.WebBaseUrl}/budget?month=2027-01");
+        await Expect(Budget.Results).ToHaveAttributeAsync("aria-busy", "true");
+        await Page.GoBackAsync();
+        await Budget.ShowsAsync("December 2026");
+
+        release.SetResult();
+        await (await late).FinishedAsync();
+        // The page gets the answer a moment after the browser has it. Two frames later it has drawn what it does with it.
+        await Page.EvaluateAsync("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))");
+
+        await Expect(Budget.Month).ToHaveTextAsync("December 2026");
+        await Expect(Budget.Overall.Amount).ToHaveTextAsync("KM 1,700.00");
     }
 }

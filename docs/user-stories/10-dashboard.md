@@ -1,7 +1,7 @@
 # Dashboard
 
 **Phase:** 1b
-**Status:** Reviewed
+**Status:** Implemented
 **Related risks:** R1 (money), R2 (data of another user), R3 (month boundaries), R7 (archived categories), R8 (incomplete results), R10 (budget warnings), R11 (access without signing in), R12 (accessibility), R13 (currencies), R14 (budget of another month), R15 (planned counted as spent)
 
 The start page of the app. It answers two questions: how much can I still spend this month, and where does the money go?
@@ -124,7 +124,7 @@ In the examples today is 17 December 2026, unless another date is written: 17 da
 | AC8 | The month has no expenses, but it has a budget | I open the dashboard | I see "No expenses in December 2026." |
 | AC9 | An item of January 2027, a future month, is not paid yet | I open the dashboard of January and pay it today | It is listed with Pay. The expense gets today's date, so it counts in the spending of this month; January stays without spending (US-PLN-02/AC9) |
 
-**Risks:** R3, R8, R13, R15
+**Risks:** R3, R7, R8, R13, R15
 **Notes:**
 - AC3 (decided 2026-12-27): the way back after paying stays the one of the plan, so there is one rule for paying.
 - AC1: an item whose expected date has passed is not marked as late: many bills have a period and not a day (Phase 1 decision for planned expenses).

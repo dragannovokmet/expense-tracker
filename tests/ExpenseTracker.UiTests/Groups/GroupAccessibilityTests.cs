@@ -102,21 +102,21 @@ public sealed class GroupAccessibilityTests : GroupsUiTestBase
 
         await List.GotoAsync();
         await Expect(List.Rows).ToHaveCountAsync(1);
-        await ExpectNothingWiderThanTheScreenAsync();
+        await Page.AssertNothingWiderThanTheScreenAsync();
         await Page.AssertNoAccessibilityViolationsAsync("list on a phone");
 
         await Group.GotoAsync(trip);
         await Expect(Group.Expenses).ToHaveCountAsync(2);
-        await ExpectNothingWiderThanTheScreenAsync();
+        await Page.AssertNothingWiderThanTheScreenAsync();
         await Page.AssertNoAccessibilityViolationsAsync("group on a phone");
 
         await Choose.GotoAsync(trip);
         await Expect(Choose.Rows).ToHaveCountAsync(1);
-        await ExpectNothingWiderThanTheScreenAsync();
+        await Page.AssertNothingWiderThanTheScreenAsync();
         await Page.AssertNoAccessibilityViolationsAsync("choosing on a phone");
 
         await Form.GotoEditAsync(trip);
-        await ExpectNothingWiderThanTheScreenAsync();
+        await Page.AssertNothingWiderThanTheScreenAsync();
 
         var expenses = new ExpensesPage(Page);
         await expenses.GotoAsync();
@@ -137,15 +137,5 @@ public sealed class GroupAccessibilityTests : GroupsUiTestBase
         var overflow = await Page.EvaluateAsync<bool>(
             "() => document.documentElement.scrollWidth > document.documentElement.clientWidth");
         Assert.That(overflow, Is.False, "the expense list page does not scroll sideways");
-    }
-
-    // Measures the page and every scrolling box of a table: a table that only scrolls inside its box counts too.
-    private async Task ExpectNothingWiderThanTheScreenAsync()
-    {
-        var overflow = await Page.EvaluateAsync<string[]>(
-            "() => [document.documentElement, ...document.querySelectorAll('.table-responsive')]" +
-            ".filter(e => e.scrollWidth > e.clientWidth)" +
-            ".map(e => `${e.tagName} ${e.querySelector('[data-testid]')?.dataset.testid}: ${e.scrollWidth} > ${e.clientWidth}`)");
-        Assert.That(overflow, Is.Empty);
     }
 }

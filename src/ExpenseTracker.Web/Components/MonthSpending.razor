@@ -1,0 +1,75 @@
+@using System.Globalization
+@using ExpenseTracker.Core.Dashboard
+@using ExpenseTracker.Core.Expenses
+@using ExpenseTracker.Web.Budgets
+
+@* Where the money of the month went, in KM: one bar split by category, and the numbers under it (US-DSH-02/AC6 to AC14). *@
+<section>
+    <h2 class="h5">Spending by category</h2>
+    @if (split.Largest.Count == 0)
+    {
+        <p data-testid="split-none">No spending in KM this month.</p>
+    }
+    else
+    {
+        @* The bar repeats the list under it, so a screen reader skips it. Two categories can have the same color, so the
+           parts are separated by a gap (AC11), and a very small part keeps a width that can be seen (AC9). *@
+        <div class="d-flex mb-2" style="height: 1.25rem; gap: 2px" aria-hidden="true" data-testid="split-bar">
+            @foreach (var part in split.Largest)
+            {
+                <div class="rounded-1" style="flex: @Weight(part.Amount) 1 0; min-width: 4px; background-color: @part.Category.Color"
+                     data-testid="split-bar-part" @key="part.Category.Id"></div>
+            }
+            @if (split.Rest is not null)
+            {
+                <div class="rounded-1" style="flex: @Weight(split.Rest.Amount) 1 0; min-width: 4px; background-color: @RestColor"
+                     data-testid="split-bar-part"></div>
+            }
+        </div>
+        <ul class="list-unstyled" data-testid="split-list">
+            @foreach (var part in split.Largest)
+            {
+                <li class="d-flex flex-wrap column-gap-3 mb-1" data-testid="split-row" @key="part.Category.Id">
+                    <span class="me-auto text-break">
+                        <ColorSwatch Color="@part.Category.Color" />
+                        <span data-testid="split-name">@part.Category.Name</span>
+                        @if (part.Category.IsArchived)
+                        {
+                            <span class="badge text-bg-secondary ms-1" data-testid="split-archived">Archived</span>
+                        }
+                    </span>
+                    <span data-testid="split-amount">@Km(part.Amount)</span>
+                    <span class="text-end" style="min-width: 3.5rem" data-testid="split-share">@part.Share</span>
+                </li>
+            }
+            @if (split.Rest is { } rest)
+            {
+                <li class="d-flex flex-wrap column-gap-3 mb-1" data-testid="split-row">
+                    <span class="me-auto">
+                        <ColorSwatch Color="@RestColor" />
+                        <span data-testid="split-name">All others (@rest.Count)</span>
+                    </span>
+                    <span data-testid="split-amount">@Km(rest.Amount)</span>
+                    <span class="text-end" style="min-width: 3.5rem" data-testid="split-share">@rest.Share</span>
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    // Not a color of the category palette, so "All others" never looks like a category.
+    private const string RestColor = "#ADB5BD";
+
+    private SpendingSplit<BudgetCategoryLine> split = new([], null);
+
+    /// <summary>The categories as the budget answer has them; <c>Spent</c> is in KM only.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<BudgetCategoryLine> Lines { get; set; } = default!;
+
+    protected override void OnParametersSet() => split = SpendingSplit.Of(Lines, line => line.Spent, line => line.Name);
+
+    // In hundredths, so never below 1: parts whose weights add up to less than 1 would leave a piece of the bar empty.
+    private static string Weight(decimal amount) => (amount * 100).ToString("0", CultureInfo.InvariantCulture);
+
+    private static string Km(decimal amount) => MoneyText.Format(amount, "BAM");
+}

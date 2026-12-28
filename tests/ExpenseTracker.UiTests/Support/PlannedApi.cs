@@ -29,11 +29,11 @@ public sealed class PlannedApi(IAPIRequestContext api)
     /// used only to set up what the real API refuses.
     /// </summary>
     public async Task<Guid> SeedAsync(
-        string month, string description, decimal amount, Guid categoryId, string currency = "BAM")
+        string month, string description, decimal amount, Guid categoryId, string currency = "BAM", string? date = null)
     {
         var response = await api.PostAsync($"{TestSettings.ApiBaseUrl}/api/test/planned-expenses", new()
         {
-            DataObject = new { month, description, amount, categoryId, currency },
+            DataObject = new { month, description, amount, categoryId, currency, expectedDate = date },
         });
         Assert.That(response.Status, Is.EqualTo(201), $"Setup: seeding the planned item must succeed. {await response.TextAsync()}");
 

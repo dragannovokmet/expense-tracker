@@ -28,6 +28,24 @@ public sealed class DashboardCategory(ILocator row)
         """);
 }
 
+/// <summary>A planned item that is not paid.</summary>
+public sealed class DashboardItemToPay(ILocator row)
+{
+    public ILocator Date => row.GetByTestId("to-pay-date");
+    public ILocator Amount => row.GetByTestId("to-pay-amount");
+    public ILocator Pay => row.GetByTestId("to-pay-pay");
+}
+
+/// <summary>One of the latest expenses.</summary>
+public sealed class DashboardExpense(ILocator row)
+{
+    public ILocator Date => row.GetByTestId("latest-date");
+    public ILocator Merchant => row.GetByTestId("latest-merchant");
+    public ILocator Description => row.GetByTestId("latest-description");
+    public ILocator Category => row.GetByTestId("latest-category");
+    public ILocator Amount => row.GetByTestId("latest-amount");
+}
+
 /// <summary>Page object for the dashboard, the start page. It offers locators and actions; assertions are in the tests.</summary>
 public sealed class DashboardPage(IPage page)
 {
@@ -44,6 +62,7 @@ public sealed class DashboardPage(IPage page)
     public ILocator EmptyMessage => page.GetByTestId("dashboard-empty");
     public ILocator SetBudget => page.GetByTestId("dashboard-set-budget");
     public ILocator AddExpense => page.GetByTestId("dashboard-add-expense");
+    public ILocator EditBudget => page.GetByTestId("dashboard-edit-budget");
 
     public ILocator Cards => page.GetByTestId("dashboard-cards");
     public ILocator Budget => page.GetByTestId("card-budget");
@@ -59,6 +78,35 @@ public sealed class DashboardPage(IPage page)
 
     public ILocator NoCategoryBudgets => page.GetByTestId("category-budgets-none");
     public ILocator CategoryNames => page.GetByTestId("category-budget-name");
+
+    /// <summary>The split bar and its parts, and the lines under it in the same order.</summary>
+    public ILocator SplitBar => page.GetByTestId("split-bar");
+    public ILocator SplitBarParts => page.GetByTestId("split-bar-part");
+    public ILocator SplitRows => page.GetByTestId("split-row");
+    public ILocator SplitNames => page.GetByTestId("split-name");
+    public ILocator SplitAmounts => page.GetByTestId("split-amount");
+    public ILocator SplitShares => page.GetByTestId("split-share");
+    public ILocator NoSpending => page.GetByTestId("split-none");
+
+    public ILocator SplitArchivedMark(string name) => SplitRows
+        .Filter(new() { Has = page.GetByText(name, new() { Exact = true }) }).GetByTestId("split-archived");
+
+    public ILocator ToPayDescriptions => page.GetByTestId("to-pay-description");
+    public ILocator NothingToPay => page.GetByTestId("to-pay-none");
+    public ILocator ToPayMore => page.GetByTestId("to-pay-more");
+    public ILocator AllPlanned => page.GetByTestId("to-pay-all");
+
+    public DashboardItemToPay ToPay(string description) => new(page.GetByTestId("to-pay-row")
+        .Filter(new() { Has = page.GetByText(description, new() { Exact = true }) }));
+
+    public ILocator LatestList => page.GetByTestId("latest-list");
+    public ILocator LatestMerchants => page.GetByTestId("latest-merchant");
+    public ILocator LatestCategories => page.GetByTestId("latest-category");
+    public ILocator NoExpenses => page.GetByTestId("latest-none");
+    public ILocator AllExpenses => page.GetByTestId("latest-all");
+
+    public DashboardExpense Latest(string merchant) => new(page.GetByTestId("latest-row")
+        .Filter(new() { Has = page.GetByText(merchant, new() { Exact = true }) }));
 
     public DashboardCategory Category(string name) => new(page.GetByTestId("category-budget")
         .Filter(new() { Has = page.GetByText(name, new() { Exact = true }) }));

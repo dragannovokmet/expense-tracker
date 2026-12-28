@@ -1,3 +1,5 @@
+using ExpenseTracker.UiTests.Pages;
+
 using static Microsoft.Playwright.Assertions;
 
 namespace ExpenseTracker.UiTests.Dashboard;
@@ -250,15 +252,54 @@ public sealed class DashboardCardTests : DashboardUiTestBase
         await Expect(Dashboard.Spent).ToHaveTextAsync("KM 850.00");
         await Expect(Dashboard.StillToPay).ToHaveTextAsync("After KM 300.00 still to pay");
         await Expect(Dashboard.CategoryNames).ToHaveTextAsync(["Kindergarten"]);
+        await Expect(Dashboard.SplitNames).ToHaveTextAsync(["Kindergarten"]);
+        await Expect(Dashboard.ToPayDescriptions).ToHaveTextAsync(["Kindergarten bill"]);
+        await Expect(Dashboard.LatestMerchants).ToHaveTextAsync(["Kindergarten shop"]);
 
         async Task SeedAsync(string category, decimal budget, decimal spent, decimal planned)
         {
             var id = await Categories.AddAsync(category);
             await Budgets.SetAsync("2026-12", budget);
             await Budgets.SetAsync("2026-12", budget, id);
-            await SpendAsync(spent, id);
+            await Expenses.AddAsync(spent, id, date: "2026-12-05T12:00", merchant: $"{category} shop");
             await Planned.SeedAsync("2026-12", $"{category} bill", planned, id);
         }
+    }
+
+    // TC-DSH-014: the month of the dashboard goes with the user to the budget.
+    [Test]
+    [Property("TestCase", "TC-DSH-014")]
+    public async Task The_links_open_a_new_expense_and_the_budget_of_the_same_month()
+    {
+        var form = new ExpenseFormPage(Page);
+        await Budgets.SetAsync("2026-11", 1700m);
+        await SetTodayAsync();
+        await Dashboard.GotoAsync("2026-11");
+
+        await Dashboard.AddExpense.ClickAsync();
+        await Expect(form.Heading).ToBeVisibleAsync();
+        await Expect(form.Amount).ToHaveValueAsync("");
+        await Page.GoBackAsync();
+        await Dashboard.ShowsAsync("November 2026");
+
+        await Dashboard.EditBudget.ClickAsync();
+        await BudgetPage.ShowsAsync("November 2026");
+        await Expect(BudgetPage.Overall.Amount).ToHaveTextAsync("KM 1,700.00");
+    }
+
+    // TC-DSH-014: "Set budget" of an empty past month must not lead to the current one.
+    [Test]
+    [Property("TestCase", "TC-DSH-014")]
+    public async Task Set_budget_of_an_empty_month_opens_the_budget_of_that_month()
+    {
+        await SetTodayAsync();
+        await Dashboard.GotoAsync("2026-11");
+        await Expect(Dashboard.EmptyMessage).ToHaveTextAsync("Nothing here yet for November 2026.");
+
+        await Dashboard.SetBudget.ClickAsync();
+
+        await BudgetPage.ShowsAsync("November 2026");
+        await Expect(BudgetPage.NoBudgetMessage).ToBeVisibleAsync();
     }
 
     // TC-DSH-015, boundary values around 80% and 100% of 1000.00.

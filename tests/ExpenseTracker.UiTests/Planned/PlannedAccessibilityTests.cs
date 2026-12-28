@@ -92,7 +92,7 @@ public sealed class PlannedAccessibilityTests : PlannedUiTestBase
         await Planned.PayAsync(await Planned.AddAsync("2090-12", "Rent", 10000m, bills), 10250.75m, bills);
 
         await Plan.GotoAsync("2090-12");
-        await ExpectNothingWiderThanTheScreenAsync();
+        await Page.AssertNothingWiderThanTheScreenAsync();
         await Page.AssertNoAccessibilityViolationsAsync("plan on a phone");
 
         // An item that is not paid has no "Paid" and "Difference" lines: its empty cells take no room on the screen.
@@ -110,16 +110,6 @@ public sealed class PlannedAccessibilityTests : PlannedUiTestBase
 
         await Plan.Copy.Open.ClickAsync();
         await Expect(Plan.Copy.Panel).ToBeVisibleAsync();
-        await ExpectNothingWiderThanTheScreenAsync();
-    }
-
-    // Measures the page and every scrolling box of a table: a table that only scrolls inside its box counts too.
-    private async Task ExpectNothingWiderThanTheScreenAsync()
-    {
-        var overflow = await Page.EvaluateAsync<string[]>(
-            "() => [document.documentElement, ...document.querySelectorAll('.table-responsive')]" +
-            ".filter(e => e.scrollWidth > e.clientWidth)" +
-            ".map(e => `${e.tagName} ${e.querySelector('[data-testid]')?.dataset.testid}: ${e.scrollWidth} > ${e.clientWidth}`)");
-        Assert.That(overflow, Is.Empty);
+        await Page.AssertNothingWiderThanTheScreenAsync();
     }
 }

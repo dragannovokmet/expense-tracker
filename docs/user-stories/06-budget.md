@@ -37,12 +37,16 @@
 | AC19 | The budget is 1700 since September and 2000 since December | I remove the budget of October | October and November have no budget; September keeps 1700, December and later months keep 2000 |
 | AC20 | – | An API request reads, sets or removes a budget of a month before `2000-01` or after `2100-12` | It is rejected with status 400 and "Month is not valid." `2000-01` and `2100-12` are accepted |
 | AC21 | I look at a month that is not the current one | I set a budget | It is set from the month shown, not from the current month, and the page stays on that month |
+| AC22 | The question of AC5 or AC14 is shown | I go to another month, for example with Back | The question closes and nothing is saved |
+| AC23 | I set or remove the budget of January 2027 | I go to December while it is being saved, and then it fails | The message names the month and what failed: "The budget of January 2027 was not saved. Something went wrong. Try again." ("was not removed" for a removal). After a failed save the amount field is empty |
+| AC24 | Saving or removing the budget of January failed, and its message is shown | I go to another month | The message is not shown there |
 
 **Risks:** R2, R6, R7, R14, R17, R19
 **Notes:**
 - **A budget covers a calendar month**, from the 1st to the last day, and does not depend on the day the salary arrives (decided 2026-12-17). Spending starts from zero every month; what is left is not carried over. Income is Phase 5.
 - **A budget is valid from a month until the next change** (decided 2026-12-17), so it does not have to be entered every month.
 - AC15 and AC18: removing from a month that has no budget stores nothing, so it cannot cut off an amount entered later for an earlier month. Setting the amount that is already valid does store a change: from then on a change of an earlier month ends there.
+- AC22 to AC24 were added on 2026-12-28 (ET19): since the month is in the address (US-BUD-02/AC21), Back can change it while a question is open or a save is running. The amount of AC23 goes, because another Save would set it for the month that is now on the screen. An amount that was typed and not saved stays when I go to another month, so it can be typed first.
 - AC21: the form has no month field. To set the budget of another month I first go to it with Previous or Next (decided 2026-12-21).
 - A budget is removed from its line on the page, so the budget of an archived category can be removed although the form does not offer it (AC9).
 - AC20: the months are limited to `2000-01` to `2100-12` (decided 2026-12-21).

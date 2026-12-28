@@ -35,6 +35,10 @@ public sealed class BudgetPage(IPage page)
     public ILocator LoadError => page.GetByTestId("budget-error");
     public ILocator RetryButton => page.GetByTestId("budget-retry");
 
+    /// <summary>A save or a removal that failed.</summary>
+    public ILocator ActionError => page.GetByTestId("budget-action-error");
+    public ILocator CategoryError => page.GetByTestId("budget-category-error");
+
     public ILocator Target => page.GetByLabel("Budget for", new() { Exact = true });
     public ILocator TargetOptions => Target.Locator("option");
     public ILocator Amount => page.GetByLabel("Amount", new() { Exact = true });

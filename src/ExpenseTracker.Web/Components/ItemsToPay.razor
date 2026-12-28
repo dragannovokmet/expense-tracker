@@ -1,0 +1,51 @@
+@using System.Globalization
+@using ExpenseTracker.Core.Expenses
+@using ExpenseTracker.Core.Planned
+@using ExpenseTracker.Web.Planned
+
+@* The planned items of the month that are not paid, in the order of the plan (US-DSH-03/AC1 to AC5). *@
+<section>
+    <h2 class="h5">Still to pay</h2>
+    @if (unpaid.Count == 0)
+    {
+        <p data-testid="to-pay-none">Nothing left to pay.</p>
+    }
+    else
+    {
+        <ul class="list-unstyled" data-testid="to-pay-list">
+            @foreach (var item in unpaid.Take(ShownCount))
+            {
+                <li class="d-flex flex-wrap column-gap-3 mb-2" data-testid="to-pay-row" @key="item.Id">
+                    <span class="me-auto">
+                        <span class="text-break" data-testid="to-pay-description">@item.Description</span>
+                        @if (item.ExpectedDate is { } date)
+                        {
+                            <span class="small text-nowrap ms-2" data-testid="to-pay-date">@date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</span>
+                        }
+                    </span>
+                    <span class="text-nowrap" data-testid="to-pay-amount">@MoneyText.Format(item.Amount, item.Currency)</span>
+                    <a href="planned/@item.Id/pay" aria-label="Pay @item.Description" data-testid="to-pay-pay">Pay</a>
+                </li>
+            }
+        </ul>
+        @if (unpaid.Count > ShownCount)
+        {
+            <p class="mb-2" data-testid="to-pay-more">Showing @ShownCount of @unpaid.Count</p>
+        }
+    }
+    <a href="@PlanMonths.PlanOf(PlanMonths.Text(Month))" data-testid="to-pay-all">All planned expenses</a>
+</section>
+
+@code {
+    private const int ShownCount = 5;
+
+    private List<PlannedItem> unpaid = [];
+
+    /// <summary>All items of the month, as the plan has them.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<PlannedItem> Items { get; set; } = default!;
+
+    [Parameter, EditorRequired] public DateOnly Month { get; set; }
+
+    protected override void OnParametersSet() =>
+        unpaid = [.. Items.Where(i => i.State == nameof(PlannedState.Planned))];
+}

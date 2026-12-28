@@ -1,13 +1,14 @@
 @page "/budget"
-@using System.Globalization
 @using ExpenseTracker.Core.Budgets
 @using ExpenseTracker.Core.Expenses
 @using ExpenseTracker.Core.Months
 @using ExpenseTracker.Web.Accounts
 @using ExpenseTracker.Web.Budgets
 @using ExpenseTracker.Web.Categories
+@using ExpenseTracker.Web.Planned
 @inject BudgetsApi Api
 @inject CategoriesApi CategoriesApi
+@inject NavigationManager Navigation
 @inject TimeProvider Clock
 
 <PageTitle>Budget - Expense Tracker</PageTitle>
@@ -16,10 +17,10 @@
 
 <div class="d-flex gap-2 align-items-center mb-3">
     <button type="button" class="btn btn-outline-secondary" data-testid="budget-previous"
-            disabled="@(MonthRules.Previous(Shown) is null)" @onclick="PreviousAsync">Previous</button>
+            disabled="@(MonthRules.Previous(Shown) is null)" @onclick="() => GoTo(MonthRules.Previous(month!.Value))">Previous</button>
     <button type="button" class="btn btn-outline-secondary" data-testid="budget-next"
-            disabled="@(MonthRules.Next(Shown) is null)" @onclick="NextAsync">Next</button>
-    <span class="fs-5 fw-semibold ms-2" data-testid="budget-month" aria-live="polite">@Name(Shown)</span>
+            disabled="@(MonthRules.Next(Shown) is null)" @onclick="() => GoTo(MonthRules.Next(month!.Value))">Next</button>
+    <span class="fs-5 fw-semibold ms-2" data-testid="budget-month" aria-live="polite">@PlanMonths.Name(Shown)</span>
 </div>
 
 @if (loadError is not null)
@@ -144,7 +145,12 @@ else
 }
 
 @code {
-    private DateOnly month;
+    /// <summary>The month of the address (<c>?month=2026-11</c>), so it survives a reload and Back (US-BUD-02/AC21).</summary>
+    [SupplyParameterFromQuery(Name = "month")]
+    public string? MonthText { get; set; }
+
+    // The month that was asked for, and the one whose figures are on the screen.
+    private DateOnly? month;
     private DateOnly? shown;
     private BudgetResponse? data;
     private IReadOnlyList<(Guid Id, string Name)> activeCategories = [];
@@ -160,8 +166,8 @@ else
 
     private int latestRequest;
 
-    // The month of the figures on the screen; the heading and the buttons follow it (AC19).
-    private DateOnly Shown => shown ?? month;
+    // The heading and the buttons follow the figures on the screen (AC19).
+    private DateOnly Shown => shown ?? month ?? PlanMonths.Current(Clock);
 
     // "Today" is decided in the user's time zone, not in the one of the device.
     private DateOnly Today => ExpenseDateRules.Today(Clock);
@@ -173,30 +179,38 @@ else
     {
         get
         {
-            var from = $"The amount applies from {Name(Shown)} on.";
+            var from = $"The amount applies from {PlanMonths.Name(Shown)} on.";
             var changes = Changes();
 
             return BudgetTimeline.AmountFor(changes, TargetId, Shown) is not null
                 && BudgetTimeline.ValidUntil(changes, TargetId, Shown) is { } until
-                    ? $"{from} Valid until {Name(until)}."
+                    ? $"{from} Valid until {PlanMonths.Name(until)}."
                     : from;
         }
     }
 
-    protected override async Task OnInitializedAsync()
+    // Also when only the address changes while the page is open: Previous, Next, Back, the link of the menu.
+    protected override async Task OnParametersSetAsync()
     {
-        var today = MonthRules.Of(Today);
-        month = today < MonthRules.First ? MonthRules.First
-            : today > MonthRules.Last ? MonthRules.Last
-            : today;
+        // An address without a month, or with one that is not valid, opens the current month (AC21).
+        var requested = MonthRules.Parse(MonthText).Month ?? PlanMonths.Current(Clock);
+        if (requested == month)
+        {
+            return;
+        }
 
+        month = requested;
+        // A question or a message about another month must not stay: confirming it would change that month
+        // (US-BUD-01/AC22, AC24).
+        pending = null;
+        ClearErrors();
         await LoadAsync();
     }
 
     private async Task LoadAsync()
     {
         var request = ++latestRequest;
-        var requested = month;
+        var requested = month!.Value;
         loading = true;
         loadError = null;
 
@@ -231,18 +245,16 @@ else
     }
 
     // A second click while a month loads is ignored, so it moves by one month only (AC19).
-    private Task PreviousAsync() =>
-        loading || busy || MonthRules.Previous(month) is not { } previous ? Task.CompletedTask : GoToAsync(previous);
-
-    private Task NextAsync() =>
-        loading || busy || MonthRules.Next(month) is not { } next ? Task.CompletedTask : GoToAsync(next);
-
-    private Task GoToAsync(DateOnly destination)
+    private void GoTo(DateOnly? destination)
     {
-        month = destination;
-        ClearErrors();
+        if (loading || busy || destination is not { } next)
+        {
+            return;
+        }
 
-        return LoadAsync();
+        // Set before the navigation, so a click that comes before the new address is applied is ignored too.
+        loading = true;
+        Navigation.NavigateTo($"budget?month={PlanMonths.Text(next)}");
     }
 
     private void TargetChanged(string value)
@@ -309,10 +321,22 @@ else
 
                 await LoadAsync();
             }
-            else
+            else if (change.Month == month)
             {
                 fieldErrors = result.FieldErrors;
                 actionError = result.Message;
+            }
+            else
+            {
+                // The user left the month while it was being saved. The message names that month, and the amount goes:
+                // another Save would set it for the month that is now on the screen (US-BUD-01/AC23).
+                var reason = result.Message ?? string.Join(" ", result.FieldErrors.Values);
+                var what = change.Amount is null ? "removed" : "saved";
+                actionError = $"The budget of {PlanMonths.Name(change.Month)} was not {what}. {reason}";
+                if (change.Amount is not null)
+                {
+                    form?.Clear();
+                }
             }
         }
         finally
@@ -331,8 +355,6 @@ else
         actionError = null;
         fieldErrors = new Dictionary<string, string>();
     }
-
-    private static string Name(DateOnly value) => value.ToString("MMMM yyyy", CultureInfo.InvariantCulture);
 
     private sealed record PendingChange(DateOnly Month, Guid? CategoryId, decimal? Amount, string Question);
 }

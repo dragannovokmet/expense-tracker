@@ -17,7 +17,7 @@ One file per feature area:
 | [07-planned-expenses.md](07-planned-expenses.md) | Planned expenses: pay, skip, compare, copy a month, change and delete | 1b | Tested |
 | [08-groups.md](08-groups.md) | Groups of expenses and their totals | 1b | Tested |
 | [09-export.md](09-export.md) | Export of expenses to CSV | 1b | Tested |
-| [10-dashboard.md](10-dashboard.md) | The start page: budget, spending, what is left, what is to pay, latest expenses | 1b | Reviewed |
+| [10-dashboard.md](10-dashboard.md) | The start page: budget, spending, what is left, what is to pay, latest expenses | 1b | Implemented |
 
 ## Story format
 

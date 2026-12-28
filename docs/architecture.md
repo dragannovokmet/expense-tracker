@@ -147,7 +147,7 @@ An expense belongs to one user and points to a category and, optionally, to an a
 - **The question about past months is only on the page.** The answer of `GET` carries all changes of the user, and the page asks `BudgetTimeline` which months a change would reach. The API saves without a question.
 - **Two saves at the same moment.** A unique index over user, category and month also covers the overall budget (the EF Core filter `IS NOT NULL` is removed). The request that loses the race saves again as a change, so the user sees no error.
 - **Deleting a category** deletes its budgets in the same transaction, because SQL Server does not allow a second cascade path from the user. A save for a category takes the same lock as deleting and archiving (`CategoryLock`), so it cannot slip in between.
-- **The page** (`/budget`) opens with the current month and sets a budget from the month shown. Previous and Next are ignored while a month loads, the figures stay under their own month until the answer arrives, and they stop at January 2000 and December 2100. A budget that cannot be loaded is never shown as a month without a budget.
+- **The page** (`/budget`) opens with the current month, or with the one in its address (`?month=2026-11`), and sets a budget from the month shown. Previous and Next are ignored while a month loads, the figures stay under their own month until the answer arrives, and they stop at January 2000 and December 2100. A budget that cannot be loaded is never shown as a month without a budget.
 
 ## Planned expenses
 

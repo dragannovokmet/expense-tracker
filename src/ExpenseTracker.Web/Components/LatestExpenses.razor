@@ -1,0 +1,54 @@
+@using System.Globalization
+@using ExpenseTracker.Core.Expenses
+@using ExpenseTracker.Web.Expenses
+@using ExpenseTracker.Web.Planned
+
+@* The newest expenses of the month, in every currency (US-DSH-03/AC6 to AC8). *@
+<section>
+    <h2 class="h5">Latest expenses</h2>
+    @if (Expenses.Count == 0)
+    {
+        <p data-testid="latest-none">No expenses in @PlanMonths.Name(Month).</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle stacked-table" role="table" data-testid="latest-list">
+                <caption class="visually-hidden">Latest expenses</caption>
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th role="columnheader" scope="col">Date</th>
+                        <th role="columnheader" scope="col">Merchant</th>
+                        <th role="columnheader" scope="col">Description</th>
+                        <th role="columnheader" scope="col">Category</th>
+                        <th role="columnheader" scope="col" class="text-end">Amount</th>
+                    </tr>
+                </thead>
+                <tbody role="rowgroup">
+                    @foreach (var expense in Expenses)
+                    {
+                        <tr role="row" data-testid="latest-row" @key="expense.Id">
+                            <th role="rowheader" scope="row" class="fw-normal text-nowrap">
+                                <a href="expenses/@expense.Id" data-testid="latest-date">@expense.Date.DateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)</a>
+                            </th>
+                            <td role="cell" data-label="Merchant" class="text-break" data-testid="latest-merchant">@expense.Merchant</td>
+                            <td role="cell" data-label="Description" class="text-break" data-testid="latest-description">@expense.Description</td>
+                            <td role="cell" data-label="Category" class="text-break" data-testid="latest-category">@CategoryNames.GetValueOrDefault(expense.CategoryId)</td>
+                            <td role="cell" data-label="Amount" class="text-end text-nowrap" data-testid="latest-amount">@MoneyText.Format(expense.Amount, expense.Currency)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <a href="expenses" data-testid="latest-all">All expenses</a>
+</section>
+
+@code {
+    /// <summary>The expenses to show, newest first.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<ExpenseDetails> Expenses { get; set; } = default!;
+
+    [Parameter, EditorRequired] public IReadOnlyDictionary<Guid, string> CategoryNames { get; set; } = default!;
+
+    [Parameter, EditorRequired] public DateOnly Month { get; set; }
+}
