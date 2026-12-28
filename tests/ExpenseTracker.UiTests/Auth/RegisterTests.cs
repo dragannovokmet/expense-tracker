@@ -11,18 +11,18 @@ public sealed class RegisterTests : UiTestBase
     [Test]
     [Category("Smoke")]
     [Property("TestCase", "TC-AUTH-001")]
-    public async Task Registering_through_the_form_signs_the_user_in_and_shows_the_empty_expense_list()
+    public async Task Registering_through_the_form_signs_the_user_in_and_shows_the_empty_dashboard()
     {
         var email = UniqueEmail();
         var register = new RegisterPage(Page);
         var navBar = new NavBar(Page);
-        var expenses = new ExpensesPage(Page);
+        var dashboard = new DashboardPage(Page);
 
         await register.GotoAsync();
         await register.RegisterAsync(email, Password);
 
-        await Expect(Page).ToHaveURLAsync($"{TestSettings.WebBaseUrl}/expenses", new() { Timeout = Timeouts.AppLoad });
-        await Expect(expenses.EmptyMessage).ToHaveTextAsync("No expenses yet.");
+        await Expect(Page).ToHaveURLAsync($"{TestSettings.WebBaseUrl}/", new() { Timeout = Timeouts.AppLoad });
+        await Expect(dashboard.EmptyMessage).ToContainTextAsync("Nothing here yet for");
         await Expect(navBar.CurrentUser).ToHaveTextAsync(email);
     }
 
@@ -69,7 +69,7 @@ public sealed class RegisterTests : UiTestBase
 
         // Control: once both fields are fixed, the same form is sent and the user is registered.
         await register.RegisterAsync(email, Password);
-        await Expect(Page).ToHaveURLAsync($"{TestSettings.WebBaseUrl}/expenses", new() { Timeout = Timeouts.AppLoad });
+        await Expect(Page).ToHaveURLAsync($"{TestSettings.WebBaseUrl}/", new() { Timeout = Timeouts.AppLoad });
         Assert.That(registerRequests, Is.EqualTo(1));
     }
 }

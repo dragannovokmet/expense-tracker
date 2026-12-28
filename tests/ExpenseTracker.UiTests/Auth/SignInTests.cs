@@ -11,17 +11,18 @@ public sealed class SignInTests : UiTestBase
     [Test]
     [Category("Smoke")]
     [Property("TestCase", "TC-AUTH-014")]
-    public async Task Signing_in_through_the_form_shows_the_expense_list()
+    public async Task Signing_in_through_the_form_shows_the_dashboard()
     {
         var email = await CreateUserAsync();
         var login = new LoginPage(Page);
-        var expenses = new ExpensesPage(Page);
+        var dashboard = new DashboardPage(Page);
 
         await login.GotoAsync();
         await login.SignInAsync(email, Password);
 
-        await Expect(Page).ToHaveURLAsync($"{TestSettings.WebBaseUrl}/expenses", new() { Timeout = Timeouts.AppLoad });
-        await Expect(expenses.Title).ToBeVisibleAsync();
+        await Expect(Page).ToHaveURLAsync($"{TestSettings.WebBaseUrl}/", new() { Timeout = Timeouts.AppLoad });
+        // Not the title: it is there also when the dashboard could not be loaded.
+        await Expect(dashboard.EmptyMessage).ToContainTextAsync("Nothing here yet for");
         await Expect(new NavBar(Page).CurrentUser).ToHaveTextAsync(email);
     }
 
@@ -89,9 +90,9 @@ public sealed class SignInTests : UiTestBase
         await login.GotoAsync(returnUrl);
         await login.SignInAsync(email, Password);
 
-        // The start page of the app is shown (the placeholder of the expense list), on the app's own address.
-        await Expect(Page).ToHaveURLAsync($"{TestSettings.WebBaseUrl}/expenses", new() { Timeout = Timeouts.AppLoad });
-        await Expect(new ExpensesPage(Page).Title).ToBeVisibleAsync();
+        // The start page of the app is shown on the app's own address.
+        await Expect(Page).ToHaveURLAsync($"{TestSettings.WebBaseUrl}/", new() { Timeout = Timeouts.AppLoad });
+        await Expect(new DashboardPage(Page).Title).ToBeVisibleAsync();
         lock (foreignRequests)
         {
             Assert.That(foreignRequests, Is.Empty, "The browser must never go to the other site.");

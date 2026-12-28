@@ -1,0 +1,184 @@
+@page "/"
+@using ExpenseTracker.Core.Budgets
+@using ExpenseTracker.Core.Dashboard
+@using ExpenseTracker.Core.Expenses
+@using ExpenseTracker.Core.Months
+@using ExpenseTracker.Core.Planned
+@using ExpenseTracker.Web.Budgets
+@using ExpenseTracker.Web.Planned
+@inject BudgetsApi BudgetsApi
+@inject PlannedApi PlannedApi
+@inject NavigationManager Navigation
+@inject TimeProvider Clock
+
+<PageTitle>Dashboard - Expense Tracker</PageTitle>
+
+<h1 class="mb-3" data-testid="dashboard-title">Dashboard</h1>
+
+<div class="d-flex gap-2 align-items-center mb-3">
+    <button @ref="previousButton" type="button" class="btn btn-outline-secondary" data-testid="dashboard-previous"
+            disabled="@(MonthRules.Previous(Shown) is null)" @onclick="() => GoTo(MonthRules.Previous(month!.Value))">Previous</button>
+    <button @ref="nextButton" type="button" class="btn btn-outline-secondary" data-testid="dashboard-next"
+            disabled="@(MonthRules.Next(Shown) is null)" @onclick="() => GoTo(MonthRules.Next(month!.Value))">Next</button>
+    <span class="fs-5 fw-semibold ms-2" data-testid="dashboard-month" aria-live="polite">@PlanMonths.Name(Shown)</span>
+</div>
+
+@if (loadFailed)
+{
+    <div class="alert alert-danger" role="alert" data-testid="dashboard-error">
+        Could not load the dashboard. Try again.
+        <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="dashboard-retry" @onclick="LoadAsync">Try again</button>
+    </div>
+}
+else if (data is null)
+{
+    <p data-testid="dashboard-loading">Loading...</p>
+}
+else
+{
+    @* While another month loads, the old one stays on the screen, dimmed and marked busy, under its own name (AC14). *@
+    <div aria-busy="@(loading ? "true" : "false")" class="@(loading ? "opacity-50" : null)" data-testid="dashboard-results">
+        @if (data.IsEmpty)
+        {
+            <p data-testid="dashboard-empty">Nothing here yet for @PlanMonths.Name(Shown).</p>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-primary" data-testid="dashboard-set-budget" href="@BudgetAddress">Set budget</a>
+                <a class="btn btn-outline-primary" data-testid="dashboard-add-expense" href="expenses/new">Add expense</a>
+            </div>
+        }
+        else
+        {
+            <DashboardCards Budget="data.Budget.Overall.Amount" Spent="data.Budget.Overall.Spent" StillToPay="data.StillToPay"
+                            Progress="data.Progress" BudgetAddress="@BudgetAddress" />
+
+            @if (data.Budget.NotIncluded.Count > 0)
+            {
+                <p data-testid="dashboard-not-included">
+                    Not included: @string.Join(", ", data.Budget.NotIncluded.Select(n => MoneyText.Format(n.Amount, n.Currency)))
+                </p>
+            }
+
+            <CategoryBudgets Lines="data.Budget.Categories" />
+        }
+    </div>
+}
+
+@code {
+    /// <summary>The month of the address (<c>/?month=2027-01</c>), so it survives a reload and Back (AC13).</summary>
+    [SupplyParameterFromQuery(Name = "month")]
+    public string? MonthText { get; set; }
+
+    // The month that was asked for, and the one whose figures are on the screen.
+    private DateOnly? month;
+    private DateOnly? shown;
+    private Figures? data;
+    private bool loadFailed;
+    private bool loading;
+    private int latestRequest;
+
+    private ElementReference previousButton;
+    private ElementReference nextButton;
+    private bool monthButtonUsed;
+    private ElementReference? focusTarget;
+
+    private DateOnly Shown => shown ?? month ?? CurrentMonth;
+
+    // "Current" is decided in the user's time zone, not in the one of the device (AC12).
+    private DateOnly CurrentMonth => PlanMonths.Current(Clock);
+
+    private string BudgetAddress => $"budget?month={PlanMonths.Text(Shown)}";
+
+    // Also when only the address changes while the page is open: Previous, Next, Back, the app name.
+    protected override async Task OnParametersSetAsync()
+    {
+        // An address without a month, or with one that is not valid, opens the current month (AC13).
+        var requested = MonthRules.Parse(MonthText).Month ?? CurrentMonth;
+        if (requested == month)
+        {
+            return;
+        }
+
+        month = requested;
+        await LoadAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focusTarget is { } target)
+        {
+            focusTarget = null;
+            await target.FocusAsync();
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        var request = ++latestRequest;
+        var requested = month!.Value;
+        loading = true;
+        loadFailed = false;
+
+        var budgetTask = BudgetsApi.GetAsync(requested);
+        var planTask = PlannedApi.GetAsync(requested);
+        var budget = (await budgetTask).Budget;
+        var plan = (await planTask).Plan;
+
+        // The answer of a month that was left in the meantime is dropped.
+        if (request != latestRequest)
+        {
+            return;
+        }
+
+        loading = false;
+        KeepFocus(requested);
+
+        // Without one of the parts nothing is shown: a missing plan would read as "nothing to pay" (AC15).
+        if (budget is null || plan is null)
+        {
+            loadFailed = true;
+            data = null;
+            shown = null;
+            return;
+        }
+
+        // Past, current and future come from the clock of the user, not from the answer of the plan.
+        data = new Figures(budget, plan, MonthProgress.Of(requested, ExpenseDateRules.Today(Clock)));
+        shown = requested;
+    }
+
+    // A browser takes the focus away from a button that becomes disabled; it goes to the other one instead (AC21).
+    private void KeepFocus(DateOnly loaded)
+    {
+        if (monthButtonUsed)
+        {
+            focusTarget = MonthRules.Previous(loaded) is null ? nextButton
+                : MonthRules.Next(loaded) is null ? previousButton
+                : null;
+        }
+
+        monthButtonUsed = false;
+    }
+
+    // A second click while a month loads is ignored, so it moves by one month only (AC14).
+    private void GoTo(DateOnly? destination)
+    {
+        if (loading || destination is not { } next)
+        {
+            return;
+        }
+
+        // Set before the navigation, so a click that comes before the new address is applied is ignored too.
+        loading = true;
+        monthButtonUsed = true;
+        Navigation.NavigateTo($"?month={PlanMonths.Text(next)}");
+    }
+
+    private sealed record Figures(BudgetResponse Budget, PlanResponse Plan, MonthProgress Progress)
+    {
+        // Only KM can be taken off a budget in KM (AC24).
+        public decimal StillToPay => Plan.Totals.Where(t => t.Currency == "BAM").Sum(t => t.StillToPay);
+
+        // The answer of the budget has a line for every category with a budget or an expense, in any currency (AC20).
+        public bool IsEmpty => Budget.Overall.Amount is null && Budget.Categories.Count == 0 && Plan.Items.Count == 0;
+    }
+}

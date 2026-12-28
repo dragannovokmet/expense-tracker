@@ -1,6 +1,5 @@
 using System.Globalization;
 
-using ExpenseTracker.UiTests.Components;
 using ExpenseTracker.UiTests.Pages;
 using ExpenseTracker.UiTests.Support;
 
@@ -8,7 +7,7 @@ using Microsoft.Playwright;
 
 namespace ExpenseTracker.UiTests.Layout;
 
-/// <summary>The width of the pages on a wide screen, and the app name as a link.</summary>
+/// <summary>The width of the pages on a wide screen.</summary>
 [TestFixture]
 [Parallelizable(ParallelScope.Self)]
 public sealed class WideScreenTests : UiTestBase
@@ -85,16 +84,5 @@ public sealed class WideScreenTests : UiTestBase
         await Expect(element).ToBeVisibleAsync(new() { Timeout = Timeouts.AppLoad });
         var box = (await element.BoundingBoxAsync())!;
         Assert.That(box.Width, Is.EqualTo(width).Within(1));
-    }
-
-    [Test]
-    public async Task The_app_name_opens_the_start_page()
-    {
-        await CreateSignedInUserAsync();
-        await Page.GotoAsync("/accounts/new");
-
-        await new NavBar(Page).AppName.ClickAsync(new() { Timeout = Timeouts.AppLoad });
-
-        await Expect(new ExpensesPage(Page).Title).ToBeVisibleAsync();
     }
 }

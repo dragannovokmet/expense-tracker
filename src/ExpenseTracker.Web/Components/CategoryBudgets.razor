@@ -1,0 +1,63 @@
+@using System.Globalization
+@using ExpenseTracker.Core.Budgets
+@using ExpenseTracker.Core.Expenses
+@using ExpenseTracker.Web.Budgets
+
+@* The budgets of categories with their bars, in the order of the Budget page (US-DSH-02/AC1 to AC5). *@
+<section class="mt-4">
+    <h2 class="h5">Category budgets</h2>
+    @if (WithBudget.Count == 0)
+    {
+        <p data-testid="category-budgets-none">No category budgets for this month.</p>
+    }
+    else
+    {
+        <ul class="list-unstyled" data-testid="category-budgets">
+            @foreach (var line in WithBudget)
+            {
+                var budget = line.Amount!.Value;
+                var warning = BudgetRules.Warning(BudgetRules.State(budget, line.Spent));
+                <li class="mb-3" data-testid="category-budget" @key="line.Id">
+                    <div class="d-flex flex-wrap justify-content-between column-gap-3">
+                        <span class="text-break">
+                            <ColorSwatch Color="@line.Color" />
+                            <span data-testid="category-budget-name">@line.Name</span>
+                            @if (line.IsArchived)
+                            {
+                                <span class="badge text-bg-secondary ms-1" data-testid="category-budget-archived">Archived</span>
+                            }
+                        </span>
+                        <span data-testid="category-budget-spent">@Km(line.Spent) of @Km(budget)</span>
+                    </div>
+                    @* The bar repeats the text below it, so a screen reader skips it. It is never longer than its frame. *@
+                    <div class="progress my-1" style="height: 0.75rem" aria-hidden="true">
+                        <div class="progress-bar @(line.Spent >= budget ? "bg-danger" : null)" style="width: @Length(budget, line.Spent)%"
+                             data-testid="category-budget-bar"></div>
+                    </div>
+                    <div class="d-flex flex-wrap column-gap-3 small">
+                        <span data-testid="category-budget-used">@BudgetRules.FormatUsed(budget, line.Spent) used</span>
+                        <span data-testid="category-budget-left">
+                            @(line.Spent > budget ? $"Over by {Km(line.Spent - budget)}" : $"{Km(BudgetRules.Remaining(budget, line.Spent))} left")
+                        </span>
+                        @if (warning is not null)
+                        {
+                            <span class="fw-semibold @(line.Spent >= budget ? "text-danger" : "text-warning-emphasis")" data-testid="category-budget-warning">@warning</span>
+                        }
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    /// <summary>The categories as the budget answer has them, also those that only have expenses.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<BudgetCategoryLine> Lines { get; set; } = default!;
+
+    private List<BudgetCategoryLine> WithBudget => [.. Lines.Where(l => l.Amount is not null)];
+
+    private static string Length(decimal budget, decimal spent) =>
+        Math.Min(100m, BudgetRules.UsedPercent(budget, spent)).ToString("0.#", CultureInfo.InvariantCulture);
+
+    private static string Km(decimal amount) => MoneyText.Format(amount, "BAM");
+}

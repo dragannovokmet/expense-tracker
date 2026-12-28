@@ -1,6 +1,7 @@
 @page "/register"
 @layout NarrowLayout
 @attribute [AllowAnonymous]
+@using ExpenseTracker.Core.Navigation
 @using ExpenseTracker.Core.Users
 @inject AuthApi Api
 @inject ApiAuthenticationStateProvider AuthState
@@ -91,7 +92,7 @@
             }
 
             AuthState.MarkSignedIn(EmailRules.Normalize(email));
-            Navigation.NavigateTo("expenses", replace: true);
+            Navigation.NavigateTo(ReturnUrlRules.DefaultPath, replace: true);
         }
         finally
         {

@@ -45,7 +45,7 @@ sequenceDiagram
         A->>D: Store the session (UserSessions)
         A-->>W: 200, Set-Cookie expense_tracker_session
         W->>W: Mark signed in, ReturnUrlRules.Resolve
-        W-->>U: Requested page, or /expenses
+        W-->>U: Requested page, or the dashboard (/)
     end
 ```
 

@@ -17,7 +17,7 @@ The first two columns count acceptance criteria; the others count test cases (th
 
 | Area | ACs | ACs with + and − test cases | Test cases | Passing in CI | Automated | Partial | Planned | Manual |
 |---|---|---|---|---|---|---|---|---|
-| Authentication | 29 | 29 | 38 | 36 | 0 | 2 | 0 | 0 |
+| Authentication | 29 | 29 | 38 | 36 | 2 | 0 | 0 | 0 |
 | Accounts | 62 | 62 | 82 | 82 | 0 | 0 | 0 | 0 |
 | Categories | 31 | 31 | 33 | 33 | 0 | 0 | 0 | 0 |
 | Expenses | 74 | 74 | 66 | 64 | 2 | 0 | 0 | 0 |
@@ -26,7 +26,7 @@ The first two columns count acceptance criteria; the others count test cases (th
 | Planned Expenses | 93 | 93 | 63 | 63 | 0 | 0 | 0 | 0 |
 | Groups | 46 | 46 | 28 | 28 | 0 | 0 | 0 | 0 |
 | Export | 19 | 19 | 17 | 16 | 0 | 0 | 0 | 1 |
-| Dashboard | 51 | 51 | 28 | 0 | 3 | 0 | 25 | 0 |
+| Dashboard | 51 | 51 | 28 | 0 | 16 | 7 | 5 | 0 |
 
 A manual test case does not lower the status of an AC whose automated test cases cover it.
 
@@ -36,7 +36,7 @@ A manual test case does not lower the status of an AC whose automated test cases
 
 | AC | Risks | Positive test cases | Negative test cases | Levels | Status |
 |---|---|---|---|---|---|
-| US-AUTH-01/AC1 | R6 | TC-AUTH-001, TC-AUTH-002, TC-AUTH-034 | TC-AUTH-003, TC-AUTH-010, TC-AUTH-034 | UI, API, DB | Partial |
+| US-AUTH-01/AC1 | R6 | TC-AUTH-001, TC-AUTH-002, TC-AUTH-034 | TC-AUTH-003, TC-AUTH-010, TC-AUTH-034 | UI, API, DB | Automated |
 | US-AUTH-01/AC2 | R2 | TC-AUTH-002 | TC-AUTH-003, TC-AUTH-033 | API, Integration, DB | Passing in CI |
 | US-AUTH-01/AC3 | R2 | TC-AUTH-004 (first registration stored normalized) | TC-AUTH-004 | API, DB | Passing in CI |
 | US-AUTH-01/AC4 | R6 | TC-AUTH-005 (valid emails), TC-AUTH-002 (API), TC-AUTH-001 (UI) | TC-AUTH-005, TC-AUTH-006, TC-AUTH-011 | Unit, API, UI | Passing in CI |
@@ -46,7 +46,7 @@ A manual test case does not lower the status of an AC whose automated test cases
 | US-AUTH-01/AC8 | R6 | TC-AUTH-001 (matching confirmation) | TC-AUTH-010 | UI, API (confirmation is not sent to the API) | Passing in CI |
 | US-AUTH-01/AC9 | R2 | TC-AUTH-012 (user can sign in) | TC-AUTH-012 (plain password not stored, password and hash not returned) | Integration, DB | Passing in CI |
 | US-AUTH-01/AC10 | R2 | TC-AUTH-013 | TC-AUTH-013 (no changes of another user copied) | API | Passing in CI |
-| US-AUTH-02/AC1 | R11 | TC-AUTH-014 (UI), TC-AUTH-016 (API control) | TC-AUTH-036 (UI), TC-AUTH-016 (API) | UI, API | Partial |
+| US-AUTH-02/AC1 | R11 | TC-AUTH-014 (UI), TC-AUTH-016 (API control) | TC-AUTH-036 (UI), TC-AUTH-016 (API) | UI, API | Automated |
 | US-AUTH-02/AC2 | R11 | TC-AUTH-015 | TC-AUTH-015 (one character different) | API | Passing in CI |
 | US-AUTH-02/AC3 | R2, R11 | TC-AUTH-016 (control: correct password), TC-AUTH-014 (UI) | TC-AUTH-016, TC-AUTH-036 (UI) | API, UI | Passing in CI |
 | US-AUTH-02/AC4 | R2, R11 | TC-AUTH-016 (control: known email), TC-AUTH-014 (UI) | TC-AUTH-017, TC-AUTH-036 (UI) | API, UI | Passing in CI |
@@ -68,11 +68,11 @@ A manual test case does not lower the status of an AC whose automated test cases
 
 ### Automated tests per test case
 
-The level in front of a name is the test project (`tests/ExpenseTracker.UnitTests`, `IntegrationTests`, `ApiTests`, `UiTests`). 36 of the 38 test cases are passing in CI; TC-AUTH-001 and TC-AUTH-014 wait for the dashboard. TC-AUTH-025 checks the expense list of a real expense since the expense pages exist (ET11).
+The level in front of a name is the test project (`tests/ExpenseTracker.UnitTests`, `IntegrationTests`, `ApiTests`, `UiTests`). 36 of the 38 test cases are passing in CI; TC-AUTH-001 and TC-AUTH-014 end on the dashboard and wait for the next run in CI. TC-AUTH-025 checks the expense list of a real expense since the expense pages exist (ET11).
 
 | Test case | Status | Automated tests | Note |
 |---|---|---|---|
-| TC-AUTH-001 | Partial | UI: `RegisterTests.Registering_through_the_form_signs_the_user_in_and_shows_the_empty_expense_list` | Partial: signing in works; the page shown after it changes from the expense list to the dashboard (ET19) |
+| TC-AUTH-001 | Automated | UI: `RegisterTests.Registering_through_the_form_signs_the_user_in_and_shows_the_empty_dashboard` | Ends on the dashboard since ET19 |
 | TC-AUTH-002 | Passing in CI | API: `RegisterTests.Registration_stores_exactly_one_user` |  |
 | TC-AUTH-003 | Passing in CI | API: `RegisterTests.Registration_with_an_existing_email_is_rejected` |  |
 | TC-AUTH-004 | Passing in CI | API: `RegisterTests.Email_is_compared_without_case_and_surrounding_spaces`<br>Unit: `EmailRulesTests.Email_is_normalized_to_trimmed_lower_case` |  |
@@ -82,10 +82,10 @@ The level in front of a name is the test project (`tests/ExpenseTracker.UnitTest
 | TC-AUTH-008 | Passing in CI | Unit: `PasswordRulesTests.Password_without_a_letter_or_a_digit_is_rejected`<br>Unit: `PasswordRulesTests.Password_with_a_letter_and_a_digit_is_accepted` |  |
 | TC-AUTH-009 | Passing in CI | API: `RegisterTests.Password_length_boundary_is_8_characters` |  |
 | TC-AUTH-010 | Passing in CI | UI: `RegisterTests.Different_password_confirmation_is_rejected_and_no_user_is_created` |  |
-| TC-AUTH-011 | Passing in CI | UI: `RegisterTests.Validation_messages_are_shown_next_to_the_fields_and_nothing_is_sent_until_fixed` | The automated control waits for the page after registration, which becomes the dashboard (ET19) |
+| TC-AUTH-011 | Passing in CI | UI: `RegisterTests.Validation_messages_are_shown_next_to_the_fields_and_nothing_is_sent_until_fixed` | The automated control waits for the page after registration, the dashboard |
 | TC-AUTH-012 | Passing in CI | Integration: `RegistrationTests.Registration_response_contains_neither_the_password_nor_the_hash`<br>Integration: `UserStorageTests.Password_is_stored_only_as_a_hash` |  |
 | TC-AUTH-013 | Passing in CI | API: `PredefinedCategoryTests.User_registered_later_gets_exactly_the_predefined_categories` |  |
-| TC-AUTH-014 | Partial | UI: `SignInTests.Signing_in_through_the_form_shows_the_expense_list` | Partial: signing in works; the page shown after it changes from the expense list to the dashboard (ET19) |
+| TC-AUTH-014 | Automated | UI: `SignInTests.Signing_in_through_the_form_shows_the_dashboard` | Ends on the dashboard since ET19 |
 | TC-AUTH-015 | Passing in CI | API: `SignInTests.Email_case_and_surrounding_spaces_are_ignored_at_sign_in` |  |
 | TC-AUTH-016 | Passing in CI | API: `SignInTests.Wrong_password_is_rejected` |  |
 | TC-AUTH-017 | Passing in CI | API: `SignInTests.Unknown_email_gets_the_same_answer_as_a_wrong_password` |  |
@@ -94,11 +94,11 @@ The level in front of a name is the test project (`tests/ExpenseTracker.UnitTest
 | TC-AUTH-020 | Passing in CI | Integration: `LockoutTests.Counter_starts_again_after_the_lockout_ends` |  |
 | TC-AUTH-021 | Passing in CI | Integration: `LockoutTests.Successful_sign_in_resets_the_counter` |  |
 | TC-AUTH-022 | Passing in CI | UI: `SignInTests.After_signing_in_the_user_returns_to_the_page_they_asked_for`<br>Unit: `ReturnUrlRulesTests.Address_inside_the_app_is_accepted` |  |
-| TC-AUTH-023 | Passing in CI | UI: `SignInTests.Return_address_to_another_site_is_ignored`<br>Unit: `ReturnUrlRulesTests.Address_to_another_site_is_replaced_with_the_start_page`<br>Unit: `ReturnUrlRulesTests.Encoded_slashes_are_not_decoded_and_stay_inside_the_app`<br>Unit: `ReturnUrlRulesTests.Invisible_and_look_alike_characters_stay_inside_the_app` | The start page becomes the dashboard (ET19) |
+| TC-AUTH-023 | Passing in CI | UI: `SignInTests.Return_address_to_another_site_is_ignored`<br>Unit: `ReturnUrlRulesTests.Address_to_another_site_is_replaced_with_the_start_page`<br>Unit: `ReturnUrlRulesTests.Encoded_slashes_are_not_decoded_and_stay_inside_the_app`<br>Unit: `ReturnUrlRulesTests.Invisible_and_look_alike_characters_stay_inside_the_app` | The start page is the dashboard since ET19 |
 | TC-AUTH-024 | Passing in CI | UI: `SignOutTests.Signing_out_shows_the_sign_in_page_at_exactly_login` |  |
 | TC-AUTH-025 | Passing in CI | UI: `SignOutTests.After_signing_out_the_back_button_and_a_direct_address_lead_to_sign_in` | Checks a real expense since ET11: it is visible before sign-out and not after it |
 | TC-AUTH-026 | Passing in CI | API: `SessionTests.Old_session_is_rejected_after_sign_out` |  |
-| TC-AUTH-027 | Passing in CI | UI: `ProtectedPagesTests.Protected_page_needs_sign_in` | Covers every page that exists today, including `/accounts/{id}` and `/categories/{id}` (the test creates an account or a category through the API); new pages are picked up automatically. Extended on 2026-12-11 and 2026-12-15. `/` still leads to `/expenses`; it opens the dashboard with ET19 |
+| TC-AUTH-027 | Passing in CI | UI: `ProtectedPagesTests.Protected_page_needs_sign_in` | Covers every page that exists today, including `/accounts/{id}` and `/categories/{id}` (the test creates an account or a category through the API); new pages are picked up automatically. Extended on 2026-12-11 and 2026-12-15. `/` opens the dashboard since ET19 |
 | TC-AUTH-028 | Passing in CI | API: `EndpointProtectionTests.Every_endpoint_requires_a_session` |  |
 | TC-AUTH-029 | Passing in CI | API: `SessionTests.Public_endpoints_work_without_a_session` |  |
 | TC-AUTH-030 | Passing in CI | API: `ExpenseListTests.List_and_totals_contain_only_the_users_own_expenses`, `ExpenseListTests.A_filter_by_another_users_account_or_category_returns_nothing_and_is_not_an_error` | The accounts part is TC-ACC-072, the categories part TC-CAT-031 |
@@ -893,7 +893,6 @@ Tests of cases found while the planned expenses were built. They count in no col
 | – | On a phone screen (390×844) every link of the menu and Sign out are on the screen | UI: `NavigationTests.The_whole_menu_fits_a_phone_screen` |
 | – | On a wide screen, pages with lists use up to 1200 px, the chart of the reports keeps its own size, and pages with a form stay narrow | UI: `WideScreenTests.Pages_with_lists_are_wide_and_the_chart_of_the_reports_keeps_its_size`, `WideScreenTests.Pages_with_a_form_are_narrow`, `WideScreenTests.Sign_in_and_registration_are_narrow` |
 | – | On a phone screen (390×844) the open filters of the expense list are not wider than the screen | UI: `GroupAccessibilityTests.The_group_pages_and_the_expense_list_fit_the_width_of_a_phone` |
-| US-DSH-01/AC1 | The app name in the header is a link to the start page. It opens the expense list until the dashboard exists (TC-DSH-001) | UI: `WideScreenTests.The_app_name_opens_the_start_page` |
 | US-PLN-01, US-PLN-05 | A partly typed expected date is refused with a message, also when a part of a saved date is deleted (R6) | UI: `PlannedAddTests.A_half_typed_date_is_not_saved_as_no_date`, `PlannedChangeTests.A_date_with_a_deleted_part_is_not_saved_as_no_date` |
 | US-PLN-05 | Adding to a past month by typing its address is refused with "This month is closed." | UI: `PlannedAddTests.Adding_to_a_past_month_by_its_address_is_refused` |
 | US-PLN-05 | Reload after a conflict, when the item was deleted in the meantime: the plan is shown with the message | UI: `PlannedChangeTests.Reload_of_an_item_that_was_deleted_says_so_and_shows_the_plan` |
@@ -1043,48 +1042,48 @@ Tests of cases found while the planned expenses were built. They count in no col
 
 | AC | Risks | Positive test cases | Negative test cases | Levels | Status |
 |---|---|---|---|---|---|
-| US-DSH-01/AC1 | R11 | TC-DSH-001 | TC-DSH-001 | UI | Planned |
-| US-DSH-01/AC2 | R1, R3 | TC-DSH-027, TC-DSH-003 | TC-DSH-027, TC-DSH-003 | Unit, UI | Planned |
-| US-DSH-01/AC3 | R1 | TC-DSH-002, TC-DSH-003 | TC-DSH-002, TC-DSH-003 | Unit, UI | Planned |
-| US-DSH-01/AC4 | R1, R15 | TC-DSH-002, TC-DSH-004 | TC-DSH-002, TC-DSH-004 | Unit, UI | Planned |
-| US-DSH-01/AC5 | R1 | TC-DSH-002, TC-DSH-003 | TC-DSH-002, TC-DSH-003 | Unit, UI | Planned |
-| US-DSH-01/AC6 | R1, R10, R15 | TC-DSH-002, TC-DSH-004, TC-DSH-015 | TC-DSH-002, TC-DSH-004, TC-DSH-015 | Unit, UI | Planned |
-| US-DSH-01/AC7 | R1, R3 | TC-DSH-002, TC-DSH-027, TC-DSH-005 | TC-DSH-002, TC-DSH-027, TC-DSH-005 | Unit, UI | Planned |
-| US-DSH-01/AC8 | R1, R3 | TC-DSH-002, TC-DSH-027, TC-DSH-005 | TC-DSH-002, TC-DSH-027, TC-DSH-005 | Unit, UI | Planned |
-| US-DSH-01/AC9 | R1 | TC-DSH-002, TC-DSH-006 | TC-DSH-002, TC-DSH-006 | Unit, UI | Planned |
-| US-DSH-01/AC10 | R13 | TC-DSH-007 | TC-DSH-007 | UI | Planned |
-| US-DSH-01/AC11 | R3 | TC-DSH-027, TC-DSH-008 | TC-DSH-027, TC-DSH-008 | Unit, UI | Planned |
-| US-DSH-01/AC12 | R3 | TC-DSH-008 | TC-DSH-008 | UI | Planned |
-| US-DSH-01/AC13 | R3 | TC-DSH-009 | TC-DSH-009 | UI | Planned |
-| US-DSH-01/AC14 | R8 | TC-DSH-010 | TC-DSH-010 | UI | Planned |
-| US-DSH-01/AC15 | R8 | TC-DSH-011 | TC-DSH-011 | UI | Planned |
-| US-DSH-01/AC16 | R1 | TC-DSH-012 | TC-DSH-012 | UI | Planned |
-| US-DSH-01/AC17 | R2 | TC-DSH-013 | TC-DSH-013 | UI | Planned |
+| US-DSH-01/AC1 | R11 | TC-DSH-001 | TC-DSH-001 | UI | Automated |
+| US-DSH-01/AC2 | R1, R3 | TC-DSH-027, TC-DSH-003 | TC-DSH-027, TC-DSH-003 | Unit, UI | Automated |
+| US-DSH-01/AC3 | R1 | TC-DSH-002, TC-DSH-003 | TC-DSH-002, TC-DSH-003 | Unit, UI | Automated |
+| US-DSH-01/AC4 | R1, R15 | TC-DSH-002, TC-DSH-004 | TC-DSH-002, TC-DSH-004 | Unit, UI | Automated |
+| US-DSH-01/AC5 | R1 | TC-DSH-002, TC-DSH-003 | TC-DSH-002, TC-DSH-003 | Unit, UI | Automated |
+| US-DSH-01/AC6 | R1, R10, R15 | TC-DSH-002, TC-DSH-004, TC-DSH-015 | TC-DSH-002, TC-DSH-004, TC-DSH-015 | Unit, UI | Automated |
+| US-DSH-01/AC7 | R1, R3 | TC-DSH-002, TC-DSH-027, TC-DSH-005 | TC-DSH-002, TC-DSH-027, TC-DSH-005 | Unit, UI | Automated |
+| US-DSH-01/AC8 | R1, R3 | TC-DSH-002, TC-DSH-027, TC-DSH-005 | TC-DSH-002, TC-DSH-027, TC-DSH-005 | Unit, UI | Automated |
+| US-DSH-01/AC9 | R1 | TC-DSH-002, TC-DSH-006 | TC-DSH-002, TC-DSH-006 | Unit, UI | Automated |
+| US-DSH-01/AC10 | R13 | TC-DSH-007 | TC-DSH-007 | UI | Automated |
+| US-DSH-01/AC11 | R3 | TC-DSH-027, TC-DSH-008 | TC-DSH-027, TC-DSH-008 | Unit, UI | Automated |
+| US-DSH-01/AC12 | R3 | TC-DSH-008 | TC-DSH-008 | UI | Automated |
+| US-DSH-01/AC13 | R3 | TC-DSH-009 | TC-DSH-009 | UI | Automated |
+| US-DSH-01/AC14 | R8 | TC-DSH-010 | TC-DSH-010 | UI | Automated |
+| US-DSH-01/AC15 | R8 | TC-DSH-011 | TC-DSH-011 | UI | Partial |
+| US-DSH-01/AC16 | R1 | TC-DSH-012 | TC-DSH-012 | UI | Automated |
+| US-DSH-01/AC17 | R2 | TC-DSH-013 | TC-DSH-013 | UI | Partial |
 | US-DSH-01/AC18 | R14 | TC-DSH-014 | TC-DSH-014 | UI | Planned |
-| US-DSH-01/AC19 | R10 | TC-DSH-015 | TC-DSH-015 | UI | Planned |
-| US-DSH-01/AC20 | R8 | TC-DSH-016 | TC-DSH-016 | UI | Planned |
-| US-DSH-01/AC21 | R12 | TC-DSH-025 | TC-DSH-025 | UI | Planned |
-| US-DSH-01/AC22 | R1, R8 | TC-DSH-002, TC-DSH-016 | TC-DSH-002, TC-DSH-016 | Unit, UI | Planned |
-| US-DSH-01/AC23 | R10 | TC-DSH-015 | TC-DSH-015 | UI | Planned |
-| US-DSH-01/AC24 | R15 | TC-DSH-004 | TC-DSH-004 | UI | Planned |
-| US-DSH-01/AC25 | R11 | TC-DSH-001 | TC-DSH-001 | UI | Planned |
-| US-DSH-02/AC1 | R10 | TC-DSH-017 | TC-DSH-017 | UI | Planned |
-| US-DSH-02/AC2 | R10 | TC-DSH-017 | TC-DSH-017 | UI | Planned |
-| US-DSH-02/AC3 | R10 | TC-DSH-017 | TC-DSH-017 | UI | Planned |
-| US-DSH-02/AC4 | R7 | TC-DSH-018 | TC-DSH-018 | UI | Planned |
-| US-DSH-02/AC5 | R7 | TC-DSH-018 | TC-DSH-018 | UI | Planned |
+| US-DSH-01/AC19 | R10 | TC-DSH-015 | TC-DSH-015 | UI | Automated |
+| US-DSH-01/AC20 | R8 | TC-DSH-016 | TC-DSH-016 | UI | Automated |
+| US-DSH-01/AC21 | R12 | TC-DSH-025 | TC-DSH-025 | UI | Partial |
+| US-DSH-01/AC22 | R1, R8 | TC-DSH-002, TC-DSH-016 | TC-DSH-002, TC-DSH-016 | Unit, UI | Automated |
+| US-DSH-01/AC23 | R10 | TC-DSH-015 | TC-DSH-015 | UI | Automated |
+| US-DSH-01/AC24 | R15 | TC-DSH-004 | TC-DSH-004 | UI | Automated |
+| US-DSH-01/AC25 | R11 | TC-DSH-001 | TC-DSH-001 | UI | Automated |
+| US-DSH-02/AC1 | R10 | TC-DSH-017 | TC-DSH-017 | UI | Automated |
+| US-DSH-02/AC2 | R10 | TC-DSH-017 | TC-DSH-017 | UI | Automated |
+| US-DSH-02/AC3 | R10 | TC-DSH-017 | TC-DSH-017 | UI | Automated |
+| US-DSH-02/AC4 | R7 | TC-DSH-018 | TC-DSH-018 | UI | Partial |
+| US-DSH-02/AC5 | R7 | TC-DSH-018 | TC-DSH-018 | UI | Partial |
 | US-DSH-02/AC6 | R1 | TC-DSH-019, TC-DSH-020 | TC-DSH-019, TC-DSH-020 | Unit, UI | Planned |
 | US-DSH-02/AC7 | R1 | TC-DSH-019, TC-DSH-020 | TC-DSH-019, TC-DSH-020 | Unit, UI | Planned |
 | US-DSH-02/AC8 | R1 | TC-DSH-019 | TC-DSH-019 | Unit | Automated |
 | US-DSH-02/AC9 | R1 | TC-DSH-019, TC-DSH-020 | TC-DSH-019, TC-DSH-020 | Unit, UI | Planned |
 | US-DSH-02/AC10 | R1 | TC-DSH-019 | TC-DSH-019 | Unit | Automated |
 | US-DSH-02/AC11 | R1 | TC-DSH-020 | TC-DSH-020 | UI | Planned |
-| US-DSH-02/AC12 | R13 | TC-DSH-026 | TC-DSH-026 | UI | Planned |
-| US-DSH-02/AC13 | R7 | TC-DSH-018 | TC-DSH-018 | UI | Planned |
-| US-DSH-02/AC14 | R13 | TC-DSH-026 | TC-DSH-026 | UI | Planned |
-| US-DSH-02/AC15 | R1 | TC-DSH-012 | TC-DSH-012 | UI | Planned |
-| US-DSH-02/AC16 | R13 | TC-DSH-026 | TC-DSH-026 | UI | Planned |
-| US-DSH-02/AC17 | R3 | TC-DSH-028 | TC-DSH-028 | UI | Planned |
+| US-DSH-02/AC12 | R13 | TC-DSH-026 | TC-DSH-026 | UI | Partial |
+| US-DSH-02/AC13 | R7 | TC-DSH-018 | TC-DSH-018 | UI | Partial |
+| US-DSH-02/AC14 | R13 | TC-DSH-026 | TC-DSH-026 | UI | Partial |
+| US-DSH-02/AC15 | R1 | TC-DSH-012 | TC-DSH-012 | UI | Automated |
+| US-DSH-02/AC16 | R13 | TC-DSH-026 | TC-DSH-026 | UI | Partial |
+| US-DSH-02/AC17 | R3 | TC-DSH-028 | TC-DSH-028 | UI | Partial |
 | US-DSH-03/AC1 | R15 | TC-DSH-021 | TC-DSH-021 | UI | Planned |
 | US-DSH-03/AC2 | R15 | TC-DSH-021 | TC-DSH-021 | UI | Planned |
 | US-DSH-03/AC3 | R15 | TC-DSH-022 | TC-DSH-022 | UI | Planned |
@@ -1097,35 +1096,35 @@ Tests of cases found while the planned expenses were built. They count in no col
 
 ### Automated tests per test case
 
-The level in front of a name is the test project. The rules in `Core` are automated (TC-DSH-002, 019 and 027); the page is built in the next steps of ET19.
+The level in front of a name is the test project. The first part of the page (the cards and the budgets of categories) is automated; the split, what is still to pay and the latest expenses come in step E of ET19.
 
 | Test case | Status | Automated tests | Note |
 |---|---|---|---|
-| TC-DSH-001 | Planned | – |  |
+| TC-DSH-001 | Automated | UI: `DashboardMonthTests.The_start_page_and_the_app_name_open_the_dashboard_of_the_current_month`, `DashboardSignedOutTests.Signed_out_the_start_page_leads_to_sign_in_and_then_to_the_month_of_the_address` |  |
 | TC-DSH-002 | Automated | Unit: `DailyFiguresTests.Daily_average_and_what_is_left_per_day` |  |
-| TC-DSH-003 | Planned | – |  |
-| TC-DSH-004 | Planned | – |  |
-| TC-DSH-005 | Planned | – |  |
-| TC-DSH-006 | Planned | – |  |
-| TC-DSH-007 | Planned | – |  |
-| TC-DSH-008 | Planned | – |  |
-| TC-DSH-009 | Planned | – |  |
-| TC-DSH-010 | Planned | – |  |
-| TC-DSH-011 | Planned | – |  |
-| TC-DSH-012 | Planned | – |  |
-| TC-DSH-013 | Planned | – |  |
+| TC-DSH-003 | Automated | UI: `DashboardCardTests.The_four_cards_show_how_the_current_month_is_going` | Smoke test |
+| TC-DSH-004 | Automated | UI: `DashboardCardTests.Only_unpaid_items_in_KM_lower_the_amount_per_day_and_never_what_remains` |  |
+| TC-DSH-005 | Automated | UI: `DashboardCardTests.A_past_and_a_future_month_have_no_amount_per_day` |  |
+| TC-DSH-006 | Automated | UI: `DashboardCardTests.A_month_without_an_overall_budget_says_so_and_leads_to_the_budget`, `DashboardCardTests.A_budget_that_starts_next_month_is_not_the_budget_of_this_one` |  |
+| TC-DSH-007 | Automated | UI: `DashboardCardTests.Other_currencies_change_no_amount_and_are_listed` |  |
+| TC-DSH-008 | Automated | UI: `DashboardTimeZoneTests.Today_is_decided_in_the_time_zone_of_the_user` |  |
+| TC-DSH-009 | Automated | UI: `DashboardMonthTests.The_month_is_in_the_address`, `DashboardMonthTests.An_address_with_a_month_that_is_not_valid_opens_the_current_one` |  |
+| TC-DSH-010 | Automated | UI: `DashboardMonthTests.A_slow_month_never_mixes_figures`, `DashboardMonthTests.A_late_answer_does_not_replace_the_month_the_user_went_back_to` |  |
+| TC-DSH-011 | Partial | UI: `DashboardMonthTests.A_dashboard_that_cannot_be_loaded_shows_no_figures_and_Try_again_shows_it`, `DashboardMonthTests.When_the_next_month_cannot_be_loaded_its_name_and_no_figures_are_shown` | Partial: the budget and the plan; the expenses and the categories are loaded from step E of ET19 |
+| TC-DSH-012 | Automated | UI: `DashboardCardTests.The_figures_follow_every_change_and_are_the_same_as_on_the_budget_page` |  |
+| TC-DSH-013 | Partial | UI: `DashboardCardTests.Only_the_data_of_the_signed_in_user_is_shown` | Partial: the names of planned items and the expenses are on the page from step E |
 | TC-DSH-014 | Planned | – |  |
-| TC-DSH-015 | Planned | – |  |
-| TC-DSH-016 | Planned | – |  |
-| TC-DSH-017 | Planned | – |  |
-| TC-DSH-018 | Planned | – |  |
+| TC-DSH-015 | Automated | UI: `DashboardCardTests.The_remaining_card_warns_at_80_and_100_percent`, `DashboardCardTests.Over_the_budget_nothing_is_left_per_day` |  |
+| TC-DSH-016 | Automated | UI: `DashboardMonthTests.An_empty_month_says_so_and_offers_the_first_steps`, `DashboardMonthTests.A_month_with_anything_in_it_is_not_empty` |  |
+| TC-DSH-017 | Automated | UI: `DashboardCategoryTests.Every_budget_of_a_category_has_a_bar_and_its_state_in_words` |  |
+| TC-DSH-018 | Partial | UI: `DashboardCategoryTests.Only_categories_with_a_budget_are_listed_also_an_archived_one`, `DashboardCategoryTests.Without_a_budget_of_a_category_the_page_says_so` | Partial: the split comes in step E |
 | TC-DSH-019 | Automated | Unit: `SpendingSplitTests.The_five_largest_are_shown_one_by_one_and_the_rest_together`, `SpendingSplitTests.The_share_of_the_rest_is_calculated_from_its_sum`, `SpendingSplitTests.A_category_without_spending_is_not_in_the_split` |  |
 | TC-DSH-020 | Planned | – |  |
 | TC-DSH-021 | Planned | – |  |
 | TC-DSH-022 | Planned | – |  |
 | TC-DSH-023 | Planned | – |  |
-| TC-DSH-024 | Planned | – | No acceptance criterion of its own: it checks the accessibility rule of the test plan (R12) |
-| TC-DSH-025 | Planned | – |  |
-| TC-DSH-026 | Planned | – |  |
+| TC-DSH-024 | Partial | UI: `DashboardCategoryTests.The_dashboard_has_no_WCAG_2_1_AA_violations` | Partial: the rest of the page comes in step E. No acceptance criterion of its own: it checks the accessibility rule of the test plan (R12) |
+| TC-DSH-025 | Partial | UI: `DashboardMonthTests.The_focus_stays_on_the_button_of_the_month_or_moves_to_the_other_one` | Partial: the focus on Previous and Next; the phone screen and Pay come later in ET19 |
+| TC-DSH-026 | Partial | UI: `DashboardCategoryTests.An_expense_in_another_currency_does_not_fill_the_bar` | Partial: the bar; the split comes in step E |
 | TC-DSH-027 | Automated | Unit: `DailyFiguresTests.Only_the_current_month_has_a_passed_part_and_days_left` |  |
-| TC-DSH-028 | Planned | – |  |
+| TC-DSH-028 | Partial | UI: `DashboardCategoryTests.The_bars_count_only_the_expenses_of_their_month` | Partial: the bars; the split comes in step E |

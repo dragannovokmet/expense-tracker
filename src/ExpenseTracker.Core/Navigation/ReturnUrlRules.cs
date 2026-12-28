@@ -8,7 +8,7 @@ namespace ExpenseTracker.Core.Navigation;
 public static class ReturnUrlRules
 {
     /// <summary>The page shown when there is no return address, or it cannot be trusted.</summary>
-    public const string DefaultPath = "/expenses";
+    public const string DefaultPath = "/";
 
     /// <summary>
     /// Joins <paramref name="returnUrl"/> with the address of the app (<paramref name="appBaseUri"/>, for example

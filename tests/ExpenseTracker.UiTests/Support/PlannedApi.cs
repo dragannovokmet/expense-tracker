@@ -28,11 +28,12 @@ public sealed class PlannedApi(IAPIRequestContext api)
     /// Adds an item through the test-only endpoint, which also takes a past month. It checks almost nothing, so it is
     /// used only to set up what the real API refuses.
     /// </summary>
-    public async Task<Guid> SeedAsync(string month, string description, decimal amount, Guid categoryId)
+    public async Task<Guid> SeedAsync(
+        string month, string description, decimal amount, Guid categoryId, string currency = "BAM")
     {
         var response = await api.PostAsync($"{TestSettings.ApiBaseUrl}/api/test/planned-expenses", new()
         {
-            DataObject = new { month, description, amount, categoryId, currency = "BAM" },
+            DataObject = new { month, description, amount, categoryId, currency },
         });
         Assert.That(response.Status, Is.EqualTo(201), $"Setup: seeding the planned item must succeed. {await response.TextAsync()}");
 
@@ -63,10 +64,10 @@ public sealed class PlannedApi(IAPIRequestContext api)
         Assert.That(response.Status, Is.EqualTo(204), $"Setup: deleting the item must succeed. {await response.TextAsync()}");
     }
 
-    /// <summary>Pays the item in cash, with an expense dated yesterday.</summary>
-    public async Task PayAsync(Guid id, decimal amount, Guid categoryId, string currency = "BAM")
+    /// <summary>Pays the item in cash, with an expense of the day (<c>2026-12-10</c>), or of yesterday.</summary>
+    public async Task PayAsync(Guid id, decimal amount, Guid categoryId, string currency = "BAM", string? day = null)
     {
-        var date = $"{DateTime.UtcNow.AddDays(-1):yyyy-MM-dd}T12:00";
+        var date = $"{day ?? $"{DateTime.UtcNow.AddDays(-1):yyyy-MM-dd}"}T12:00";
         var response = await api.PostAsync($"{Url}/{id}/pay", new()
         {
             DataObject = new { amount, currency, date, categoryId, paymentMethod = "Cash" },

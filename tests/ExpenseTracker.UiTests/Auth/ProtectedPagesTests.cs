@@ -54,7 +54,7 @@ public sealed class ProtectedPagesTests : UiTestBase
         await Page.GotoAsync(Fill(route, Guid.NewGuid()));
         await login.WaitUntilOpenAsync();
 
-        // Signed in: the page opens ("/" is the start page and leads on to the expense list). A page of an account
+        // Signed in: the page opens ("/" is the start page, the dashboard). A page of an account
         // needs an account of this user, a page of a category a category of this user, and a page of an expense an
         // expense of this user; all are set up through the API.
         await CreateSignedInUserAsync();
@@ -71,8 +71,7 @@ public sealed class ProtectedPagesTests : UiTestBase
         };
         var address = Fill(route, id);
         await Page.GotoAsync(address);
-        var expected = route == "/" ? "/expenses" : address;
-        await Expect(Page).ToHaveURLAsync($"{TestSettings.WebBaseUrl}{expected}", new() { Timeout = Timeouts.AppLoad });
+        await Expect(Page).ToHaveURLAsync($"{TestSettings.WebBaseUrl}{address}", new() { Timeout = Timeouts.AppLoad });
         await Expect(new NavBar(Page).CurrentUser).ToBeVisibleAsync(new() { Timeout = Timeouts.AppLoad });
         await Expect(login.Heading).ToHaveCountAsync(0);
     }

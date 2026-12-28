@@ -1,0 +1,100 @@
+@using ExpenseTracker.Core.Budgets
+@using ExpenseTracker.Core.Dashboard
+@using ExpenseTracker.Core.Expenses
+@using ExpenseTracker.Core.Planned
+
+@* The four figures of the month, all in KM (US-DSH-01). *@
+<div class="row row-cols-2 row-cols-lg-4 g-3 mb-3" data-testid="dashboard-cards">
+    <div class="col">
+        <section class="card h-100">
+            <div class="card-body">
+                <h2 class="h6">Budget</h2>
+                @if (Budget is { } budget)
+                {
+                    <p class="fs-5 fw-semibold mb-0" data-testid="card-budget">@Km(budget)</p>
+                }
+                else
+                {
+                    <p class="fs-5 fw-semibold mb-1" data-testid="card-budget">No budget</p>
+                    <a href="@BudgetAddress" data-testid="dashboard-set-budget">Set budget</a>
+                }
+            </div>
+        </section>
+    </div>
+    <div class="col">
+        <section class="card h-100">
+            <div class="card-body">
+                <h2 class="h6">Spent</h2>
+                <p class="fs-5 fw-semibold mb-1" data-testid="card-spent">@Km(Spent)</p>
+                @if (Budget is { } usedOf)
+                {
+                    <p class="small mb-0" data-testid="card-used">
+                        @BudgetRules.FormatUsed(usedOf, Spent) of the budget used@(Progress.PassedText is { } passed ? $", {passed} of the month passed" : null)
+                    </p>
+                }
+            </div>
+        </section>
+    </div>
+    <div class="col">
+        <section class="card h-100">
+            <div class="card-body">
+                <h2 class="h6">Remaining</h2>
+                @if (Budget is { } limit)
+                {
+                    <p class="fs-5 fw-semibold mb-1" data-testid="card-remaining">
+                        @(Spent > limit ? $"Over by {Km(Spent - limit)}" : Km(BudgetRules.Remaining(limit, Spent)))
+                    </p>
+                    @if (BudgetRules.Warning(BudgetRules.State(limit, Spent)) is { } warning)
+                    {
+                        <p class="small fw-semibold mb-0 @(Spent >= limit ? "text-danger" : "text-warning-emphasis")" data-testid="card-warning">@warning</p>
+                    }
+                }
+                else
+                {
+                    <p class="fs-5 fw-semibold mb-0" data-testid="card-remaining">No budget</p>
+                }
+            </div>
+        </section>
+    </div>
+    <div class="col">
+        <section class="card h-100">
+            <div class="card-body">
+                <h2 class="h6">Daily average</h2>
+                @if (DailyRules.Average(Spent, Progress) is { } average)
+                {
+                    <p class="fs-5 fw-semibold mb-1" data-testid="card-average">@Km(average)</p>
+                }
+                else
+                {
+                    <p class="mb-0" data-testid="card-not-started">This month has not started yet.</p>
+                }
+                @if (DailyRules.LeftPerDay(Budget, Spent, StillToPay, Progress) is { } perDay)
+                {
+                    <p class="small mb-0" data-testid="card-per-day">
+                        @Km(perDay) a day left (@Progress.DaysLeft @(Progress.DaysLeft == 1 ? "day" : "days"))
+                    </p>
+                    @if (StillToPay > 0)
+                    {
+                        <p class="small mb-0" data-testid="card-still-to-pay">After @Km(StillToPay) still to pay</p>
+                    }
+                }
+            </div>
+        </section>
+    </div>
+</div>
+
+@code {
+    /// <summary>The overall budget; <c>null</c> without one. Budgets of categories never replace it (AC9).</summary>
+    [Parameter] public decimal? Budget { get; set; }
+
+    [Parameter, EditorRequired] public decimal Spent { get; set; }
+
+    /// <summary>The planned items of the month that are not paid, in KM.</summary>
+    [Parameter, EditorRequired] public decimal StillToPay { get; set; }
+
+    [Parameter, EditorRequired] public MonthProgress Progress { get; set; } = default!;
+
+    [Parameter, EditorRequired] public string BudgetAddress { get; set; } = default!;
+
+    private static string Km(decimal amount) => MoneyText.Format(amount, "BAM");
+}

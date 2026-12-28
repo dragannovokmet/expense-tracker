@@ -6,8 +6,8 @@ public sealed class ReturnUrlRulesTests
 {
     private const string AppBase = "http://localhost:5190/";
 
-    // Copied from the acceptance criterion (US-AUTH-02/AC9), not taken from the production code.
-    private const string StartPage = "/expenses";
+    // Copied from the acceptance criterion (US-AUTH-02/AC1), not taken from the production code.
+    private const string StartPage = "/";
 
     // TC-AUTH-022 (unit part), equivalence partitioning: addresses inside the app are kept.
     // The answer is what the browser gets, so it is the normalized path: letters in the scheme and host are
@@ -29,7 +29,7 @@ public sealed class ReturnUrlRulesTests
     [InlineData("/expenses?next=https://evil.example", "/expenses?next=https://evil.example")]
     // How an address is joined with the app's address (relative forms, as a browser reads them).
     [InlineData("accounts", "/accounts")]                            // no leading slash: relative to the app's root
-    [InlineData("?page=2", "/?page=2")]                              // query only: the root page, not the start page
+    [InlineData("?page=2", "/?page=2")]                              // query only: the start page with that query
     [InlineData("http://localhost:5190", "/")]                       // absolute, no path
     // User name in the address: same host, so same origin. Only the path and query are returned, so the user
     // name is dropped and cannot be used to steer the browser.
@@ -62,21 +62,21 @@ public sealed class ReturnUrlRulesTests
     }
 
     // TC-AUTH-023, error guessing: addresses that lead to another site.
-    // The path of an attack address is never "/expenses": that is also the answer for a rejected address,
+    // The path of an attack address is never "/": that is also the answer for a rejected address,
     // so a wrongly accepted address would give the same result and the test could not tell the difference.
     [Theory]
-    [InlineData("https://evil.example")]
+    [InlineData("https://evil.example/accounts")]
     [InlineData("http://evil.example/accounts")]
-    [InlineData("//evil.example")]                  // scheme-relative: the browser keeps the scheme, changes the host
-    [InlineData("/\\evil.example")]               // browsers read the backslash as a slash, so this is "//evil.example"
-    [InlineData("\\\\evil.example")]
+    [InlineData("//evil.example/accounts")]                  // scheme-relative: the browser keeps the scheme, changes the host
+    [InlineData("/\\evil.example/accounts")]               // browsers read the backslash as a slash, so this is "//evil.example"
+    [InlineData("\\\\evil.example/accounts")]
     [InlineData("http://localhost:5191/accounts")]  // same host, other port is another origin
     [InlineData("https://localhost:5190/accounts")] // same host and port, other scheme
     [InlineData("http://evil.example:5190/accounts")] // same scheme and port, other host
-    [InlineData("http://localhost:5190@evil.example/")] // "localhost:5190" is the user name, the host is evil.example
-    [InlineData("/\t/evil.example")]             // browsers drop the tab, leaving "//evil.example"
-    [InlineData("/\n/evil.example")]
-    [InlineData("///evil.example")]
+    [InlineData("http://localhost:5190@evil.example/accounts")] // "localhost:5190" is the user name, the host is evil.example
+    [InlineData("/\t/evil.example/accounts")]             // browsers drop the tab, leaving "//evil.example"
+    [InlineData("/\n/evil.example/accounts")]
+    [InlineData("///evil.example/accounts")]
     // Dot segments are resolved to "//evil.example". Only the check on a path that starts with "//" stops them.
     [InlineData("/..//evil.example")]
     [InlineData("/a/..//evil.example")]
@@ -108,7 +108,7 @@ public sealed class ReturnUrlRulesTests
     [InlineData("https://app.example/", "https://app.example:443/accounts", "/accounts")]
     [InlineData("https://app.example:443/", "https://app.example/accounts", "/accounts")]
     [InlineData("http://app.example/", "http://app.example:80/accounts", "/accounts")]
-    [InlineData("https://app.example/", "https://app.example:8443/accounts", "/expenses")] // other port: rejected
+    [InlineData("https://app.example/", "https://app.example:8443/accounts", "/")] // other port: rejected
     public void Default_port_is_the_same_origin_as_no_port(string appBase, string returnUrl, string expected)
     {
         Assert.Equal(expected, ReturnUrlRules.Resolve(returnUrl, appBase));
