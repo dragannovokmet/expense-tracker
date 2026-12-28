@@ -298,6 +298,42 @@ public sealed class PlannedActionTests : PlannedUiTestBase
         await Expect(Plan.Descriptions).ToHaveTextAsync(["gym"]);
     }
 
+    // TC-PLN-064, error guessing: Back while an action is running, and then it fails. Without a message the user would
+    // believe that it was done.
+    [TestCase("skip", "POST")]
+    [TestCase("delete", "DELETE")]
+    [Property("TestCase", "TC-PLN-064")]
+    public async Task An_action_that_fails_after_Back_names_its_month(string action, string method)
+    {
+        var bills = await CategoryIdAsync("Bills");
+        await Planned.AddAsync("2090-12", "gym", 40m, bills);
+        await Planned.AddAsync("2091-01", "rent", 600m, bills);
+        await Plan.GotoAsync("2090-12");
+        await Plan.Next.ClickAsync();
+        await Plan.ShowsAsync("January 2091");
+        var answer = await HeldAnswer.OnAsync(Page, method, "/api/planned-expenses", 409, """{"detail":"This item is already paid."}""");
+        if (action == "skip")
+        {
+            await Plan.Row("rent").Skip.ClickAsync();
+        }
+        else
+        {
+            await Plan.Row("rent").Delete.ClickAsync();
+            await Plan.Dialog.ConfirmButton.ClickAsync();
+        }
+
+        await answer.Asked;
+        await Page.GoBackAsync();
+        await Plan.ShowsAsync("December 2090");
+        await Expect(Plan.ActionError).ToHaveCountAsync(0);
+        answer.Release();
+
+        await Expect(Plan.ActionError).ToHaveTextAsync("The plan of January 2091 was not changed. This item is already paid.");
+        await Expect(Plan.Month).ToHaveTextAsync("December 2090");
+        await Expect(Plan.Descriptions).ToHaveTextAsync(["gym"]);
+        await Expect(Plan.Row("gym").Skip).ToBeEnabledAsync();
+    }
+
     // Not a test case of its own: a second click while the first is running sends nothing.
     [Test]
     public async Task A_double_click_on_Skip_sends_one_request()

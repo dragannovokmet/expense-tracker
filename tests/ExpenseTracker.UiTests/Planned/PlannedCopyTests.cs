@@ -503,4 +503,32 @@ public sealed class PlannedCopyTests : PlannedUiTestBase
 
         return (await response.JsonAsync())!.Value.GetProperty("items").GetArrayLength();
     }
+
+    // TC-PLN-065, error guessing: Back while a copy is running, and then it fails.
+    [Test]
+    [Property("TestCase", "TC-PLN-065")]
+    public async Task A_copy_that_fails_after_Back_says_that_nothing_was_copied()
+    {
+        var bills = await CategoryIdAsync("Bills");
+        await Planned.AddAsync("2090-11", "gym", 40m, bills);
+        await Planned.AddAsync("2090-12", "rent", 600m, bills);
+        await Plan.GotoAsync("2090-11");
+        await Plan.Next.ClickAsync();
+        await Plan.ShowsAsync("December 2090");
+        await Plan.Copy.Open.ClickAsync();
+        await Plan.Copy.Item("rent").CheckAsync();
+        var answer = await HeldAnswer.OnAsync(Page, "POST", "/api/planned-expenses", 500, "{}");
+        await Plan.Copy.Confirm.ClickAsync();
+        await answer.Asked;
+
+        await Page.GoBackAsync();
+        await Plan.ShowsAsync("November 2090");
+        await Expect(Plan.ActionError).ToHaveCountAsync(0);
+        answer.Release();
+
+        await Expect(Plan.ActionError)
+            .ToHaveTextAsync("Nothing was copied to January 2091. Something went wrong. Try again.");
+        await Expect(Plan.Month).ToHaveTextAsync("November 2090");
+        await Expect(Plan.Descriptions).ToHaveTextAsync(["gym"]);
+    }
 }

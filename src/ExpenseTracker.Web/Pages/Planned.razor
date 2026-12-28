@@ -55,7 +55,7 @@ else
         @if (copying)
         {
             <PlanCopy @key="Shown" Month="Shown" Items="plan.Items" NextKind="@plan.NextMonthKind"
-                      OnRefresh="LoadAsync" OnCancel="CancelCopy" />
+                      OnRefresh="LoadAsync" OnCancel="CancelCopy" OnFailedAfterLeaving="message => actionError = message" />
         }
         else
         {
@@ -452,12 +452,18 @@ else
         {
             var result = await change();
 
-            // The month may have been changed in the meantime; then there is nothing to say about the one on the screen.
+            var reason = result.Succeeded ? null : result.Message ?? string.Join(" ", result.FieldErrors.Values);
+
             if (actedOn == month)
             {
-                actionError = result.Succeeded ? null : result.Message ?? string.Join(" ", result.FieldErrors.Values);
+                actionError = reason;
                 await LoadAsync();
                 focusTarget = FocusAfterAction(itemId, position);
+            }
+            else if (reason is not null)
+            {
+                // The user left the month while the action was running: the message names it (US-PLN-02/AC24).
+                actionError = $"The plan of {PlanMonths.Name(actedOn!.Value)} was not changed. {reason}";
             }
         }
         finally

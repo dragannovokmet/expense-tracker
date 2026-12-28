@@ -155,38 +155,6 @@ public sealed class BudgetMonthTests : BudgetUiTestBase
     private const string ArchivedCategory = """{"errors":{"categoryId":["This category is archived."]}}""";
 
     /// <summary>Answers every change of a budget with an error, but only after it is released.</summary>
-    private async Task<HeldAnswer> HoldChangesAsync(string method, int status, string body)
-    {
-        var held = new HeldAnswer();
-        await Page.RouteAsync(url => url.Contains("/api/budgets"), async route =>
-        {
-            if (route.Request.Method != method)
-            {
-                await route.FallbackAsync();
-                return;
-            }
-
-            await held.WaitAsync();
-            await route.FulfillAsync(new() { Status = status, Body = body, ContentType = "application/json" });
-        });
-
-        return held;
-    }
-
-    private sealed class HeldAnswer
-    {
-        private readonly TaskCompletionSource asked = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        private readonly TaskCompletionSource released = new(TaskCreationOptions.RunContinuationsAsynchronously);
-
-        /// <summary>Done when the page has sent the change. With a limit: a page that sends none must fail the test, not hang it.</summary>
-        public Task Asked => asked.Task.WaitAsync(TimeSpan.FromMilliseconds(Timeouts.AppLoad));
-
-        public void Release() => released.TrySetResult();
-
-        public Task WaitAsync()
-        {
-            asked.TrySetResult();
-            return released.Task;
-        }
-    }
+    private Task<HeldAnswer> HoldChangesAsync(string method, int status, string body) =>
+        HeldAnswer.OnAsync(Page, method, "/api/budgets", status, body);
 }

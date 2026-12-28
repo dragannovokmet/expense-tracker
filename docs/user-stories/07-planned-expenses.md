@@ -1,7 +1,7 @@
 # Planned Expenses
 
 **Phase:** 1b
-**Status:** Tested
+**Status:** Implemented
 **Related risks:** R1 (money), R2 (data of another user), R3 (month boundaries), R6 (validation gaps), R7 (archived and deleted records), R8 (incomplete results), R10 (budget warnings), R12 (accessibility), R13 (currencies), R14 (copying a month, closed months), R15 (planned counted as spent), R17 (double submit), R18 (concurrent edits), R19 (amount input), R20 (wrong account or card)
 
 A planned expense is money I **expect** to spend. It is a separate record, not an expense with a future date: expenses cannot be in the future (US-EXP-01/AC10), and reports must not count money that is not spent yet.
@@ -93,6 +93,7 @@ A planned expense is money I **expect** to spend. It is a separate record, not a
 | AC21 | The pay form of AC1 is open | I change the date to yesterday and save | The expense has the date of yesterday and the item is *paid* |
 | AC22 | The pay form of an item of January 2027 is open | I save the payment, or I click Cancel | The plan of January 2027, the month of the item, opens, also when it is not the current month. When saving fails, the form stays open |
 | AC23 | The plan is open, and an item on it was paid somewhere else, or its month is no longer open for that action | I click Skip, Undo skip, Delete or Delete all, and the request is refused with status 409 | I see the message of the answer, for example "This item is already paid.", and the plan is refreshed. Nothing is changed |
+| AC24 | I use Skip, Undo skip, Delete or Delete all on the plan of January 2027 | I go to December while the action is running, and then it fails | The message names the month: "The plan of January 2027 was not changed.", followed by the reason, for example "This item is already paid." |
 
 **Risks:** R14, R15, R17, R18, R20
 **Notes:**
@@ -112,6 +113,7 @@ A planned expense is money I **expect** to spend. It is a separate record, not a
 - API: `POST /api/planned-expenses/{id}/pay` with the body of a new expense answers 201 with the expense; `POST …/skip` and `POST …/undo-skip` answer 204.
 - AC14 to AC21 were added in the review before the test cases (ET15, 2026-12-21).
 - AC22 and AC23 were added before the web implementation (ET17, 2026-12-22).
+- AC24 was added on 2026-12-28 (ET19): without a message I would believe that the action was done. The same rule as for the budget (US-BUD-01/AC23).
 - The forms are pages of their own: `/planned/new?month=2027-01`, `/planned/{id}` and `/planned/{id}/pay`. `GET /api/planned-expenses/{id}` answers 200 with the item and the kind of its month.
 
 ---
@@ -190,6 +192,7 @@ A planned expense is money I **expect** to spend. It is a separate record, not a
 | AC18 | The category, account or card of an item is archived | I copy the item | It is copied with the same category, account and card, and they are marked "Archived" |
 | AC19 | I chose 2 items to copy, and one of them was deleted in another tab | I click Copy, or confirm Delete all and copy | I see "Item is not valid.". Nothing is copied or deleted, the plan is refreshed and the other item stays chosen. When no chosen item is left, Copy is disabled |
 | AC20 | I am copying a month | The items are copied, with or without Delete all and copy | The plan of the month they were copied to opens. After a refusal I stay on the month I am copying |
+| AC21 | I copy December 2026 to January 2027 | I go to another month while the copy is running, and then it fails | I see "Nothing was copied to January 2027.", followed by the reason, for example "Something went wrong. Try again." |
 
 **Risks:** R2, R6, R7, R14, R18
 **Notes:**
@@ -206,6 +209,7 @@ A planned expense is money I **expect** to spend. It is a separate record, not a
 - Texts of the page (ET17, 2026-12-24): the button on the plan of December 2026 is "Copy to January 2027"; in the copy an item is written as "rent · KM 600.00 · Planned" (description, planned amount, state); the button that confirms the second question of AC8 is "Delete and copy".
 - AC8: when the next month was emptied after the message of AC7, there is no second question: the chosen items are copied and nothing is deleted.
 - AC19 was added before the web implementation (ET17, 2026-12-22).
+- AC21 was added on 2026-12-28 (ET19), for the same reason as US-PLN-02/AC24.
 - AC20 was added during the web implementation (ET17, 2026-12-23).
 - AC8: accepted limitation (2026-12-22): an item added in another tab between the second question and the confirmation is deleted with the others, although the number in the question does not include it.
 
