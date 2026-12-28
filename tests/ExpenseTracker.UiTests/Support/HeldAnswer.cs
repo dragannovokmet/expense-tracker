@@ -3,8 +3,8 @@ using Microsoft.Playwright;
 namespace ExpenseTracker.UiTests.Support;
 
 /// <summary>
-/// Answers every request of one method to an address with an error, but only after it is released. For what happens on
-/// the page while a change is running, for example when the user goes to another month.
+/// Holds every request of one method to an address until it is released. Then it gets the given answer, or goes to the
+/// real API. For what happens on the page while a change is running, for example when the user goes to another month.
 /// </summary>
 public sealed class HeldAnswer
 {
@@ -16,7 +16,16 @@ public sealed class HeldAnswer
 
     public void Release() => released.TrySetResult();
 
-    public static async Task<HeldAnswer> OnAsync(IPage page, string method, string address, int status, string body)
+    /// <summary>After the release the request gets this answer, and the API never sees it.</summary>
+    public static Task<HeldAnswer> OnAsync(IPage page, string method, string address, int status, string body) =>
+        HoldAsync(page, method, address,
+            route => route.FulfillAsync(new() { Status = status, Body = body, ContentType = "application/json" }));
+
+    /// <summary>After the release the request goes to the API, so the change is really made.</summary>
+    public static Task<HeldAnswer> OfApiAsync(IPage page, string method, string address) =>
+        HoldAsync(page, method, address, route => route.ContinueAsync());
+
+    private static async Task<HeldAnswer> HoldAsync(IPage page, string method, string address, Func<IRoute, Task> answer)
     {
         var held = new HeldAnswer();
         await page.RouteAsync(url => url.Contains(address), async route =>
@@ -29,7 +38,7 @@ public sealed class HeldAnswer
 
             held.asked.TrySetResult();
             await held.released.Task;
-            await route.FulfillAsync(new() { Status = status, Body = body, ContentType = "application/json" });
+            await answer(route);
         });
 
         return held;

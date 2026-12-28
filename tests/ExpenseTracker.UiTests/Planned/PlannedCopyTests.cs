@@ -531,4 +531,60 @@ public sealed class PlannedCopyTests : PlannedUiTestBase
         await Expect(Plan.Month).ToHaveTextAsync("November 2090");
         await Expect(Plan.Descriptions).ToHaveTextAsync(["gym"]);
     }
+
+    // TC-PLN-066, error guessing: Next while a copy is running. The month it goes to was read before the copy was made.
+    [Test]
+    [Property("TestCase", "TC-PLN-066")]
+    public async Task A_copy_that_succeeds_after_Next_appears_in_the_open_month()
+    {
+        await Planned.AddAsync(Source, "rent", 600m, await CategoryIdAsync("Bills"));
+        await Plan.GotoAsync(Source);
+        await Plan.Copy.Open.ClickAsync();
+        await Plan.Copy.Item("rent").CheckAsync();
+        var copy = await HeldAnswer.OfApiAsync(Page, "POST", "/api/planned-expenses/copy");
+        await Plan.Copy.Confirm.ClickAsync();
+        await copy.Asked;
+
+        await Plan.Next.ClickAsync();
+        await Plan.ShowsAsync("January 2091");
+        await Expect(Plan.EmptyMessage).ToHaveTextAsync("Nothing planned for this month.");
+        copy.Release();
+
+        await Expect(Plan.Descriptions).ToHaveTextAsync(["rent"]);
+        await Expect(Plan.EmptyMessage).ToHaveCountAsync(0);
+        await Expect(Plan.Month).ToHaveTextAsync("January 2091");
+        await Expect(Plan.ActionError).ToHaveCountAsync(0);
+    }
+
+    // TC-PLN-066, the other side: the copy went to a month that is not on the screen.
+    [Test]
+    [Property("TestCase", "TC-PLN-066")]
+    public async Task A_copy_that_succeeds_changes_nothing_in_a_third_month()
+    {
+        const string address = "/api/planned-expenses/copy";
+        var bills = await CategoryIdAsync("Bills");
+        await Planned.AddAsync("2090-11", "gym", 40m, bills);
+        await Planned.AddAsync(Source, "rent", 600m, bills);
+        await Plan.GotoAsync(Source);
+        await Plan.Copy.Open.ClickAsync();
+        await Plan.Copy.Item("rent").CheckAsync();
+        var copy = await HeldAnswer.OfApiAsync(Page, "POST", address);
+        await Plan.Copy.Confirm.ClickAsync();
+        await copy.Asked;
+
+        await Plan.Previous.ClickAsync();
+        await Plan.ShowsAsync("November 2090");
+        var response = await Page.RunAndWaitForResponseAsync(
+            () => { copy.Release(); return Task.CompletedTask; }, r => r.Url.Contains(address));
+        await response.FinishedAsync();
+
+        // The page answers a click made after the copy ended, so what is checked below is its state after the copy.
+        await Plan.Row("gym").Delete.ClickAsync();
+        await Expect(Plan.Dialog.Dialog).ToBeVisibleAsync();
+        await Expect(Plan.Month).ToHaveTextAsync("November 2090");
+        await Expect(Plan.Descriptions).ToHaveTextAsync(["gym"]);
+        await Expect(Plan.ActionError).ToHaveCountAsync(0);
+        var copies = await Planned.ItemsAsync(Target);
+        Assert.That(copies.Select(i => i.GetProperty("description").GetString()), Is.EqualTo(new[] { "rent" }));
+    }
 }

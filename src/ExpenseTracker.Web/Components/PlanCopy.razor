@@ -84,6 +84,9 @@
     /// <summary>A copy failed after its month was left, so this cannot show it: the page gets the message (AC21).</summary>
     [Parameter] public EventCallback<string> OnFailedAfterLeaving { get; set; }
 
+    /// <summary>A copy succeeded after its month was left. The page gets the month the items went to (AC22).</summary>
+    [Parameter] public EventCallback<DateOnly> OnCopiedAfterLeaving { get; set; }
+
     private readonly CopySelection selection = new();
     private ElementReference title;
     private bool busy;
@@ -167,7 +170,11 @@
         // The month was left while the request ran: nothing here is on the screen any more.
         if (disposed)
         {
-            if (!result.Succeeded)
+            if (result.Succeeded)
+            {
+                await OnCopiedAfterLeaving.InvokeAsync(Target);
+            }
+            else
             {
                 var reason = result.Message ?? string.Join(" ", result.FieldErrors.Values);
                 await OnFailedAfterLeaving.InvokeAsync($"Nothing was copied to {PlanMonths.Name(Target)}. {reason}");

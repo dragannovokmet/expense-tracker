@@ -23,7 +23,7 @@ The first two columns count acceptance criteria; the others count test cases (th
 | Expenses | 74 | 74 | 66 | 64 | 2 | 0 | 0 | 0 |
 | Reports | 37 | 37 | 33 | 33 | 0 | 0 | 0 | 0 |
 | Budget | 54 | 54 | 41 | 35 | 6 | 0 | 0 | 0 |
-| Planned Expenses | 95 | 95 | 65 | 63 | 2 | 0 | 0 | 0 |
+| Planned Expenses | 96 | 96 | 66 | 63 | 3 | 0 | 0 | 0 |
 | Groups | 46 | 46 | 28 | 28 | 0 | 0 | 0 | 0 |
 | Export | 19 | 19 | 17 | 16 | 0 | 0 | 0 | 1 |
 | Dashboard | 51 | 51 | 28 | 0 | 28 | 0 | 0 | 0 |
@@ -799,6 +799,7 @@ Tests of cases found while the budget was built. They count in no column of the 
 | US-PLN-04/AC19 | R18 | TC-PLN-061 | TC-PLN-061 | Unit, UI | Passing in CI |
 | US-PLN-04/AC20 | R14, R18 | TC-PLN-038, TC-PLN-061 | TC-PLN-038, TC-PLN-061 | Unit, API, UI, DB | Passing in CI |
 | US-PLN-04/AC21 | R14 | TC-PLN-065 | TC-PLN-065 | UI | Automated |
+| US-PLN-04/AC22 | R14 | TC-PLN-066 | TC-PLN-066 | UI | Automated |
 | US-PLN-05/AC1 | R14 | TC-PLN-049 | TC-PLN-049 | Integration, API, DB | Passing in CI |
 | US-PLN-05/AC2 | R14 | TC-PLN-049, TC-PLN-051 | TC-PLN-049, TC-PLN-051 | Integration, API, UI, DB | Passing in CI |
 | US-PLN-05/AC3 | R14 | TC-PLN-049, TC-PLN-050, TC-PLN-051 | TC-PLN-049, TC-PLN-050, TC-PLN-051 | Integration, API, UI, DB | Passing in CI |
@@ -887,6 +888,7 @@ Tests of cases found while the budget was built. They count in no column of the 
 | TC-PLN-063 | Passing in CI | UI: `PlannedMonthTests.The_month_of_the_plan_is_in_the_address`, `PlannedMonthTests.An_address_with_a_month_that_is_not_valid_opens_the_current_one` |  |
 | TC-PLN-064 | Automated | UI: `PlannedActionTests.An_action_that_fails_after_Back_names_its_month` |  |
 | TC-PLN-065 | Automated | UI: `PlannedCopyTests.A_copy_that_fails_after_Back_says_that_nothing_was_copied` |  |
+| TC-PLN-066 | Automated | UI: `PlannedCopyTests.A_copy_that_succeeds_after_Next_appears_in_the_open_month`, `PlannedCopyTests.A_copy_that_succeeds_changes_nothing_in_a_third_month` |  |
 
 ### Checks without a test case
 

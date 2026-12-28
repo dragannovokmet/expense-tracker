@@ -193,6 +193,7 @@ A planned expense is money I **expect** to spend. It is a separate record, not a
 | AC19 | I chose 2 items to copy, and one of them was deleted in another tab | I click Copy, or confirm Delete all and copy | I see "Item is not valid.". Nothing is copied or deleted, the plan is refreshed and the other item stays chosen. When no chosen item is left, Copy is disabled |
 | AC20 | I am copying a month | The items are copied, with or without Delete all and copy | The plan of the month they were copied to opens. After a refusal I stay on the month I am copying |
 | AC21 | I copy December 2026 to January 2027 | I go to another month while the copy is running, and then it fails | I see "Nothing was copied to January 2027.", followed by the reason, for example "Something went wrong. Try again." |
+| AC22 | I copy December 2026 to January 2027 | I go to January while the copy is running, and then it succeeds | The plan of January shows the copied items, without a reload of the page. If I went to a month other than January, that month stays as it is, without a message |
 
 **Risks:** R2, R6, R7, R14, R18
 **Notes:**
@@ -210,6 +211,7 @@ A planned expense is money I **expect** to spend. It is a separate record, not a
 - AC8: when the next month was emptied after the message of AC7, there is no second question: the chosen items are copied and nothing is deleted.
 - AC19 was added before the web implementation (ET17, 2026-12-22).
 - AC21 was added on 2026-12-28 (ET19), for the same reason as US-PLN-02/AC24.
+- AC22 was added on 2026-12-28 (ET19): January was read before the copy was made, so it would still say that nothing is planned.
 - AC20 was added during the web implementation (ET17, 2026-12-23).
 - AC8: accepted limitation (2026-12-22): an item added in another tab between the second question and the confirmation is deleted with the others, although the number in the question does not include it.
 

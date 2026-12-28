@@ -55,7 +55,8 @@ else
         @if (copying)
         {
             <PlanCopy @key="Shown" Month="Shown" Items="plan.Items" NextKind="@plan.NextMonthKind"
-                      OnRefresh="LoadAsync" OnCancel="CancelCopy" OnFailedAfterLeaving="message => actionError = message" />
+                      OnRefresh="LoadAsync" OnCancel="CancelCopy" OnFailedAfterLeaving="message => actionError = message"
+                      OnCopiedAfterLeaving="ReloadIfOpenAsync" />
         }
         else
         {
@@ -318,6 +319,9 @@ else
         copying = false;
         focusCopyButton = true;
     }
+
+    // The items of a copy arrived in a month that may already be open, read before they were there (US-PLN-04/AC22).
+    private Task ReloadIfOpenAsync(DateOnly changed) => changed == month ? LoadAsync() : Task.CompletedTask;
 
     private async Task LoadAsync()
     {
