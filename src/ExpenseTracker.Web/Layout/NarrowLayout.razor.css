@@ -1,4 +1,14 @@
 .narrow {
     max-width: 40rem;
     margin-inline: auto;
+    padding: 1.5rem;
+    background-color: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: 0.75rem;
+}
+
+@media (max-width: 575.98px) {
+    .narrow {
+        padding: 1rem;
+    }
 }

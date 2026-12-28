@@ -179,6 +179,14 @@ An expense belongs to one user and points to a category and, optionally, to an a
 - **The file name** is given by the server (the user's local date) in `Content-Disposition`, which CORS exposes to the web app.
 - **The page** downloads with `HttpClient` (session cookie) and saves through a small script (`wwwroot/js/download.js`), so an error is a message and not a page of JSON. Export is off while the list on the screen is not the one that was asked for, and a double click makes one file.
 
+## Colors
+
+`wwwroot/css/theme.css` has the colors chosen for the app as CSS variables, and gives the same colors to Bootstrap (`--bs-…`). `app.css` and the components use the variables or the color classes of Bootstrap. Another theme needs another set of values, and a dark one also needs what the variables do not cover: the alerts, the text "Close to the limit" (`text-warning-emphasis`), disabled fields, and the arrows and the calendar icon in the fields. Bootstrap has dark values for most of these (`data-bs-theme="dark"`).
+
+- **A color is chosen by its contrast** (WCAG 2.1 AA): 4.5:1 for text and 3:1 for the border of a field, on the page and on a card. The red and the gray of Bootstrap are under it on this page color, so they are darker here. The axe checks of the UI tests measure the text on the real pages.
+- **The alerts** keep the colors of Bootstrap.
+- **The colors of the categories are data** and not a part of the theme: `CategoryPalette` in `Core`.
+
 ## Session
 
 - The cookie holds only a session key. The session itself is a row in `UserSessions` (`DbTicketStore`), so signing out deletes it and a copied cookie stops working. Other sessions of the same user stay.

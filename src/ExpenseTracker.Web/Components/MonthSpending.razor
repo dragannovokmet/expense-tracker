@@ -4,7 +4,7 @@
 @using ExpenseTracker.Web.Budgets
 
 @* Where the money of the month went, in KM: one bar split by category, and the numbers under it (US-DSH-02/AC6 to AC14). *@
-<section>
+<section class="card card-body h-100">
     <h2 class="h5">Spending by category</h2>
     @if (split.Largest.Count == 0)
     {
@@ -58,8 +58,7 @@
 </section>
 
 @code {
-    // Not a color of the category palette, so "All others" never looks like a category.
-    private const string RestColor = "#ADB5BD";
+    private const string RestColor = "var(--app-chart-rest)";
 
     private SpendingSplit<BudgetCategoryLine> split = new([], null);
 
