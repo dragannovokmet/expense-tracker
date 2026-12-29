@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Document version** | 0.14 (draft) |
+| **Document version** | 0.15 (draft) |
 | **Author / QA owner** | Dragan Novokmet |
 | **Status** | Draft, under review |
 | **Last updated** | 2026-12-29 |
@@ -135,7 +135,7 @@ Testing effort is driven by risk. Each risk is rated for likelihood (L) and impa
 | Exploratory | Manual, session-based | Areas where scripted tests are weak: usability, unexpected input, combinations | Once per feature area, before Phase 1 exit |
 
 **Smoke tests.** A small set of existing API and UI tests is marked with `[Category("Smoke")]`. On the API they check the health endpoint, sign-in and adding an expense that is then in the database. In the UI they check that the web app loads and reaches the API (the sign-in page), registration, sign-in, adding an expense that then appears in the list, and the dashboard with the figures of the month. No separate smoke tests are written. The smoke set runs:
-- first in CI. If it fails, the full API and UI suites are not started (fail fast).
+- first in CI, after the unit tests. If it fails, the integration tests and the full API and UI suites are not started (fail fast). After it, the integration and API tests and four parts of the UI suite run at the same time, each part with its own database.
 - locally before an exploratory session.
 - after a deployment, once a public demo exists.
 
@@ -171,7 +171,7 @@ The health check alone is not a smoke test. It only shows that the API is runnin
 | Local, manual use | LocalDB `ExpenseTracker` | Development, debugging, exploratory testing. Automated tests never write to this database. |
 | Local, integration tests | LocalDB `ExpenseTracker_IntegrationTests` | Integration tests. The database is dropped and migrated again at the **start** of each run, so every run begins clean; data is kept after the run for debugging. |
 | Local, API and UI tests | LocalDB `ExpenseTracker_E2E` | API and UI tests against the running app, started with the `e2e` launch profile (Test environment, test-only seeding endpoint enabled). Set up together with the first feature that writes data (registration). |
-| CI (GitHub Actions, `ubuntu-24.04`) | SQL Server container | All automated tests on every push and pull request, in Chromium. The container is new for every run. |
+| CI (GitHub Actions, `ubuntu-24.04`) | SQL Server container | All automated tests on every push and pull request, in Chromium. The container is new for every job. |
 
 - **Time control:** the app reads the current time from an injected `TimeProvider`. In tests the clock is fixed, so period boundaries can be tested for any date.
 - **Time zones:** the server and CI run in UTC. In Phase 1 every user's time zone is `Europe/Sarajevo` (UTC+1, UTC+2 in summer), and "today" is calculated in that zone.
@@ -290,3 +290,4 @@ Defects found are also tracked by severity and by the level where they were foun
 | 0.12 | 2026-12-27 | The dashboard enters Phase 1b (decided 2026-12-27):<br>- added the dashboard to the scope and the milestones<br>- R3 also covers the daily figures of the dashboard<br>- R8 also covers a dashboard that is incomplete or cannot be loaded<br>- the smoke set names registration, which was already in it, and gets the dashboard<br>Scores are unchanged |
 | 0.13 | 2026-12-27 | The smoke set runs first in CI:<br>- the full API suite is also not started when the smoke set fails<br>- sign-in and adding an expense through the API are in the smoke set<br>Scores are unchanged |
 | 0.14 | 2026-12-29 | Corrected after a check against the code and CI:<br>- there is no nightly run: the UI tests run once in Firefox and WebKit before the stability gate (new exit criterion), and a nightly run may come after Phase 1<br>- the accessibility checks run on every push<br>- database checks are in the API and integration tests, not in the UI tests<br>- Phase 1b is marked as done in the milestones<br>Scores are unchanged |
+| 0.15 | 2026-12-29 | The CI run is split into jobs to get under 10 minutes:<br>- the integration tests now also wait for the smoke set<br>- the UI suite runs in four parts at the same time<br>Scores are unchanged |
