@@ -8,16 +8,16 @@ One file per feature area:
 
 | File | Area | Phase | Status |
 |---|---|---|---|
-| [01-authentication.md](01-authentication.md) | Registration, sign-in, sign-out, access control | 1a | Implemented |
+| [01-authentication.md](01-authentication.md) | Registration, sign-in, sign-out, access control | 1a | Tested |
 | [02-accounts.md](02-accounts.md) | Bank and online accounts, IBAN validation, bank recognition, cards | 1a | Tested |
 | [03-categories.md](03-categories.md) | Predefined and custom categories | 1a | Tested |
-| [04-expenses.md](04-expenses.md) | Expenses, payment method, list, filters, validation | 1a | Implemented |
+| [04-expenses.md](04-expenses.md) | Expenses, payment method, list, filters, validation | 1a | Tested |
 | [05-reports.md](05-reports.md) | Daily, weekly and monthly reports, split by category and account, chart | 1b | Tested |
-| [06-budget.md](06-budget.md) | Monthly budget, comparison with spending, warnings | 1b | Implemented |
-| [07-planned-expenses.md](07-planned-expenses.md) | Planned expenses: pay, skip, compare, copy a month, change and delete | 1b | Implemented |
+| [06-budget.md](06-budget.md) | Monthly budget, comparison with spending, warnings | 1b | Tested |
+| [07-planned-expenses.md](07-planned-expenses.md) | Planned expenses: pay, skip, compare, copy a month, change and delete | 1b | Tested |
 | [08-groups.md](08-groups.md) | Groups of expenses and their totals | 1b | Tested |
 | [09-export.md](09-export.md) | Export of expenses to CSV | 1b | Tested |
-| [10-dashboard.md](10-dashboard.md) | The start page: budget, spending, what is left, what is to pay, latest expenses | 1b | Implemented |
+| [10-dashboard.md](10-dashboard.md) | The start page: budget, spending, what is left, what is to pay, latest expenses | 1b | Tested |
 
 ## Story format
 

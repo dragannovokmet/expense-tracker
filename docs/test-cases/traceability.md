@@ -17,16 +17,16 @@ The first two columns count acceptance criteria; the others count test cases (th
 
 | Area | ACs | ACs with + and − test cases | Test cases | Passing in CI | Automated | Partial | Planned | Manual |
 |---|---|---|---|---|---|---|---|---|
-| Authentication | 29 | 29 | 38 | 36 | 2 | 0 | 0 | 0 |
+| Authentication | 29 | 29 | 38 | 38 | 0 | 0 | 0 | 0 |
 | Accounts | 62 | 62 | 82 | 82 | 0 | 0 | 0 | 0 |
 | Categories | 31 | 31 | 33 | 33 | 0 | 0 | 0 | 0 |
-| Expenses | 74 | 74 | 66 | 64 | 2 | 0 | 0 | 0 |
+| Expenses | 74 | 74 | 66 | 66 | 0 | 0 | 0 | 0 |
 | Reports | 37 | 37 | 33 | 33 | 0 | 0 | 0 | 0 |
-| Budget | 54 | 54 | 41 | 35 | 6 | 0 | 0 | 0 |
-| Planned Expenses | 96 | 96 | 66 | 63 | 3 | 0 | 0 | 0 |
+| Budget | 54 | 54 | 41 | 41 | 0 | 0 | 0 | 0 |
+| Planned Expenses | 96 | 96 | 66 | 66 | 0 | 0 | 0 | 0 |
 | Groups | 46 | 46 | 28 | 28 | 0 | 0 | 0 | 0 |
 | Export | 19 | 19 | 17 | 16 | 0 | 0 | 0 | 1 |
-| Dashboard | 51 | 51 | 28 | 0 | 28 | 0 | 0 | 0 |
+| Dashboard | 51 | 51 | 28 | 28 | 0 | 0 | 0 | 0 |
 
 A manual test case does not lower the status of an AC whose automated test cases cover it.
 
@@ -36,7 +36,7 @@ A manual test case does not lower the status of an AC whose automated test cases
 
 | AC | Risks | Positive test cases | Negative test cases | Levels | Status |
 |---|---|---|---|---|---|
-| US-AUTH-01/AC1 | R6 | TC-AUTH-001, TC-AUTH-002, TC-AUTH-034 | TC-AUTH-003, TC-AUTH-010, TC-AUTH-034 | UI, API, DB | Automated |
+| US-AUTH-01/AC1 | R6 | TC-AUTH-001, TC-AUTH-002, TC-AUTH-034 | TC-AUTH-003, TC-AUTH-010, TC-AUTH-034 | UI, API, DB | Passing in CI |
 | US-AUTH-01/AC2 | R2 | TC-AUTH-002 | TC-AUTH-003, TC-AUTH-033 | API, Integration, DB | Passing in CI |
 | US-AUTH-01/AC3 | R2 | TC-AUTH-004 (first registration stored normalized) | TC-AUTH-004 | API, DB | Passing in CI |
 | US-AUTH-01/AC4 | R6 | TC-AUTH-005 (valid emails), TC-AUTH-002 (API), TC-AUTH-001 (UI) | TC-AUTH-005, TC-AUTH-006, TC-AUTH-011 | Unit, API, UI | Passing in CI |
@@ -46,7 +46,7 @@ A manual test case does not lower the status of an AC whose automated test cases
 | US-AUTH-01/AC8 | R6 | TC-AUTH-001 (matching confirmation) | TC-AUTH-010 | UI, API (confirmation is not sent to the API) | Passing in CI |
 | US-AUTH-01/AC9 | R2 | TC-AUTH-012 (user can sign in) | TC-AUTH-012 (plain password not stored, password and hash not returned) | Integration, DB | Passing in CI |
 | US-AUTH-01/AC10 | R2 | TC-AUTH-013 | TC-AUTH-013 (no changes of another user copied) | API | Passing in CI |
-| US-AUTH-02/AC1 | R11 | TC-AUTH-014 (UI), TC-AUTH-016 (API control) | TC-AUTH-036 (UI), TC-AUTH-016 (API) | UI, API | Automated |
+| US-AUTH-02/AC1 | R11 | TC-AUTH-014 (UI), TC-AUTH-016 (API control) | TC-AUTH-036 (UI), TC-AUTH-016 (API) | UI, API | Passing in CI |
 | US-AUTH-02/AC2 | R11 | TC-AUTH-015 | TC-AUTH-015 (one character different) | API | Passing in CI |
 | US-AUTH-02/AC3 | R2, R11 | TC-AUTH-016 (control: correct password), TC-AUTH-014 (UI) | TC-AUTH-016, TC-AUTH-036 (UI) | API, UI | Passing in CI |
 | US-AUTH-02/AC4 | R2, R11 | TC-AUTH-016 (control: known email), TC-AUTH-014 (UI) | TC-AUTH-017, TC-AUTH-036 (UI) | API, UI | Passing in CI |
@@ -68,11 +68,11 @@ A manual test case does not lower the status of an AC whose automated test cases
 
 ### Automated tests per test case
 
-The level in front of a name is the test project (`tests/ExpenseTracker.UnitTests`, `IntegrationTests`, `ApiTests`, `UiTests`). 36 of the 38 test cases are passing in CI; TC-AUTH-001 and TC-AUTH-014 end on the dashboard and wait for the next run in CI. TC-AUTH-025 checks the expense list of a real expense since the expense pages exist (ET11).
+The level in front of a name is the test project (`tests/ExpenseTracker.UnitTests`, `IntegrationTests`, `ApiTests`, `UiTests`). All 38 test cases are passing in CI; TC-AUTH-001 and TC-AUTH-014 end on the dashboard since ET19. TC-AUTH-025 checks the expense list of a real expense since the expense pages exist (ET11).
 
 | Test case | Status | Automated tests | Note |
 |---|---|---|---|
-| TC-AUTH-001 | Automated | UI: `RegisterTests.Registering_through_the_form_signs_the_user_in_and_shows_the_empty_dashboard` | Ends on the dashboard since ET19 |
+| TC-AUTH-001 | Passing in CI | UI: `RegisterTests.Registering_through_the_form_signs_the_user_in_and_shows_the_empty_dashboard` | Ends on the dashboard since ET19 |
 | TC-AUTH-002 | Passing in CI | API: `RegisterTests.Registration_stores_exactly_one_user` |  |
 | TC-AUTH-003 | Passing in CI | API: `RegisterTests.Registration_with_an_existing_email_is_rejected` |  |
 | TC-AUTH-004 | Passing in CI | API: `RegisterTests.Email_is_compared_without_case_and_surrounding_spaces`<br>Unit: `EmailRulesTests.Email_is_normalized_to_trimmed_lower_case` |  |
@@ -85,7 +85,7 @@ The level in front of a name is the test project (`tests/ExpenseTracker.UnitTest
 | TC-AUTH-011 | Passing in CI | UI: `RegisterTests.Validation_messages_are_shown_next_to_the_fields_and_nothing_is_sent_until_fixed` | The automated control waits for the page after registration, the dashboard |
 | TC-AUTH-012 | Passing in CI | Integration: `RegistrationTests.Registration_response_contains_neither_the_password_nor_the_hash`<br>Integration: `UserStorageTests.Password_is_stored_only_as_a_hash` |  |
 | TC-AUTH-013 | Passing in CI | API: `PredefinedCategoryTests.User_registered_later_gets_exactly_the_predefined_categories` |  |
-| TC-AUTH-014 | Automated | UI: `SignInTests.Signing_in_through_the_form_shows_the_dashboard` | Ends on the dashboard since ET19 |
+| TC-AUTH-014 | Passing in CI | UI: `SignInTests.Signing_in_through_the_form_shows_the_dashboard` | Ends on the dashboard since ET19 |
 | TC-AUTH-015 | Passing in CI | API: `SignInTests.Email_case_and_surrounding_spaces_are_ignored_at_sign_in` |  |
 | TC-AUTH-016 | Passing in CI | API: `SignInTests.Wrong_password_is_rejected` |  |
 | TC-AUTH-017 | Passing in CI | API: `SignInTests.Unknown_email_gets_the_same_answer_as_a_wrong_password` |  |
@@ -436,12 +436,12 @@ The level in front of a name is the test project. All 33 test cases are passing 
 | US-EXP-04/AC24 | R19 | TC-EXP-062 | TC-EXP-062 | Unit, UI | Passing in CI |
 | US-EXP-04/AC25 | R12 | TC-EXP-063 | TC-EXP-063 | UI | Passing in CI |
 | US-EXP-04/AC26 | R11 | TC-EXP-064 | TC-EXP-064 | UI | Passing in CI |
-| US-EXP-04/AC27 | R12 | TC-EXP-065 | TC-EXP-065 | UI | Automated |
-| US-EXP-04/AC28 | R8 | TC-EXP-066 | TC-EXP-066 | Unit, UI | Automated |
+| US-EXP-04/AC27 | R12 | TC-EXP-065 | TC-EXP-065 | UI | Passing in CI |
+| US-EXP-04/AC28 | R8 | TC-EXP-066 | TC-EXP-066 | Unit, UI | Passing in CI |
 
 ### Automated tests per test case
 
-The level in front of a name is the test project. 64 of the 66 test cases are passing in CI (TC-EXP-065 and TC-EXP-066, from ET19, are automated): the expense endpoints, rules and storage since ET10, and the expense pages (form, details, list) since ET11. TC-EXP-062 to TC-EXP-064 came from the review of the expense list.
+The level in front of a name is the test project. All 66 test cases are passing in CI: the expense endpoints, rules and storage since ET10, and the expense pages (form, details, list) since ET11. TC-EXP-062 to TC-EXP-064 came from the review of the expense list.
 
 | Test case | Status | Automated tests | Note |
 |---|---|---|---|
@@ -509,8 +509,8 @@ The level in front of a name is the test project. 64 of the 66 test cases are pa
 | TC-EXP-062 | Passing in CI | Unit: `ExpenseListRulesTests.A_filter_amount_accepts_a_decimal_comma_or_point`, `ExpenseListRulesTests.An_empty_filter_amount_means_no_limit`, `ExpenseListRulesTests.A_filter_amount_that_could_be_misread_is_rejected`. UI: `ExpenseListStateTests.A_filter_amount_that_could_be_misread_is_reported`, `ExpenseListStateTests.A_filter_amount_with_a_decimal_comma_filters_the_list` |  |
 | TC-EXP-063 | Passing in CI | UI: `ExpenseListStateTests.The_focus_stays_on_the_Next_button_when_the_next_page_loads`, `ExpenseListStateTests.A_double_click_on_Next_moves_one_page_only` |  |
 | TC-EXP-064 | Passing in CI | UI: `ExpenseListStateTests.A_user_who_signs_in_after_the_session_ended_does_not_inherit_the_previous_filters` |  |
-| TC-EXP-065 | Automated | UI: `ExpenseFiltersTests.The_filters_are_closed_until_the_button_opens_them_and_stay_open_after_Apply`, `ExpenseFiltersTests.A_user_without_expenses_has_no_Filters_button` |  |
-| TC-EXP-066 | Automated | Unit: `ExpenseListQueryTests.Kinds_of_filters_are_counted_and_not_their_values`<br>UI: `ExpenseFiltersTests.The_button_says_how_many_kinds_of_filters_are_applied` |  |
+| TC-EXP-065 | Passing in CI | UI: `ExpenseFiltersTests.The_filters_are_closed_until_the_button_opens_them_and_stay_open_after_Apply`, `ExpenseFiltersTests.A_user_without_expenses_has_no_Filters_button` |  |
+| TC-EXP-066 | Passing in CI | Unit: `ExpenseListQueryTests.Kinds_of_filters_are_counted_and_not_their_values`<br>UI: `ExpenseFiltersTests.The_button_says_how_many_kinds_of_filters_are_applied` |  |
 
 ## Reports
 
@@ -623,9 +623,9 @@ The level in front of a name is the test project. All 33 test cases are passing 
 | US-BUD-01/AC19 | R14 | TC-BUD-002, TC-BUD-030 | TC-BUD-002, TC-BUD-030 | Unit, API, UI | Passing in CI |
 | US-BUD-01/AC20 | R6 | TC-BUD-031 | TC-BUD-031 | Unit, API | Passing in CI |
 | US-BUD-01/AC21 | R14 | TC-BUD-037 | TC-BUD-037 | UI | Passing in CI |
-| US-BUD-01/AC22 | R14 | TC-BUD-039 | TC-BUD-039 | UI | Automated |
-| US-BUD-01/AC23 | R14 | TC-BUD-040 | TC-BUD-040 | UI | Automated |
-| US-BUD-01/AC24 | R14 | TC-BUD-041 | TC-BUD-041 | UI | Automated |
+| US-BUD-01/AC22 | R14 | TC-BUD-039 | TC-BUD-039 | UI | Passing in CI |
+| US-BUD-01/AC23 | R14 | TC-BUD-040 | TC-BUD-040 | UI | Passing in CI |
+| US-BUD-01/AC24 | R14 | TC-BUD-041 | TC-BUD-041 | UI | Passing in CI |
 | US-BUD-02/AC1 | R1 | TC-BUD-014 | TC-BUD-014 | Unit, API, UI | Passing in CI |
 | US-BUD-02/AC2 | R1 | TC-BUD-014 | TC-BUD-014 | Unit, API, UI | Passing in CI |
 | US-BUD-02/AC3 | R1 | TC-BUD-015 | TC-BUD-015 | API, UI | Passing in CI |
@@ -635,7 +635,7 @@ The level in front of a name is the test project. All 33 test cases are passing 
 | US-BUD-02/AC7 | R1 | TC-BUD-018 | TC-BUD-018 | API | Passing in CI |
 | US-BUD-02/AC8 | R3 | TC-BUD-019 | TC-BUD-019 | API, UI | Passing in CI |
 | US-BUD-02/AC9 | R10 | TC-BUD-020 | TC-BUD-020 | Unit, UI | Passing in CI |
-| US-BUD-02/AC10 | R8 | TC-BUD-021 | TC-BUD-021 | Unit, UI | Automated |
+| US-BUD-02/AC10 | R8 | TC-BUD-021 | TC-BUD-021 | Unit, UI | Passing in CI |
 | US-BUD-02/AC11 | R2 | TC-BUD-028 | TC-BUD-028 | API | Passing in CI |
 | US-BUD-02/AC12 | R1 | TC-BUD-015 | TC-BUD-015 | API, UI | Passing in CI |
 | US-BUD-02/AC13 | R1 | TC-BUD-015 | TC-BUD-015 | API, UI | Passing in CI |
@@ -644,9 +644,9 @@ The level in front of a name is the test project. All 33 test cases are passing 
 | US-BUD-02/AC16 | R3 | TC-BUD-032 | TC-BUD-032 | Unit, UI | Passing in CI |
 | US-BUD-02/AC17 | R7 | TC-BUD-033 | TC-BUD-033 | API, UI | Passing in CI |
 | US-BUD-02/AC18 | R1 | TC-BUD-034 | TC-BUD-034 | Unit, UI | Passing in CI |
-| US-BUD-02/AC19 | R8 | TC-BUD-035 | TC-BUD-035 | UI | Automated |
+| US-BUD-02/AC19 | R8 | TC-BUD-035 | TC-BUD-035 | UI | Passing in CI |
 | US-BUD-02/AC20 | R8 | TC-BUD-036 | TC-BUD-036 | API, UI | Passing in CI |
-| US-BUD-02/AC21 | R3 | TC-BUD-038 | TC-BUD-038 | UI | Automated |
+| US-BUD-02/AC21 | R3 | TC-BUD-038 | TC-BUD-038 | UI | Passing in CI |
 | US-BUD-03/AC1 | R10 | TC-BUD-022, TC-BUD-024 | TC-BUD-022, TC-BUD-024 | Unit, API, UI | Passing in CI |
 | US-BUD-03/AC2 | R10 | TC-BUD-022, TC-BUD-024 | TC-BUD-022, TC-BUD-024 | Unit, API, UI | Passing in CI |
 | US-BUD-03/AC3 | R10 | TC-BUD-022 | TC-BUD-022 | Unit, API | Passing in CI |
@@ -659,7 +659,7 @@ The level in front of a name is the test project. All 33 test cases are passing 
 
 ### Automated tests per test case
 
-The level in front of a name is the test project. 35 of the 41 test cases are passing in CI; TC-BUD-021, TC-BUD-035 and TC-BUD-038 to TC-BUD-041 have tests from ET19 that wait for the next run in CI.
+The level in front of a name is the test project. All 41 test cases are passing in CI. TC-BUD-038 to TC-BUD-041 came with the dashboard (ET19).
 
 | Test case | Status | Automated tests | Note |
 |---|---|---|---|
@@ -683,7 +683,7 @@ The level in front of a name is the test project. 35 of the 41 test cases are pa
 | TC-BUD-018 | Passing in CI | API: `BudgetComparisonTests.The_comparison_follows_every_change_of_an_expense` |  |
 | TC-BUD-019 | Passing in CI | API: `BudgetComparisonTests.A_month_counts_its_local_days_and_has_its_own_budget`<br>UI: `BudgetComparisonTests.Each_month_has_its_expenses_and_its_budget` |  |
 | TC-BUD-020 | Passing in CI | Unit: `BudgetRulesTests.The_used_part_is_cut_and_never_rounded_up`<br>UI: `BudgetComparisonTests.The_percentage_is_cut_and_not_rounded_up` |  |
-| TC-BUD-021 | Automated | Unit: `BudgetsApiTests.A_budget_is_read_from_the_answer`, `BudgetsApiTests.An_error_status_gives_a_message_and_no_budget`, `BudgetsApiTests.An_unreachable_server_gives_a_message`, `BudgetsApiTests.The_requests_name_the_month_and_the_category`<br>UI: `BudgetLoadingTests.A_budget_that_cannot_be_loaded_says_so_and_Try_again_shows_it`, `BudgetLoadingTests.When_the_next_month_cannot_be_loaded_its_name_and_no_figures_are_shown` | The unit tests use a fake HTTP handler; the UI tests answer 500 through `Page.RouteAsync`. |
+| TC-BUD-021 | Passing in CI | Unit: `BudgetsApiTests.A_budget_is_read_from_the_answer`, `BudgetsApiTests.An_error_status_gives_a_message_and_no_budget`, `BudgetsApiTests.An_unreachable_server_gives_a_message`, `BudgetsApiTests.The_requests_name_the_month_and_the_category`<br>UI: `BudgetLoadingTests.A_budget_that_cannot_be_loaded_says_so_and_Try_again_shows_it`, `BudgetLoadingTests.When_the_next_month_cannot_be_loaded_its_name_and_no_figures_are_shown` | The unit tests use a fake HTTP handler; the UI tests answer 500 through `Page.RouteAsync`. |
 | TC-BUD-022 | Passing in CI | Unit: `BudgetRulesTests.The_warning_is_decided_with_the_exact_amounts`<br>API: `BudgetComparisonTests.Spending_gives_the_remaining_amount_the_used_part_and_the_state` |  |
 | TC-BUD-023 | Passing in CI | Unit: `BudgetRulesTests.The_warning_is_decided_with_the_exact_amounts` |  |
 | TC-BUD-024 | Passing in CI | UI: `BudgetWarningTests.Each_state_has_its_text` |  |
@@ -697,13 +697,13 @@ The level in front of a name is the test project. 35 of the 41 test cases are pa
 | TC-BUD-032 | Passing in CI | Unit: `MonthRulesTests.Previous_and_Next_stop_at_the_first_and_the_last_month`<br>UI: `BudgetLoadingTests.Previous_and_Next_stop_at_the_first_and_the_last_month` |  |
 | TC-BUD-033 | Passing in CI | API: `BudgetComparisonTests.An_archived_category_with_a_budget_is_listed_and_marked`<br>UI: `BudgetComparisonTests.An_archived_category_with_a_budget_is_shown_and_marked` |  |
 | TC-BUD-034 | Passing in CI | Unit: `BudgetRulesTests.A_large_used_part_has_a_comma_between_thousands`<br>UI: `BudgetComparisonTests.A_large_percentage_is_written_in_full` |  |
-| TC-BUD-035 | Automated | UI: `BudgetLoadingTests.A_slow_month_answer_moves_one_month_only`, `BudgetLoadingTests.A_late_answer_does_not_replace_the_month_the_user_went_back_to` | The answer is held back with `Page.RouteAsync`. |
+| TC-BUD-035 | Passing in CI | UI: `BudgetLoadingTests.A_slow_month_answer_moves_one_month_only`, `BudgetLoadingTests.A_late_answer_does_not_replace_the_month_the_user_went_back_to` | The answer is held back with `Page.RouteAsync`. |
 | TC-BUD-036 | Passing in CI | API: `BudgetComparisonTests.A_category_budget_counts_its_category_and_the_overall_budget_counts_all`<br>UI: `BudgetComparisonTests.Only_categories_with_a_budget_or_expenses_are_listed` |  |
 | TC-BUD-037 | Passing in CI | UI: `BudgetChangeTests.A_budget_is_set_from_the_month_shown` |  |
-| TC-BUD-038 | Automated | UI: `BudgetMonthTests.The_month_of_the_budget_is_in_the_address`, `BudgetMonthTests.An_address_with_a_month_that_is_not_valid_opens_the_current_one` |  |
-| TC-BUD-039 | Automated | UI: `BudgetMonthTests.Back_closes_the_question_about_past_months` |  |
-| TC-BUD-040 | Automated | UI: `BudgetMonthTests.A_save_that_fails_after_Back_names_its_month_and_empties_the_amount`, `BudgetMonthTests.A_removal_that_fails_after_Back_names_its_month` |  |
-| TC-BUD-041 | Automated | UI: `BudgetMonthTests.The_message_of_a_failed_save_does_not_follow_to_another_month` |  |
+| TC-BUD-038 | Passing in CI | UI: `BudgetMonthTests.The_month_of_the_budget_is_in_the_address`, `BudgetMonthTests.An_address_with_a_month_that_is_not_valid_opens_the_current_one` |  |
+| TC-BUD-039 | Passing in CI | UI: `BudgetMonthTests.Back_closes_the_question_about_past_months` |  |
+| TC-BUD-040 | Passing in CI | UI: `BudgetMonthTests.A_save_that_fails_after_Back_names_its_month_and_empties_the_amount`, `BudgetMonthTests.A_removal_that_fails_after_Back_names_its_month` |  |
+| TC-BUD-041 | Passing in CI | UI: `BudgetMonthTests.The_message_of_a_failed_save_does_not_follow_to_another_month` |  |
 
 ### Checks without a test case
 
@@ -759,7 +759,7 @@ Tests of cases found while the budget was built. They count in no column of the 
 | US-PLN-02/AC21 | R15 | TC-PLN-014 | TC-PLN-014 | API, UI, DB | Passing in CI |
 | US-PLN-02/AC22 | R15 | TC-PLN-014, TC-PLN-015 | TC-PLN-014, TC-PLN-015 | API, UI, DB | Passing in CI |
 | US-PLN-02/AC23 | R18 | TC-PLN-062 | TC-PLN-062 | UI | Passing in CI |
-| US-PLN-02/AC24 | R14 | TC-PLN-064 | TC-PLN-064 | UI | Automated |
+| US-PLN-02/AC24 | R14 | TC-PLN-064 | TC-PLN-064 | UI | Passing in CI |
 | US-PLN-03/AC1 | R1 | TC-PLN-025 | TC-PLN-025 | Unit, UI | Passing in CI |
 | US-PLN-03/AC2 | R1 | TC-PLN-026 | TC-PLN-026 | Unit, API, UI | Passing in CI |
 | US-PLN-03/AC3 | R13 | TC-PLN-027 | TC-PLN-027 | Unit, API, UI | Passing in CI |
@@ -798,8 +798,8 @@ Tests of cases found while the budget was built. They count in no column of the 
 | US-PLN-04/AC18 | R7 | TC-PLN-048 | TC-PLN-048 | API, UI | Passing in CI |
 | US-PLN-04/AC19 | R18 | TC-PLN-061 | TC-PLN-061 | Unit, UI | Passing in CI |
 | US-PLN-04/AC20 | R14, R18 | TC-PLN-038, TC-PLN-061 | TC-PLN-038, TC-PLN-061 | Unit, API, UI, DB | Passing in CI |
-| US-PLN-04/AC21 | R14 | TC-PLN-065 | TC-PLN-065 | UI | Automated |
-| US-PLN-04/AC22 | R14 | TC-PLN-066 | TC-PLN-066 | UI | Automated |
+| US-PLN-04/AC21 | R14 | TC-PLN-065 | TC-PLN-065 | UI | Passing in CI |
+| US-PLN-04/AC22 | R14 | TC-PLN-066 | TC-PLN-066 | UI | Passing in CI |
 | US-PLN-05/AC1 | R14 | TC-PLN-049 | TC-PLN-049 | Integration, API, DB | Passing in CI |
 | US-PLN-05/AC2 | R14 | TC-PLN-049, TC-PLN-051 | TC-PLN-049, TC-PLN-051 | Integration, API, UI, DB | Passing in CI |
 | US-PLN-05/AC3 | R14 | TC-PLN-049, TC-PLN-050, TC-PLN-051 | TC-PLN-049, TC-PLN-050, TC-PLN-051 | Integration, API, UI, DB | Passing in CI |
@@ -886,9 +886,9 @@ Tests of cases found while the budget was built. They count in no column of the 
 | TC-PLN-061 | Passing in CI | Unit: `PlannedApiTests.A_copy_of_an_item_that_is_gone_says_that_the_item_is_not_valid`, `CopySelectionTests.An_item_that_is_gone_is_no_longer_chosen`<br>UI: `PlannedCopyTests.A_chosen_item_that_was_deleted_stops_the_copy`, `PlannedCopyTests.When_no_chosen_item_is_left_Copy_is_disabled`, `PlannedCopyTests.A_replacement_with_a_deleted_item_deletes_nothing` |  |
 | TC-PLN-062 | Passing in CI | Unit: `PlannedApiTests.A_refused_action_gives_the_message_of_the_answer`<br>UI: `PlannedActionTests.An_action_on_an_out_of_date_list_is_refused_and_explained`, `PlannedActionTests.A_refused_Delete_all_is_explained` |  |
 | TC-PLN-063 | Passing in CI | UI: `PlannedMonthTests.The_month_of_the_plan_is_in_the_address`, `PlannedMonthTests.An_address_with_a_month_that_is_not_valid_opens_the_current_one` |  |
-| TC-PLN-064 | Automated | UI: `PlannedActionTests.An_action_that_fails_after_Back_names_its_month` |  |
-| TC-PLN-065 | Automated | UI: `PlannedCopyTests.A_copy_that_fails_after_Back_says_that_nothing_was_copied` |  |
-| TC-PLN-066 | Automated | UI: `PlannedCopyTests.A_copy_that_succeeds_after_Next_appears_in_the_open_month`, `PlannedCopyTests.A_copy_that_succeeds_changes_nothing_in_a_third_month` |  |
+| TC-PLN-064 | Passing in CI | UI: `PlannedActionTests.An_action_that_fails_after_Back_names_its_month` |  |
+| TC-PLN-065 | Passing in CI | UI: `PlannedCopyTests.A_copy_that_fails_after_Back_says_that_nothing_was_copied` |  |
+| TC-PLN-066 | Passing in CI | UI: `PlannedCopyTests.A_copy_that_succeeds_after_Next_appears_in_the_open_month`, `PlannedCopyTests.A_copy_that_succeeds_changes_nothing_in_a_third_month` |  |
 
 ### Checks without a test case
 
@@ -1057,89 +1057,89 @@ Tests of cases found while the planned expenses were built. They count in no col
 
 | AC | Risks | Positive test cases | Negative test cases | Levels | Status |
 |---|---|---|---|---|---|
-| US-DSH-01/AC1 | R11 | TC-DSH-001 | TC-DSH-001 | UI | Automated |
-| US-DSH-01/AC2 | R1, R3 | TC-DSH-027, TC-DSH-003 | TC-DSH-027, TC-DSH-003 | Unit, UI | Automated |
-| US-DSH-01/AC3 | R1 | TC-DSH-002, TC-DSH-003 | TC-DSH-002, TC-DSH-003 | Unit, UI | Automated |
-| US-DSH-01/AC4 | R1, R15 | TC-DSH-002, TC-DSH-004 | TC-DSH-002, TC-DSH-004 | Unit, UI | Automated |
-| US-DSH-01/AC5 | R1 | TC-DSH-002, TC-DSH-003 | TC-DSH-002, TC-DSH-003 | Unit, UI | Automated |
-| US-DSH-01/AC6 | R1, R10, R15 | TC-DSH-002, TC-DSH-004, TC-DSH-015 | TC-DSH-002, TC-DSH-004, TC-DSH-015 | Unit, UI | Automated |
-| US-DSH-01/AC7 | R1, R3 | TC-DSH-002, TC-DSH-027, TC-DSH-005 | TC-DSH-002, TC-DSH-027, TC-DSH-005 | Unit, UI | Automated |
-| US-DSH-01/AC8 | R1, R3 | TC-DSH-002, TC-DSH-027, TC-DSH-005 | TC-DSH-002, TC-DSH-027, TC-DSH-005 | Unit, UI | Automated |
-| US-DSH-01/AC9 | R1 | TC-DSH-002, TC-DSH-006 | TC-DSH-002, TC-DSH-006 | Unit, UI | Automated |
-| US-DSH-01/AC10 | R13 | TC-DSH-007 | TC-DSH-007 | UI | Automated |
-| US-DSH-01/AC11 | R3 | TC-DSH-027, TC-DSH-008 | TC-DSH-027, TC-DSH-008 | Unit, UI | Automated |
-| US-DSH-01/AC12 | R3 | TC-DSH-008 | TC-DSH-008 | UI | Automated |
-| US-DSH-01/AC13 | R3 | TC-DSH-009 | TC-DSH-009 | UI | Automated |
-| US-DSH-01/AC14 | R8 | TC-DSH-010 | TC-DSH-010 | UI | Automated |
-| US-DSH-01/AC15 | R8 | TC-DSH-011 | TC-DSH-011 | UI | Automated |
-| US-DSH-01/AC16 | R1 | TC-DSH-012 | TC-DSH-012 | UI | Automated |
-| US-DSH-01/AC17 | R2 | TC-DSH-013 | TC-DSH-013 | UI | Automated |
-| US-DSH-01/AC18 | R14 | TC-DSH-014 | TC-DSH-014 | UI | Automated |
-| US-DSH-01/AC19 | R10 | TC-DSH-015 | TC-DSH-015 | UI | Automated |
-| US-DSH-01/AC20 | R8 | TC-DSH-016 | TC-DSH-016 | UI | Automated |
-| US-DSH-01/AC21 | R12 | TC-DSH-025 | TC-DSH-025 | UI | Automated |
-| US-DSH-01/AC22 | R1, R8 | TC-DSH-002, TC-DSH-016 | TC-DSH-002, TC-DSH-016 | Unit, UI | Automated |
-| US-DSH-01/AC23 | R10 | TC-DSH-015 | TC-DSH-015 | UI | Automated |
-| US-DSH-01/AC24 | R15 | TC-DSH-004 | TC-DSH-004 | UI | Automated |
-| US-DSH-01/AC25 | R11 | TC-DSH-001 | TC-DSH-001 | UI | Automated |
-| US-DSH-02/AC1 | R10 | TC-DSH-017 | TC-DSH-017 | UI | Automated |
-| US-DSH-02/AC2 | R10 | TC-DSH-017 | TC-DSH-017 | UI | Automated |
-| US-DSH-02/AC3 | R10 | TC-DSH-017 | TC-DSH-017 | UI | Automated |
-| US-DSH-02/AC4 | R7 | TC-DSH-018 | TC-DSH-018 | UI | Automated |
-| US-DSH-02/AC5 | R7 | TC-DSH-018 | TC-DSH-018 | UI | Automated |
-| US-DSH-02/AC6 | R1 | TC-DSH-019, TC-DSH-020 | TC-DSH-019, TC-DSH-020 | Unit, UI | Automated |
-| US-DSH-02/AC7 | R1 | TC-DSH-019, TC-DSH-020 | TC-DSH-019, TC-DSH-020 | Unit, UI | Automated |
-| US-DSH-02/AC8 | R1 | TC-DSH-019 | TC-DSH-019 | Unit | Automated |
-| US-DSH-02/AC9 | R1 | TC-DSH-019, TC-DSH-020 | TC-DSH-019, TC-DSH-020 | Unit, UI | Automated |
-| US-DSH-02/AC10 | R1 | TC-DSH-019 | TC-DSH-019 | Unit | Automated |
-| US-DSH-02/AC11 | R1 | TC-DSH-020 | TC-DSH-020 | UI | Automated |
-| US-DSH-02/AC12 | R13 | TC-DSH-026 | TC-DSH-026 | UI | Automated |
-| US-DSH-02/AC13 | R7 | TC-DSH-018 | TC-DSH-018 | UI | Automated |
-| US-DSH-02/AC14 | R13 | TC-DSH-026 | TC-DSH-026 | UI | Automated |
-| US-DSH-02/AC15 | R1 | TC-DSH-012 | TC-DSH-012 | UI | Automated |
-| US-DSH-02/AC16 | R13 | TC-DSH-026 | TC-DSH-026 | UI | Automated |
-| US-DSH-02/AC17 | R3 | TC-DSH-028 | TC-DSH-028 | UI | Automated |
-| US-DSH-03/AC1 | R15 | TC-DSH-021 | TC-DSH-021 | UI | Automated |
-| US-DSH-03/AC2 | R15 | TC-DSH-021 | TC-DSH-021 | UI | Automated |
-| US-DSH-03/AC3 | R15 | TC-DSH-022 | TC-DSH-022 | UI | Automated |
-| US-DSH-03/AC4 | R15 | TC-DSH-021 | TC-DSH-021 | UI | Automated |
-| US-DSH-03/AC5 | R15 | TC-DSH-022 | TC-DSH-022 | UI | Automated |
-| US-DSH-03/AC6 | R7, R8 | TC-DSH-018, TC-DSH-023 | TC-DSH-018, TC-DSH-023 | UI | Automated |
-| US-DSH-03/AC7 | R8 | TC-DSH-023 | TC-DSH-023 | UI | Automated |
-| US-DSH-03/AC8 | R8 | TC-DSH-023 | TC-DSH-023 | UI | Automated |
-| US-DSH-03/AC9 | R15 | TC-DSH-022 | TC-DSH-022 | UI | Automated |
+| US-DSH-01/AC1 | R11 | TC-DSH-001 | TC-DSH-001 | UI | Passing in CI |
+| US-DSH-01/AC2 | R1, R3 | TC-DSH-027, TC-DSH-003 | TC-DSH-027, TC-DSH-003 | Unit, UI | Passing in CI |
+| US-DSH-01/AC3 | R1 | TC-DSH-002, TC-DSH-003 | TC-DSH-002, TC-DSH-003 | Unit, UI | Passing in CI |
+| US-DSH-01/AC4 | R1, R15 | TC-DSH-002, TC-DSH-004 | TC-DSH-002, TC-DSH-004 | Unit, UI | Passing in CI |
+| US-DSH-01/AC5 | R1 | TC-DSH-002, TC-DSH-003 | TC-DSH-002, TC-DSH-003 | Unit, UI | Passing in CI |
+| US-DSH-01/AC6 | R1, R10, R15 | TC-DSH-002, TC-DSH-004, TC-DSH-015 | TC-DSH-002, TC-DSH-004, TC-DSH-015 | Unit, UI | Passing in CI |
+| US-DSH-01/AC7 | R1, R3 | TC-DSH-002, TC-DSH-027, TC-DSH-005 | TC-DSH-002, TC-DSH-027, TC-DSH-005 | Unit, UI | Passing in CI |
+| US-DSH-01/AC8 | R1, R3 | TC-DSH-002, TC-DSH-027, TC-DSH-005 | TC-DSH-002, TC-DSH-027, TC-DSH-005 | Unit, UI | Passing in CI |
+| US-DSH-01/AC9 | R1 | TC-DSH-002, TC-DSH-006 | TC-DSH-002, TC-DSH-006 | Unit, UI | Passing in CI |
+| US-DSH-01/AC10 | R13 | TC-DSH-007 | TC-DSH-007 | UI | Passing in CI |
+| US-DSH-01/AC11 | R3 | TC-DSH-027, TC-DSH-008 | TC-DSH-027, TC-DSH-008 | Unit, UI | Passing in CI |
+| US-DSH-01/AC12 | R3 | TC-DSH-008 | TC-DSH-008 | UI | Passing in CI |
+| US-DSH-01/AC13 | R3 | TC-DSH-009 | TC-DSH-009 | UI | Passing in CI |
+| US-DSH-01/AC14 | R8 | TC-DSH-010 | TC-DSH-010 | UI | Passing in CI |
+| US-DSH-01/AC15 | R8 | TC-DSH-011 | TC-DSH-011 | UI | Passing in CI |
+| US-DSH-01/AC16 | R1 | TC-DSH-012 | TC-DSH-012 | UI | Passing in CI |
+| US-DSH-01/AC17 | R2 | TC-DSH-013 | TC-DSH-013 | UI | Passing in CI |
+| US-DSH-01/AC18 | R14 | TC-DSH-014 | TC-DSH-014 | UI | Passing in CI |
+| US-DSH-01/AC19 | R10 | TC-DSH-015 | TC-DSH-015 | UI | Passing in CI |
+| US-DSH-01/AC20 | R8 | TC-DSH-016 | TC-DSH-016 | UI | Passing in CI |
+| US-DSH-01/AC21 | R12 | TC-DSH-025 | TC-DSH-025 | UI | Passing in CI |
+| US-DSH-01/AC22 | R1, R8 | TC-DSH-002, TC-DSH-016 | TC-DSH-002, TC-DSH-016 | Unit, UI | Passing in CI |
+| US-DSH-01/AC23 | R10 | TC-DSH-015 | TC-DSH-015 | UI | Passing in CI |
+| US-DSH-01/AC24 | R15 | TC-DSH-004 | TC-DSH-004 | UI | Passing in CI |
+| US-DSH-01/AC25 | R11 | TC-DSH-001 | TC-DSH-001 | UI | Passing in CI |
+| US-DSH-02/AC1 | R10 | TC-DSH-017 | TC-DSH-017 | UI | Passing in CI |
+| US-DSH-02/AC2 | R10 | TC-DSH-017 | TC-DSH-017 | UI | Passing in CI |
+| US-DSH-02/AC3 | R10 | TC-DSH-017 | TC-DSH-017 | UI | Passing in CI |
+| US-DSH-02/AC4 | R7 | TC-DSH-018 | TC-DSH-018 | UI | Passing in CI |
+| US-DSH-02/AC5 | R7 | TC-DSH-018 | TC-DSH-018 | UI | Passing in CI |
+| US-DSH-02/AC6 | R1 | TC-DSH-019, TC-DSH-020 | TC-DSH-019, TC-DSH-020 | Unit, UI | Passing in CI |
+| US-DSH-02/AC7 | R1 | TC-DSH-019, TC-DSH-020 | TC-DSH-019, TC-DSH-020 | Unit, UI | Passing in CI |
+| US-DSH-02/AC8 | R1 | TC-DSH-019 | TC-DSH-019 | Unit | Passing in CI |
+| US-DSH-02/AC9 | R1 | TC-DSH-019, TC-DSH-020 | TC-DSH-019, TC-DSH-020 | Unit, UI | Passing in CI |
+| US-DSH-02/AC10 | R1 | TC-DSH-019 | TC-DSH-019 | Unit | Passing in CI |
+| US-DSH-02/AC11 | R1 | TC-DSH-020 | TC-DSH-020 | UI | Passing in CI |
+| US-DSH-02/AC12 | R13 | TC-DSH-026 | TC-DSH-026 | UI | Passing in CI |
+| US-DSH-02/AC13 | R7 | TC-DSH-018 | TC-DSH-018 | UI | Passing in CI |
+| US-DSH-02/AC14 | R13 | TC-DSH-026 | TC-DSH-026 | UI | Passing in CI |
+| US-DSH-02/AC15 | R1 | TC-DSH-012 | TC-DSH-012 | UI | Passing in CI |
+| US-DSH-02/AC16 | R13 | TC-DSH-026 | TC-DSH-026 | UI | Passing in CI |
+| US-DSH-02/AC17 | R3 | TC-DSH-028 | TC-DSH-028 | UI | Passing in CI |
+| US-DSH-03/AC1 | R15 | TC-DSH-021 | TC-DSH-021 | UI | Passing in CI |
+| US-DSH-03/AC2 | R15 | TC-DSH-021 | TC-DSH-021 | UI | Passing in CI |
+| US-DSH-03/AC3 | R15 | TC-DSH-022 | TC-DSH-022 | UI | Passing in CI |
+| US-DSH-03/AC4 | R15 | TC-DSH-021 | TC-DSH-021 | UI | Passing in CI |
+| US-DSH-03/AC5 | R15 | TC-DSH-022 | TC-DSH-022 | UI | Passing in CI |
+| US-DSH-03/AC6 | R7, R8 | TC-DSH-018, TC-DSH-023 | TC-DSH-018, TC-DSH-023 | UI | Passing in CI |
+| US-DSH-03/AC7 | R8 | TC-DSH-023 | TC-DSH-023 | UI | Passing in CI |
+| US-DSH-03/AC8 | R8 | TC-DSH-023 | TC-DSH-023 | UI | Passing in CI |
+| US-DSH-03/AC9 | R15 | TC-DSH-022 | TC-DSH-022 | UI | Passing in CI |
 
 ### Automated tests per test case
 
-The level in front of a name is the test project. All 28 test cases are automated and wait for the next run in CI.
+The level in front of a name is the test project. All 28 test cases are passing in CI.
 
 | Test case | Status | Automated tests | Note |
 |---|---|---|---|
-| TC-DSH-001 | Automated | UI: `DashboardMonthTests.The_start_page_and_the_app_name_open_the_dashboard_of_the_current_month`, `DashboardSignedOutTests.Signed_out_the_start_page_leads_to_sign_in_and_then_to_the_month_of_the_address` |  |
-| TC-DSH-002 | Automated | Unit: `DailyFiguresTests.Daily_average_and_what_is_left_per_day` |  |
-| TC-DSH-003 | Automated | UI: `DashboardCardTests.The_four_cards_show_how_the_current_month_is_going` | Smoke test |
-| TC-DSH-004 | Automated | UI: `DashboardCardTests.Only_unpaid_items_in_KM_lower_the_amount_per_day_and_never_what_remains` |  |
-| TC-DSH-005 | Automated | UI: `DashboardCardTests.A_past_and_a_future_month_have_no_amount_per_day` |  |
-| TC-DSH-006 | Automated | UI: `DashboardCardTests.A_month_without_an_overall_budget_says_so_and_leads_to_the_budget`, `DashboardCardTests.A_budget_that_starts_next_month_is_not_the_budget_of_this_one` |  |
-| TC-DSH-007 | Automated | UI: `DashboardCardTests.Other_currencies_change_no_amount_and_are_listed` |  |
-| TC-DSH-008 | Automated | UI: `DashboardTimeZoneTests.Today_is_decided_in_the_time_zone_of_the_user` |  |
-| TC-DSH-009 | Automated | UI: `DashboardMonthTests.The_month_is_in_the_address`, `DashboardMonthTests.An_address_with_a_month_that_is_not_valid_opens_the_current_one` |  |
-| TC-DSH-010 | Automated | UI: `DashboardMonthTests.A_slow_month_never_mixes_figures`, `DashboardMonthTests.A_late_answer_does_not_replace_the_month_the_user_went_back_to` |  |
-| TC-DSH-011 | Automated | UI: `DashboardMonthTests.A_dashboard_that_cannot_be_loaded_shows_no_figures_and_Try_again_shows_it`, `DashboardMonthTests.When_the_next_month_cannot_be_loaded_its_name_and_no_figures_are_shown` |  |
-| TC-DSH-012 | Automated | UI: `DashboardCardTests.The_figures_follow_every_change_and_are_the_same_as_on_the_budget_page` |  |
-| TC-DSH-013 | Automated | UI: `DashboardCardTests.Only_the_data_of_the_signed_in_user_is_shown` |  |
-| TC-DSH-014 | Automated | UI: `DashboardCardTests.The_links_open_a_new_expense_and_the_budget_of_the_same_month`, `DashboardCardTests.Set_budget_of_an_empty_month_opens_the_budget_of_that_month` |  |
-| TC-DSH-015 | Automated | UI: `DashboardCardTests.The_remaining_card_warns_at_80_and_100_percent`, `DashboardCardTests.Over_the_budget_nothing_is_left_per_day` |  |
-| TC-DSH-016 | Automated | UI: `DashboardMonthTests.An_empty_month_says_so_and_offers_the_first_steps`, `DashboardMonthTests.A_month_with_anything_in_it_is_not_empty` |  |
-| TC-DSH-017 | Automated | UI: `DashboardCategoryTests.Every_budget_of_a_category_has_a_bar_and_its_state_in_words` |  |
-| TC-DSH-018 | Automated | UI: `DashboardCategoryTests.Only_categories_with_a_budget_are_listed_also_an_archived_one`, `DashboardCategoryTests.Without_a_budget_of_a_category_the_page_says_so` |  |
-| TC-DSH-019 | Automated | Unit: `SpendingSplitTests.The_five_largest_are_shown_one_by_one_and_the_rest_together`, `SpendingSplitTests.The_share_of_the_rest_is_calculated_from_its_sum`, `SpendingSplitTests.A_category_without_spending_is_not_in_the_split` |  |
-| TC-DSH-020 | Automated | UI: `DashboardCategoryTests.The_spending_is_one_bar_with_the_five_largest_categories_and_the_rest`, `DashboardCategoryTests.A_very_small_part_of_the_spending_can_be_seen`, `DashboardCategoryTests.A_spending_below_one_mark_fills_the_whole_bar` |  |
-| TC-DSH-021 | Automated | UI: `DashboardListTests.The_first_five_unpaid_items_are_listed_in_the_order_of_the_plan`, `DashboardListTests.All_planned_expenses_opens_the_plan_of_the_same_month` |  |
-| TC-DSH-022 | Automated | UI: `DashboardListTests.Paying_from_the_dashboard_counts_in_the_month_of_the_payment` |  |
-| TC-DSH-023 | Automated | UI: `DashboardListTests.The_six_newest_expenses_of_the_month_are_listed`, `DashboardListTests.A_month_without_expenses_says_so` |  |
-| TC-DSH-024 | Automated | UI: `DashboardAccessibilityTests.The_dashboard_has_no_WCAG_2_1_AA_violations` | No acceptance criterion of its own: it checks the accessibility rule of the test plan (R12) |
-| TC-DSH-025 | Automated | UI: `DashboardAccessibilityTests.The_dashboard_fits_the_width_of_a_phone`, `DashboardAccessibilityTests.An_item_of_the_next_month_can_be_paid_with_the_keyboard_only`, `DashboardMonthTests.The_focus_stays_on_the_button_of_the_month_or_moves_to_the_other_one` |  |
-| TC-DSH-026 | Automated | UI: `DashboardCategoryTests.An_expense_in_another_currency_is_not_in_the_bar_and_not_in_the_split`, `DashboardCategoryTests.Without_spending_in_KM_there_is_no_split` |  |
-| TC-DSH-027 | Automated | Unit: `DailyFiguresTests.Only_the_current_month_has_a_passed_part_and_days_left` |  |
-| TC-DSH-028 | Automated | UI: `DashboardCategoryTests.The_bars_and_the_split_count_only_the_expenses_of_their_month` |  |
+| TC-DSH-001 | Passing in CI | UI: `DashboardMonthTests.The_start_page_and_the_app_name_open_the_dashboard_of_the_current_month`, `DashboardSignedOutTests.Signed_out_the_start_page_leads_to_sign_in_and_then_to_the_month_of_the_address` |  |
+| TC-DSH-002 | Passing in CI | Unit: `DailyFiguresTests.Daily_average_and_what_is_left_per_day` |  |
+| TC-DSH-003 | Passing in CI | UI: `DashboardCardTests.The_four_cards_show_how_the_current_month_is_going` | Smoke test |
+| TC-DSH-004 | Passing in CI | UI: `DashboardCardTests.Only_unpaid_items_in_KM_lower_the_amount_per_day_and_never_what_remains` |  |
+| TC-DSH-005 | Passing in CI | UI: `DashboardCardTests.A_past_and_a_future_month_have_no_amount_per_day` |  |
+| TC-DSH-006 | Passing in CI | UI: `DashboardCardTests.A_month_without_an_overall_budget_says_so_and_leads_to_the_budget`, `DashboardCardTests.A_budget_that_starts_next_month_is_not_the_budget_of_this_one` |  |
+| TC-DSH-007 | Passing in CI | UI: `DashboardCardTests.Other_currencies_change_no_amount_and_are_listed` |  |
+| TC-DSH-008 | Passing in CI | UI: `DashboardTimeZoneTests.Today_is_decided_in_the_time_zone_of_the_user` |  |
+| TC-DSH-009 | Passing in CI | UI: `DashboardMonthTests.The_month_is_in_the_address`, `DashboardMonthTests.An_address_with_a_month_that_is_not_valid_opens_the_current_one` |  |
+| TC-DSH-010 | Passing in CI | UI: `DashboardMonthTests.A_slow_month_never_mixes_figures`, `DashboardMonthTests.A_late_answer_does_not_replace_the_month_the_user_went_back_to` |  |
+| TC-DSH-011 | Passing in CI | UI: `DashboardMonthTests.A_dashboard_that_cannot_be_loaded_shows_no_figures_and_Try_again_shows_it`, `DashboardMonthTests.When_the_next_month_cannot_be_loaded_its_name_and_no_figures_are_shown` |  |
+| TC-DSH-012 | Passing in CI | UI: `DashboardCardTests.The_figures_follow_every_change_and_are_the_same_as_on_the_budget_page` |  |
+| TC-DSH-013 | Passing in CI | UI: `DashboardCardTests.Only_the_data_of_the_signed_in_user_is_shown` |  |
+| TC-DSH-014 | Passing in CI | UI: `DashboardCardTests.The_links_open_a_new_expense_and_the_budget_of_the_same_month`, `DashboardCardTests.Set_budget_of_an_empty_month_opens_the_budget_of_that_month` |  |
+| TC-DSH-015 | Passing in CI | UI: `DashboardCardTests.The_remaining_card_warns_at_80_and_100_percent`, `DashboardCardTests.Over_the_budget_nothing_is_left_per_day` |  |
+| TC-DSH-016 | Passing in CI | UI: `DashboardMonthTests.An_empty_month_says_so_and_offers_the_first_steps`, `DashboardMonthTests.A_month_with_anything_in_it_is_not_empty` |  |
+| TC-DSH-017 | Passing in CI | UI: `DashboardCategoryTests.Every_budget_of_a_category_has_a_bar_and_its_state_in_words` |  |
+| TC-DSH-018 | Passing in CI | UI: `DashboardCategoryTests.Only_categories_with_a_budget_are_listed_also_an_archived_one`, `DashboardCategoryTests.Without_a_budget_of_a_category_the_page_says_so` |  |
+| TC-DSH-019 | Passing in CI | Unit: `SpendingSplitTests.The_five_largest_are_shown_one_by_one_and_the_rest_together`, `SpendingSplitTests.The_share_of_the_rest_is_calculated_from_its_sum`, `SpendingSplitTests.A_category_without_spending_is_not_in_the_split` |  |
+| TC-DSH-020 | Passing in CI | UI: `DashboardCategoryTests.The_spending_is_one_bar_with_the_five_largest_categories_and_the_rest`, `DashboardCategoryTests.A_very_small_part_of_the_spending_can_be_seen`, `DashboardCategoryTests.A_spending_below_one_mark_fills_the_whole_bar` |  |
+| TC-DSH-021 | Passing in CI | UI: `DashboardListTests.The_first_five_unpaid_items_are_listed_in_the_order_of_the_plan`, `DashboardListTests.All_planned_expenses_opens_the_plan_of_the_same_month` |  |
+| TC-DSH-022 | Passing in CI | UI: `DashboardListTests.Paying_from_the_dashboard_counts_in_the_month_of_the_payment` |  |
+| TC-DSH-023 | Passing in CI | UI: `DashboardListTests.The_six_newest_expenses_of_the_month_are_listed`, `DashboardListTests.A_month_without_expenses_says_so` |  |
+| TC-DSH-024 | Passing in CI | UI: `DashboardAccessibilityTests.The_dashboard_has_no_WCAG_2_1_AA_violations` | No acceptance criterion of its own: it checks the accessibility rule of the test plan (R12) |
+| TC-DSH-025 | Passing in CI | UI: `DashboardAccessibilityTests.The_dashboard_fits_the_width_of_a_phone`, `DashboardAccessibilityTests.An_item_of_the_next_month_can_be_paid_with_the_keyboard_only`, `DashboardMonthTests.The_focus_stays_on_the_button_of_the_month_or_moves_to_the_other_one` |  |
+| TC-DSH-026 | Passing in CI | UI: `DashboardCategoryTests.An_expense_in_another_currency_is_not_in_the_bar_and_not_in_the_split`, `DashboardCategoryTests.Without_spending_in_KM_there_is_no_split` |  |
+| TC-DSH-027 | Passing in CI | Unit: `DailyFiguresTests.Only_the_current_month_has_a_passed_part_and_days_left` |  |
+| TC-DSH-028 | Passing in CI | UI: `DashboardCategoryTests.The_bars_and_the_split_count_only_the_expenses_of_their_month` |  |

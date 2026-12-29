@@ -1,7 +1,7 @@
 # Dashboard
 
 **Phase:** 1b
-**Status:** Implemented
+**Status:** Tested
 **Related risks:** R1 (money), R2 (data of another user), R3 (month boundaries), R7 (archived categories), R8 (incomplete results), R10 (budget warnings), R11 (access without signing in), R12 (accessibility), R13 (currencies), R14 (budget of another month), R15 (planned counted as spent)
 
 The start page of the app. It answers two questions: how much can I still spend this month, and where does the money go?

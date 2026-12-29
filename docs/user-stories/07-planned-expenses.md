@@ -1,7 +1,7 @@
 # Planned Expenses
 
 **Phase:** 1b
-**Status:** Implemented
+**Status:** Tested
 **Related risks:** R1 (money), R2 (data of another user), R3 (month boundaries), R6 (validation gaps), R7 (archived and deleted records), R8 (incomplete results), R10 (budget warnings), R12 (accessibility), R13 (currencies), R14 (copying a month, closed months), R15 (planned counted as spent), R17 (double submit), R18 (concurrent edits), R19 (amount input), R20 (wrong account or card)
 
 A planned expense is money I **expect** to spend. It is a separate record, not an expense with a future date: expenses cannot be in the future (US-EXP-01/AC10), and reports must not count money that is not spent yet.
