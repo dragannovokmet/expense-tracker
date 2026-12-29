@@ -227,7 +227,7 @@ public sealed class ReportPeriodTests : ReportsUiTestBase
         });
 
         await Reports.Next.ClickAsync();
-        var route = await held.Task;
+        var route = await held.Task.WaitAsync(TimeSpan.FromMilliseconds(Timeouts.AppLoad));
         await Reports.Next.ClickAsync(); // the answer has not arrived: this click must not move again
         await route.ContinueAsync();
 
@@ -265,7 +265,7 @@ public sealed class ReportPeriodTests : ReportsUiTestBase
         });
 
         await Reports.ChooseDateAsync("2026-10-15");
-        var october = await held.Task;
+        var october = await held.Task.WaitAsync(TimeSpan.FromMilliseconds(Timeouts.AppLoad));
         await Reports.ChooseDateAsync("2026-09-15");
         await Expect(Reports.PeriodText).ToHaveTextAsync("September 2026");
         await Expect(Reports.Total("BAM")).ToHaveTextAsync("KM 10.00");

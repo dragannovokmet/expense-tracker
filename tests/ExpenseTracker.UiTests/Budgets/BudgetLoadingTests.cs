@@ -108,7 +108,7 @@ public sealed class BudgetLoadingTests : BudgetUiTestBase
         });
 
         await Budget.Next.ClickAsync();
-        var november = await held.Task;
+        var november = await held.Task.WaitAsync(TimeSpan.FromMilliseconds(Timeouts.AppLoad));
         await Budget.Next.ClickAsync(); // the answer has not arrived: this click must not move again
 
         await Expect(Budget.Month).ToHaveTextAsync("October 2026");

@@ -1,3 +1,5 @@
+using ExpenseTracker.UiTests.Support;
+
 using Microsoft.Playwright;
 
 using static Microsoft.Playwright.Assertions;
@@ -99,7 +101,7 @@ public sealed class BudgetFormTests : BudgetUiTestBase
         await Budget.Amount.FillAsync("1700");
 
         await Budget.Save.DblClickAsync();
-        var first = await held.Task;
+        var first = await held.Task.WaitAsync(TimeSpan.FromMilliseconds(Timeouts.AppLoad));
         await Expect(Budget.Save).ToBeDisabledAsync();
         await first.ContinueAsync();
         await Budget.WaitForSavedAsync();
