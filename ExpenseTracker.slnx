@@ -7,6 +7,12 @@
     <File Path="Directory.Build.props" />
     <File Path=".editorconfig" />
   </Folder>
+  <Folder Name="/Solution Items/.github/actions/build/">
+    <File Path=".github/actions/build/action.yml" />
+  </Folder>
+  <Folder Name="/Solution Items/.github/actions/start-app/">
+    <File Path=".github/actions/start-app/action.yml" />
+  </Folder>
   <Folder Name="/Solution Items/.github/workflows/">
     <File Path=".github/workflows/ci.yml" />
   </Folder>

@@ -21,13 +21,15 @@ env:
   API_BASE_URL: http://localhost:5180
   WEB_BASE_URL: http://localhost:5190
 
+# The first job is quick and stops the rest when it fails. After it, the slow tests run at the same time in separate
+# jobs. Every job has its own machine and its own empty database, so it builds the solution again.
 jobs:
-  build-and-test:
-    name: Build and test
+  build-and-smoke:
+    name: Build, unit and smoke tests
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 15
 
-    services:
+    services: &sql-server
       sql:
         image: mcr.microsoft.com/mssql/server:2022-latest
         env:
@@ -44,42 +46,12 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: actions/setup-dotnet@v5
-        with:
-          global-json-file: global.json
-
-      - name: Restore
-        run: dotnet restore
-
-      - name: Build
-        run: dotnet build --no-restore --configuration Release
+      - uses: ./.github/actions/build
 
       - name: Unit tests
         run: dotnet test --project tests/ExpenseTracker.UnitTests --no-build --configuration Release
 
-      - name: Integration tests
-        env:
-          ConnectionStrings__Default: Server=localhost,1433;Database=ExpenseTracker_IntegrationTests;User Id=sa;Password=${{ env.SQL_PASSWORD }};TrustServerCertificate=True
-        run: dotnet test --project tests/ExpenseTracker.IntegrationTests --no-build --configuration Release
-
-      # The API runs with the e2e profile (Test environment) against its own database (test plan, section 6).
-      - name: Start API and web app
-        env:
-          ConnectionStrings__Default: Server=localhost,1433;Database=ExpenseTracker_E2E;User Id=sa;Password=${{ env.SQL_PASSWORD }};TrustServerCertificate=True
-        run: |
-          mkdir -p logs
-          nohup dotnet run --project src/ExpenseTracker.Api --no-build --configuration Release --launch-profile e2e > logs/api.log 2>&1 &
-          nohup dotnet run --project src/ExpenseTracker.Web --no-build --configuration Release --no-launch-profile --urls "$WEB_BASE_URL" > logs/web.log 2>&1 &
-          for i in $(seq 1 60); do
-            if curl -sf "$API_BASE_URL/health" | grep -q Healthy && curl -sf "$WEB_BASE_URL" > /dev/null; then
-              echo "API and web app are up."
-              exit 0
-            fi
-            sleep 2
-          done
-          echo "Apps did not start in time."
-          cat logs/api.log logs/web.log
-          exit 1
+      - uses: ./.github/actions/start-app
 
       - name: Install Playwright browsers
         run: pwsh tests/ExpenseTracker.UiTests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
@@ -95,19 +67,93 @@ jobs:
       - name: UI smoke tests
         run: dotnet test --project tests/ExpenseTracker.UiTests --no-build --configuration Release --filter "TestCategory=Smoke"
 
+      - name: Upload logs and test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-and-test-results-smoke
+          path: |
+            logs/
+            tests/**/TestResults/
+            tests/**/traces/
+          retention-days: 7
+
+  integration-and-api:
+    name: Integration and API tests
+    needs: build-and-smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services: *sql-server
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: ./.github/actions/build
+
+      - name: Integration tests
+        env:
+          ConnectionStrings__Default: Server=localhost,1433;Database=ExpenseTracker_IntegrationTests;User Id=sa;Password=${{ env.SQL_PASSWORD }};TrustServerCertificate=True
+        run: dotnet test --project tests/ExpenseTracker.IntegrationTests --no-build --configuration Release
+
+      - uses: ./.github/actions/start-app
+
       - name: API tests
         env:
           E2E_DB_CONNECTION_STRING: Server=localhost,1433;Database=ExpenseTracker_E2E;User Id=sa;Password=${{ env.SQL_PASSWORD }};TrustServerCertificate=True
         run: dotnet test --project tests/ExpenseTracker.ApiTests --no-build --configuration Release
 
+      - name: Upload logs and test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-and-test-results-api
+          path: |
+            logs/
+            tests/**/TestResults/
+            tests/**/traces/
+          retention-days: 7
+
+  ui:
+    name: UI tests (${{ matrix.name }})
+    needs: build-and-smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services: *sql-server
+
+    # The tests are split by folder (namespace). The last part has no list of its own: it takes everything that the other
+    # parts do not, so the tests of a new folder always run. A folder added to a part has to be excluded in the last one.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: planned-layout
+            filter: FullyQualifiedName~UiTests.Planned.|FullyQualifiedName~UiTests.Layout.
+          - name: expenses-categories
+            filter: FullyQualifiedName~UiTests.Expenses.|FullyQualifiedName~UiTests.Categories.
+          - name: dashboard-budgets
+            filter: FullyQualifiedName~UiTests.Dashboard.|FullyQualifiedName~UiTests.Budgets.
+          - name: rest
+            filter: >-
+              FullyQualifiedName!~UiTests.Planned.&FullyQualifiedName!~UiTests.Layout.&FullyQualifiedName!~UiTests.Expenses.&FullyQualifiedName!~UiTests.Categories.&FullyQualifiedName!~UiTests.Dashboard.&FullyQualifiedName!~UiTests.Budgets.
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: ./.github/actions/build
+
+      - uses: ./.github/actions/start-app
+
+      - name: Install Playwright browsers
+        run: pwsh tests/ExpenseTracker.UiTests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+
       - name: UI tests
-        run: dotnet test --project tests/ExpenseTracker.UiTests --no-build --configuration Release
+        run: dotnet test --project tests/ExpenseTracker.UiTests --no-build --configuration Release --filter "${{ matrix.filter }}"
 
       - name: Upload logs and test results
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: logs-and-test-results
+          name: logs-and-test-results-ui-${{ matrix.name }}
           path: |
             logs/
             tests/**/TestResults/

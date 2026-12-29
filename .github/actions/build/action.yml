@@ -1,0 +1,17 @@
+name: Build
+description: Sets up .NET and builds the solution (Release). The repository has to be checked out first.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-dotnet@v5
+      with:
+        global-json-file: global.json
+
+    - name: Restore
+      shell: bash
+      run: dotnet restore
+
+    - name: Build
+      shell: bash
+      run: dotnet build --no-restore --configuration Release

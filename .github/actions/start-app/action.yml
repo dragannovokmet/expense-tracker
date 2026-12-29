@@ -1,0 +1,27 @@
+name: Start API and web app
+description: >-
+  Starts the built API and web app and waits until both answer. Needs the SQL Server container of the job and the
+  variables SQL_PASSWORD, API_BASE_URL and WEB_BASE_URL of the workflow.
+
+runs:
+  using: composite
+  steps:
+    # The API runs with the e2e profile (Test environment) against its own database (test plan, section 6).
+    - name: Start API and web app
+      shell: bash
+      env:
+        ConnectionStrings__Default: Server=localhost,1433;Database=ExpenseTracker_E2E;User Id=sa;Password=${{ env.SQL_PASSWORD }};TrustServerCertificate=True
+      run: |
+        mkdir -p logs
+        nohup dotnet run --project src/ExpenseTracker.Api --no-build --configuration Release --launch-profile e2e > logs/api.log 2>&1 &
+        nohup dotnet run --project src/ExpenseTracker.Web --no-build --configuration Release --no-launch-profile --urls "$WEB_BASE_URL" > logs/web.log 2>&1 &
+        for i in $(seq 1 60); do
+          if curl -sf "$API_BASE_URL/health" | grep -q Healthy && curl -sf "$WEB_BASE_URL" > /dev/null; then
+            echo "API and web app are up."
+            exit 0
+          fi
+          sleep 2
+        done
+        echo "Apps did not start in time."
+        cat logs/api.log logs/web.log
+        exit 1
