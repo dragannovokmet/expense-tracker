@@ -28,7 +28,7 @@ else if (error is not null || account is null)
 else
 {
     <div class="d-flex justify-content-between align-items-start mb-3">
-        <h1 class="mb-0 text-break" data-testid="account-title">@account.Name</h1>
+        <h1 @ref="title" tabindex="-1" class="mb-0 text-break" data-testid="account-title">@account.Name</h1>
         @if (account.IsArchived)
         {
             <span class="badge text-bg-secondary" data-testid="account-archived">Archived</span>
@@ -192,6 +192,8 @@ else
     private CardDetails? cardBeingEdited;
 
     private Guid loadedId;
+    private ElementReference title;
+    private bool focusTitle;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -200,6 +202,7 @@ else
         if (loadedId != Id)
         {
             loadedId = Id;
+            focusTitle = true;
             account = null;
             revealed = editing = confirmingDelete = cardFormOpen = false;
             cardToDelete = null;
@@ -209,6 +212,17 @@ else
         }
 
         await LoadAsync();
+    }
+
+    // The title appears only when the account is read, after the navigation has already looked for it, so the focus is
+    // moved here (keyboard and screen reader). Only once: reading the account again after a change leaves the focus alone.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focusTitle && !loading && account is not null)
+        {
+            focusTitle = false;
+            await title.FocusAsync();
+        }
     }
 
     private async Task LoadAsync()

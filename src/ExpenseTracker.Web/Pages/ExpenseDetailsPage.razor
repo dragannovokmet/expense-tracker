@@ -34,7 +34,7 @@ else if (error is not null || expense is null)
 }
 else
 {
-    <h1 data-testid="expense-title">Expense</h1>
+    <h1 @ref="title" tabindex="-1" data-testid="expense-title">Expense</h1>
 
     @if (expense.PlannedItem is { } planned)
     {
@@ -84,6 +84,8 @@ else
     private bool confirmingDelete;
     private Guid formKey = Guid.NewGuid();
     private Guid loadedId;
+    private ElementReference title;
+    private bool focusTitle;
 
     // The expense of a planned item returns the item to the plan, and the question says so (US-PLN-02/AC10).
     private string DeleteQuestion => expense?.PlannedItem is { } planned
@@ -99,6 +101,7 @@ else
         if (loadedId != Id)
         {
             loadedId = Id;
+            focusTitle = true;
             expense = null;
             formKey = Guid.NewGuid();
             confirmingDelete = false;
@@ -107,6 +110,17 @@ else
         }
 
         await LoadAsync();
+    }
+
+    // The title appears only when the expense is read, after the navigation has already looked for it, so the focus is
+    // moved here (keyboard and screen reader). Only once: reading the expense again after a change leaves the focus alone.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focusTitle && !loading && expense is not null)
+        {
+            focusTitle = false;
+            await title.FocusAsync();
+        }
     }
 
     private async Task LoadAsync()
