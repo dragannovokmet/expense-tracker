@@ -38,8 +38,8 @@ else
     <ul class="list-group" data-testid="category-list">
         @foreach (var category in categories)
         {
-            <li class="list-group-item d-flex justify-content-between align-items-center" data-testid="category-row">
-                <span>
+            <li class="list-group-item d-flex justify-content-between align-items-center gap-3" data-testid="category-row">
+                <span class="text-break">
                     <ColorSwatch Color="@category.Color" />
                     <a href="categories/@category.Id" class="ms-1" data-testid="category-name">@category.Name</a>
                 </span>

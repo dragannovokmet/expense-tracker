@@ -30,7 +30,7 @@ else if (group is null)
 }
 else
 {
-    <p><a href="groups/@Id" data-testid="back-to-group">&larr; @group.Name</a></p>
+    <p class="text-break"><a href="groups/@Id" data-testid="back-to-group">&larr; @group.Name</a></p>
     <h1 @ref="title" tabindex="-1" class="text-break" data-testid="add-expenses-title">Add expenses to @group.Name</h1>
 
     @if (actionError is not null)
@@ -115,7 +115,7 @@ else
                                 </td>
                                 <th role="rowheader" scope="row" class="fw-normal" data-testid="expense-date">@DateText(expense)</th>
                                 <td role="cell" data-label="Merchant" class="text-break" data-testid="expense-merchant">@expense.Merchant</td>
-                                <td role="cell" data-label="Category" data-testid="expense-category">@categories.GetValueOrDefault(expense.CategoryId)</td>
+                                <td role="cell" data-label="Category" class="text-break" data-testid="expense-category">@categories.GetValueOrDefault(expense.CategoryId)</td>
                                 <td role="cell" data-label="Amount" class="text-end text-nowrap" data-testid="expense-amount">@MoneyText.Format(expense.Amount, expense.Currency)</td>
                             </tr>
                         }

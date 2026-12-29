@@ -15,6 +15,7 @@ public sealed class ExpensesPage(IPage page)
     public ILocator EmptyMessage => page.GetByTestId("expenses-empty");
     public ILocator NoResultsMessage => page.GetByTestId("expenses-no-results");
 
+    public ILocator List => page.GetByTestId("expense-list");
     public ILocator Rows => page.GetByTestId("expense-row");
     public ILocator TotalCount => page.GetByTestId("total-count");
     public ILocator Results => page.GetByTestId("expense-results");

@@ -78,7 +78,7 @@ else
                                 <a @ref="links[expense.Id]" href="expenses/@expense.Id" data-testid="expense-date">@DateText(expense)</a>
                             </th>
                             <td role="cell" data-label="Merchant" class="text-break" data-testid="expense-merchant">@expense.Merchant</td>
-                            <td role="cell" data-label="Category" data-testid="expense-category">@categories.GetValueOrDefault(expense.CategoryId)</td>
+                            <td role="cell" data-label="Category" class="text-break" data-testid="expense-category">@categories.GetValueOrDefault(expense.CategoryId)</td>
                             <td role="cell" data-label="Amount" class="text-end text-nowrap" data-testid="expense-amount">@MoneyText.Format(expense.Amount, expense.Currency)</td>
                             <td role="cell" class="text-end">
                                 <button type="button" class="btn btn-sm btn-outline-secondary" data-testid="remove-expense"

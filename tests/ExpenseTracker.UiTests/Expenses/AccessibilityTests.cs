@@ -67,4 +67,41 @@ public sealed class AccessibilityTests : ExpensesUiTestBase
         await Expect(details.Form.FormError).ToContainTextAsync("This expense was changed in the meantime. Reload it.");
         await Page.AssertNoAccessibilityViolationsAsync("expense changed in the meantime");
     }
+
+    // Error guessing: the longest texts (100 characters without a space), the longest name of a category and the largest
+    // amount. On a phone the amount used to be off the side of the screen, in a table that had to be scrolled.
+    [Test]
+    public async Task The_expense_list_fits_the_width_of_a_phone()
+    {
+        await Page.SetViewportSizeAsync(390, 844);
+        var longest = await Categories.AddAsync(new string('W', 30));
+        var account = await Accounts.AddBankAccountAsync(new string('W', 50), AccountsApi.UniCredit);
+        await Expenses.AddAsync(
+            999_999.99m, longest, accountId: account, merchant: new string('W', 100), description: new string('W', 100));
+        // More than one page of 20, so the buttons of the pages are on the screen too.
+        await Expenses.AddManyAsync(20, longest);
+        var list = new ExpensesPage(Page);
+
+        await list.GotoAsync();
+        await Expect(list.Rows).ToHaveCountAsync(20);
+        await list.NextPage.ClickAsync();
+        await Expect(list.Rows).ToHaveCountAsync(1);
+
+        await Page.AssertNothingWiderThanTheScreenAsync();
+        await list.List.AssertColumnNamesAreInOneLineAsync();
+        foreach (var element in new[]
+        {
+            list.AddExpenseLink, list.ExportButton, list.FiltersButton, list.PreviousPage, list.NextPage,
+            list.Rows.GetByTestId("expense-date"), list.Rows.GetByTestId("expense-amount"),
+        })
+        {
+            await element.AssertCanBeSeenWholeAsync();
+        }
+
+        await Page.AssertNoAccessibilityViolationsAsync("expense list on a phone");
+
+        await list.OpenFiltersAsync();
+        await Page.AssertNothingWiderThanTheScreenAsync();
+        await Page.AssertNoAccessibilityViolationsAsync("expense filters on a phone");
+    }
 }

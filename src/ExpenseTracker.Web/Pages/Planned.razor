@@ -109,7 +109,7 @@ else
                             @foreach (var item in plan.Items)
                             {
                                 <tr role="row" data-testid="planned-row" @key="item.Id">
-                                    <th role="rowheader" scope="row" class="fw-normal">
+                                    <th role="rowheader" scope="row" class="fw-normal text-break">
                                         <div @ref="names[item.Id]" class="fw-semibold" tabindex="-1" data-testid="planned-description">@item.Description</div>
                                         <div class="small">
                                             @if (categories.GetValueOrDefault(item.CategoryId) is { } category)

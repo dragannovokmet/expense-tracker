@@ -2,16 +2,16 @@
 @using ExpenseTracker.Core.Expenses
 
 @* The numbers of one budget, as table cells. The state is written as text, never shown only by color (US-BUD-03/AC9). *@
-<td class="text-end text-nowrap" data-testid="budget-amount">@(Amount is { } budget ? MoneyText.Format(budget, Km) : "No budget")</td>
-<td class="text-end text-nowrap" data-testid="budget-spent">@MoneyText.Format(Spent, Km)</td>
+<td role="cell" data-label="Budget" class="text-end text-nowrap" data-testid="budget-amount">@(Amount is { } budget ? MoneyText.Format(budget, Km) : "No budget")</td>
+<td role="cell" data-label="Spent" class="text-end text-nowrap" data-testid="budget-spent">@MoneyText.Format(Spent, Km)</td>
 @if (Amount is { } amount)
 {
     var warning = BudgetRules.Warning(BudgetRules.State(amount, Spent));
-    <td class="text-end text-nowrap" data-testid="budget-remaining">
+    <td role="cell" data-label="Remaining" class="text-end text-nowrap" data-testid="budget-remaining">
         @(Spent > amount ? $"Over by {MoneyText.Format(Spent - amount, Km)}" : MoneyText.Format(BudgetRules.Remaining(amount, Spent), Km))
     </td>
-    <td class="text-end" data-testid="budget-used">@BudgetRules.FormatUsed(amount, Spent)</td>
-    <td>
+    <td role="cell" data-label="Used" class="text-end" data-testid="budget-used">@BudgetRules.FormatUsed(amount, Spent)</td>
+    <td role="cell" data-label="Status">
         @if (warning is not null)
         {
             <span class="fw-semibold @(Spent >= amount ? "text-danger" : "text-warning-emphasis")" data-testid="budget-warning">@warning</span>
@@ -20,9 +20,9 @@
 }
 else
 {
-    <td></td>
-    <td></td>
-    <td></td>
+    <td role="cell"></td>
+    <td role="cell"></td>
+    <td role="cell"></td>
 }
 
 @code {

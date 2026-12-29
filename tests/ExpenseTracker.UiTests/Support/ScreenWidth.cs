@@ -15,6 +15,15 @@ public static class ScreenWidth
         Assert.That(overflow, Is.Empty);
     }
 
+    /// <summary>Scrolls to the element and checks that all of it is on the screen: Playwright calls a button off the side "visible".</summary>
+    public static async Task AssertCanBeSeenWholeAsync(this ILocator element)
+    {
+        // To the middle: at the edge of the screen a part of a pixel can stay out, and the ratio is then 0.996 and not 1.
+        // At once: Bootstrap scrolls smoothly, and what is measured next would still be moving.
+        await element.EvaluateAsync("e => e.scrollIntoView({ block: 'center', behavior: 'instant' })");
+        await Assertions.Expect(element).ToBeInViewportAsync(new() { Ratio = 1 });
+    }
+
     /// <summary>
     /// On a phone a table is a list, and every cell has the name of its column in front. A long value must not squeeze
     /// that name into two lines ("Merc / hant").

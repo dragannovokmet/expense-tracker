@@ -23,7 +23,7 @@
 
         @foreach (var item in Items)
         {
-            <div class="form-check mb-1" data-testid="copy-item" @key="item.Id">
+            <div class="form-check mb-1 text-break" data-testid="copy-item" @key="item.Id">
                 <input class="form-check-input" type="checkbox" id="copy-@item.Id" checked="@selection.Contains(item.Id)"
                        @onchange="e => selection.Set(item.Id, e.Value is true)" />
                 <label class="form-check-label" for="copy-@item.Id">

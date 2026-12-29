@@ -47,9 +47,9 @@ else
         @foreach (var account in accounts)
         {
             <li class="list-group-item" data-testid="account-row">
-                <div class="d-flex justify-content-between">
-                    <a href="accounts/@account.Id" data-testid="account-name">@account.Name</a>
-                    <span>
+                <div class="d-flex justify-content-between gap-3">
+                    <a href="accounts/@account.Id" class="text-break" data-testid="account-name">@account.Name</a>
+                    <span class="text-nowrap">
                         @if (account.IsArchived)
                         {
                             <span class="badge text-bg-secondary me-1" data-testid="account-archived">Archived</span>
@@ -57,7 +57,7 @@ else
                         <span data-testid="account-currency">@CurrencyLabels.Display(account.Currency)</span>
                     </span>
                 </div>
-                <div class="text-muted small">
+                <div class="text-muted small text-break">
                     @* Online accounts have a provider and no number; bank accounts have a bank (may be empty) and a number. *@
                     @if (account.Type == "Online")
                     {

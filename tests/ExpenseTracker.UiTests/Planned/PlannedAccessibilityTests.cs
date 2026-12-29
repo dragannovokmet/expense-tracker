@@ -82,22 +82,28 @@ public sealed class PlannedAccessibilityTests : PlannedUiTestBase
     public async Task The_plan_and_the_copy_fit_the_width_of_a_phone()
     {
         await Page.SetViewportSizeAsync(390, 844);
+        // The longest texts the app accepts, without a space to break the line at.
+        var longText = new string('W', 100);
         var bills = await CategoryIdAsync("Bills");
-        var account = await Accounts.AddBankAccountAsync("UniCredit current account", AccountsApi.UniCredit);
+        var longest = await Categories.AddAsync(new string('W', 30));
+        var account = await Accounts.AddBankAccountAsync(new string('W', 50), AccountsApi.UniCredit);
         await Planned.AddAsync(new
         {
-            month = "2090-12", description = "Kasko insurance for the car", amount = 12500.50m, currency = "BAM",
-            categoryId = bills, paymentMethod = "BankTransfer", accountId = account,
+            month = "2090-12", description = longText, amount = 12500.50m, currency = "BAM",
+            categoryId = longest, paymentMethod = "BankTransfer", accountId = account, note = new string('W', 1000),
         });
+        // Under the plan, so the warning with the name of the category is shown.
+        await Budgets.SetAsync("2090-12", 100m, longest);
         await Planned.PayAsync(await Planned.AddAsync("2090-12", "Rent", 10000m, bills), 10250.75m, bills);
 
         await Plan.GotoAsync("2090-12");
+        await Expect(Plan.Warnings).ToHaveCountAsync(1);
         await Page.AssertNothingWiderThanTheScreenAsync();
         await Page.AssertNoAccessibilityViolationsAsync("plan on a phone");
 
         // An item that is not paid has no "Paid" and "Difference" lines: its empty cells take no room on the screen.
         // Control: the cells of the paid item do.
-        var (open, paid) = (Plan.Row("Kasko insurance for the car"), Plan.Row("Rent"));
+        var (open, paid) = (Plan.Row(longText), Plan.Row("Rent"));
         foreach (var cell in new[] { open.Paid, open.Difference })
         {
             Assert.That((await cell.BoundingBoxAsync())!.Height, Is.LessThanOrEqualTo(1));

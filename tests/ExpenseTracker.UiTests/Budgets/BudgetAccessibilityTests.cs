@@ -56,4 +56,36 @@ public sealed class BudgetAccessibilityTests : BudgetUiTestBase
         await Expect(Budget.LoadError).ToBeVisibleAsync();
         await Page.AssertNoAccessibilityViolationsAsync("budget that could not be loaded");
     }
+
+    // Error guessing: the longest name of a category, the largest amounts and the longest status. On a phone the status
+    // and Remove used to be off the side of the screen, in a table that had to be scrolled.
+    [Test]
+    public async Task The_budget_page_fits_the_width_of_a_phone()
+    {
+        await Page.SetViewportSizeAsync(390, 844);
+        var longest = await Categories.AddAsync(new string('W', 30));
+        var fuel = await CategoryIdAsync("Fuel");
+        await Budgets.SetAsync("2026-10", 999_999.99m);
+        await Budgets.SetAsync("2026-10", 0.01m, longest);
+        await Budgets.SetAsync("2026-10", 999_999.99m, fuel);
+        await SpendAsync(899_999.99m, longest, "2026-10-05");
+        await SpendAsync(10m, await CategoryIdAsync("Food"), "2026-10-05");
+        await SetLocalNowAsync(2026, 10, 17);
+
+        await Budget.GotoAsync();
+
+        await Expect(Budget.CategoryRows).ToHaveCountAsync(3);
+        await Page.AssertNothingWiderThanTheScreenAsync();
+        await Budget.OverallTable.AssertColumnNamesAreInOneLineAsync();
+        await Budget.CategoriesTable.AssertColumnNamesAreInOneLineAsync();
+        foreach (var row in new[] { Budget.Overall, Budget.Category(new string('W', 30)) })
+        {
+            foreach (var element in new[] { row.Amount, row.Spent, row.Remaining, row.Used, row.Warning, row.Remove })
+            {
+                await element.AssertCanBeSeenWholeAsync();
+            }
+        }
+
+        await Page.AssertNoAccessibilityViolationsAsync("budget on a phone");
+    }
 }

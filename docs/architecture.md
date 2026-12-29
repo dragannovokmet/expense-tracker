@@ -187,6 +187,14 @@ An expense belongs to one user and points to a category and, optionally, to an a
 - **The alerts** keep the colors of Bootstrap.
 - **The colors of the categories are data** and not a part of the theme: `CategoryPalette` in `Core`.
 
+## Phone screens
+
+The app is made for the mobile viewport of the test plan (390×844) without a separate version of any page.
+
+- **A table with many columns becomes a list** (`stacked-table` in `app.css`): under 576 px every row is a block, and every value has the name of its column in front (`data-label`). The tables of the expenses, the budget, the plan, the groups and the dashboard work this way. The ARIA roles are written in the markup, because a changed `display` can take them away from a screen reader. The tables of the reports have four short columns and stay tables.
+- **A long name breaks** (`text-break`, and every `.alert`): a name may have no space in it, and one such name would make the whole page wider than the screen.
+- **`ScreenWidth` in the UI tests** measures the page and every box of a table with the longest names and amounts the app accepts.
+
 ## Session
 
 - The cookie holds only a session key. The session itself is a row in `UserSessions` (`DbTicketStore`), so signing out deletes it and a copied cookie stops working. Other sessions of the same user stay.

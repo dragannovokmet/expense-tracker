@@ -18,6 +18,10 @@
     <File Path="docs/architecture.md" />
     <File Path="docs/test-plan.md" />
   </Folder>
+  <Folder Name="/Solution Items/docs/images/">
+    <File Path="docs/images/dashboard-phone.png" />
+    <File Path="docs/images/dashboard.png" />
+  </Folder>
   <Folder Name="/Solution Items/docs/user-stories/">
     <File Path="docs/user-stories/README.md" />
     <File Path="docs/user-stories/01-authentication.md" />

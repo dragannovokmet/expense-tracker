@@ -54,24 +54,24 @@ else
             <p data-testid="budget-none">No budget for this month.</p>
         }
         <div class="table-responsive">
-            <table class="table align-middle" data-testid="budget-overall">
+            <table class="table align-middle stacked-table" role="table" data-testid="budget-overall">
                 <caption class="visually-hidden">Overall budget</caption>
-                <thead>
-                    <tr>
-                        <th scope="col">Budget for</th>
-                        <th scope="col" class="text-end">Budget</th>
-                        <th scope="col" class="text-end">Spent</th>
-                        <th scope="col" class="text-end">Remaining</th>
-                        <th scope="col" class="text-end">Used</th>
-                        <th scope="col">Status</th>
-                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th role="columnheader" scope="col">Budget for</th>
+                        <th role="columnheader" scope="col" class="text-end">Budget</th>
+                        <th role="columnheader" scope="col" class="text-end">Spent</th>
+                        <th role="columnheader" scope="col" class="text-end">Remaining</th>
+                        <th role="columnheader" scope="col" class="text-end">Used</th>
+                        <th role="columnheader" scope="col">Status</th>
+                        <th role="columnheader" scope="col"><span class="visually-hidden">Actions</span></th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr data-testid="budget-row">
-                        <th scope="row" class="fw-normal">All categories</th>
+                <tbody role="rowgroup">
+                    <tr role="row" data-testid="budget-row">
+                        <th role="rowheader" scope="row" class="fw-normal">All categories</th>
                         <BudgetStatus Amount="data.Overall.Amount" Spent="data.Overall.Spent" />
-                        <td class="text-end">
+                        <td role="cell" class="text-end">
                             @if (data.Overall.Amount is not null)
                             {
                                 <button type="button" class="btn btn-outline-danger btn-sm" data-testid="budget-remove"
@@ -95,33 +95,33 @@ else
         {
             <h2 class="h5 mt-4">By category</h2>
             <div class="table-responsive">
-                <table class="table align-middle" data-testid="budget-categories">
+                <table class="table align-middle stacked-table" role="table" data-testid="budget-categories">
                     <caption class="visually-hidden">Budgets by category</caption>
-                    <thead>
-                        <tr>
-                            <th scope="col">Category</th>
-                            <th scope="col" class="text-end">Budget</th>
-                            <th scope="col" class="text-end">Spent</th>
-                            <th scope="col" class="text-end">Remaining</th>
-                            <th scope="col" class="text-end">Used</th>
-                            <th scope="col">Status</th>
-                            <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    <thead role="rowgroup">
+                        <tr role="row">
+                            <th role="columnheader" scope="col">Category</th>
+                            <th role="columnheader" scope="col" class="text-end">Budget</th>
+                            <th role="columnheader" scope="col" class="text-end">Spent</th>
+                            <th role="columnheader" scope="col" class="text-end">Remaining</th>
+                            <th role="columnheader" scope="col" class="text-end">Used</th>
+                            <th role="columnheader" scope="col">Status</th>
+                            <th role="columnheader" scope="col"><span class="visually-hidden">Actions</span></th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody role="rowgroup">
                         @foreach (var line in data.Categories)
                         {
-                            <tr data-testid="budget-row" @key="line.Id">
-                                <th scope="row" class="fw-normal">
+                            <tr role="row" data-testid="budget-row" @key="line.Id">
+                                <th role="rowheader" scope="row" class="fw-normal">
                                     <ColorSwatch Color="@line.Color" />
-                                    <span data-testid="budget-category">@line.Name</span>
+                                    <span class="text-break" data-testid="budget-category">@line.Name</span>
                                     @if (line.IsArchived)
                                     {
                                         <span class="badge text-bg-secondary ms-1" data-testid="budget-archived">Archived</span>
                                     }
                                 </th>
                                 <BudgetStatus Amount="line.Amount" Spent="line.Spent" />
-                                <td class="text-end">
+                                <td role="cell" class="text-end">
                                     @if (line.Amount is not null)
                                     {
                                         <button type="button" class="btn btn-outline-danger btn-sm" data-testid="budget-remove"

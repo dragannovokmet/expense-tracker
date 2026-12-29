@@ -83,8 +83,8 @@ else
                                 @foreach (var line in currency.Categories)
                                 {
                                     <tr data-testid="category-row">
-                                        <td data-testid="category-name"><ColorSwatch Color="@line.Color" /> @line.Name@(line.IsArchived ? " (archived)" : "")</td>
-                                        <td class="text-end" data-testid="category-amount">@MoneyText.Format(line.Amount, currency.Currency)</td>
+                                        <td class="text-break" data-testid="category-name"><ColorSwatch Color="@line.Color" /> @line.Name@(line.IsArchived ? " (archived)" : "")</td>
+                                        <td class="text-end text-nowrap" data-testid="category-amount">@MoneyText.Format(line.Amount, currency.Currency)</td>
                                         <td class="text-end" data-testid="category-count">@line.Count</td>
                                         <td class="text-end" data-testid="category-share">@ShareRules.Format(line.Amount, currency.Total)</td>
                                     </tr>
@@ -109,8 +109,8 @@ else
                                 @foreach (var line in currency.Accounts)
                                 {
                                     <tr data-testid="account-row">
-                                        <td data-testid="account-name">@(line.Name ?? "No account")@(line.IsArchived ? " (archived)" : "")</td>
-                                        <td class="text-end" data-testid="account-amount">@MoneyText.Format(line.Amount, currency.Currency)</td>
+                                        <td class="text-break" data-testid="account-name">@(line.Name ?? "No account")@(line.IsArchived ? " (archived)" : "")</td>
+                                        <td class="text-end text-nowrap" data-testid="account-amount">@MoneyText.Format(line.Amount, currency.Currency)</td>
                                         <td class="text-end" data-testid="account-count">@line.Count</td>
                                         <td class="text-end" data-testid="account-share">@ShareRules.Format(line.Amount, currency.Total)</td>
                                     </tr>

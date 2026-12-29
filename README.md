@@ -6,7 +6,14 @@ A personal expense tracking app, built as a **QA portfolio project**. The focus 
 
 > 🚧 Work in progress. Features are being added phase by phase.
 
+<p>
+  <img src="docs/images/dashboard.png" alt="Dashboard on a wide screen: budget, spent, remaining and daily average of the month, budgets of the categories, spending by category, what is still to pay and the latest expenses" width="70%">
+  <img src="docs/images/dashboard-phone.png" alt="The same dashboard on a phone: the four figures are two by two, the rest is one under another" width="24%">
+</p>
+
 ## What works today
+
+**Dashboard** (phase 1b): the start page. How much of the budget of the month is spent and how much of the month has passed, what is left for a day after the planned expenses that are not paid yet, the budgets of the categories, the split of the spending, what is still to pay and the latest expenses.
 
 **Authentication** (phase 1a): registration, sign-in, sign-out, lockout after 5 failed attempts, server-side sessions in an `HttpOnly` cookie, and pages and API endpoints that are protected by default.
 
@@ -34,7 +41,7 @@ A personal expense tracking app, built as a **QA portfolio project**. The focus 
 | [User stories](docs/user-stories/) | Requirements with acceptance criteria |
 | [Test cases](docs/test-cases/) | Test design: data, technique, level, expected result |
 | [Traceability matrix](docs/test-cases/traceability.md) | Acceptance criterion → test cases → automated tests |
-| [Architecture](docs/architecture.md) | Layers, the path of a sign-in and an add-account request, and the rules behind accounts, categories, expenses, reports, budgets, planned expenses, groups and the export |
+| [Architecture](docs/architecture.md) | Layers, the path of a sign-in and an add-account request, and the rules behind accounts, categories, expenses, reports, budgets, planned expenses, groups and the export; colors and phone screens |
 
 ## Tech stack
 

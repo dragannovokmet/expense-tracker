@@ -84,9 +84,19 @@ public sealed class DashboardAccessibilityTests : DashboardUiTestBase
             Dashboard.ToPay("Kasko insurance for the car").Pay, Dashboard.AllPlanned, Dashboard.AllExpenses,
         })
         {
-            await element.ScrollIntoViewIfNeededAsync();
-            await Expect(element).ToBeInViewportAsync(new() { Ratio = 1 });
+            await element.AssertCanBeSeenWholeAsync();
         }
+
+        // The cards are two by two: Budget and Spent, and under them Remaining and Daily average.
+        var tops = new List<float>();
+        foreach (var figure in new[] { Dashboard.Budget, Dashboard.Spent, Dashboard.Remaining, Dashboard.Average })
+        {
+            tops.Add((await figure.BoundingBoxAsync())!.Y);
+        }
+
+        Assert.That(tops[1], Is.EqualTo(tops[0]).Within(1));
+        Assert.That(tops[2], Is.GreaterThan(tops[1] + 10));
+        Assert.That(tops[3], Is.EqualTo(tops[2]).Within(1));
 
         await Page.AssertNoAccessibilityViolationsAsync("dashboard on a phone");
     }

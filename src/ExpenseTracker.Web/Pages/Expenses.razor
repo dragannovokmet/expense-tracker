@@ -56,7 +56,7 @@ else
                 @onclick="() => filtersOpen = !filtersOpen">@FiltersText</button>
     </div>
 
-    <form id="expense-filters" hidden="@(!filtersOpen)" @onsubmit="ApplyAsync" novalidate class="card card-body mb-3" data-testid="expense-filters">
+    <form id="expense-filters" hidden="@(!filtersOpen)" @onsubmit="ApplyAsync" novalidate class="card card-body mb-3 text-break" data-testid="expense-filters">
         <div class="row g-3">
             <div class="col-lg-6">
                 <div class="row g-3">
@@ -182,28 +182,28 @@ else
         <p class="text-muted" data-testid="total-count">@(list.TotalCount == 1 ? "1 expense" : $"{list.TotalCount} expenses")</p>
 
         <div class="table-responsive">
-            <table class="table table-sm align-middle" data-testid="expense-list">
+            <table class="table table-sm align-middle stacked-table" role="table" data-testid="expense-list">
                 <caption class="visually-hidden">Expenses</caption>
-                <thead>
-                    <tr>
-                        <th scope="col">Date</th>
-                        <th scope="col">Merchant</th>
-                        <th scope="col">Description</th>
-                        <th scope="col">Category</th>
-                        <th scope="col">Payment</th>
-                        <th scope="col" class="text-end">Amount</th>
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th role="columnheader" scope="col">Date</th>
+                        <th role="columnheader" scope="col">Merchant</th>
+                        <th role="columnheader" scope="col">Description</th>
+                        <th role="columnheader" scope="col">Category</th>
+                        <th role="columnheader" scope="col">Payment</th>
+                        <th role="columnheader" scope="col" class="text-end">Amount</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup">
                     @foreach (var expense in list.Items)
                     {
-                        <tr data-testid="expense-row">
-                            <td><a href="expenses/@expense.Id" data-testid="expense-date">@expense.Date.DateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)</a></td>
-                            <td data-testid="expense-merchant">@expense.Merchant</td>
-                            <td data-testid="expense-description">@expense.Description</td>
-                            <td data-testid="expense-category">@CategoryName(expense.CategoryId)</td>
-                            <td data-testid="expense-payment">@PaymentText(expense)</td>
-                            <td class="text-end" data-testid="expense-amount">@Money(expense.Amount, expense.Currency)</td>
+                        <tr role="row" data-testid="expense-row">
+                            <th role="rowheader" scope="row" class="fw-normal text-nowrap"><a href="expenses/@expense.Id" data-testid="expense-date">@expense.Date.DateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)</a></th>
+                            <td role="cell" data-label="Merchant" class="text-break" data-testid="expense-merchant">@expense.Merchant</td>
+                            <td role="cell" data-label="Description" class="text-break" data-testid="expense-description">@expense.Description</td>
+                            <td role="cell" data-label="Category" class="text-break" data-testid="expense-category">@CategoryName(expense.CategoryId)</td>
+                            <td role="cell" data-label="Payment" class="text-break" data-testid="expense-payment">@PaymentText(expense)</td>
+                            <td role="cell" data-label="Amount" class="text-end text-nowrap" data-testid="expense-amount">@Money(expense.Amount, expense.Currency)</td>
                         </tr>
                     }
                 </tbody>

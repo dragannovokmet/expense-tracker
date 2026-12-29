@@ -48,6 +48,9 @@ public sealed class BudgetPage(IPage page)
 
     public ConfirmDialog Question { get; } = new(page);
 
+    public ILocator OverallTable => page.GetByTestId("budget-overall");
+    public ILocator CategoriesTable => page.GetByTestId("budget-categories");
+
     public BudgetRow Overall => new(page.GetByTestId("budget-overall").GetByTestId("budget-row"));
 
     public ILocator CategoryRows => page.GetByTestId("budget-categories").GetByTestId("budget-row");

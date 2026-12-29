@@ -54,6 +54,11 @@ body {
     --app-focus-gap: var(--app-header);
 }
 
+/* A message can have a name in it, and a name can be long and without a space. */
+.alert {
+    overflow-wrap: anywhere;
+}
+
 /* A link inside an alert takes the color of the alert, not the one of the page. */
 .alert .btn-link.alert-link {
     color: var(--bs-alert-link-color);
@@ -132,9 +137,10 @@ body {
         content: var(--blazor-load-percentage-text, "Loading");
     }
 
-/* The tables of the plan on a phone: each row is a block, and every value has the name of its column in front
-   (data-label). The roles are written in the markup, because a changed display can take them away. The header row
-   and the empty cells are only hidden from the eye, so a screen reader keeps the columns. */
+/* A table with many columns on a phone (expenses, budget, plan, groups, dashboard): each row is a block, and every
+   value has the name of its column in front (data-label). The roles are written in the markup, because a changed
+   display can take them away. The header row and the empty cells are only hidden from the eye, so a screen reader
+   keeps the columns. */
 @media (max-width: 575.98px) {
     .stacked-table,
     .stacked-table tbody,

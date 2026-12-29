@@ -38,7 +38,7 @@ else
 
     @if (expense.PlannedItem is { } planned)
     {
-        <p data-testid="expense-planned">
+        <p class="text-break" data-testid="expense-planned">
             Planned: <a href="@PlanMonths.PlanOf(planned.Month)" data-testid="expense-planned-link">@planned.Description (@MonthName(planned.Month))</a>
         </p>
     }
