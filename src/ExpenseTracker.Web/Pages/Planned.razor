@@ -20,10 +20,10 @@
 <h1 @ref="heading" class="mb-3" tabindex="-1" data-testid="planned-title">Planned expenses</h1>
 
 <div class="d-flex gap-2 align-items-center mb-3">
-    <button type="button" class="btn btn-outline-secondary" data-testid="planned-previous"
-            disabled="@(MonthRules.Previous(Shown) is null)" @onclick="() => GoTo(MonthRules.Previous(month!.Value))">Previous</button>
-    <button type="button" class="btn btn-outline-secondary" data-testid="planned-next"
-            disabled="@(MonthRules.Next(Shown) is null)" @onclick="() => GoTo(MonthRules.Next(month!.Value))">Next</button>
+    <button @ref="previousButton" type="button" class="btn btn-outline-secondary" data-testid="planned-previous"
+            disabled="@(MonthRules.Previous(Shown) is null)" @onclick="() => GoTo(MonthRules.Previous(month!.Value))" @onblur="() => monthButtonUsed = false">Previous</button>
+    <button @ref="nextButton" type="button" class="btn btn-outline-secondary" data-testid="planned-next"
+            disabled="@(MonthRules.Next(Shown) is null)" @onclick="() => GoTo(MonthRules.Next(month!.Value))" @onblur="() => monthButtonUsed = false">Next</button>
     <span class="fs-5 fw-semibold ms-2" data-testid="planned-month" aria-live="polite">@PlanMonths.Name(Shown)</span>
 </div>
 
@@ -261,6 +261,10 @@ else
     private readonly Dictionary<Guid, ElementReference> names = [];
     private ElementReference? focusTarget;
     private bool focusCopyButton;
+    private ElementReference previousButton;
+    private ElementReference nextButton;
+    // The last click was on Previous or Next, and the user has not left the button since.
+    private bool monthButtonUsed;
 
     private MonthKind Kind => Enum.Parse<MonthKind>(plan!.Kind, ignoreCase: true);
 
@@ -347,6 +351,7 @@ else
         }
 
         loading = false;
+        KeepFocus(requested);
 
         // A plan that cannot be loaded is never shown as a month without items (AC8).
         if (answer.Plan is null || !categoryList.Succeeded || !accountList.Succeeded)
@@ -370,6 +375,20 @@ else
         accounts = accountList.Accounts.ToDictionary(a => a.Id, a => a.Name);
     }
 
+    // A browser takes the focus away from a button that becomes disabled; it goes to the other one instead, as on the
+    // dashboard (US-DSH-01/AC21).
+    private void KeepFocus(DateOnly loaded)
+    {
+        if (monthButtonUsed)
+        {
+            focusTarget = MonthRules.Previous(loaded) is null ? nextButton
+                : MonthRules.Next(loaded) is null ? previousButton
+                : focusTarget;
+        }
+
+        monthButtonUsed = false;
+    }
+
     // A second click while a month loads is ignored, so it moves by one month only (AC15).
     private void GoTo(DateOnly? destination)
     {
@@ -380,6 +399,7 @@ else
 
         // Set before the navigation, so a click that comes before the new address is applied is ignored too.
         loading = true;
+        monthButtonUsed = true;
         Navigation.NavigateTo(PlanMonths.PlanOf(PlanMonths.Text(next)));
     }
 

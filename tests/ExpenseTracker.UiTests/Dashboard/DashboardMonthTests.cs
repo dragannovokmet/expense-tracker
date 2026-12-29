@@ -294,6 +294,28 @@ public sealed class DashboardMonthTests : DashboardUiTestBase
         await Dashboard.ShowsAsync("December 2100");
         await Expect(Dashboard.Previous).ToBeFocusedAsync();
     }
+
+    // Error guessing: the user leaves the button while the last month loads. The button is disabled then, but the focus
+    // must stay where the user went.
+    [Test]
+    public async Task The_focus_is_not_taken_from_a_link_while_the_last_month_loads()
+    {
+        await SetTodayAsync();
+        await Dashboard.GotoAsync("2100-11");
+        await Dashboard.ShowsAsync("November 2100");
+        var december = await HeldAnswer.OfApiAsync(Page, "GET", "month=2100-12");
+        var link = Page.GetByRole(AriaRole.Navigation).GetByRole(AriaRole.Link, new() { Name = "Reports" });
+
+        await Dashboard.Next.PressAsync("Enter");
+        await december.Asked;
+        await link.FocusAsync();
+        december.Release();
+
+        await Dashboard.ShowsAsync("December 2100");
+        // The page gets the answer a moment after the browser has it. Two frames later it has drawn what it does with it.
+        await Page.EvaluateAsync("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))");
+        await Expect(link).ToBeFocusedAsync();
+    }
 }
 
 /// <summary>US-DSH-01/AC25: the start page for somebody who is not signed in.</summary>

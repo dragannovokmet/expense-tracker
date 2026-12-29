@@ -302,4 +302,93 @@ public sealed class ReportPeriodTests : ReportsUiTestBase
         await Expect(Reports.PeriodText).ToHaveTextAsync("November 2026");
         await Expect(Reports.Total("BAM")).ToHaveTextAsync("KM 5.00");
     }
+
+    // Boundary values, the period of today and the first day there is: the button that was used is now disabled, so the
+    // focus goes to the other one (R12, the same rule as US-DSH-01/AC21). In between it stays on the button.
+    [TestCase("Day", "20 November 2026", "21 November 2026", "22 November 2026")]
+    [TestCase("Week", "2 November 2026 – 8 November 2026", "9 November 2026 – 15 November 2026", "16 November 2026 – 22 November 2026")]
+    [TestCase("Month", "September 2026", "October 2026", "November 2026")]
+    public async Task The_focus_stays_on_Next_or_moves_to_Previous_in_the_period_of_today(
+        string kind, string start, string between, string last)
+    {
+        await SetLocalNowAsync(2026, 11, 22);
+        await Reports.GotoAsync();
+        await Reports.ChooseKindAsync(kind);
+        await Expect(Reports.PeriodText).ToHaveTextAsync(last);
+        await Reports.Previous.ClickAsync();
+        await Expect(Reports.PeriodText).ToHaveTextAsync(between);
+        await Reports.Previous.ClickAsync();
+        await Expect(Reports.PeriodText).ToHaveTextAsync(start);
+
+        await Reports.Next.PressAsync("Enter");
+        await Expect(Reports.PeriodText).ToHaveTextAsync(between);
+        await Expect(Reports.Next).ToBeFocusedAsync();
+
+        await Reports.Next.PressAsync("Enter");
+        await Expect(Reports.PeriodText).ToHaveTextAsync(last);
+        await Expect(Reports.Previous).ToBeFocusedAsync();
+    }
+
+    [Test]
+    public async Task The_focus_moves_to_Next_on_the_first_day_there_is()
+    {
+        await SetLocalNowAsync(2026, 11, 22);
+        await Reports.GotoAsync();
+        await Reports.ChooseKindAsync("Day");
+        await Expect(Reports.PeriodText).ToHaveTextAsync("22 November 2026");
+        await Reports.ChooseDateAsync("0001-01-02");
+        await Expect(Reports.PeriodText).ToHaveTextAsync("2 January 0001");
+
+        await Reports.Previous.PressAsync("Enter");
+
+        await Expect(Reports.PeriodText).ToHaveTextAsync("1 January 0001");
+        await Expect(Reports.Next).ToBeFocusedAsync();
+    }
+
+    // Error guessing: Previous is used, and before its answer arrives the user goes to the date and types today. Next is
+    // disabled then, but the user is in the date field, so the focus must stay there.
+    [Test]
+    public async Task The_focus_is_not_taken_from_the_date_typed_while_the_report_loads()
+    {
+        await SetLocalNowAsync(2026, 11, 22);
+        await Reports.GotoAsync();
+        await Expect(Reports.PeriodText).ToHaveTextAsync("November 2026");
+        var october = await HeldAnswer.OfApiAsync(Page, "GET", "date=2026-10-");
+
+        // A click that does not focus the button, as in Safari. After an ordinary click the button would have the focus and
+        // lose it to the date field, and that alone would keep the focus there (the next test).
+        await Reports.Previous.DispatchEventAsync("click");
+        await october.Asked;
+        await Reports.DateField.FocusAsync();
+        var answer = Page.WaitForResponseAsync(r => r.Url.Contains("date=2026-11-", StringComparison.Ordinal));
+        await Reports.ChooseDateAsync("2026-11-22");
+        await answer;
+        // The page gets the answer a moment after the browser has it. Two frames later it has drawn what it does with it.
+        await Page.EvaluateAsync("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))");
+
+        await Expect(Reports.PeriodText).ToHaveTextAsync("November 2026");
+        await Expect(Reports.DateField).ToBeFocusedAsync();
+        october.Release();
+    }
+
+    // Error guessing: the same, but the user only goes to the date and types nothing. Next leads to the period of today.
+    [Test]
+    public async Task The_focus_is_not_taken_from_the_date_field_while_the_report_loads()
+    {
+        await SetLocalNowAsync(2026, 11, 22);
+        await Reports.GotoAsync();
+        await Reports.Previous.ClickAsync();
+        await Expect(Reports.PeriodText).ToHaveTextAsync("October 2026");
+        var november = await HeldAnswer.OfApiAsync(Page, "GET", "date=2026-11-");
+
+        await Reports.Next.PressAsync("Enter");
+        await november.Asked;
+        await Reports.DateField.FocusAsync();
+        november.Release();
+
+        await Expect(Reports.PeriodText).ToHaveTextAsync("November 2026");
+        // The page gets the answer a moment after the browser has it. Two frames later it has drawn what it does with it.
+        await Page.EvaluateAsync("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))");
+        await Expect(Reports.DateField).ToBeFocusedAsync();
+    }
 }

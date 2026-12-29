@@ -25,10 +25,10 @@
         <input id="report-date" type="date" class="form-control" value="@dateText" @onchange="DateChangedAsync" />
     </div>
     <div class="col-auto d-flex gap-2">
-        <button type="button" class="btn btn-outline-secondary" data-testid="report-previous"
-                disabled="@(Navigation.Previous() is null)" @onclick="PreviousAsync">Previous</button>
-        <button type="button" class="btn btn-outline-secondary" data-testid="report-next"
-                disabled="@(!Navigation.CanGoNext(Today) || Navigation.Next() is null)" @onclick="NextAsync">Next</button>
+        <button @ref="previousButton" type="button" class="btn btn-outline-secondary" data-testid="report-previous"
+                disabled="@PreviousDisabled" @onclick="PreviousAsync" @onblur="() => periodButtonUsed = false">Previous</button>
+        <button @ref="nextButton" type="button" class="btn btn-outline-secondary" data-testid="report-next"
+                disabled="@NextDisabled" @onclick="NextAsync" @onblur="() => periodButtonUsed = false">Next</button>
     </div>
 </div>
 
@@ -137,12 +137,22 @@ else
     // Changing something quickly can leave two requests in flight. Only the newest answer may be shown (AC19).
     private int latestRequest;
 
+    private ElementReference previousButton;
+    private ElementReference nextButton;
+    // The last click was on Previous or Next, and the user has not left the button since.
+    private bool periodButtonUsed;
+    private ElementReference? focusTarget;
+
     // "Today" is decided in the user's time zone, not in the one of the device (AC16).
     private DateOnly Today => ExpenseDateRules.Today(Clock);
 
     // The period of the report on the screen; the buttons and the heading follow it, so they do not change under
     // the user's finger while the answer is on its way.
     private ReportPeriod Navigation => shown ?? period;
+
+    private bool PreviousDisabled => Navigation.Previous() is null;
+
+    private bool NextDisabled => !Navigation.CanGoNext(Today) || Navigation.Next() is null;
 
     protected override async Task OnInitializedAsync()
     {
@@ -151,6 +161,15 @@ else
         dateText = Iso(Today);
 
         await LoadAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focusTarget is { } target)
+        {
+            focusTarget = null;
+            await target.FocusAsync();
+        }
     }
 
     private async Task LoadAsync()
@@ -171,6 +190,19 @@ else
         error = result.Error;
         report = result.Report;
         shown = result.Report is null ? null : requested;
+        KeepFocus();
+    }
+
+    // A browser takes the focus away from a button that becomes disabled; it goes to the other one instead, as on the
+    // dashboard (US-DSH-01/AC21).
+    private void KeepFocus()
+    {
+        if (periodButtonUsed)
+        {
+            focusTarget = PreviousDisabled ? nextButton : NextDisabled ? previousButton : null;
+        }
+
+        periodButtonUsed = false;
     }
 
     // The buttons stay on the screen while a report loads (so the keyboard focus is not lost). A second click meanwhile
@@ -183,6 +215,7 @@ else
 
     private Task GoToAsync(ReportPeriod target)
     {
+        periodButtonUsed = true;
         period = target;
         dateText = Iso(target.From);
 
@@ -201,6 +234,9 @@ else
         period = target;
         dateText = Iso(date);
 
+        // The user is in this field now. Safari does not focus a clicked button, so there is no blur to say it.
+        periodButtonUsed = false;
+
         return LoadAsync();
     }
 
@@ -217,6 +253,9 @@ else
 
         // A date after today is allowed: the period is shown, empty, and Next is off (AC20). It is not moved to today.
         period = target;
+
+        // The user is in this field now. Safari does not focus a clicked button, so there is no blur to say it.
+        periodButtonUsed = false;
 
         return LoadAsync();
     }

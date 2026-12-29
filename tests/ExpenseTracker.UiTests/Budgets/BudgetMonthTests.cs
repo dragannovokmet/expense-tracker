@@ -1,5 +1,7 @@
 using ExpenseTracker.UiTests.Support;
 
+using Microsoft.Playwright;
+
 using static Microsoft.Playwright.Assertions;
 
 namespace ExpenseTracker.UiTests.Budgets;
@@ -157,4 +159,52 @@ public sealed class BudgetMonthTests : BudgetUiTestBase
     /// <summary>Answers every change of a budget with an error, but only after it is released.</summary>
     private Task<HeldAnswer> HoldChangesAsync(string method, int status, string body) =>
         HeldAnswer.OnAsync(Page, method, "/api/budgets", status, body);
+
+    // Boundary values, the first and the last month: the button that was used is now disabled, so the focus goes to the
+    // other one (R12, the same rule as US-DSH-01/AC21). In between it stays on the button.
+    [Test]
+    public async Task The_focus_stays_on_the_button_of_the_month_or_moves_to_the_other_one()
+    {
+        await OpenAsync("2000-03", "March 2000");
+        await Budget.Previous.PressAsync("Enter");
+        await Budget.ShowsAsync("February 2000");
+        await Expect(Budget.Previous).ToBeFocusedAsync();
+        await Budget.Previous.PressAsync("Enter");
+        await Budget.ShowsAsync("January 2000");
+        await Expect(Budget.Next).ToBeFocusedAsync();
+
+        await OpenAsync("2100-11", "November 2100");
+        await Budget.Next.PressAsync("Enter");
+        await Budget.ShowsAsync("December 2100");
+        await Expect(Budget.Previous).ToBeFocusedAsync();
+
+        async Task OpenAsync(string month, string name)
+        {
+            await Page.GotoAsync($"/budget?month={month}");
+            await Expect(Budget.Title).ToBeVisibleAsync(new() { Timeout = Timeouts.AppLoad });
+            await Budget.ShowsAsync(name);
+        }
+    }
+
+    // Error guessing: the user leaves the button while the last month loads. The button is disabled then, but the focus
+    // must stay where the user went.
+    [Test]
+    public async Task The_focus_is_not_taken_from_a_link_while_the_last_month_loads()
+    {
+        await Page.GotoAsync("/budget?month=2100-11");
+        await Expect(Budget.Title).ToBeVisibleAsync(new() { Timeout = Timeouts.AppLoad });
+        await Budget.ShowsAsync("November 2100");
+        var december = await HeldAnswer.OfApiAsync(Page, "GET", "month=2100-12");
+        var link = Page.GetByRole(AriaRole.Navigation).GetByRole(AriaRole.Link, new() { Name = "Reports" });
+
+        await Budget.Next.PressAsync("Enter");
+        await december.Asked;
+        await link.FocusAsync();
+        december.Release();
+
+        await Budget.ShowsAsync("December 2100");
+        // The page gets the answer a moment after the browser has it. Two frames later it has drawn what it does with it.
+        await Page.EvaluateAsync("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))");
+        await Expect(link).ToBeFocusedAsync();
+    }
 }
