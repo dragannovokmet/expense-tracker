@@ -897,6 +897,7 @@ Tests of cases found while the planned expenses were built. They count in no col
 | Related to | What is checked | Automated tests |
 |---|---|---|
 | US-CAT-04, US-ACC-05 | An expense added while its category or account is deleted never fails the server | Integration: `ExpenseConcurrencyTests.A_new_expense_and_the_delete_of_what_it_uses_never_give_a_server_error` |
+| US-REP-01, US-REP-02 | An expense and then its category or account, deleted while a report is read, never fail the server | Integration: `ReportConcurrencyTests.What_an_expense_uses_cannot_be_deleted_in_the_middle_of_a_report` |
 | – | Deleting a user deletes their plan | Integration: `PlannedExpenseStorageTests.Deleting_a_user_deletes_their_plan` |
 | – | The database refuses to delete what the plan uses | Integration: `PlannedExpenseStorageTests.Database_refuses_to_delete_what_the_plan_uses` |
 | – (test plan) | The Test environment refuses a database without `E2E` in its name | Integration: `TestEndpointsTests.The_Test_environment_refuses_a_database_without_E2E_in_its_name` |

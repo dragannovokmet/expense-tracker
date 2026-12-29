@@ -9,8 +9,9 @@ internal static class CategoryLock
 {
     /// <summary>
     /// The lock of the user's data for changes that depend on each other: every write of the plan, and every delete of
-    /// something the plan may use. It is the lock of the categories, so one lock with one order for all of them, and
-    /// no deadlock. Needs a transaction.
+    /// something the plan may use. The reads of the plan and of a report take it too, so nothing they read is deleted
+    /// halfway. It is the lock of the categories, so one lock with one order for all of them, and no deadlock. Needs a
+    /// transaction.
     /// </summary>
     public static Task LockUserDataAsync(this AppDbContext db, string userId) => db.LockCategoriesAsync(userId);
 

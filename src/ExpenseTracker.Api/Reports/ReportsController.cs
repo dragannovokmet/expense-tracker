@@ -1,5 +1,6 @@
 using System.Security.Claims;
 
+using ExpenseTracker.Api.Categories;
 using ExpenseTracker.Core.Reports;
 using ExpenseTracker.Infrastructure.Persistence;
 
@@ -43,8 +44,12 @@ public sealed class ReportsController(AppDbContext db) : ControllerBase
         var end = shown.To.ToDateTime(TimeOnly.MinValue);
         var expenses = db.Expenses.Where(e => e.UserId == UserId && e.Date.Date >= start && e.Date.Date <= end);
 
-        // Three reads of the same expenses (currency, category, account). For one user they cannot differ unless the
-        // same user changes an expense between them, and then the next request shows the new state.
+        // The expenses are read three times (currency, category, account), and then the names. Locked, so that an expense
+        // and what it used cannot be deleted in between: a name would be missing, or the sums would not agree. Only
+        // reads, so the transaction is never committed: it is there to hold the lock.
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        await db.LockUserDataAsync(UserId);
+
         var totals = await expenses
             .GroupBy(e => e.Currency)
             .Select(g => new { Currency = g.Key, Amount = g.Sum(e => e.Amount), Count = g.Count() })

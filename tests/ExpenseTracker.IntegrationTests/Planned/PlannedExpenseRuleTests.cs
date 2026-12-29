@@ -1,4 +1,3 @@
-using System.Data.Common;
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
@@ -10,7 +9,6 @@ using ExpenseTracker.Infrastructure.Persistence;
 
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
@@ -342,7 +340,7 @@ public sealed class PlannedExpenseRuleTests(ApiFactory factory) : IClassFixture<
         gate.Action = async readerSession =>
         {
             delete = session.SendAsync(HttpMethod.Delete, $"/api/expenses/{expenseId}");
-            await DoneOrBlockedByAsync(delete, readerSession);
+            await BeforeReadOf.DoneOrBlockedByAsync(delete, readerSession);
         };
 
         var read = await session.SendAsync(
@@ -371,7 +369,7 @@ public sealed class PlannedExpenseRuleTests(ApiFactory factory) : IClassFixture<
         gate.Action = async readerSession =>
         {
             delete = DeleteItemThenAccountAsync();
-            await DoneOrBlockedByAsync(delete, readerSession);
+            await BeforeReadOf.DoneOrBlockedByAsync(delete, readerSession);
         };
 
         var read = await session.SendAsync(
@@ -388,20 +386,6 @@ public sealed class PlannedExpenseRuleTests(ApiFactory factory) : IClassFixture<
             var item = await session.SendAsync(HttpMethod.Delete, $"/api/planned-expenses/{itemId}");
             var account = await session.SendAsync(HttpMethod.Delete, $"/api/accounts/{accountId}");
             Assert.Equal((204, 204), (item.Status, account.Status));
-        }
-    }
-
-    /// <summary>Returns when the task has ended, or when the database holds one of its requests behind a session.</summary>
-    private static async Task DoneOrBlockedByAsync(Task task, int sessionId)
-    {
-        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));
-        await using var db = await TestDatabase.OpenConnectionAsync();
-        while (!task.IsCompleted
-            && await db.ExecuteScalarAsync<int>(
-                "SELECT COUNT(*) FROM sys.dm_exec_requests WHERE blocking_session_id = @sessionId",
-                new { sessionId }) == 0)
-        {
-            await Task.Delay(TimeSpan.FromMilliseconds(20), limit.Token);
         }
     }
 
@@ -430,27 +414,6 @@ public sealed class PlannedExpenseRuleTests(ApiFactory factory) : IClassFixture<
         await session.NewCategoryAsync("Food");
 
         return session;
-    }
-
-    /// <summary>Runs the action once, just before the next read of the table.</summary>
-    private sealed class BeforeReadOf(string table) : DbCommandInterceptor
-    {
-        public Func<int, Task>? Action { get; set; }
-
-        public override async ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
-            DbCommand command,
-            CommandEventData eventData,
-            InterceptionResult<DbDataReader> result,
-            CancellationToken cancellationToken = default)
-        {
-            if (Action is { } action && command.CommandText.Contains($"FROM [{table}]", StringComparison.Ordinal))
-            {
-                Action = null;
-                await action(((SqlConnection)command.Connection!).ServerProcessId);
-            }
-
-            return result;
-        }
     }
 
     private sealed record Item(
