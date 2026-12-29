@@ -29,7 +29,7 @@ Each story has one table:
 | **Covers** | The acceptance criteria it checks (`AC4`, or `AC5, AC6`). An AC of another story has its story in front, each one separately: `AC2, US-ACC-01/AC8, US-ACC-01/AC9`. A test case that checks a rule of the test plan instead of an AC says so: `– (test plan, R12)` |
 | **Type** | `+` positive (valid input, expected success), `−` negative (invalid input, expected rejection), or `+ / −` when one test case checks both, often with a positive control step |
 | **Technique** | ISTQB technique used to choose the data: EP (equivalence partitioning), BVA (boundary value analysis), DT (decision table), ST (state transition), EG (error guessing), EP (pairwise) for combinations chosen with pairwise testing, or – for a plain functional check |
-| **Level** | Unit, Integration, API, UI, plus DB when the database is checked directly; Manual when a person does it |
+| **Level** | Unit, Integration, API, UI, plus DB when the database is checked directly; Manual when a person does it. This is the planned level; the matrix can list extra tests at other levels |
 | **Test data** | The concrete values. Several rows of data mean a data-driven test |
 | **Expected result** | What must happen, including the message and the status code |
 | **Risk** | The product risk this test case reduces (test plan, section 4.1), or – if none |

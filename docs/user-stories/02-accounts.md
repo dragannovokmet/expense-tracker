@@ -2,7 +2,7 @@
 
 **Phase:** 1a
 **Status:** Tested
-**Related risks:** R4 (account number validation), R5 (bank recognition), R7 (deleting or archiving), R2 (data of another user), R6 (validation gaps), R13 (currencies), R17 (double submit), R20 (wrong account or card)
+**Related risks:** R4 (account number validation), R5 (bank recognition), R7 (deleting or archiving), R2 (data of another user), R6 (validation gaps), R12 (accessibility), R13 (currencies), R17 (double submit), R20 (wrong account or card)
 
 ---
 

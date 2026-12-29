@@ -2,7 +2,7 @@
 
 **Phase:** 1a
 **Status:** Tested
-**Related risks:** R7 (deleting or archiving), R2 (data of another user), R6 (validation gaps), R17 (double submit), R16 (migration)
+**Related risks:** R7 (deleting or archiving), R2 (data of another user), R6 (validation gaps), R12 (accessibility), R17 (double submit), R16 (migration)
 
 ---
 

@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Document version** | 0.13 (draft) |
+| **Document version** | 0.14 (draft) |
 | **Author / QA owner** | Dragan Novokmet |
 | **Status** | Draft, under review |
-| **Last updated** | 2026-12-27 |
+| **Last updated** | 2026-12-29 |
 
 ## 1. Purpose
 
@@ -55,7 +55,7 @@ The plan is a living document. It is updated when scope, risks or the approach c
 | Demo mode | Decided after Phase 1, together with the public demo |
 | Load and performance testing | Single-user personal app at this stage; basic response times are watched in CI only |
 | Penetration testing | Not planned. Authentication and authorization are tested functionally (see risk R2) |
-| Branded browsers (Chrome, Edge) and real Safari | Chrome and Edge are covered through Chromium, which uses the same engine. Real Safari on macOS and iOS is not tested; WebKit in Playwright is used as the closest approximation |
+| Branded browsers (Chrome, Edge) and real Safari | Chrome and Edge are covered through Chromium, which uses the same engine. Real Safari on macOS and iOS is not tested; WebKit in Playwright is the closest approximation (section 5.1) |
 
 ## 3. References
 
@@ -128,9 +128,9 @@ Testing effort is driven by risk. Each risk is rated for likelihood (L) and impa
 | Unit | xUnit v3 | Domain rules in `Core`: money, periods, budget, validation, account number checks | Every push |
 | Integration | xUnit v3 + `WebApplicationFactory` | API with a real database, in-process: persistence, migrations, error handling | Every push |
 | API (black-box) | Playwright `APIRequestContext` + NUnit | The running API over HTTP: status codes, validation messages, response shape, authorization | Every push |
-| Database checks | SQL (Dapper) inside API and UI tests | Data is stored exactly as the API or UI reports | With API and UI tests |
-| UI end-to-end | Playwright + NUnit | Key user flows in a real browser | Every push (Chromium); nightly (Chromium, Firefox, WebKit) |
-| Accessibility | axe-core for Playwright | WCAG 2.1 AA rules on main pages | Nightly |
+| Database checks | SQL (Dapper) inside API and integration tests | Data is stored exactly as the API reports | With API and integration tests |
+| UI end-to-end | Playwright + NUnit | Key user flows in a real browser | Every push (Chromium). Firefox and WebKit: one full run before the stability gate of Phase 1; a nightly run may come after Phase 1 |
+| Accessibility | axe-core for Playwright | WCAG 2.1 AA rules on main pages | Every push, as part of the UI tests |
 | Manual check | Microsoft Excel | The exported CSV file opens correctly with a double click; not possible in CI | Before Phase 1 exit and after a change of the format |
 | Exploratory | Manual, session-based | Areas where scripted tests are weak: usability, unexpected input, combinations | Once per feature area, before Phase 1 exit |
 
@@ -160,7 +160,7 @@ The health check alone is not a smoke test. It only shows that the API is runnin
 - **Functional:** each acceptance criterion has at least one positive and one negative test.
 - **Data integrity:** what is shown in the UI, returned by the API and stored in the database must match.
 - **Authorization:** each endpoint is tested with no user, with the owner and with a different user.
-- **Cross-browser and responsive:** Chromium, Firefox and WebKit; desktop (1280×720) and mobile (390×844) viewports for main flows.
+- **Cross-browser and responsive:** Chromium on every push, Firefox and WebKit once before Phase 1 exit (section 5.1); desktop (1280×720) and mobile (390×844) viewports for main flows.
 - **Accessibility:** automated axe checks plus a manual keyboard-only pass.
 - **Regression:** the full automated suite runs on every push; every fixed defect gets a regression test.
 
@@ -171,7 +171,7 @@ The health check alone is not a smoke test. It only shows that the API is runnin
 | Local, manual use | LocalDB `ExpenseTracker` | Development, debugging, exploratory testing. Automated tests never write to this database. |
 | Local, integration tests | LocalDB `ExpenseTracker_IntegrationTests` | Integration tests. The database is dropped and migrated again at the **start** of each run, so every run begins clean; data is kept after the run for debugging. |
 | Local, API and UI tests | LocalDB `ExpenseTracker_E2E` | API and UI tests against the running app, started with the `e2e` launch profile (Test environment, test-only seeding endpoint enabled). Set up together with the first feature that writes data (registration). |
-| CI (GitHub Actions, `ubuntu-24.04`) | SQL Server container | All automated tests on every push and pull request; nightly full run. The container is new for every run. |
+| CI (GitHub Actions, `ubuntu-24.04`) | SQL Server container | All automated tests on every push and pull request, in Chromium. The container is new for every run. |
 
 - **Time control:** the app reads the current time from an injected `TimeProvider`. In tests the clock is fixed, so period boundaries can be tested for any date.
 - **Time zones:** the server and CI run in UTC. In Phase 1 every user's time zone is `Europe/Sarajevo` (UTC+1, UTC+2 in summer), and "today" is calculated in that zone.
@@ -204,6 +204,7 @@ The health check alone is not a smoke test. It only shows that the API is runnin
 
 - All Phase 1 user stories are implemented and every acceptance criterion is covered by at least one test (traceability matrix complete).
 - All automated tests pass in CI.
+- The UI suite has run once in Firefox and WebKit, before the 10 runs, and its findings are handled.
 - The suite has passed **10 consecutive runs** without a flaky failure.
 - No open defects of severity Critical or High. Medium and Low defects are either fixed or documented with a decision.
 - At least one exploratory session per feature area is completed and its findings are handled.
@@ -267,8 +268,8 @@ Defects found are also tracked by severity and by the level where they were foun
 1. ✅ Project skeleton, health check and CI
 2. ✅ Test plan and Phase 1a user stories reviewed
 3. ✅ Phase 1a: authentication → accounts → categories → expenses, each with its tests
-4. Phase 1b user stories, then Phase 1b: reports → budget → budget vs actual → planned expenses and copying a month → expense groups → CSV export → dashboard, each with its tests
-5. Exploratory sessions, defect fixing, stability gate (10 green runs)
+4. ✅ Phase 1b user stories, then Phase 1b: reports → budget → budget vs actual → planned expenses and copying a month → expense groups → CSV export → dashboard, each with its tests
+5. Exploratory sessions, one UI run in Firefox and WebKit, defect fixing, stability gate (10 green runs)
 6. Test summary report and Phase 1 exit
 
 ## 14. Revision history
@@ -288,3 +289,4 @@ Defects found are also tracked by severity and by the level where they were foun
 | 0.11 | 2026-12-22 | Aligned with the test cases added before the planned expenses page:<br>- R18 also covers a record changed in another tab<br>Scores are unchanged |
 | 0.12 | 2026-12-27 | The dashboard enters Phase 1b (decided 2026-12-27):<br>- added the dashboard to the scope and the milestones<br>- R3 also covers the daily figures of the dashboard<br>- R8 also covers a dashboard that is incomplete or cannot be loaded<br>- the smoke set names registration, which was already in it, and gets the dashboard<br>Scores are unchanged |
 | 0.13 | 2026-12-27 | The smoke set runs first in CI:<br>- the full API suite is also not started when the smoke set fails<br>- sign-in and adding an expense through the API are in the smoke set<br>Scores are unchanged |
+| 0.14 | 2026-12-29 | Corrected after a check against the code and CI:<br>- there is no nightly run: the UI tests run once in Firefox and WebKit before the stability gate (new exit criterion), and a nightly run may come after Phase 1<br>- the accessibility checks run on every push<br>- database checks are in the API and integration tests, not in the UI tests<br>- Phase 1b is marked as done in the milestones<br>Scores are unchanged |

@@ -72,13 +72,13 @@
 - TC-AUTH-030 to TC-AUTH-032 are repeated for every new resource (accounts, categories, planned expenses, groups), as US-AUTH-04 says.
 - TC-AUTH-010: the password confirmation is checked only in the UI. It is not sent to the API, so there is no API test for US-AUTH-01/AC8. In TC-AUTH-010 the API is used only to check that no account was created.
 - TC-AUTH-017 compares status codes and messages. A difference in response time (the password hash is checked only when the email exists) can also reveal which emails have an account. Timing is not tested automatically, because such tests are unstable; it is looked at in an exploratory session.
-- **Dependencies on later features.** Some test cases need data from features that are built after authentication:
+- **Dependencies on later features.** Some test cases need data from features that were built after authentication:
   - TC-AUTH-013 (user A's changed categories) needs categories (US-CAT).
   - TC-AUTH-030 to TC-AUTH-032 need accounts, categories and expenses.
   - TC-AUTH-025 and TC-AUTH-027 need the expense list and the other pages.
-  - TC-AUTH-001, TC-AUTH-014, TC-AUTH-022 and TC-AUTH-036 used the expense list as the page shown after sign-in (the first two until ET19). Until the expense list exists, a simple placeholder page at `/expenses` is used, so these tests do not change later.
+  - TC-AUTH-001, TC-AUTH-014, TC-AUTH-022 and TC-AUTH-036 used the expense list as the page shown after sign-in (the first two until ET19). Until the expense list was built, a simple placeholder page at `/expenses` was used.
 
-  With authentication, the parts that are already possible are automated. The rest stays Planned in the traceability matrix and is completed with the feature it depends on. Authentication is not marked Tested until then.
+  With authentication, the parts that were already possible were automated. The rest was completed with the feature it depended on, and all of them are now automated.
 - The start page is the dashboard (`/`) since ET19; before that it was the expense list. TC-AUTH-001 and TC-AUTH-014 check it. TC-AUTH-023 ends on it too.
 - TC-AUTH-033: a duplicate check in code does not stop two requests that arrive at the same moment (race condition). Only a unique index on the normalized email in the database does.
 - TC-AUTH-027 is Low because R11 (score 3) covers exactly this case. If it should be more important, the likelihood of R11 is raised in the test plan; the priority is not changed by hand.

@@ -27,7 +27,7 @@ A personal expense tracking app, built as a **QA portfolio project**. The focus 
 
 **Budget** (phase 1b): a monthly budget, overall and per category, valid from its month until the next change, with a question before past months change. The page shows spent, remaining and the used part (cut, never rounded up), lists other currencies as not included, and warns in words at 80%, at 100% and over the budget.
 
-**Planned expenses** (phase 1b, **web and API**): plan an expense for a month, pay it (which makes a linked expense) or skip it, compare planned, paid and still to pay with the budget, copy chosen items to the next month, with rules for past, current and future months.
+**Planned expenses** (phase 1b): plan an expense for a month, pay it (which makes a linked expense) or skip it, compare planned, paid and still to pay with the budget, copy chosen items to the next month, with rules for past, current and future months.
 
 **Groups** (phase 1b): collect expenses that belong together, such as a trip, and see their total per currency. An expense is in at most one group; adding it changes no report, budget or the expense itself. Expenses are chosen across pages and searches.
 
@@ -41,7 +41,7 @@ A personal expense tracking app, built as a **QA portfolio project**. The focus 
 | [User stories](docs/user-stories/) | Requirements with acceptance criteria |
 | [Test cases](docs/test-cases/) | Test design: data, technique, level, expected result |
 | [Traceability matrix](docs/test-cases/traceability.md) | Acceptance criterion → test cases → automated tests |
-| [Architecture](docs/architecture.md) | Layers, the path of a sign-in and an add-account request, and the rules behind accounts, categories, expenses, reports, budgets, planned expenses, groups and the export; colors and phone screens |
+| [Architecture](docs/architecture.md) | Layers, the path of a sign-in and an add-account request, and the rules behind accounts, categories, expenses, reports, budgets, planned expenses, groups, the export and the dashboard; colors and phone screens |
 
 ## Tech stack
 

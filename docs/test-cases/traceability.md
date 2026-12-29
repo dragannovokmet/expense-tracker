@@ -5,7 +5,7 @@ Links every acceptance criterion to the test cases that check it, the automated 
 - **Is every acceptance criterion tested?** Each row needs at least one positive and one negative test case.
 - **What is affected when something changes?** A changed AC shows which test cases and automated tests must be updated.
 
-The method names of the automated tests are listed once per test case, in the second table of each area, so they are not repeated for every AC. **Status** follows the README. The status of an AC is the weakest status of its test cases. A control borrowed from a feature that is not built yet (for example TC-EXP-038 in US-ACC-04/AC5) does not lower the status of an AC that its own test cases already cover.
+The method names of the automated tests are listed once per test case, in the second table of each area, so they are not repeated for every AC. **Status** follows the README. The status of an AC is the weakest status of its test cases. A control borrowed from a feature that is not built yet (as TC-EXP-038 in US-ACC-04/AC5 was, until the expenses were built) does not lower the status of an AC that its own test cases already cover.
 
 **The control is on the same level as the test it controls.** A UI negative test is paired with a UI positive test, and an API negative test with an API positive test. A row with several levels has a pair on each level.
 
@@ -39,8 +39,8 @@ A manual test case does not lower the status of an AC whose automated test cases
 | US-AUTH-01/AC1 | R6 | TC-AUTH-001, TC-AUTH-002, TC-AUTH-034 | TC-AUTH-003, TC-AUTH-010, TC-AUTH-034 | UI, API, DB | Passing in CI |
 | US-AUTH-01/AC2 | R2 | TC-AUTH-002 | TC-AUTH-003, TC-AUTH-033 | API, Integration, DB | Passing in CI |
 | US-AUTH-01/AC3 | R2 | TC-AUTH-004 (first registration stored normalized) | TC-AUTH-004 | API, DB | Passing in CI |
-| US-AUTH-01/AC4 | R6 | TC-AUTH-005 (valid emails), TC-AUTH-002 (API), TC-AUTH-001 (UI) | TC-AUTH-005, TC-AUTH-006, TC-AUTH-011 | Unit, API, UI | Passing in CI |
-| US-AUTH-01/AC5 | R6 | TC-AUTH-007 (8 characters), TC-AUTH-009 (8 characters, API), TC-AUTH-002 (API), TC-AUTH-001 (UI) | TC-AUTH-007, TC-AUTH-009, TC-AUTH-011 | Unit, API, UI | Passing in CI |
+| US-AUTH-01/AC4 | R6 | TC-AUTH-005 (valid emails), TC-AUTH-002 (API), TC-AUTH-001 (UI) | TC-AUTH-005, TC-AUTH-006, TC-AUTH-011 | Unit, API, UI, DB | Passing in CI |
+| US-AUTH-01/AC5 | R6 | TC-AUTH-007 (8 characters), TC-AUTH-009 (8 characters, API), TC-AUTH-002 (API), TC-AUTH-001 (UI) | TC-AUTH-007, TC-AUTH-009, TC-AUTH-011 | Unit, API, UI, DB | Passing in CI |
 | US-AUTH-01/AC6 | R6 | TC-AUTH-007 | TC-AUTH-007 (7 and 129 characters) | Unit | Passing in CI |
 | US-AUTH-01/AC7 | R6 | TC-AUTH-008 | TC-AUTH-008 | Unit | Passing in CI |
 | US-AUTH-01/AC8 | R6 | TC-AUTH-001 (matching confirmation) | TC-AUTH-010 | UI, API (confirmation is not sent to the API) | Passing in CI |
@@ -81,7 +81,7 @@ The level in front of a name is the test project (`tests/ExpenseTracker.UnitTest
 | TC-AUTH-007 | Passing in CI | Unit: `PasswordRulesTests.Password_shorter_than_8_characters_is_rejected`<br>Unit: `PasswordRulesTests.Password_at_a_length_boundary_is_accepted`<br>Unit: `PasswordRulesTests.Password_longer_than_128_characters_is_rejected` |  |
 | TC-AUTH-008 | Passing in CI | Unit: `PasswordRulesTests.Password_without_a_letter_or_a_digit_is_rejected`<br>Unit: `PasswordRulesTests.Password_with_a_letter_and_a_digit_is_accepted` |  |
 | TC-AUTH-009 | Passing in CI | API: `RegisterTests.Password_length_boundary_is_8_characters` |  |
-| TC-AUTH-010 | Passing in CI | UI: `RegisterTests.Different_password_confirmation_is_rejected_and_no_user_is_created` |  |
+| TC-AUTH-010 | Passing in CI | UI: `RegisterTests.Different_password_confirmation_is_rejected_and_no_user_is_created` | The API check (no user is created) is a step inside the UI test |
 | TC-AUTH-011 | Passing in CI | UI: `RegisterTests.Validation_messages_are_shown_next_to_the_fields_and_nothing_is_sent_until_fixed` | The automated control waits for the page after registration, the dashboard |
 | TC-AUTH-012 | Passing in CI | Integration: `RegistrationTests.Registration_response_contains_neither_the_password_nor_the_hash`<br>Integration: `UserStorageTests.Password_is_stored_only_as_a_hash` |  |
 | TC-AUTH-013 | Passing in CI | API: `PredefinedCategoryTests.User_registered_later_gets_exactly_the_predefined_categories` |  |
@@ -93,8 +93,8 @@ The level in front of a name is the test project (`tests/ExpenseTracker.UnitTest
 | TC-AUTH-019 | Passing in CI | Integration: `LockoutTests.Account_stays_locked_until_five_minutes_have_passed` |  |
 | TC-AUTH-020 | Passing in CI | Integration: `LockoutTests.Counter_starts_again_after_the_lockout_ends` |  |
 | TC-AUTH-021 | Passing in CI | Integration: `LockoutTests.Successful_sign_in_resets_the_counter` |  |
-| TC-AUTH-022 | Passing in CI | UI: `SignInTests.After_signing_in_the_user_returns_to_the_page_they_asked_for`<br>Unit: `ReturnUrlRulesTests.Address_inside_the_app_is_accepted` |  |
-| TC-AUTH-023 | Passing in CI | UI: `SignInTests.Return_address_to_another_site_is_ignored`<br>Unit: `ReturnUrlRulesTests.Address_to_another_site_is_replaced_with_the_start_page`<br>Unit: `ReturnUrlRulesTests.Encoded_slashes_are_not_decoded_and_stay_inside_the_app`<br>Unit: `ReturnUrlRulesTests.Invisible_and_look_alike_characters_stay_inside_the_app` | The start page is the dashboard since ET19 |
+| TC-AUTH-022 | Passing in CI | UI: `SignInTests.After_signing_in_the_user_returns_to_the_page_they_asked_for`<br>Unit: `ReturnUrlRulesTests.Address_inside_the_app_is_accepted`, `ReturnUrlRulesTests.Missing_address_gives_the_start_page` |  |
+| TC-AUTH-023 | Passing in CI | UI: `SignInTests.Return_address_to_another_site_is_ignored`<br>Unit: `ReturnUrlRulesTests.Address_to_another_site_is_replaced_with_the_start_page`<br>Unit: `ReturnUrlRulesTests.Encoded_slashes_are_not_decoded_and_stay_inside_the_app`<br>Unit: `ReturnUrlRulesTests.Invisible_and_look_alike_characters_stay_inside_the_app`, `ReturnUrlRulesTests.Missing_address_gives_the_start_page`, `ReturnUrlRulesTests.Default_port_is_the_same_origin_as_no_port` | The start page is the dashboard since ET19 |
 | TC-AUTH-024 | Passing in CI | UI: `SignOutTests.Signing_out_shows_the_sign_in_page_at_exactly_login` |  |
 | TC-AUTH-025 | Passing in CI | UI: `SignOutTests.After_signing_out_the_back_button_and_a_direct_address_lead_to_sign_in` | Checks a real expense since ET11: it is visible before sign-out and not after it |
 | TC-AUTH-026 | Passing in CI | API: `SessionTests.Old_session_is_rejected_after_sign_out` |  |
@@ -106,8 +106,8 @@ The level in front of a name is the test project (`tests/ExpenseTracker.UnitTest
 | TC-AUTH-032 | Passing in CI | API: `ChangeExpenseTests.An_expense_cannot_be_changed_to_use_another_users_records`, `ExpenseAccessTests.Another_users_category_account_and_card_are_rejected_and_nothing_is_stored` | Also checks a category, account and card of another user on change |
 | TC-AUTH-033 | Passing in CI | Integration: `RegistrationTests.Two_registrations_with_the_same_email_at_the_same_moment_create_one_user`<br>Integration: `UserStorageTests.Database_rejects_a_second_user_with_the_same_email`<br>Integration: `DatabaseSchemaTests.Email_index_is_unique` |  |
 | TC-AUTH-034 | Passing in CI | API: `RegisterTests.Password_is_not_trimmed`<br>Unit: `PasswordRulesTests.Password_is_not_trimmed` |  |
-| TC-AUTH-035 | Passing in CI | UI: `SignOutTests.Signing_out_in_a_second_tab_after_the_session_ended_still_leads_to_sign_in`<br>Unit: `AuthApiTests.Sign_out_succeeds_when_the_session_is_ended_or_was_already_gone` |  |
-| TC-AUTH-036 | Passing in CI | UI: `SignInTests.Wrong_credentials_show_one_message_and_keep_the_user_signed_out` |  |
+| TC-AUTH-035 | Passing in CI | UI: `SignOutTests.Signing_out_in_a_second_tab_after_the_session_ended_still_leads_to_sign_in`<br>Unit: `AuthApiTests.Sign_out_succeeds_when_the_session_is_ended_or_was_already_gone`, `UnauthorizedHandlerTests.Unauthorized_answer_to_a_normal_request_tells_the_app_the_session_is_gone` |  |
+| TC-AUTH-036 | Passing in CI | UI: `SignInTests.Wrong_credentials_show_one_message_and_keep_the_user_signed_out`<br>Unit: `AuthApiTests.Wrong_credentials_are_not_reported_as_an_expired_session`, `UnauthorizedHandlerTests.Unauthorized_answer_to_a_request_handled_by_its_caller_raises_nothing` |  |
 | TC-AUTH-037 | Passing in CI | UI: `SignOutTests.Sign_out_that_the_server_does_not_confirm_keeps_the_user_signed_in`<br>Unit: `AuthApiTests.Sign_out_fails_when_the_server_answers_with_an_error`<br>Unit: `AuthApiTests.Sign_out_fails_when_the_server_cannot_be_reached`<br>Unit: `AuthApiTests.Sign_out_fails_on_timeout` |  |
 | TC-AUTH-038 | Passing in CI | Integration: `SessionCookieTests.Session_cookie_is_HttpOnly_and_SameSite_Lax_and_Secure_in_production`<br>UI: `SessionCookieTests.Session_cookie_is_not_readable_by_page_scripts_after_signing_in` |  |
 
@@ -168,7 +168,7 @@ Where a test case of a neighboring AC is the positive or negative counterpart, i
 | US-ACC-04/AC1 | – | TC-ACC-049 | TC-ACC-049, TC-ACC-080 | API, UI | Passing in CI |
 | US-ACC-04/AC2 | – | TC-ACC-049, TC-ACC-050 | TC-ACC-049, TC-ACC-050, TC-ACC-073 (another user's number is not revealed) | API, UI, DB | Passing in CI |
 | US-ACC-04/AC3 | – | TC-ACC-051 | TC-ACC-052 (rename to an existing name) | API, UI | Passing in CI |
-| US-ACC-04/AC4 | R7 | TC-ACC-053 | TC-ACC-053 | UI, DB | Passing in CI |
+| US-ACC-04/AC4 | R7 | TC-ACC-053 | TC-ACC-053 | API, UI | Passing in CI |
 | US-ACC-04/AC5 | R7 | TC-ACC-056, TC-ACC-058, TC-EXP-038 (deleted after its last expense is deleted) | TC-ACC-058 | API, DB | Passing in CI |
 | US-ACC-04/AC6 | R7 | TC-ACC-057 | TC-ACC-057, TC-EXP-038 (409 while it still has an expense) | API, UI, DB | Passing in CI |
 | US-ACC-04/AC7 | R20 | TC-ACC-059 | TC-ACC-059 | API, UI | Passing in CI |
@@ -176,7 +176,7 @@ Where a test case of a neighboring AC is the positive or negative counterpart, i
 | US-ACC-04/AC9 | R7, R20 | TC-ACC-058, TC-ACC-059 | TC-ACC-058, TC-ACC-059 | API, UI | Passing in CI |
 | US-ACC-04/AC10 | R4 | TC-ACC-054 | TC-ACC-054 | API | Passing in CI |
 | US-ACC-04/AC11 | R5 | TC-ACC-055 | TC-ACC-055 | API, UI | Passing in CI |
-| US-ACC-04/AC12 | R7 | TC-ACC-053 | TC-ACC-053 | UI, DB | Passing in CI |
+| US-ACC-04/AC12 | R7 | TC-ACC-053 | TC-ACC-053 | API, UI | Passing in CI |
 | US-ACC-04/AC13 | R13, R4 | TC-ACC-061 | TC-ACC-061, TC-ACC-062 | API, DB | Passing in CI |
 | US-ACC-04/AC14 | – | TC-ACC-063 | TC-ACC-063 | UI | Passing in CI |
 | US-ACC-04/AC15 | – | TC-ACC-064 | TC-ACC-064 | UI | Passing in CI |
@@ -185,7 +185,7 @@ Where a test case of a neighboring AC is the positive or negative counterpart, i
 | US-ACC-05/AC1 | – | TC-ACC-065 | TC-ACC-065 | UI | Passing in CI |
 | US-ACC-05/AC2 | R6 | TC-ACC-065, TC-ACC-066 (online account without bank fields is stored) | TC-ACC-065, TC-ACC-067 | API, UI, DB | Passing in CI |
 | US-ACC-05/AC3 | R6 | TC-ACC-066 | TC-ACC-067 (online account with bank fields is not saved) | API, UI, DB | Passing in CI |
-| US-ACC-05/AC4 | R2 | TC-ACC-069 | TC-ACC-069 | API, DB | Passing in CI |
+| US-ACC-05/AC4 | R2 | TC-ACC-069 | TC-ACC-069 | API | Passing in CI |
 | US-ACC-05/AC5 | R6 | TC-ACC-068, TC-ACC-082 | TC-ACC-068, TC-ACC-082 | Unit, API | Passing in CI |
 | US-ACC-05/AC6 | R7 | TC-ACC-070 | TC-ACC-070 | API | Passing in CI |
 | US-ACC-05/AC7 | R6 | TC-ACC-071 | TC-ACC-071 | API, UI | Passing in CI |
@@ -215,7 +215,7 @@ The level in front of a name is the test project. All 82 test cases are passing 
 | TC-ACC-016 | Passing in CI | API: `AddBankAccountTests.Two_users_can_add_the_same_number`<br>Integration: `AccountStorageTests.Same_number_is_allowed_in_another_currency_and_for_another_user` |  |
 | TC-ACC-017 | Passing in CI | API: `AddBankAccountTests.Number_of_an_archived_account_is_still_a_duplicate` |  |
 | TC-ACC-018 | Passing in CI | Integration: `AccountConcurrencyTests.Same_number_sent_twice_at_the_same_moment_creates_one_account` |  |
-| TC-ACC-019 | Passing in CI | API: `AddBankAccountTests.Account_name_is_limited_to_50_characters`<br>API: `AddBankAccountTests.Empty_account_name_is_rejected`<br>Unit: `AccountRulesTests.Account_name_of_51_characters_is_rejected`<br>Unit: `AccountRulesTests.Account_name_within_the_limits_is_accepted`<br>Unit: `AccountRulesTests.Empty_account_name_is_rejected`<br>Unit: `AccountRulesTests.Spaces_around_a_name_of_50_characters_are_not_counted` |  |
+| TC-ACC-019 | Passing in CI | API: `AddBankAccountTests.Account_name_is_limited_to_50_characters`<br>API: `AddBankAccountTests.Empty_account_name_is_rejected`<br>Unit: `AccountRulesTests.Account_name_of_51_characters_is_rejected`<br>Unit: `AccountRulesTests.Account_name_within_the_limits_is_accepted`<br>Unit: `AccountRulesTests.Empty_account_name_is_rejected`<br>Unit: `AccountRulesTests.Spaces_around_a_name_of_50_characters_are_not_counted`, `AccountRulesTests.Name_of_51_characters_with_surrounding_spaces_is_rejected` |  |
 | TC-ACC-020 | Passing in CI | API: `AddBankAccountTests.Account_name_is_unique_per_user`<br>Integration: `AccountStorageTests.Database_rejects_the_same_name_for_one_user` |  |
 | TC-ACC-021 | Passing in CI | Integration: `AccountConcurrencyTests.Same_name_sent_twice_at_the_same_moment_creates_one_account`<br>Integration: `AccountStorageTests.Database_rejects_the_same_name_for_one_user` |  |
 | TC-ACC-022 | Passing in CI | API: `AddBankAccountTests.Bank_account_without_a_number_is_rejected`<br>Unit: `AccountNumberRulesTests.Empty_number_is_rejected` |  |
@@ -271,7 +271,7 @@ The level in front of a name is the test project. All 82 test cases are passing 
 | TC-ACC-072 | Passing in CI | API: `AccountAccessTests.List_contains_only_the_accounts_of_the_user`<br>API: `CardLifecycleTests.Cards_offered_for_new_expenses_belong_to_the_user` |  |
 | TC-ACC-073 | Passing in CI | UI: `AccountDetailsTests.An_account_that_is_not_the_users_is_shown_as_not_found`<br>API: `AccountAccessTests.Another_users_account_cannot_be_read_or_changed`<br>API: `AccountAccessTests.Invalid_change_of_another_users_account_answers_404_without_field_errors` |  |
 | TC-ACC-074 | Passing in CI | API: `CardAccessTests.Another_users_accounts_and_cards_cannot_be_used_for_cards`<br>API: `CardAccessTests.Invalid_card_requests_for_another_users_resources_answer_404_without_field_errors` |  |
-| TC-ACC-075 | Passing in CI | UI: `AccessibilityTests.Account_pages_have_no_WCAG_2_1_AA_violations` | One test goes through ten states of the pages (list, both new account forms, the form with errors, details with a card, number revealed, the questions for a duplicate card, deleting a card and deleting an account, and the account that cannot be deleted). The last one uses a replaced API answer until expenses exist |
+| TC-ACC-075 | Passing in CI | UI: `AccessibilityTests.Account_pages_have_no_WCAG_2_1_AA_violations` | One test goes through ten states of the pages (list, both new account forms, the form with errors, details with a card, number revealed, the questions for a duplicate card, deleting a card and deleting an account, and the account that cannot be deleted). The last one uses a real expense |
 | TC-ACC-076 | Passing in CI | UI: `AddBankAccountFormTests.A_double_click_on_Save_creates_one_bank_account`<br>UI: `OnlineAccountFormTests.A_double_click_on_Save_creates_one_online_account` | The API check (one account) is a step inside the UI tests |
 | TC-ACC-077 | Passing in CI | UI: `CardTests.A_double_click_on_Save_creates_one_card` | The API check (one card) is a step inside the UI test |
 | TC-ACC-078 | Passing in CI | API: `BankRecognitionTests.Typed_bank_name_is_limited_to_100_characters`<br>Unit: `AccountRulesTests.Bank_name_length_is_limited_to_100_characters`<br>Unit: `AccountRulesTests.Missing_bank_name_is_accepted` |  |
@@ -342,16 +342,16 @@ The level in front of a name is the test project. All 33 test cases are passing 
 | TC-CAT-016 | Passing in CI | API: `ManageCategoryTests.Rename_to_the_name_of_an_archived_category_offers_no_restore`<br>UI: `CategoryDetailsTests.Renaming_to_the_name_of_an_archived_category_is_rejected_without_an_offer_to_restore` |  |
 | TC-CAT-017 | Passing in CI | API: `ManageCategoryTests.Color_can_be_changed_to_another_palette_color_only`, `ExpenseRelationsTests.Changing_the_color_of_a_category_keeps_its_expenses`<br>UI: `CategoryDetailsTests.Changing_the_color_shows_the_new_color_in_the_list`, `ExpenseRelationsTests.Changing_the_color_of_a_category_keeps_its_expenses_in_it` | `#FFFFFF` cannot be chosen in the form, so it is checked in the API test only. |
 | TC-CAT-018 | Passing in CI | API: `ManageCategoryTests.Category_without_expenses_goes_through_its_life_cycle` |  |
-| TC-CAT-019 | Passing in CI | API: `ExpenseRelationsTests.A_category_with_an_expense_cannot_be_deleted_active_or_archived` |  |
+| TC-CAT-019 | Passing in CI | API: `ExpenseRelationsTests.A_category_with_an_expense_cannot_be_deleted_active_or_archived`<br>UI: `ExpenseRelationsTests.A_category_with_an_expense_cannot_be_deleted_active_or_archived` |  |
 | TC-CAT-020 | Passing in CI | API: `ManageCategoryTests.Archived_category_is_not_in_the_active_list_until_it_is_restored`<br>UI: `ExpensePaymentFormTests.An_archived_category_is_not_offered_for_a_new_expense_until_it_is_restored` |  |
-| TC-CAT-021 | Passing in CI | API: `ExpenseRelationsTests.An_archived_category_stays_on_old_expenses_and_in_the_filter` |  |
+| TC-CAT-021 | Passing in CI | API: `ExpenseRelationsTests.An_archived_category_stays_on_old_expenses_and_in_the_filter`<br>UI: `ExpenseRelationsTests.An_archived_category_stays_on_old_expenses_and_in_the_filter` |  |
 | TC-CAT-022 | Passing in CI | API: `ExpenseRelationsTests.Editing_an_expense_keeps_its_archived_category`<br>UI: `ExpensePaymentFormTests.Editing_an_expense_keeps_its_archived_category` |  |
 | TC-CAT-023 | Passing in CI | API: `ManageCategoryTests.Last_active_category_cannot_be_archived`<br>UI: `CategoryDetailsTests.The_last_active_category_cannot_be_archived` |  |
 | TC-CAT-024 | Passing in CI | API: `ManageCategoryTests.Last_active_category_cannot_be_deleted_but_an_archived_one_can`<br>UI: `CategoryDetailsTests.The_last_active_category_cannot_be_deleted_but_an_archived_one_can` |  |
 | TC-CAT-025 | Passing in CI | Integration: `CategoryConcurrencyTests.Last_two_active_categories_archived_at_the_same_moment_leave_one_active` |  |
 | TC-CAT-026 | Passing in CI | API: `ManageCategoryTests.Deleted_category_does_not_block_its_name` |  |
 | TC-CAT-027 | Passing in CI | API: `ManageCategoryTests.Archived_category_blocks_its_name_and_is_offered_for_restore`<br>UI: `CategoryFormTests.An_archived_name_is_offered_for_restore_and_restore_brings_back_the_original_category` |  |
-| TC-CAT-028 | Passing in CI | API: `ExpenseRelationsTests.The_last_active_category_with_expenses_cannot_be_deleted_for_the_last_active_reason` |  |
+| TC-CAT-028 | Passing in CI | API: `ExpenseRelationsTests.The_last_active_category_with_expenses_cannot_be_deleted_for_the_last_active_reason`<br>UI: `ExpenseRelationsTests.The_last_active_category_with_expenses_cannot_be_deleted_for_the_last_active_reason` |  |
 | TC-CAT-029 | Passing in CI | UI: `CategoryDetailsTests.Delete_asks_for_confirmation_and_cancel_keeps_the_category` |  |
 | TC-CAT-030 | Passing in CI | API: `ManageCategoryTests.List_is_filtered_by_status`<br>API: `ManageCategoryTests.Unknown_status_is_rejected`<br>UI: `CategoryListTests.Status_filter_shows_active_archived_or_all_categories_and_marks_the_archived_one` |  |
 | TC-CAT-031 | Passing in CI | API: `CategoryAccessTests.List_contains_only_the_users_own_categories` |  |
@@ -378,13 +378,13 @@ The level in front of a name is the test project. All 33 test cases are passing 
 | US-EXP-01/AC12 | R6 | TC-EXP-012 | TC-EXP-012 | Unit, API, UI | Passing in CI |
 | US-EXP-01/AC13 | R17 | TC-EXP-013 | TC-EXP-013 | API, UI | Passing in CI |
 | US-EXP-01/AC14 | R13 | TC-EXP-014 | TC-EXP-014 | API, UI, DB | Passing in CI |
-| US-EXP-01/AC15 | R19 | TC-EXP-015 | TC-EXP-015 | Unit, UI, DB | Passing in CI |
-| US-EXP-01/AC16 | R19 | TC-EXP-015 (two decimals accepted) | TC-EXP-016 | Unit, UI, DB | Passing in CI |
+| US-EXP-01/AC15 | R19 | TC-EXP-015 | TC-EXP-015 | Unit, UI | Passing in CI |
+| US-EXP-01/AC16 | R19 | TC-EXP-015 (two decimals accepted) | TC-EXP-016 | Unit, UI | Passing in CI |
 | US-EXP-01/AC17 | R19 | TC-EXP-017 | TC-EXP-017 | API, UI | Passing in CI |
-| US-EXP-01/AC18 | R19 | TC-EXP-015 (amounts without a thousands separator accepted) | TC-EXP-018 | Unit, UI, DB | Passing in CI |
+| US-EXP-01/AC18 | R19 | TC-EXP-015 (amounts without a thousands separator accepted) | TC-EXP-018 | Unit, UI | Passing in CI |
 | US-EXP-01/AC19 | R3 | TC-EXP-006 | TC-EXP-006 | Unit, Integration | Passing in CI |
 | US-EXP-01/AC20 | R3 | TC-EXP-009 | TC-EXP-009 | Unit, API, DB | Passing in CI |
-| US-EXP-01/AC21 | R19 | TC-EXP-015 (valid amounts accepted) | TC-EXP-019 | Unit, UI, DB | Passing in CI |
+| US-EXP-01/AC21 | R19 | TC-EXP-015 (valid amounts accepted) | TC-EXP-019 | Unit, UI | Passing in CI |
 | US-EXP-01/AC22 | R6 | TC-EXP-020 | TC-EXP-020 | API | Passing in CI |
 | US-EXP-01/AC23 | R20 | TC-EXP-021 | TC-EXP-021 | API | Passing in CI |
 | US-EXP-02/AC1 | R20 | TC-EXP-022, TC-EXP-031 | TC-EXP-022, TC-EXP-031 | Unit, API, UI, DB | Passing in CI |
@@ -414,7 +414,7 @@ The level in front of a name is the test project. All 33 test cases are passing 
 | US-EXP-04/AC2 | R8 | TC-EXP-041 | TC-EXP-041 | API, UI | Passing in CI |
 | US-EXP-04/AC3 | R8 | TC-EXP-041 | TC-EXP-041 | API, UI | Passing in CI |
 | US-EXP-04/AC4 | R8 | TC-EXP-042 | TC-EXP-042 | API, UI | Passing in CI |
-| US-EXP-04/AC5 | R3 | TC-EXP-043 | TC-EXP-043 | API | Passing in CI |
+| US-EXP-04/AC5 | R3 | TC-EXP-043 | TC-EXP-043 | API, UI | Passing in CI |
 | US-EXP-04/AC6 | R8 | TC-EXP-044 | TC-EXP-044 | API, UI | Passing in CI |
 | US-EXP-04/AC7 | R8 | TC-EXP-045 | TC-EXP-045 | API | Passing in CI |
 | US-EXP-04/AC8 | R8 | TC-EXP-046 | TC-EXP-046 | API | Passing in CI |
@@ -457,17 +457,17 @@ The level in front of a name is the test project. All 66 test cases are passing 
 | TC-EXP-010 | Passing in CI | API: `CreateExpenseTests.A_date_two_days_ahead_is_rejected_and_yesterday_is_accepted` |  |
 | TC-EXP-011 | Passing in CI | API: `CreateExpenseTests.Category_is_required`<br>UI: `NewExpenseFormTests.Category_is_required_and_the_form_is_saved_when_one_is_chosen` |  |
 | TC-EXP-012 | Passing in CI | Unit: `ExpenseTextRulesTests.Merchant_and_description_accept_100_characters_and_reject_101`, `ExpenseTextRulesTests.A_blank_text_is_empty`, `ExpenseTextRulesTests.Merchant_and_description_may_contain_line_breaks_and_tabs`<br>API: `CreateExpenseTests.Texts_at_the_limit_are_accepted_and_longer_ones_are_rejected`, `CreateExpenseTests.A_merchant_of_spaces_is_stored_empty_and_line_breaks_are_allowed`<br>UI: `NewExpenseFormTests.Texts_stop_at_their_limits_and_the_text_at_the_limit_is_saved`, `NewExpenseFormTests.A_merchant_of_spaces_only_is_saved_as_no_merchant` |  |
-| TC-EXP-013 | Passing in CI | UI: `NewExpenseFormTests.A_double_click_on_Save_creates_one_expense` |  |
+| TC-EXP-013 | Passing in CI | UI: `NewExpenseFormTests.A_double_click_on_Save_creates_one_expense` | The API check (one expense) is a step inside the UI test |
 | TC-EXP-014 | Passing in CI | API: `CreateExpenseTests.Every_supported_currency_is_stored_as_sent`, `CreateExpenseTests.A_currency_that_is_not_exactly_a_supported_code_is_rejected`<br>UI: `NewExpenseFormTests.An_expense_in_EUR_is_saved_and_shown_in_EUR_also_from_a_KM_account` |  |
 | TC-EXP-015 | Passing in CI | Unit: `AmountRulesTests.Decimal_comma_and_point_are_both_accepted`<br>UI: `NewExpenseFormTests.A_decimal_comma_and_a_decimal_point_are_both_accepted` |  |
 | TC-EXP-016 | Passing in CI | UI: `NewExpenseFormTests.A_third_decimal_cannot_be_typed` |  |
-| TC-EXP-017 | Passing in CI | UI: `NewExpenseFormTests.A_pasted_third_decimal_is_reported_and_not_cut` |  |
+| TC-EXP-017 | Passing in CI | UI: `NewExpenseFormTests.A_pasted_third_decimal_is_reported_and_not_cut` | The API check (no expense, then one of 10.55) is a step inside the UI test |
 | TC-EXP-018 | Passing in CI | Unit: `AmountRulesTests.A_thousands_separator_is_rejected_and_never_misread`<br>UI: `NewExpenseFormTests.A_thousands_separator_is_rejected_and_never_misread`, `NewExpenseFormTests.A_thousand_written_without_a_separator_is_accepted` |  |
 | TC-EXP-019 | Passing in CI | Unit: `AmountRulesTests.Text_that_is_not_an_amount_is_rejected`<br>UI: `NewExpenseFormTests.Text_that_is_not_an_amount_is_rejected` |  |
 | TC-EXP-020 | Passing in CI | Unit: `ExpenseTextRulesTests.Required_message_names_the_field`, `PaymentRulesTests.An_unknown_payment_method_is_not_parsed`<br>API: `CreateExpenseTests.A_missing_required_field_is_rejected` |  |
 | TC-EXP-021 | Passing in CI | API: `CreateExpenseTests.An_archived_category_account_or_card_is_rejected_and_the_active_ones_are_accepted` |  |
 | TC-EXP-022 | Passing in CI | API: `PaymentTests.A_cash_expense_with_an_account_is_rejected_and_without_one_is_accepted`<br>UI: `ExpensePaymentFormTests.A_cash_expense_has_no_account_and_no_card` |  |
-| TC-EXP-023 | Passing in CI | UI: `ExpensePaymentFormTests.The_cards_offered_are_the_active_cards_of_the_chosen_account` |  |
+| TC-EXP-023 | Passing in CI | UI: `ExpensePaymentFormTests.The_cards_offered_are_the_active_cards_of_the_chosen_account` | The API check (the saved account and card) is a step inside the UI test |
 | TC-EXP-024 | Passing in CI | API: `ChangeExpenseTests.Changing_only_the_amount_of_an_expense_without_account_keeps_it_without_account`, `PaymentTests.A_card_payment_without_account_and_card_is_stored_without_them`<br>UI: `ExpensePaymentFormTests.A_card_expense_without_account_and_card_stays_without_them_when_the_amount_is_edited` |  |
 | TC-EXP-025 | Passing in CI | API: `PaymentTests.Payment_method_account_and_card_follow_the_decision_table` | Covered by the decision table test (one row for an online account paid from its balance) |
 | TC-EXP-026 | Passing in CI | API: `PaymentTests.Payment_method_account_and_card_follow_the_decision_table` | Covered by the decision table test (a PayPal payment passed to a bank card) |
@@ -485,9 +485,9 @@ The level in front of a name is the test project. All 66 test cases are passing 
 | TC-EXP-038 | Passing in CI | API: `ChangeExpenseTests.After_the_last_expense_is_deleted_its_category_and_account_can_be_deleted` |  |
 | TC-EXP-039 | Passing in CI | API: `ChangeExpenseTests.An_expense_is_deleted_even_if_it_was_changed_in_the_meantime` |  |
 | TC-EXP-040 | Passing in CI | Integration: `ExpenseStorageTests.Sorting_by_date_orders_moments_around_the_clock_change`<br>API: `ExpenseListTests.List_is_sorted_by_date_newest_first_with_20_per_page_by_default`<br>UI: `ExpenseListTests.The_newest_expense_is_first_and_a_page_has_20_rows` |  |
-| TC-EXP-041 | Passing in CI | API: `ExpenseListTests.Twenty_expenses_are_one_page_and_a_21st_goes_to_page_two` |  |
+| TC-EXP-041 | Passing in CI | API: `ExpenseListTests.Twenty_expenses_are_one_page_and_a_21st_goes_to_page_two`<br>UI: `ExpenseListTests.Twenty_expenses_are_one_page_and_a_21st_goes_to_page_two` |  |
 | TC-EXP-042 | Passing in CI | Unit: `ExpenseListRulesTests.Page_size_is_20_50_or_100`<br>API: `ExpenseListTests.Page_sizes_50_and_100_give_that_many_and_a_page_after_the_last_is_empty`, `ExpenseListTests.The_biggest_page_number_gives_an_empty_page_with_the_right_total`, `ExpenseListTests.A_page_size_or_page_that_is_not_allowed_is_rejected`<br>UI: `ExpenseListTests.A_page_size_of_50_or_100_shows_that_many_rows` |  |
-| TC-EXP-043 | Passing in CI | Unit: `ExpenseListRulesTests.Period_with_the_same_start_and_end_is_valid_and_a_reversed_one_is_not`<br>Integration: `ExpenseStorageTests.Cast_to_date_gives_the_local_date_not_the_utc_date`<br>API: `ExpenseListTests.Period_includes_the_first_and_the_last_local_day` |  |
+| TC-EXP-043 | Passing in CI | Unit: `ExpenseListRulesTests.Period_with_the_same_start_and_end_is_valid_and_a_reversed_one_is_not`<br>Integration: `ExpenseStorageTests.Cast_to_date_gives_the_local_date_not_the_utc_date`<br>API: `ExpenseListTests.Period_includes_the_first_and_the_last_local_day`<br>UI: `ExpenseListTests.The_period_filter_includes_the_first_and_the_last_day_and_reports_a_reversed_period` |  |
 | TC-EXP-044 | Passing in CI | API: `ExpenseFilterTests.Category_filter_returns_the_chosen_categories_also_when_one_is_archived`<br>UI: `ExpenseListTests.The_category_filter_finds_the_chosen_categories_also_an_archived_one` |  |
 | TC-EXP-045 | Passing in CI | API: `ExpenseFilterTests.Payment_method_filter_returns_only_the_chosen_methods` |  |
 | TC-EXP-046 | Passing in CI | Unit: `ExpenseListRulesTests.Amount_range_minimum_cannot_be_greater_than_maximum`<br>API: `ExpenseListTests.Amount_range_includes_both_ends` |  |
@@ -497,7 +497,7 @@ The level in front of a name is the test project. All 66 test cases are passing 
 | TC-EXP-050 | Passing in CI | Integration: `ExpenseStorageTests.Sequence_follows_the_creation_order`, `ExpenseStorageTests.Sorting_by_date_orders_moments_around_the_clock_change`<br>API: `ExpenseListTests.Equal_values_are_ordered_by_creation_and_no_expense_repeats_between_pages`, `ExpenseListTests.In_the_default_list_an_expense_added_later_with_the_same_date_is_above_the_earlier_one`, `ExpenseListTests.Sorting_by_amount_and_by_date_orders_correctly_in_both_directions` | Equal values are ordered by creation, in the direction of the sort (US-EXP-04/AC11 notes) |
 | TC-EXP-051 | Passing in CI | API: `ExpenseFilterTests.Combined_filters_return_only_the_expenses_that_match_all_of_them` |  |
 | TC-EXP-052 | Passing in CI | UI: `ExpenseListTests.A_filter_without_results_says_so_and_clear_filters_shows_everything_again` |  |
-| TC-EXP-053 | Passing in CI | API: `ExpenseListTests.Totals_are_per_currency_over_all_filtered_expenses` |  |
+| TC-EXP-053 | Passing in CI | API: `ExpenseListTests.Totals_are_per_currency_over_all_filtered_expenses`<br>UI: `ExpenseListTests.Totals_are_per_currency_over_all_filtered_expenses` |  |
 | TC-EXP-054 | Passing in CI | API: `ExpenseFilterTests.No_account_filter_returns_expenses_without_an_account`<br>UI: `ExpenseListTests.The_No_account_filter_shows_the_expenses_without_an_account` |  |
 | TC-EXP-055 | Passing in CI | API: `ExpenseFilterTests.Account_filter_returns_the_chosen_accounts_also_when_one_is_archived`<br>UI: `ExpenseListTests.The_account_filter_finds_the_chosen_accounts_also_an_archived_one` |  |
 | TC-EXP-056 | Passing in CI | UI: `ExpenseListTests.A_changed_filter_search_or_sorting_goes_back_to_page_1` |  |
@@ -640,7 +640,7 @@ The level in front of a name is the test project. All 33 test cases are passing 
 | US-BUD-02/AC12 | R1 | TC-BUD-015 | TC-BUD-015 | API, UI | Passing in CI |
 | US-BUD-02/AC13 | R1 | TC-BUD-015 | TC-BUD-015 | API, UI | Passing in CI |
 | US-BUD-02/AC14 | R1 | TC-BUD-014 | TC-BUD-014 | Unit, API, UI | Passing in CI |
-| US-BUD-02/AC15 | R1 | TC-BUD-014 | TC-BUD-014 | UI | Passing in CI |
+| US-BUD-02/AC15 | R1 | TC-BUD-014 | TC-BUD-014 | Unit, API, UI | Passing in CI |
 | US-BUD-02/AC16 | R3 | TC-BUD-032 | TC-BUD-032 | Unit, UI | Passing in CI |
 | US-BUD-02/AC17 | R7 | TC-BUD-033 | TC-BUD-033 | API, UI | Passing in CI |
 | US-BUD-02/AC18 | R1 | TC-BUD-034 | TC-BUD-034 | Unit, UI | Passing in CI |
@@ -785,14 +785,14 @@ Tests of cases found while the budget was built. They count in no column of the 
 | US-PLN-04/AC5 | R14 | TC-PLN-039 | TC-PLN-039 | Unit, API | Passing in CI |
 | US-PLN-04/AC6 | R14 | TC-PLN-038 | TC-PLN-038 | API, UI, DB | Passing in CI |
 | US-PLN-04/AC7 | R14 | TC-PLN-041 | TC-PLN-041 | API, UI | Passing in CI |
-| US-PLN-04/AC8 | R14 | TC-PLN-042 | TC-PLN-042 | API, UI, DB | Passing in CI |
-| US-PLN-04/AC9 | R14 | TC-PLN-043 | TC-PLN-043 | API, UI, DB | Passing in CI |
+| US-PLN-04/AC8 | R14 | TC-PLN-042 | TC-PLN-042 | API, UI | Passing in CI |
+| US-PLN-04/AC9 | R14 | TC-PLN-043 | TC-PLN-043 | API, UI | Passing in CI |
 | US-PLN-04/AC10 | R14 | TC-PLN-044 | TC-PLN-044 | Integration, UI | Passing in CI |
 | US-PLN-04/AC11 | R14 | TC-PLN-044 | TC-PLN-044 | Integration, UI | Passing in CI |
 | US-PLN-04/AC12 | R14 | TC-PLN-044 | TC-PLN-044 | Integration, UI | Passing in CI |
 | US-PLN-04/AC13 | R14 | TC-PLN-045 | TC-PLN-045 | Integration, UI, DB | Passing in CI |
 | US-PLN-04/AC14 | R14 | TC-PLN-040 | TC-PLN-040 | API, UI | Passing in CI |
-| US-PLN-04/AC15 | R2 | TC-PLN-046 | TC-PLN-046 | API, DB | Passing in CI |
+| US-PLN-04/AC15 | R2 | TC-PLN-046 | TC-PLN-046 | API | Passing in CI |
 | US-PLN-04/AC16 | R6 | TC-PLN-047 | TC-PLN-047 | API, UI | Passing in CI |
 | US-PLN-04/AC17 | R14 | TC-PLN-041 | TC-PLN-041 | API, UI | Passing in CI |
 | US-PLN-04/AC18 | R7 | TC-PLN-048 | TC-PLN-048 | API, UI | Passing in CI |
@@ -831,7 +831,7 @@ Tests of cases found while the budget was built. They count in no column of the 
 | TC-PLN-006 | Passing in CI | Unit: `PlannedItemRulesTests.Account_and_card_follow_the_payment_method`<br>Integration: `PlannedExpenseStorageTests.Database_rejects_a_card_without_an_account`<br>API: `AddPlannedTests.Payment_method_account_and_card`<br>UI: `PlannedAddTests.Account_and_card_need_a_payment_method` |  |
 | TC-PLN-007 | Passing in CI | API: `AddPlannedTests.A_new_item_cannot_use_an_archived_category_account_or_card`<br>UI: `PlannedAddTests.Archived_values_are_not_offered_for_a_new_item` |  |
 | TC-PLN-008 | Passing in CI | API: `AddPlannedTests.Items_in_different_currencies_and_from_different_accounts` |  |
-| TC-PLN-009 | Passing in CI | UI: `PlannedAddTests.A_double_click_on_Save_plans_one_item` |  |
+| TC-PLN-009 | Passing in CI | UI: `PlannedAddTests.A_double_click_on_Save_plans_one_item` | The API check (one item) is a step inside the UI test |
 | TC-PLN-010 | Passing in CI | API: `AddPlannedTests.Items_of_another_user` |  |
 | TC-PLN-011 | Passing in CI | Integration: `PlannedExpenseStorageTests.What_only_the_plan_uses_cannot_be_deleted`, `PlannedExpenseStorageTests.The_message_about_expenses_comes_first`, `PlannedExpenseStorageTests.What_the_plan_no_longer_uses_can_be_deleted`<br>API: `AddPlannedTests.A_category_account_or_card_used_by_the_plan_cannot_be_deleted`<br>UI: `PlannedChangeTests.A_category_used_by_the_plan_cannot_be_deleted` |  |
 | TC-PLN-012 | Passing in CI | Integration: `PlannedExpenseRuleTests.Deleting_what_an_item_starts_to_use` |  |
@@ -842,7 +842,7 @@ Tests of cases found while the budget was built. They count in no column of the 
 | TC-PLN-017 | Passing in CI | Integration: `PlannedExpenseRuleTests.Paying_an_item_of_another_month`<br>API: `PayPlannedTests.Paying_an_item_of_another_month_makes_an_expense_of_today` |  |
 | TC-PLN-018 | Passing in CI | API: `PayPlannedTests.Deleting_the_expense_returns_the_item_to_planned`<br>UI: `PlannedPayTests.Deleting_the_expense_of_an_item_asks_and_returns_it_to_planned`, `PlannedPayTests.Deleting_an_expense_without_a_plan_asks_the_usual_question` |  |
 | TC-PLN-019 | Passing in CI | API: `PayPlannedTests.A_change_of_the_expense_keeps_the_link` |  |
-| TC-PLN-020 | Passing in CI | Integration: `PlannedExpenseRuleTests.An_item_is_paid_once_and_never_skipped_with_an_expense`, `PlannedExpenseStorageTests.One_expense_cannot_pay_two_items`<br>UI: `PlannedPayTests.Paying_in_two_tabs_makes_one_expense` |  |
+| TC-PLN-020 | Passing in CI | Integration: `PlannedExpenseRuleTests.An_item_is_paid_once_and_never_skipped_with_an_expense`, `PlannedExpenseStorageTests.One_expense_cannot_pay_two_items`, `PlannedExpenseStorageTests.Database_rejects_a_state_that_does_not_match_the_expense`<br>UI: `PlannedPayTests.Paying_in_two_tabs_makes_one_expense` |  |
 | TC-PLN-021 | Passing in CI | API: `PayPlannedTests.Paying_with_an_archived_category_account_or_card`<br>UI: `PlannedPayTests.An_archived_value_is_left_empty_with_a_message`, `PlannedPayTests.Choosing_another_account_removes_the_message` |  |
 | TC-PLN-022 | Passing in CI | UI: `PlannedPayTests.The_pay_form_takes_the_payment_method_of_the_item_or_Card` |  |
 | TC-PLN-023 | Passing in CI | API: `PayPlannedTests.A_deleted_item_cannot_be_paid_or_skipped`<br>Unit: `PlannedApiTests.An_action_on_a_deleted_item_says_that_it_no_longer_exists`<br>UI: `PlannedActionTests.Skipping_an_item_that_was_deleted_says_so_and_removes_it`, `PlannedPayTests.Paying_an_item_that_was_deleted_says_so_and_links_to_the_plan`, `PlannedPayTests.The_pay_address_of_an_item_that_is_not_there_says_so` |  |
@@ -862,7 +862,7 @@ Tests of cases found while the budget was built. They count in no column of the 
 | TC-PLN-037 | Passing in CI | UI: `PlannedActionTests.The_state_of_an_item_is_written_as_text` |  |
 | TC-PLN-038 | Passing in CI | API: `CopyPlannedTests.Only_the_chosen_items_are_copied_as_they_were_planned`<br>UI: `PlannedCopyTests.Only_the_chosen_items_are_copied_as_they_were_planned` |  |
 | TC-PLN-039 | Passing in CI | Unit: `CopyDateRulesTests.The_date_moves_by_one_month`<br>API: `CopyPlannedTests.The_expected_date_moves_by_one_month` |  |
-| TC-PLN-040 | Passing in CI | API: `CopyPlannedTests.Without_a_chosen_item_nothing_is_copied`<br>UI: `PlannedCopyTests.Nothing_is_chosen_in_advance` |  |
+| TC-PLN-040 | Passing in CI | Unit: `CopySelectionTests.Nothing_is_chosen_until_the_user_chooses`<br>API: `CopyPlannedTests.Without_a_chosen_item_nothing_is_copied`<br>UI: `PlannedCopyTests.Nothing_is_chosen_in_advance` |  |
 | TC-PLN-041 | Passing in CI | API: `CopyPlannedTests.A_month_that_has_a_plan_is_not_changed`<br>UI: `PlannedCopyTests.A_month_that_has_a_plan_is_not_changed` |  |
 | TC-PLN-042 | Passing in CI | API: `CopyPlannedTests.Delete_all_and_copy_replaces_the_plan`<br>UI: `PlannedCopyTests.Delete_all_and_copy_replaces_the_plan_of_the_month`, `PlannedCopyTests.Replacing_one_item_asks_in_the_singular`, `PlannedCopyTests.A_next_month_emptied_in_the_meantime_is_copied_to_without_a_question` |  |
 | TC-PLN-043 | Passing in CI | API: `CopyPlannedTests.A_replacement_that_fails_keeps_the_old_plan`<br>UI: `PlannedCopyTests.Cancel_at_the_second_question_keeps_the_old_plan`, `PlannedCopyTests.When_the_next_month_cannot_be_read_nothing_is_asked_or_replaced` |  |
@@ -878,7 +878,7 @@ Tests of cases found while the budget was built. They count in no column of the 
 | TC-PLN-053 | Passing in CI | UI: `PlannedActionTests.Each_delete_asks_first_and_Cancel_changes_nothing`, `PlannedActionTests.Delete_all_of_one_item_asks_in_the_singular`, `PlannedActionTests.A_planned_item_of_the_current_month_is_deleted_after_the_question` |  |
 | TC-PLN-054 | Passing in CI | API: `ChangePlannedTests.Delete_all_touches_one_month_of_one_user` |  |
 | TC-PLN-055 | Passing in CI | Integration: `PlannedExpenseStorageTests.Version_changes_with_every_save`<br>API: `ChangePlannedTests.A_change_with_an_old_version_is_rejected`<br>UI: `PlannedChangeTests.The_second_save_from_two_tabs_is_rejected` |  |
-| TC-PLN-056 | Passing in CI | API: `ChangePlannedTests.Changing_or_deleting_a_deleted_item`<br>UI: `PlannedChangeTests.Saving_an_item_that_was_deleted_says_so_and_shows_the_plan`, `PlannedActionTests.Deleting_an_item_that_was_deleted_says_so_and_refreshes_the_plan` |  |
+| TC-PLN-056 | Passing in CI | Unit: `PlannedApiTests.A_deleted_item_is_not_an_error_of_the_server`<br>API: `ChangePlannedTests.Changing_or_deleting_a_deleted_item`<br>UI: `PlannedChangeTests.Saving_an_item_that_was_deleted_says_so_and_shows_the_plan`, `PlannedActionTests.Deleting_an_item_that_was_deleted_says_so_and_refreshes_the_plan` |  |
 | TC-PLN-057 | Passing in CI | API: `ChangePlannedTests.An_archived_record_stays_on_the_item_but_another_one_cannot_be_chosen`<br>UI: `PlannedChangeTests.Archived_values_stay_on_the_item_when_it_is_changed` |  |
 | TC-PLN-058 | Passing in CI | API: `ChangePlannedTests.A_change_follows_the_rules_of_a_new_item`<br>UI: `PlannedChangeTests.A_refused_change_keeps_the_old_values` |  |
 | TC-PLN-059 | Passing in CI | API: `ChangePlannedTests.A_change_of_a_paid_item_does_not_change_its_expense`<br>UI: `PlannedChangeTests.A_change_of_a_paid_item_does_not_change_its_expense` |  |
@@ -959,7 +959,7 @@ Tests of cases found while the planned expenses were built. They count in no col
 | US-GRP-02/AC12 | R2 | TC-GRP-018 | TC-GRP-018 | API, DB | Passing in CI |
 | US-GRP-02/AC13 | R17 | TC-GRP-019 | TC-GRP-019 | Integration, UI, DB | Passing in CI |
 | US-GRP-02/AC14 | R17 | TC-GRP-019 | TC-GRP-019 | Integration, UI, DB | Passing in CI |
-| US-GRP-02/AC15 | R15 | TC-GRP-021 | TC-GRP-021 | API, UI, DB | Passing in CI |
+| US-GRP-02/AC15 | R15 | TC-GRP-021 | TC-GRP-021 | API, UI | Passing in CI |
 | US-GRP-02/AC16 | R18 | TC-GRP-022 | TC-GRP-022 | API, UI | Passing in CI |
 | US-GRP-02/AC17 | R8 | TC-GRP-023 | TC-GRP-023 | API, UI | Passing in CI |
 | US-GRP-02/AC18 | R15 | TC-GRP-024 | TC-GRP-024 | API, UI | Passing in CI |
