@@ -121,6 +121,31 @@ public sealed class ReportPeriodTests : ReportsUiTestBase
         await Expect(Reports.EmptyMessage).ToHaveCountAsync(0);
     }
 
+    // Error guessing: an answer that cannot be read is a failed load too. The page stayed dimmed for good, and the
+    // buttons did nothing.
+    [Test]
+    [Property("TestCase", "TC-REP-014")]
+    public async Task A_report_that_cannot_be_read_says_so_and_Previous_still_moves_by_one_month()
+    {
+        await Expenses.AddAsync(10m, await CategoryAsync("Food"), date: "2026-09-10T12:00");
+        await SetLocalNowAsync(2026, 11, 18);
+        await Reports.GotoAsync();
+        var october = await UnreadableAnswer.OnAsync(Page, "date=2026-10-");
+
+        await Reports.Previous.ClickAsync();
+
+        await Expect(Reports.LoadError).ToContainTextAsync(LoadFailedMessage);
+        await Expect(Reports.PeriodText).ToHaveTextAsync("October 2026");
+        await Reports.Previous.ClickAsync();
+        await Expect(Reports.PeriodText).ToHaveTextAsync("September 2026");
+        await Expect(Reports.Total("BAM")).ToHaveTextAsync("KM 10.00");
+
+        october.Active = false;
+        await Reports.Next.ClickAsync();
+        await Expect(Reports.EmptyMessage).ToHaveTextAsync(EmptyMessageText);
+        await Expect(Reports.LoadError).ToHaveCountAsync(0);
+    }
+
     // TC-REP-016 (UI part), decision table: the kind of period changes to today's, or to the one of the first day.
     // Today is Wednesday 18 November 2026.
     [TestCase("Month", null, "November 2026", "Week", "16 November 2026 – 22 November 2026")]

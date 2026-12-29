@@ -46,11 +46,16 @@ internal static class ApiCalls
     }
 
     /// <summary>
-    /// Failures of the exchange with the server, as the browser reports them: no connection, no answer in time, or
-    /// an answer that is not JSON (for example the HTML page of a proxy in front of the API).
+    /// Failures of the exchange with the server, as the browser reports them: no connection
+    /// (<see cref="HttpRequestException"/>), no answer in time (<see cref="TaskCanceledException"/>; nothing here is
+    /// cancelled by the user, so this is the timeout), an answer that is not JSON (<see cref="JsonException"/>, for
+    /// example the HTML page of a proxy in front of the API), or one with an encoding that does not exist
+    /// (<see cref="InvalidOperationException"/>). The last type is a wide one, so use this only around sending a
+    /// request and reading its answer: an error in the code of a page must stay visible. All API clients share this
+    /// rule, so that no kind of failure is handled in one of them and missed in another.
     /// </summary>
     public static bool IsCommunicationFailure(Exception ex) =>
-        ex is HttpRequestException or TaskCanceledException or JsonException;
+        ex is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException;
 
     // The API answers errors as ProblemDetails: field errors under "errors", a general message in "detail".
     private static async Task<SaveResult> ReadFailureAsync(HttpResponseMessage response)

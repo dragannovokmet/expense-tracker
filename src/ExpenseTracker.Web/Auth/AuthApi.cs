@@ -2,6 +2,8 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 
+using ExpenseTracker.Web.Accounts;
+
 namespace ExpenseTracker.Web.Auth;
 
 /// <summary>The outcome of a registration or sign-in request, in a form the pages can show.</summary>
@@ -44,7 +46,7 @@ public sealed class AuthApi(HttpClient http)
             var user = await response.Content.ReadFromJsonAsync<CurrentUser>();
             return user?.Email;
         }
-        catch (Exception ex) when (IsCommunicationFailure(ex))
+        catch (Exception ex) when (ApiCalls.IsCommunicationFailure(ex))
         {
             // No answer, no answer in time, or an answer that is not what the API sends: nobody is signed in as far
             // as this browser can tell. The state provider keeps the answer, so an exception here would be kept too.
@@ -68,7 +70,7 @@ public sealed class AuthApi(HttpClient http)
 
             return response.IsSuccessStatusCode || response.StatusCode == HttpStatusCode.Unauthorized;
         }
-        catch (Exception ex) when (IsCommunicationFailure(ex))
+        catch (Exception ex) when (ApiCalls.IsCommunicationFailure(ex))
         {
             return false;
         }
@@ -89,7 +91,7 @@ public sealed class AuthApi(HttpClient http)
 
             return response.IsSuccessStatusCode ? AuthResult.Success : await ReadFailureAsync(response);
         }
-        catch (Exception ex) when (IsCommunicationFailure(ex))
+        catch (Exception ex) when (ApiCalls.IsCommunicationFailure(ex))
         {
             return AuthResult.Failure(ServerUnreachableMessage);
         }
@@ -138,15 +140,6 @@ public sealed class AuthApi(HttpClient http)
             return AuthResult.Failure(UnexpectedErrorMessage);
         }
     }
-
-    /// <summary>
-    /// Failures of the exchange with the server, as the browser reports them: no connection
-    /// (<see cref="HttpRequestException"/>), no answer in time (<see cref="TaskCanceledException"/>; nothing here is
-    /// cancelled by the user, so this is the timeout), or an answer that is not JSON (<see cref="JsonException"/>,
-    /// for example the HTML page of a proxy in front of the API).
-    /// </summary>
-    private static bool IsCommunicationFailure(Exception ex) =>
-        ex is HttpRequestException or TaskCanceledException or JsonException;
 
     private static readonly HashSet<string> FormFields = new(["email", "password"], StringComparer.OrdinalIgnoreCase);
 

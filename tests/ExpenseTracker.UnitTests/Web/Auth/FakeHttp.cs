@@ -22,6 +22,14 @@ internal sealed class FakeHandler(Func<HttpRequestMessage, Task<HttpResponseMess
     public static HttpResponseMessage Json(HttpStatusCode status, string body, string mediaType = "application/json") =>
         new(status) { Content = new StringContent(body, Encoding.UTF8, mediaType) };
 
+    /// <summary>An answer with an encoding that does not exist. Reading it throws an InvalidOperationException, not a JsonException.</summary>
+    public static HttpResponseMessage UnknownCharset(HttpStatusCode status, string body)
+    {
+        var response = Json(status, body);
+        response.Content.Headers.ContentType!.CharSet = "bogus";
+        return response;
+    }
+
     public static HttpResponseMessage Empty(HttpStatusCode status) => new(status);
 
     public static HttpClient Client(HttpMessageHandler handler) =>

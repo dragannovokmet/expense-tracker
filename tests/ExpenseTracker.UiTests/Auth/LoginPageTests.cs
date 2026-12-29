@@ -20,4 +20,16 @@ public sealed class LoginPageTests : UiTestBase
         await Expect(login.Heading).ToBeVisibleAsync();
         await Expect(login.ApiStatus).ToHaveTextAsync("Healthy");
     }
+
+    // Error guessing: the status is only information, so an answer that cannot be read must not break the page.
+    [Test]
+    public async Task An_API_status_that_cannot_be_read_is_shown_as_unavailable()
+    {
+        await UnreadableAnswer.OnAsync(Page, "/health");
+        var login = new LoginPage(Page);
+
+        await login.GotoAsync();
+
+        await Expect(login.ApiStatus).ToHaveTextAsync("Unavailable");
+    }
 }

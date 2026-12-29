@@ -56,6 +56,25 @@ public sealed class AccountListTests : AccountsUiTestBase
         await Expect(list.EmptyMessage).ToHaveCountAsync(0);
     }
 
+    // Error guessing: an answer that cannot be read must not look like a list that still loads, or like an empty one.
+    [Test]
+    public async Task A_list_that_cannot_be_read_says_so_and_Try_again_shows_it()
+    {
+        await Accounts.AddBankAccountAsync("Tekući račun", AccountsApi.UniCredit);
+        var unreadable = await UnreadableAnswer.OnAsync(Page, "/api/accounts?");
+        var list = new AccountsPage(Page);
+        await Page.GotoAsync("/accounts");
+
+        await Expect(list.Error)
+            .ToContainTextAsync("Could not load the accounts. Try again.", new() { Timeout = Timeouts.AppLoad });
+        await Expect(list.EmptyMessage).ToHaveCountAsync(0);
+
+        unreadable.Active = false;
+        await list.RetryButton.ClickAsync();
+        await Expect(list.Row("Tekući račun")).ToHaveCountAsync(1);
+        await Expect(list.Error).ToHaveCountAsync(0);
+    }
+
     [Test]
     [Property("TestCase", "TC-ACC-064")]
     public async Task Online_and_bank_accounts_are_shown_with_what_belongs_to_them()

@@ -54,6 +54,20 @@ public sealed class GroupsApiTests
         Assert.Null(id);
     }
 
+    // The same for an answer that cannot be read at all: with "Could not reach the server" the user would save again
+    // and be told that the name is taken.
+    [Fact]
+    public async Task A_save_whose_answer_has_an_unknown_encoding_is_still_a_success()
+    {
+        var api = Api(FakeHandler.Always(() => FakeHandler.UnknownCharset(
+            HttpStatusCode.Created, """{"id":"0b9a3c1e-5a43-4b7e-9c0e-2f6d1d2c7a10","name":"Basket"}""")));
+
+        var (result, id) = await api.AddAsync(new GroupRequest("Basket", "", "", ""));
+
+        Assert.True(result.Succeeded);
+        Assert.Null(id);
+    }
+
     [Fact]
     public async Task A_saved_group_is_named_by_the_answer()
     {

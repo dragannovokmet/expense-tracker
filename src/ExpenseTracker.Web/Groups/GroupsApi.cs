@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Text.Json;
 
 using ExpenseTracker.Web.Accounts;
 
@@ -89,7 +88,7 @@ public sealed class GroupsApi(HttpClient http)
 
             return added is null || added.Id == Guid.Empty ? null : added.Id;
         }
-        catch (JsonException)
+        catch (Exception ex) when (ApiCalls.IsCommunicationFailure(ex))
         {
             return null;
         }

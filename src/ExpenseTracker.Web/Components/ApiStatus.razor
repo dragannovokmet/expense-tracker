@@ -1,3 +1,4 @@
+@using ExpenseTracker.Web.Accounts
 @inject HttpClient Http
 
 <span data-testid="api-status" class="@StatusCssClass">@status</span>
@@ -19,9 +20,9 @@
             using var response = await Http.GetAsync("health");
             status = HealthStatusText.From(await response.Content.ReadAsStringAsync());
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        catch (Exception ex) when (ApiCalls.IsCommunicationFailure(ex))
         {
-            // No connection, or no answer in time (the browser reports the timeout as a cancelled task).
+            // No connection, no answer in time, or an answer that cannot be read.
             status = HealthStatusText.Unavailable;
         }
     }

@@ -216,6 +216,7 @@ public sealed class AuthApiTests
         { "timeout", FakeHandler.Throwing(FakeHandler.Timeout()) },
         { "answer is not JSON", FakeHandler.Always(() => FakeHandler.Json(HttpStatusCode.OK, "not json")) },
         { "answer is HTML (proxy)", FakeHandler.Always(() => FakeHandler.Json(HttpStatusCode.OK, "<html></html>", "text/html")) },
+        { "answer has an unknown encoding", FakeHandler.Always(() => FakeHandler.UnknownCharset(HttpStatusCode.OK, """{"email":"ana@example.com"}""")) },
         { "answer is empty", FakeHandler.Always(() => FakeHandler.Json(HttpStatusCode.OK, "")) },
         { "server error", FakeHandler.Always(() => FakeHandler.Empty(HttpStatusCode.InternalServerError)) },
     };

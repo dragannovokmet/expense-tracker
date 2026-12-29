@@ -85,6 +85,18 @@ public sealed class ReportsApiTests
         Assert.Equal(LoadFailed, result.Error);
     }
 
+    [Fact]
+    public async Task An_answer_with_an_unknown_encoding_gives_a_message()
+    {
+        var api = Api(FakeHandler.Always(() => FakeHandler.UnknownCharset(
+            HttpStatusCode.OK, """{"period":"month","from":"2026-11-01","to":"2026-11-30","currencies":[]}""")));
+
+        var result = await api.GetAsync(ReportPeriodKind.Month, Day);
+
+        Assert.Equal(LoadFailed, result.Error);
+        Assert.Null(result.Report);
+    }
+
     [Theory]
     [InlineData("<html><body>Bad gateway</body></html>", "text/html")]
     [InlineData("null", "application/json")]
