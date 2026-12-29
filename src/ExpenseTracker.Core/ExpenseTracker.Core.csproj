@@ -1,5 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <PackageReference Include="IbanNet" Version="6.2.1" />
+    <PackageReference Include="IbanNet" Version="6.4.0" />
   </ItemGroup>
 </Project>
