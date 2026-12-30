@@ -26,7 +26,7 @@ public sealed class AccessibilityTests : ExpensesUiTestBase
         var id = await Expenses.AddAsync(35.58m, food, accountId: uc, merchant: "Konzum", description: "Kafa");
         await Expenses.AddAsync(15m, food, currency: "EUR", merchant: "Bingo");
         await Page.ReloadAsync();
-        await Expect(list.Rows).ToHaveCountAsync(2);
+        await Expect(list.Rows).ToHaveCountAsync(2, new() { Timeout = Timeouts.AppLoad });
         await Expect(list.Totals).ToBeVisibleAsync();
         await Page.AssertNoAccessibilityViolationsAsync("expense list with closed filters and totals");
 

@@ -51,7 +51,7 @@ public sealed class ExpenseListTests : ExpensesUiTestBase
         await Expenses.AddAsync(21m, food, date: "2026-01-01T10:00");
         await Page.ReloadAsync();
 
-        await Expect(list.Rows).ToHaveCountAsync(20);
+        await Expect(list.Rows).ToHaveCountAsync(20, new() { Timeout = Timeouts.AppLoad });
         await Expect(list.PageInfo).ToHaveTextAsync("Page 1 of 2");
         await Expect(list.NextPage).ToBeEnabledAsync();
         await list.NextPage.ClickAsync();
@@ -407,7 +407,7 @@ public sealed class ExpenseListTests : ExpensesUiTestBase
         await Expenses.AddAsync(10m, await CategoryIdAsync("Food"), merchant: "Konzum");
         await Page.ReloadAsync();
 
-        await Expect(list.Row("Konzum")).ToHaveCountAsync(1);
+        await Expect(list.Row("Konzum")).ToHaveCountAsync(1, new() { Timeout = Timeouts.AppLoad });
         await Expect(list.EmptyMessage).ToHaveCountAsync(0);
 
         await list.OpenFiltersAsync();
