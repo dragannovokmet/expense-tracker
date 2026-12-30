@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Document version** | 0.15 (draft) |
+| **Document version** | 0.16 (draft) |
 | **Author / QA owner** | Dragan Novokmet |
 | **Status** | Draft, under review |
-| **Last updated** | 2026-12-29 |
+| **Last updated** | 2026-12-30 |
 
 ## 1. Purpose
 
@@ -129,7 +129,7 @@ Testing effort is driven by risk. Each risk is rated for likelihood (L) and impa
 | Integration | xUnit v3 + `WebApplicationFactory` | API with a real database, in-process: persistence, migrations, error handling | Every push |
 | API (black-box) | Playwright `APIRequestContext` + NUnit | The running API over HTTP: status codes, validation messages, response shape, authorization | Every push |
 | Database checks | SQL (Dapper) inside API and integration tests | Data is stored exactly as the API reports | With API and integration tests |
-| UI end-to-end | Playwright + NUnit | Key user flows in a real browser | Every push (Chromium). Firefox and WebKit: one full run before the stability gate of Phase 1; a nightly run may come after Phase 1 |
+| UI end-to-end | Playwright + NUnit | Key user flows in a real browser | Every push (Chromium). Firefox and WebKit: one full run before the stability gate of Phase 1, started by hand in CI with a choice of browser; a nightly run may come after Phase 1 |
 | Accessibility | axe-core for Playwright | WCAG 2.1 AA rules on main pages | Every push, as part of the UI tests |
 | Manual check | Microsoft Excel | The exported CSV file opens correctly with a double click; not possible in CI | Before Phase 1 exit and after a change of the format |
 | Exploratory | Manual, session-based | Areas where scripted tests are weak: usability, unexpected input, combinations | Once per feature area, before Phase 1 exit |
@@ -161,6 +161,7 @@ The health check alone is not a smoke test. It only shows that the API is runnin
 - **Data integrity:** what is shown in the UI, returned by the API and stored in the database must match.
 - **Authorization:** each endpoint is tested with no user, with the owner and with a different user.
 - **Cross-browser and responsive:** Chromium on every push, Firefox and WebKit once before Phase 1 exit (section 5.1); desktop (1280×720) and mobile (390×844) viewports for main flows.
+  WebKit counts only on Linux (CI): the Playwright WebKit for Windows has no date fields, so tests that enter a date fail there.
 - **Accessibility:** automated axe checks plus a manual keyboard-only pass.
 - **Regression:** the full automated suite runs on every push; every fixed defect gets a regression test.
 
@@ -171,7 +172,7 @@ The health check alone is not a smoke test. It only shows that the API is runnin
 | Local, manual use | LocalDB `ExpenseTracker` | Development, debugging, exploratory testing. Automated tests never write to this database. |
 | Local, integration tests | LocalDB `ExpenseTracker_IntegrationTests` | Integration tests. The database is dropped and migrated again at the **start** of each run, so every run begins clean; data is kept after the run for debugging. |
 | Local, API and UI tests | LocalDB `ExpenseTracker_E2E` | API and UI tests against the running app, started with the `e2e` launch profile (Test environment, test-only seeding endpoint enabled). Set up together with the first feature that writes data (registration). |
-| CI (GitHub Actions, `ubuntu-24.04`) | SQL Server container | All automated tests on every push and pull request, in Chromium. The container is new for every job. |
+| CI (GitHub Actions, `ubuntu-24.04`) | SQL Server container | All automated tests on every push and pull request, in Chromium; in Firefox or WebKit when started by hand. The container is new for every job. |
 
 - **Time control:** the app reads the current time from an injected `TimeProvider`. In tests the clock is fixed, so period boundaries can be tested for any date.
 - **Time zones:** the server and CI run in UTC. In Phase 1 every user's time zone is `Europe/Sarajevo` (UTC+1, UTC+2 in summer), and "today" is calculated in that zone.
@@ -204,7 +205,7 @@ The health check alone is not a smoke test. It only shows that the API is runnin
 
 - All Phase 1 user stories are implemented and every acceptance criterion is covered by at least one test (traceability matrix complete).
 - All automated tests pass in CI.
-- The UI suite has run once in Firefox and WebKit, before the 10 runs, and its findings are handled.
+- The UI suite has run once in Firefox and WebKit, before the 10 runs, and its findings are handled. ✅ 2026-12-30: 526 of 526 in both ([Firefox](https://github.com/dragannovokmet/expense-tracker/actions/runs/52721442366), [WebKit](https://github.com/dragannovokmet/expense-tracker/actions/runs/52721446767)), no defect in the app.
 - The suite has passed **10 consecutive runs** without a flaky failure.
 - No open defects of severity Critical or High. Medium and Low defects are either fixed or documented with a decision.
 - At least one exploratory session per feature area is completed and its findings are handled.
@@ -291,3 +292,4 @@ Defects found are also tracked by severity and by the level where they were foun
 | 0.13 | 2026-12-27 | The smoke set runs first in CI:<br>- the full API suite is also not started when the smoke set fails<br>- sign-in and adding an expense through the API are in the smoke set<br>Scores are unchanged |
 | 0.14 | 2026-12-29 | Corrected after a check against the code and CI:<br>- there is no nightly run: the UI tests run once in Firefox and WebKit before the stability gate (new exit criterion), and a nightly run may come after Phase 1<br>- the accessibility checks run on every push<br>- database checks are in the API and integration tests, not in the UI tests<br>- Phase 1b is marked as done in the milestones<br>Scores are unchanged |
 | 0.15 | 2026-12-29 | The CI run is split into jobs to get under 10 minutes:<br>- the integration tests now also wait for the smoke set<br>- the UI suite runs in four parts at the same time<br>Scores are unchanged |
+| 0.16 | 2026-12-30 | The UI tests ran in Firefox and WebKit:<br>- a run in CI can be started by hand with a choice of browser<br>- the exit criterion is met, with the result written next to it<br>- WebKit is checked on Linux, because its Windows build has no date fields<br>Scores are unchanged |

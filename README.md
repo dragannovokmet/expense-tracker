@@ -110,6 +110,11 @@ dotnet test --project tests/ExpenseTracker.UiTests     # needs the API and the w
 | API | API with `--launch-profile e2e` | `ExpenseTracker_E2E` |
 | UI | API with `--launch-profile e2e` and the web app | `ExpenseTracker_E2E` |
 
+The UI tests run in Chromium. For Firefox, install it (`playwright.ps1 install firefox`) and set the environment variable `BROWSER` to `firefox`. WebKit needs Linux, because the Playwright WebKit for Windows has no date fields and tests that enter a date fail there:
+
+- **On your own Linux machine:** install it with `playwright.ps1 install --with-deps webkit` and set `BROWSER` to `webkit`. LocalDB exists only on Windows, so run SQL Server in a container and set the connection strings, as CI does (`.github/workflows/ci.yml` and `.github/actions/`).
+- **In CI:** start the workflow by hand and choose `webkit`. This needs write access to the repository; without it, use a fork.
+
 Other addresses can be set with the `API_BASE_URL` and `WEB_BASE_URL` environment variables. CI does the same steps, see `.github/workflows/ci.yml`.
 
 ## Author
