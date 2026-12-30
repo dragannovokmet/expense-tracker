@@ -4,13 +4,21 @@ on:
   push:
     branches: [main]
   pull_request:
+  # A push runs the UI tests in Chromium. Firefox and WebKit are started by hand (test plan, section 5.1).
   workflow_dispatch:
+    inputs:
+      browser:
+        description: Browser for the UI tests
+        type: choice
+        options: [chromium, firefox, webkit]
+        default: chromium
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # With the browser in the name, a Firefox run and a WebKit run do not cancel each other.
+  group: ci-${{ github.ref }}-${{ inputs.browser || 'chromium' }}
   cancel-in-progress: true
 
 env:
@@ -20,6 +28,8 @@ env:
   SQL_PASSWORD: Ci_Only_Passw0rd!
   API_BASE_URL: http://localhost:5180
   WEB_BASE_URL: http://localhost:5190
+  # Playwright for NUnit reads this variable. A push has no input, so it gets Chromium.
+  BROWSER: ${{ inputs.browser || 'chromium' }}
 
 # The first job is quick and stops the rest when it fails. After it, the slow tests run at the same time in separate
 # jobs. Every job has its own machine and its own empty database, so it builds the solution again.
@@ -54,7 +64,7 @@ jobs:
       - uses: ./.github/actions/start-app
 
       - name: Install Playwright browsers
-        run: pwsh tests/ExpenseTracker.UiTests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+        run: pwsh tests/ExpenseTracker.UiTests/bin/Release/net10.0/playwright.ps1 install --with-deps "$BROWSER"
 
       # The smoke set comes first: when it fails, the full API and UI tests are not started (test plan, section 5.1).
       # A step that finds no smoke test at all fails too. A test that lost its [Category("Smoke")] is not noticed here.
@@ -114,7 +124,7 @@ jobs:
           retention-days: 7
 
   ui:
-    name: UI tests (${{ matrix.name }})
+    name: UI tests (${{ matrix.name }}, ${{ inputs.browser || 'chromium' }})
     needs: build-and-smoke
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -144,7 +154,7 @@ jobs:
       - uses: ./.github/actions/start-app
 
       - name: Install Playwright browsers
-        run: pwsh tests/ExpenseTracker.UiTests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+        run: pwsh tests/ExpenseTracker.UiTests/bin/Release/net10.0/playwright.ps1 install --with-deps "$BROWSER"
 
       - name: UI tests
         run: dotnet test --project tests/ExpenseTracker.UiTests --no-build --configuration Release --filter "${{ matrix.filter }}"
