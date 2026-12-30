@@ -30,9 +30,10 @@ public sealed class ExportTests : ExpensesUiTestBase
     }
 
     /// <summary>Clicks Export and returns the downloaded file: its name and its lines (the header row first).</summary>
-    private async Task<(string Name, string[] Lines)> ExportAsync(ExpensesPage list)
+    private async Task<(string Name, string[] Lines)> ExportAsync(ExpensesPage list, bool withKeyboard = false)
     {
-        var download = await Page.RunAndWaitForDownloadAsync(() => list.ExportButton.ClickAsync());
+        var download = await Page.RunAndWaitForDownloadAsync(() =>
+            withKeyboard ? list.ExportButton.PressAsync("Enter") : list.ExportButton.ClickAsync());
         var text = await File.ReadAllTextAsync(await download.PathAsync());
 
         return (download.SuggestedFilename, text.Split("\r\n", StringSplitOptions.RemoveEmptyEntries));
@@ -58,7 +59,8 @@ public sealed class ExportTests : ExpensesUiTestBase
         var list = await OpenListAsync();
 
         var before = Today();
-        var (name, lines) = await ExportAsync(list);
+        // With the keyboard, because the focus is checked at the end: in WebKit a mouse click does not focus a button.
+        var (name, lines) = await ExportAsync(list, withKeyboard: true);
         var after = Today();
 
         Assert.That(name, Is.EqualTo($"expenses-{before}.csv").Or.EqualTo($"expenses-{after}.csv"));
@@ -153,7 +155,8 @@ public sealed class ExportTests : ExpensesUiTestBase
                 ["Access-Control-Allow-Credentials"] = "true",
             },
         }));
-        await list.ExportButton.ClickAsync();
+        // With the keyboard, because the focus is checked: in WebKit a mouse click does not focus a button.
+        await list.ExportButton.PressAsync("Enter");
 
         await Expect(list.ExportError).ToHaveTextAsync(Failed);
         await Expect(list.Rows).ToHaveCountAsync(1);

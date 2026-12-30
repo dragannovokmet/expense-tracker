@@ -113,13 +113,5 @@ public sealed class BudgetPage(IPage page)
     /// Pastes the text into the amount field. A typed or filled third decimal is stopped by the field, a pasted one
     /// arrives whole (as in the expense form).
     /// </summary>
-    public async Task PasteAmountAsync(string text)
-    {
-        await page.Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
-        await page.EvaluateAsync("value => navigator.clipboard.writeText(value)", text);
-        await Amount.ClearAsync();
-        await Amount.FocusAsync();
-        await page.Keyboard.PressAsync("ControlOrMeta+V");
-        await Expect(Amount).ToHaveValueAsync(text);
-    }
+    public Task PasteAmountAsync(string text) => Amount.PasteAsync(text);
 }

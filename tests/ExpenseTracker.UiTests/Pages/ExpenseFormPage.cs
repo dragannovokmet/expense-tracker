@@ -60,19 +60,11 @@ public sealed class ExpenseFormPage(IPage page)
     }
 
     /// <summary>
-    /// Pastes the text into the amount field with the clipboard and Ctrl+V. Typing and pasting are different events in the
+    /// Pastes the text into the amount field. Typing and pasting are different events in the
     /// browser: the field stops a typed third decimal (and so does <c>FillAsync</c>, which acts like typing), but a pasted
     /// value arrives whole, so the rule of the form has to catch it when the form is saved.
     /// </summary>
-    public async Task PasteAmountAsync(string text)
-    {
-        await page.Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
-        await page.EvaluateAsync("value => navigator.clipboard.writeText(value)", text);
-        await Amount.ClearAsync();
-        await Amount.FocusAsync();
-        await page.Keyboard.PressAsync("ControlOrMeta+V");
-        await Expect(Amount).ToHaveValueAsync(text);
-    }
+    public Task PasteAmountAsync(string text) => Amount.PasteAsync(text);
 
     /// <summary>Types the text key by key, like a user (unlike <c>FillAsync</c>, which sets a value in one step).</summary>
     public async Task TypeAmountAsync(string text)
