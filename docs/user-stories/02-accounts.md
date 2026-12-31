@@ -224,4 +224,5 @@
 - Stripe is not an online account: it is a service merchants use to charge cards. Paying "via Stripe" is a card payment.
 - AC7 was added after the review of the test cases (2026-12-08). A bank account and an online account have different fields, so a change of type is really a new account.
 - Account names are unique for all account types (US-ACC-01/AC14).
+- Keyboard and screen reader (all stories, ET20): Archive gives the focus to Restore and the other way round, also for a card, and Reveal to Hide. Edit and Add card open on the first field, and Cancel and Save return to the button that opened the form. After a card is deleted, the focus goes to Edit of the card that took its place (or of the last one), or to the heading "Cards" when none is left. An action that fails keeps the focus (see "Keyboard focus" in `docs/architecture.md`).
 - Cards on an online account, physical or virtual, are covered by US-ACC-03/AC6 and AC7. They are not repeated here, so each behavior has one AC. Test cases combine them (for example a virtual card on an AirCash account).

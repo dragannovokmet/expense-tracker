@@ -67,6 +67,7 @@
 - AC10 is what the web app relies on (US-AUTH-03/AC4): because the page cannot read or delete the cookie, only the server can end the session. Without HttpOnly, a script injected into the page could steal the session; without Secure in production, the cookie could be sent over an unencrypted connection.
 - In AC10, "local development" includes the Test environment, in which the automated tests run on `http://localhost`.
 - AC1 (and US-AUTH-01/AC1): the start page was the expense list until the dashboard was added (decided 2026-12-27).
+- Keyboard and screen reader (ET20): when signing in or registering is refused, or signing out fails, the focus stays on the button (see "Keyboard focus" in `docs/architecture.md`).
 - AC9 only returns to pages inside the app. A return address pointing to another site is ignored (protection against open redirect).
 
 ---

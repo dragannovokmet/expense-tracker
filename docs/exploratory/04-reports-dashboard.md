@@ -34,6 +34,7 @@ A starting point, not a script.
 **Keyboard and accessibility** (the last 10 minutes)
 
 - Do the main task of this area without a mouse.
+- Stop the API, open a page and press "Try again", then start the API and press it again. Where is the focus each time?
 - Zoom the page to 200 % and look at the charts and tables again.
 
 ## Notes

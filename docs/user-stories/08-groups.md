@@ -47,6 +47,7 @@ A group (for example "Basket" or "Trip to Mostar") collects real expenses. Each 
 - The note follows the note of an expense: up to 1000 characters.
 - AC3 and AC4: spaces around the name are removed before it is checked and saved. A deleted group does not block its name.
 - AC11 (decided 2026-12-21): one date is enough, as in the filter of the expense list (US-EXP-04/AC5). The page shows "From 2026-12-01", "Until 2026-12-31" or "2026-12-01 to 2026-12-31".
+- Keyboard and screen reader (all stories, ET20): a save, a delete or an Add that fails keeps the focus. When expenses are chosen, Next on the last page gives it to Previous, and Previous on the first page to Next, and a search that finds nothing to add any more gives it to the title (see "Keyboard focus" in `docs/architecture.md`).
 - AC13: "Other" has no special place here; it is a rule for categories only.
 - Two tabs: the last saved change of a group wins, as for categories. A group has no version, because its money comes from the expenses and cannot be lost this way.
 - API: `GET /api/groups`, `GET /api/groups/{id}`, `POST` (201), `PUT /{id}` (200), `DELETE /{id}` (204); 400 for invalid input, 404 for a group that does not exist or belongs to another user, 409 for a duplicate name.

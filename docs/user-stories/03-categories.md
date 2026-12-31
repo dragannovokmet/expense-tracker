@@ -98,6 +98,7 @@
 - An archived category can be renamed and recolored and stays archived, as an archived account can be edited.
 - AC14: the list API takes `status` = `active` (default), `archived` or `all`; any other value is rejected with status 400 and "Status must be active, archived or all.", as for accounts.
 - AC8, AC9 and AC16: the rule "at least one active category" belongs to risk R6 (test plan): without an active category no expense can be recorded, but nothing is lost and restoring a category fixes it.
+- Keyboard and screen reader (all stories, ET20): Archive gives the focus to Restore and the other way round. After Save the focus goes to the title, so a screen reader reads the saved name. An action that fails keeps the focus (see "Keyboard focus" in `docs/architecture.md`).
 - AC13: archiving has no confirmation, because it can be undone (AC5).
 - AC15: a rename does not offer a restore, because that would make two changes the user did not ask for.
 - **API status codes:** 201 created; 200 for a change (name, color); 204 for delete, archive and restore, also when the category is already in the requested state; 400 for invalid input; 404 for a category that does not exist, was deleted, or belongs to another user (US-AUTH-04/AC4); 409 for a conflict with existing data (duplicate or archived name, a category with expenses (AC7), the last active category (AC8, AC9)). The message for AC7 is "This category has expenses. Archive it instead."

@@ -206,6 +206,20 @@ The app is made for the mobile viewport of the test plan (390×844) without a se
 - **A long name breaks** (`text-break`, and every `.alert`): a name may have no space in it, and one such name would make the whole page wider than the screen.
 - **`ScreenWidth` in the UI tests** measures the page and every box of a table with the longest names and amounts the app accepts.
 
+## Keyboard focus
+
+A browser drops the focus when the element that has it goes away or becomes disabled, and the keyboard then starts again from the top of the page. So a page moves the focus itself when an action takes its place away. The rule (ET20):
+
+1. The button that was used, when it is still there (a save or a sign-out that failed, "Try again" that failed again).
+2. The button that replaced it (Archive and Restore, Reveal and Hide; Next and Previous on the last and first page).
+3. The first field of a form that opened on the page; when the form closes, the button that opened it.
+4. Otherwise the item that took the place, or the title.
+
+- **`focusIfLost`** (`js/focus.js`, called through `FocusExtensions`) moves the focus only when it is lost, so a user who went to another field while the answer was on its way stays there. The script is loaded with the page, because a save that fails without a connection needs it too.
+- **`BusyButton`** is a button that is disabled while its work runs and takes the focus back afterwards. The forms use it for Save. A page with several actions keeps a `focusAfter`, which is asked after the render, when the new place is on the page.
+- **`LoadError`** is the message of data that could not be loaded, with "Try again", the same on every page and form. When it appears and the focus is lost, for example because the list went away with the button that was used, the focus goes to "Try again". When the data is loaded, it goes to the title. A page that chooses a place after an action does so only when its data was read again.
+- **"Not found"** is the `h1` of its page and gets the focus, so a screen reader reads it.
+
 ## Session
 
 - The cookie holds only a session key. The session itself is a row in `UserSessions` (`DbTicketStore`), so signing out deletes it and a copied cookie stops working. Other sessions of the same user stay.

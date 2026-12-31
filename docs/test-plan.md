@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Document version** | 0.18 (draft) |
+| **Document version** | 0.19 (draft) |
 | **Author / QA owner** | Dragan Novokmet |
 | **Status** | Draft, under review |
 | **Last updated** | 2026-12-31 |
@@ -97,7 +97,7 @@ Testing effort is driven by risk. Each risk is rated for likelihood (L) and impa
 | R9 | CSV export is wrong or unsafe (decimal separator, encoding of local characters such as č, ć, š, đ, ž; formula injection through text fields) | 2 | 2 | 4 | Content checks of the exported file; values starting with `=`, `+`, `-`, `@` are neutralized |
 | R10 | Budget warnings appear at the wrong moment or not at all | 2 | 2 | 4 | Boundary values around 80% and 100% (just below, exactly at, just above) |
 | R11 | Sign-in and session problems: sign-in does not behave as described, the user stays signed in after sign-out, or protected pages are reachable without signing in | 1 | 3 | 3 | UI and API tests for sign-out and for direct navigation to protected URLs |
-| R12 | Accessibility barriers prevent keyboard or screen reader use | 2 | 1 | 2 | Automated axe checks on main pages; manual keyboard-only pass during exploratory sessions |
+| R12 | Accessibility barriers prevent keyboard or screen reader use | 2 | 1 | 2 | Automated axe checks on main pages; automated checks that an action does not lose the keyboard focus; manual keyboard-only pass during exploratory sessions |
 | R13 | Amounts in different currencies are added together as if they were one currency (10 EUR + 10 KM shown as 20), or are shown in the wrong currency (the currency of an account with expenses is changed) | 2 | 3 | **6** | Reports, budget and group totals tested with mixed currencies; each currency has its own total; equivalence partitions per currency |
 | R14 | Copying a plan to the next month produces wrong dates or duplicates, a change of a plan or a budget silently changes other months, or a closed month can be changed | 2 | 3 | **6** | Boundary values on day 28–31, leap year and December → January; copying into a month that already has a plan changes nothing; decision table for month type × operation × paid or unpaid item; timeline tests of which budget is valid in which month |
 | R15 | A group total differs from the sum of its expenses, planned amounts are counted as spent, or a planned item and the expense that paid it do not match | 2 | 3 | **6** | Invariant checks after adding, editing and deleting expenses in a group; reports checked with planned and paid items in the same month; state transition tests of a planned item and its expense |
@@ -162,7 +162,7 @@ The health check alone is not a smoke test. It only shows that the API is runnin
 - **Authorization:** each endpoint is tested with no user, with the owner and with a different user.
 - **Cross-browser and responsive:** Chromium on every push, Firefox and WebKit once before Phase 1 exit (section 5.1); desktop (1280×720) and mobile (390×844) viewports for main flows.
   WebKit counts only on Linux (CI): the Playwright WebKit for Windows has no date fields, so tests that enter a date fail there.
-- **Accessibility:** automated axe checks plus a manual keyboard-only pass.
+- **Accessibility:** automated axe checks, automated checks of the keyboard focus after an action, and a manual keyboard-only pass.
 - **Regression:** the full automated suite runs on every push; every fixed defect gets a regression test.
 
 ### 5.4 Exploratory sessions
@@ -316,3 +316,4 @@ In parallel, also after Phase 1 exit: the exploratory sessions, the screen reade
 | 0.16 | 2026-12-30 | The UI tests ran in Firefox and WebKit:<br>- a run in CI can be started by hand with a choice of browser<br>- the exit criterion is met, with the result written next to it<br>- WebKit is checked on Linux, because its Windows build has no date fields<br>Scores are unchanged |
 | 0.17 | 2026-12-30 | Preparation of the exploratory sessions:<br>- the six sessions, with risks and time boxes (section 5.4)<br>- the bulk data comes from a tool and is used only in exploratory sessions, not in automated tests<br>- the bug report template also asks how the defect was found<br>Scores are unchanged |
 | 0.18 | 2026-12-31 | The exploratory sessions, the screen reader check and the check on a real phone are no longer a condition for Phase 1 exit:<br>- one person does them next to a full-time job (P6), so they continue in parallel with other work<br>- the exit criterion is now that the sessions are prepared<br>- the summary report names what is still open<br>- a Critical or High defect found later is fixed before new features<br>Scores are unchanged |
+| 0.19 | 2026-12-31 | Automated checks of the keyboard focus after an action are named next to the axe checks (R12, section 5.3). Scores are unchanged |

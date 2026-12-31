@@ -33,7 +33,7 @@ A starting point, not a script.
 **Keyboard and accessibility** (the last 10 minutes)
 
 - Do the main task of this area without a mouse.
-- Known: on the account page the focus is lost after Archive, Restore, Edit, Cancel and Add card. Write down where it should go.
+- Does the focus go to a sensible place after every action of the account and of its cards ("Keyboard focus" in `docs/architecture.md`)?
 
 ## Notes
 

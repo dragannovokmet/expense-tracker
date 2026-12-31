@@ -37,7 +37,7 @@ A starting point, not a script.
 **Keyboard and accessibility** (the last 10 minutes)
 
 - Do the main task of this area without a mouse.
-- Known: "Not found" pages (expense, account, category) have no title, so the focus has nowhere to go.
+- Open the address of an expense that does not exist. Is the message read by the screen reader, and where does Tab go next?
 
 ## Notes
 

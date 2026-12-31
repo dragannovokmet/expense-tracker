@@ -36,7 +36,7 @@ A starting point, not a script.
 **Keyboard and accessibility** (the last 10 minutes)
 
 - Do the main task of this area without a mouse.
-- Known: on the category page the focus is lost after Archive, Restore and Save, and after saving with Enter. Write down where it should go.
+- Does the focus go to a sensible place after Archive, Restore, Save and Delete ("Keyboard focus" in `docs/architecture.md`)?
 
 ## Notes
 

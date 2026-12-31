@@ -47,6 +47,7 @@
 - **A budget is valid from a month until the next change** (decided 2026-12-17), so it does not have to be entered every month.
 - AC15 and AC18: removing from a month that has no budget stores nothing, so it cannot cut off an amount entered later for an earlier month. Setting the amount that is already valid does store a change: from then on a change of an earlier month ends there.
 - AC22 to AC24 were added on 2026-12-28 (ET19): since the month is in the address (US-BUD-02/AC21), Back can change it while a question is open or a save is running. The amount of AC23 goes, because another Save would set it for the month that is now on the screen. An amount that was typed and not saved stays when I go to another month, so it can be typed first.
+- Keyboard and screen reader (ET20): Save keeps the focus. After Remove it goes to the name of the row, or to the title when the row is gone with its budget (see "Keyboard focus" in `docs/architecture.md`).
 - AC21: the form has no month field. To set the budget of another month I first go to it with Previous or Next (decided 2026-12-21).
 - A budget is removed from its line on the page, so the budget of an archived category can be removed although the form does not offer it (AC9).
 - AC20: the months are limited to `2000-01` to `2100-12` (decided 2026-12-21).
