@@ -1,0 +1,38 @@
+@* The message of data that could not be loaded, with "Try again". What the user was on is often gone by then (a list, a
+   button of the page), and "Try again" itself goes away while the data loads. So the focus, when it is lost, goes to
+   "Try again" when the message appears, and to the title of the page when the data was loaded. *@
+@inject IJSRuntime Js
+
+<div class="alert alert-danger" role="alert" data-testid="@TestId">
+    @Message
+    <button @ref="button" type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="@RetryTestId" @onclick="RetryAsync">Try again</button>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string? Message { get; set; }
+
+    [Parameter, EditorRequired] public string TestId { get; set; } = default!;
+
+    [Parameter, EditorRequired] public string RetryTestId { get; set; } = default!;
+
+    /// <summary>Loads the data again. The page takes this message away while it loads.</summary>
+    [Parameter, EditorRequired] public EventCallback OnRetry { get; set; }
+
+    private ElementReference button;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await Js.FocusIfLostAsync(button);
+        }
+    }
+
+    private async Task RetryAsync()
+    {
+        await OnRetry.InvokeAsync();
+
+        // Loaded: this message is gone and the page shows its data. Failed again: the new message has the focus already.
+        await Js.FocusTitleIfLostAsync();
+    }
+}

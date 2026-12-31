@@ -1,0 +1,52 @@
+@* A button that is disabled while its work runs. A browser drops the focus of a disabled button, so when the work ends and
+   the button is still here (the save failed), it gets the focus back, unless the user is somewhere else by then.
+   Only the button that was clicked: Enter in a field clicks the submit button too, but then the field keeps the focus. *@
+@inject IJSRuntime Js
+
+<button @ref="button" type="@Type" class="@Class" data-testid="@TestId" disabled="@Busy" @onclick="ClickedAsync">@ChildContent</button>
+
+@code {
+    [Parameter, EditorRequired] public bool Busy { get; set; }
+
+    [Parameter, EditorRequired] public string TestId { get; set; } = default!;
+
+    [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = default!;
+
+    [Parameter] public string Type { get; set; } = "submit";
+
+    [Parameter] public string Class { get; set; } = "btn btn-primary";
+
+    /// <summary>For a button that does not submit a form.</summary>
+    [Parameter] public EventCallback OnClick { get; set; }
+
+    private ElementReference button;
+    private bool clicked;
+    private bool wasBusy;
+    private bool giveBack;
+
+    private Task ClickedAsync()
+    {
+        clicked = true;
+        return OnClick.InvokeAsync();
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (!Busy)
+        {
+            giveBack = giveBack || (wasBusy && clicked);
+            clicked = false;
+        }
+
+        wasBusy = Busy;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (giveBack)
+        {
+            giveBack = false;
+            await Js.FocusIfLostAsync(button);
+        }
+    }
+}

@@ -4,6 +4,7 @@
 @using ExpenseTracker.Web.Categories
 @inject CategoriesApi Api
 @inject NavigationManager Navigation
+@inject IJSRuntime Js
 
 <PageTitle>@(category?.Name ?? "Category") - Expense Tracker</PageTitle>
 
@@ -16,14 +17,11 @@
 else if (notFound)
 {
     @* The same page for a category that does not exist and for one of another user (US-AUTH-04/AC4). *@
-    <p data-testid="category-not-found">Category not found.</p>
+    <h1 @ref="title" tabindex="-1" class="fs-5 fw-normal" data-testid="category-not-found">Category not found.</h1>
 }
 else if (error is not null || category is null)
 {
-    <div class="alert alert-danger" role="alert" data-testid="category-error">
-        @error
-        <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="category-retry" @onclick="LoadAsync">Try again</button>
-    </div>
+    <LoadError Message="@error" TestId="category-error" RetryTestId="category-retry" OnRetry="LoadAsync" />
 }
 else
 {
@@ -47,13 +45,13 @@ else
     <div class="d-flex gap-2 mt-4">
         @if (category.IsArchived)
         {
-            <button type="button" class="btn btn-outline-secondary" data-testid="restore-category" disabled="@busy" @onclick="RestoreAsync">Restore</button>
+            <button @ref="archiveOrRestore" type="button" class="btn btn-outline-secondary" data-testid="restore-category" disabled="@busy" @onclick="RestoreAsync">Restore</button>
         }
         else
         {
-            <button type="button" class="btn btn-outline-secondary" data-testid="archive-category" disabled="@busy" @onclick="ArchiveAsync">Archive</button>
+            <button @ref="archiveOrRestore" type="button" class="btn btn-outline-secondary" data-testid="archive-category" disabled="@busy" @onclick="ArchiveAsync">Archive</button>
         }
-        <button type="button" class="btn btn-outline-danger" data-testid="delete-category" disabled="@busy" @onclick="() => confirmingDelete = true">Delete</button>
+        <button @ref="deleteButton" type="button" class="btn btn-outline-danger" data-testid="delete-category" disabled="@busy" @onclick="() => confirmingDelete = true">Delete</button>
     </div>
 
     @if (confirmingDelete)
@@ -79,6 +77,12 @@ else
     private Guid loadedId;
     private ElementReference title;
     private bool focusTitle;
+    private ElementReference archiveOrRestore;
+    private ElementReference deleteButton;
+
+    // Where the focus goes after an action whose button is gone or was disabled. Asked after the render, when the new place
+    // is on the page.
+    private Func<ElementReference>? focusAfter;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -101,10 +105,15 @@ else
     // moved here (keyboard and screen reader). Only once: reading the category again after a change leaves the focus alone.
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (focusTitle && !loading && category is not null)
+        if (focusTitle && !loading && (category is not null || notFound))
         {
             focusTitle = false;
             await title.FocusAsync();
+        }
+        else if (focusAfter is { } target)
+        {
+            focusAfter = null;
+            await Js.FocusIfLostAsync(notFound ? title : target());
         }
     }
 
@@ -126,11 +135,21 @@ else
         actionError = null;
         formKey = Guid.NewGuid();
         await LoadAsync();
+        // The title now has the saved name, so a screen reader says what was saved.
+        focusAfter = () => title;
     }
 
-    private Task ArchiveAsync() => RunAsync(() => Api.ArchiveAsync(Id));
+    private async Task ArchiveAsync()
+    {
+        await RunAsync(() => Api.ArchiveAsync(Id));
+        focusAfter = () => archiveOrRestore;
+    }
 
-    private Task RestoreAsync() => RunAsync(() => Api.RestoreAsync(Id));
+    private async Task RestoreAsync()
+    {
+        await RunAsync(() => Api.RestoreAsync(Id));
+        focusAfter = () => archiveOrRestore;
+    }
 
     private async Task DeleteAsync()
     {
@@ -139,6 +158,10 @@ else
         if (await RunAsync(() => Api.DeleteAsync(Id), reload: false))
         {
             Navigation.NavigateTo("categories");
+        }
+        else
+        {
+            focusAfter = () => deleteButton;
         }
     }
 

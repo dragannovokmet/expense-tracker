@@ -21,10 +21,7 @@
 }
 else if (error is not null)
 {
-    <div class="alert alert-danger" role="alert" data-testid="groups-error">
-        @error
-        <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="groups-retry" @onclick="LoadAsync">Try again</button>
-    </div>
+    <LoadError Message="@error" TestId="groups-error" RetryTestId="groups-retry" OnRetry="LoadAsync" />
 }
 else if (groups.Count == 0)
 {

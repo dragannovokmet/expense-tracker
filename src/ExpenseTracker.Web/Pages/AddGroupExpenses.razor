@@ -9,6 +9,7 @@
 @inject CategoriesApi Categories
 @inject NavigationManager Navigation
 @inject GroupNotice Notice
+@inject IJSRuntime Js
 
 <PageTitle>Add expenses - Expense Tracker</PageTitle>
 
@@ -18,15 +19,12 @@
 }
 else if (notFound)
 {
-    <p data-testid="group-not-found">Group not found.</p>
+    <h1 @ref="title" tabindex="-1" class="fs-5 fw-normal" data-testid="group-not-found">Group not found.</h1>
     <p><a href="groups" data-testid="back-to-groups">&larr; Groups</a></p>
 }
 else if (group is null)
 {
-    <div class="alert alert-danger" role="alert" data-testid="group-error">
-        @groupError
-        <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="group-retry" @onclick="LoadGroupAsync">Try again</button>
-    </div>
+    <LoadError Message="@groupError" TestId="group-error" RetryTestId="group-retry" OnRetry="LoadGroupAsync" />
 }
 else
 {
@@ -64,17 +62,14 @@ else
     @if (!nothingToAdd || chosen.Count > 0)
     {
         <div class="d-flex align-items-center gap-3 mb-3">
-            <button type="button" class="btn btn-primary" data-testid="add-chosen" disabled="@(chosen.Count == 0 || busy)" @onclick="AddAsync">Add</button>
+            <button @ref="addButton" type="button" class="btn btn-primary" data-testid="add-chosen" disabled="@(chosen.Count == 0 || busy)" @onclick="AddAsync">Add</button>
             <span role="status" data-testid="chosen-count">@chosen.Count chosen</span>
         </div>
     }
 
     @if (listError is not null)
     {
-        <div class="alert alert-danger" role="alert" data-testid="expenses-error">
-            @listError
-            <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="expenses-retry" @onclick="LoadListAsync">Try again</button>
-        </div>
+        <LoadError Message="@listError" TestId="expenses-error" RetryTestId="expenses-retry" OnRetry="LoadListAsync" />
     }
     else if (list is null)
     {
@@ -126,9 +121,9 @@ else
             @if (TotalPages > 1)
             {
                 <nav aria-label="Pages" class="d-flex align-items-center gap-3">
-                    <button type="button" class="btn btn-outline-secondary" data-testid="page-previous" disabled="@(list.Page <= 1)" @onclick="() => GoToPageAsync(page - 1)">Previous</button>
+                    <button @ref="previousButton" type="button" class="btn btn-outline-secondary" data-testid="page-previous" disabled="@(list.Page <= 1)" @onclick="() => GoToPageAsync(page - 1)">Previous</button>
                     <span data-testid="page-info">Page @list.Page of @TotalPages</span>
-                    <button type="button" class="btn btn-outline-secondary" data-testid="page-next" disabled="@(list.Page >= TotalPages)" @onclick="() => GoToPageAsync(page + 1)">Next</button>
+                    <button @ref="nextButton" type="button" class="btn btn-outline-secondary" data-testid="page-next" disabled="@(list.Page >= TotalPages)" @onclick="() => GoToPageAsync(page + 1)">Next</button>
                 </nav>
             }
         }
@@ -162,6 +157,13 @@ else
     private string? actionError;
     private ElementReference title;
     private bool focusTitle = true;
+    private ElementReference addButton;
+    private ElementReference previousButton;
+    private ElementReference nextButton;
+
+    // Where the focus goes after an action whose button is gone or was disabled. Asked after the render, when the new place
+    // is on the page. Not set when the list could not be loaded: then LoadError has the focus.
+    private Func<ElementReference>? focusAfter;
 
     private int TotalPages => list is null ? 1 : Math.Max(1, (int)Math.Ceiling(list.TotalCount / (double)list.PageSize));
 
@@ -169,10 +171,15 @@ else
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (focusTitle && group is not null)
+        if (focusTitle && (group is not null || notFound))
         {
             focusTitle = false;
             await title.FocusAsync();
+        }
+        else if (focusAfter is { } target)
+        {
+            focusAfter = null;
+            await Js.FocusIfLostAsync(target());
         }
     }
 
@@ -259,6 +266,8 @@ else
         appliedSearch = searchText.Trim();
         page = 1;
         await LoadListAsync();
+        // The search goes away when there is nothing to add any more.
+        focusAfter = listError is null ? () => title : null;
     }
 
     // A second click while a page loads is ignored, so it moves by one page only.
@@ -271,6 +280,8 @@ else
 
         page = destination;
         await LoadListAsync();
+        // The button is disabled on the first and on the last page; the focus then goes to the other one.
+        focusAfter = listError is not null ? null : () => TotalPages == 1 ? title : page <= 1 ? nextButton : previousButton;
     }
 
     private void Toggle(Guid id, object? isChecked)
@@ -321,6 +332,8 @@ else
         }
 
         busy = false;
+        // Without a choice left the button is disabled.
+        focusAfter = listError is not null && chosen.Count == 0 ? null : () => chosen.Count > 0 ? addButton : title;
     }
 
     private static string DateText(ExpenseDetails expense) =>

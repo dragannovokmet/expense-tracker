@@ -7,6 +7,7 @@
 @implements IDisposable
 @inject PlannedApi Api
 @inject NavigationManager Navigation
+@inject IJSRuntime Js
 
 <section aria-labelledby="copy-title" data-testid="copy-panel">
     <h2 class="h5" id="copy-title" tabindex="-1" @ref="title">Copy to @PlanMonths.Name(Target)</h2>
@@ -38,11 +39,11 @@
         <div class="alert alert-warning mt-3" role="alert" data-testid="copy-has-plan">
             <p class="mb-2" data-testid="copy-has-plan-message">@hasPlan</p>
             <div class="d-flex flex-wrap gap-2">
-                <button type="button" class="btn btn-primary" data-testid="copy-edit-existing" disabled="@busy"
+                <button @ref="editButton" type="button" class="btn btn-primary" data-testid="copy-edit-existing" disabled="@busy"
                         @onclick="OpenTarget">Edit existing</button>
                 @if (CanReplace)
                 {
-                    <button type="button" class="btn btn-outline-danger" data-testid="copy-replace" disabled="@(busy || selection.Count == 0)"
+                    <button @ref="replaceButton" type="button" class="btn btn-outline-danger" data-testid="copy-replace" disabled="@(busy || selection.Count == 0)"
                             @onclick="AskReplaceAsync">Delete all and copy</button>
                 }
                 <button type="button" class="btn btn-outline-secondary" data-testid="copy-cancel" disabled="@busy"
@@ -53,7 +54,7 @@
     else
     {
         <div class="d-flex flex-wrap gap-2 mt-3">
-            <button type="button" class="btn btn-primary" data-testid="copy-confirm" disabled="@(busy || selection.Count == 0)"
+            <button @ref="copyButton" type="button" class="btn btn-primary" data-testid="copy-confirm" disabled="@(busy || selection.Count == 0)"
                     @onclick="() => CopyAsync(replace: false)">Copy</button>
             <button type="button" class="btn btn-outline-secondary" data-testid="copy-cancel" disabled="@busy"
                     @onclick="OnCancel">Cancel</button>
@@ -64,7 +65,7 @@
 @if (question is not null)
 {
     <ConfirmDialog Title="Delete all and copy" Message="@question" ConfirmText="Delete and copy"
-                   OnConfirm="ReplaceAsync" OnCancel="() => question = null" />
+                   OnConfirm="ReplaceAsync" OnCancel="CancelReplace" />
 }
 
 @code {
@@ -89,6 +90,12 @@
 
     private readonly CopySelection selection = new();
     private ElementReference title;
+    private ElementReference copyButton;
+    private ElementReference editButton;
+    private ElementReference replaceButton;
+    // Where the focus goes after an action whose button is gone or was disabled. Asked after the render, when the new place
+    // is on the page.
+    private Func<ElementReference>? focusAfter;
     private bool busy;
     private bool disposed;
     private string? error;
@@ -107,6 +114,11 @@
         if (firstRender)
         {
             await title.FocusAsync();
+        }
+        else if (focusAfter is { } target)
+        {
+            focusAfter = null;
+            await Js.FocusIfLostAsync(target());
         }
     }
 
@@ -131,6 +143,7 @@
         if (answer.Plan is null)
         {
             error = answer.Error;
+            focusAfter = () => replaceButton;
             return;
         }
 
@@ -145,6 +158,13 @@
         var existing = count == 1 ? "1 planned item" : $"all {count} planned items";
         question = $"Delete {existing} of {PlanMonths.Name(Target)} and copy {selection.Count}? " +
             "Expenses that are already paid stay.";
+    }
+
+    // The button was disabled while the plan was read, so the dialog has nothing to give the focus back to.
+    private void CancelReplace()
+    {
+        question = null;
+        focusAfter = () => replaceButton;
     }
 
     private Task ReplaceAsync()
@@ -203,6 +223,8 @@
         // Whatever was refused, the plan on the screen may be out of date (AC19).
         await OnRefresh.InvokeAsync();
         busy = false;
+        // Of the new buttons, the one that deletes nothing. Copy is disabled when no chosen item is left in the plan.
+        focusAfter = () => hasPlan is not null ? editButton : selection.Count > 0 ? copyButton : title;
     }
 
     private void OpenTarget() => Navigation.NavigateTo(PlanMonths.PlanOf(PlanMonths.Text(Target)));

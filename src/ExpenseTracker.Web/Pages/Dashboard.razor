@@ -29,10 +29,7 @@
 
 @if (loadFailed)
 {
-    <div class="alert alert-danger" role="alert" data-testid="dashboard-error">
-        Could not load the dashboard. Try again.
-        <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="dashboard-retry" @onclick="LoadAsync">Try again</button>
-    </div>
+    <LoadError Message="Could not load the dashboard. Try again." TestId="dashboard-error" RetryTestId="dashboard-retry" OnRetry="LoadAsync" />
 }
 else if (data is null)
 {

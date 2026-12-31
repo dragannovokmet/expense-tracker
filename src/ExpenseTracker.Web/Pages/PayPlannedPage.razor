@@ -17,17 +17,15 @@
 else if (gone)
 {
     @* Deleted in another tab, or never an item of this user. The link reads the plan again (US-PLN-02/AC18). *@
-    <div class="alert alert-warning" role="alert" data-testid="pay-unavailable">
-        @PlannedApi.NoLongerExistsMessage@(notSaved ? " No expense was saved." : null)
+    @* Not role="alert": the title gets the focus, so a screen reader reads it already. *@
+    <div class="alert alert-warning" data-testid="pay-unavailable">
+        <h1 @ref="title" tabindex="-1" class="fs-6 fw-normal mb-0">@PlannedApi.NoLongerExistsMessage@(notSaved ? " No expense was saved." : null)</h1>
     </div>
     <p><a href="@PlanAddress" data-testid="back-to-plan">&larr; Planned expenses</a></p>
 }
 else if (details is null)
 {
-    <div class="alert alert-danger" role="alert" data-testid="pay-error">
-        @error
-        <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="pay-retry" @onclick="LoadAsync">Try again</button>
-    </div>
+    <LoadError Message="@error" TestId="pay-error" RetryTestId="pay-retry" OnRetry="LoadAsync" />
 }
 else
 {
@@ -80,7 +78,7 @@ else
     // moved here (keyboard and screen reader).
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (focusTitle && !loading && details is not null)
+        if (focusTitle && !loading && (details is not null || gone))
         {
             focusTitle = false;
             await title.FocusAsync();
@@ -111,6 +109,7 @@ else
         {
             gone = true;
             notSaved = true;
+            focusTitle = true;
             StateHasChanged();
         }
 

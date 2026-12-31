@@ -16,10 +16,7 @@
 }
 else if (loadError)
 {
-    <div class="alert alert-danger" role="alert" data-testid="expense-form-load-error">
-        Could not load the data for the form. Try again.
-        <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="expense-form-retry" @onclick="LoadOptionsAsync">Try again</button>
-    </div>
+    <LoadError Message="Could not load the data for the form. Try again." TestId="expense-form-load-error" RetryTestId="expense-form-retry" OnRetry="LoadOptionsAsync" />
 }
 else
 {
@@ -142,7 +139,7 @@ else
             </div>
         }
 
-        <button type="submit" class="btn btn-primary" data-testid="save" disabled="@busy">Save</button>
+        <BusyButton TestId="save" Busy="busy">Save</BusyButton>
         <a href="@CancelHref" class="btn btn-link" data-testid="cancel">Cancel</a>
     </form>
 }

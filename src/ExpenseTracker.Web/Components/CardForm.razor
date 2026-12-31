@@ -4,7 +4,7 @@
 <form @onsubmit="SubmitAsync" novalidate data-testid="card-form">
     <div class="mb-3">
         <label for="card-name" class="form-label">Card name</label>
-        <input id="card-name" class="form-control" aria-invalid="@(errors.ContainsKey("name") ? "true" : null)" aria-describedby="@(errors.ContainsKey("name") ? "card-name-error" : null)" autocomplete="off" @bind="name" @bind:event="oninput" />
+        <input @ref="nameInput" id="card-name" class="form-control" aria-invalid="@(errors.ContainsKey("name") ? "true" : null)" aria-describedby="@(errors.ContainsKey("name") ? "card-name-error" : null)" autocomplete="off" @bind="name" @bind:event="oninput" />
         <FieldError Message="@errors.GetValueOrDefault("name")" TestId="card-name-error" Id="card-name-error" />
     </div>
 
@@ -38,7 +38,7 @@
         <div class="alert alert-danger" role="alert" data-testid="card-form-error">@formError</div>
     }
 
-    <button type="submit" class="btn btn-primary" data-testid="card-save" disabled="@busy">Save card</button>
+    <BusyButton TestId="card-save" Busy="busy">Save card</BusyButton>
     <button type="button" class="btn btn-link" data-testid="card-cancel" @onclick="OnCancel">Cancel</button>
 </form>
 
@@ -74,6 +74,7 @@
     private string? formError;
     private bool busy;
     private bool askToAddAnyway;
+    private ElementReference nameInput;
 
     protected override void OnInitialized()
     {
@@ -83,6 +84,15 @@
             last4 = Existing.Last4;
             type = Existing.Type;
             isVirtual = Existing.IsVirtual;
+        }
+    }
+
+    // The form opens because the user asked for it, so the keyboard and the screen reader start in it.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await nameInput.FocusAsync();
         }
     }
 

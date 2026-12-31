@@ -28,7 +28,7 @@
     </div>
     <div class="col-sm-4">
         <span class="form-label d-block invisible" aria-hidden="true">.</span>
-        <button type="submit" class="btn btn-primary" data-testid="budget-save" disabled="@Busy">Save</button>
+        <button @ref="saveButton" type="submit" class="btn btn-primary" data-testid="budget-save" disabled="@Busy">Save</button>
     </div>
     <p class="col-12 m-0 text-body-secondary" data-testid="budget-applies">
         @Applies
@@ -59,9 +59,13 @@
     private string? amountError;
 
     private ElementReference amountInput;
+    private ElementReference saveButton;
     private IJSObjectReference? module;
     private IJSObjectReference? amountGuard;
     private bool disposed;
+
+    /// <summary>The page gives the focus back to it: the page knows whether Save or Remove was used.</summary>
+    public ElementReference SaveButton => saveButton;
 
     /// <summary>Empties the field after a save.</summary>
     public void Clear()

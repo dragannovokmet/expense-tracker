@@ -17,7 +17,7 @@
 
     <div class="mb-3">
         <label for="account-name" class="form-label">Name</label>
-        <input id="account-name" class="form-control" aria-invalid="@(errors.ContainsKey("name") ? "true" : null)" aria-describedby="@(errors.ContainsKey("name") ? "account-name-error" : null)" @bind="name" @bind:event="oninput" />
+        <input @ref="nameInput" id="account-name" class="form-control" aria-invalid="@(errors.ContainsKey("name") ? "true" : null)" aria-describedby="@(errors.ContainsKey("name") ? "account-name-error" : null)" @bind="name" @bind:event="oninput" />
         <FieldError Message="@errors.GetValueOrDefault("name")" TestId="name-error" Id="account-name-error" />
     </div>
 
@@ -89,7 +89,7 @@
         <div class="alert alert-danger" role="alert" data-testid="form-error">@formError</div>
     }
 
-    <button type="submit" class="btn btn-primary" data-testid="save" disabled="@busy">Save</button>
+    <BusyButton TestId="save" Busy="busy">Save</BusyButton>
     @if (OnCancel.HasDelegate)
     {
         <button type="button" class="btn btn-link" data-testid="cancel" @onclick="OnCancel">Cancel</button>
@@ -138,6 +138,7 @@
     private Dictionary<string, string> errors = new(StringComparer.OrdinalIgnoreCase);
     private string? formError;
     private bool busy;
+    private ElementReference nameInput;
 
     // The country the number was typed for, if it starts with a country code. Not stored: it follows the number.
     private string? detectedCountry => AccountNumberRules.DetectCountry(number);
@@ -180,6 +181,16 @@
         var providers = Api.OwnProvidersAsync();
         ownBanks = await banks;
         ownProviders = await providers;
+    }
+
+    // On the page of an account the form opens because the user asked for it, so the keyboard and the screen reader start
+    // in it. The page of a new account starts at its title, as every page.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && Existing is not null)
+        {
+            await nameInput.FocusAsync();
+        }
     }
 
     private void TypeChanged(ChangeEventArgs e)

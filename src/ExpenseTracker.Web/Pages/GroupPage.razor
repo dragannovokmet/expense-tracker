@@ -8,6 +8,7 @@
 @inject CategoriesApi Categories
 @inject NavigationManager Navigation
 @inject GroupNotice Notice
+@inject IJSRuntime Js
 
 <PageTitle>@(group?.Name ?? "Group") - Expense Tracker</PageTitle>
 
@@ -20,14 +21,11 @@
 else if (notFound)
 {
     @* The same page for a group that does not exist and for one of another user (US-GRP-01/AC20). *@
-    <p data-testid="group-not-found">Group not found.</p>
+    <h1 @ref="title" tabindex="-1" class="fs-5 fw-normal" data-testid="group-not-found">Group not found.</h1>
 }
 else if (group is null)
 {
-    <div class="alert alert-danger" role="alert" data-testid="group-error">
-        @error
-        <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="group-retry" @onclick="LoadAsync">Try again</button>
-    </div>
+    <LoadError Message="@error" TestId="group-error" RetryTestId="group-retry" OnRetry="LoadAsync" />
 }
 else
 {
@@ -49,7 +47,7 @@ else
     <div class="d-flex flex-wrap gap-2 mb-3">
         <a href="groups/@group.Id/add" class="btn btn-primary" data-testid="add-expenses">Add expenses</a>
         <a href="groups/@group.Id/edit" class="btn btn-outline-secondary" data-testid="edit-group">Edit</a>
-        <button type="button" class="btn btn-outline-danger" data-testid="delete-group" disabled="@busy" @onclick="() => confirmingDelete = true">Delete</button>
+        <button @ref="deleteButton" type="button" class="btn btn-outline-danger" data-testid="delete-group" disabled="@busy" @onclick="() => confirmingDelete = true">Delete</button>
     </div>
 
     @if (group.Expenses.Count == 0)
@@ -116,6 +114,8 @@ else
     private bool busy;
     private ElementReference title;
     private bool focusTitle;
+    private ElementReference deleteButton;
+    private bool deleteFailed;
     private bool removing;
 
     // The Remove button that was used is gone with its row, so the focus is moved after the next render.
@@ -134,7 +134,7 @@ else
     // moved here (keyboard and screen reader).
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (focusTitle && !loading && group is not null)
+        if (focusTitle && !loading && (group is not null || notFound))
         {
             focusTitle = false;
             await title.FocusAsync();
@@ -143,6 +143,11 @@ else
         {
             focusTarget = null;
             await target.FocusAsync();
+        }
+        else if (deleteFailed)
+        {
+            deleteFailed = false;
+            await Js.FocusIfLostAsync(deleteButton);
         }
     }
 
@@ -268,6 +273,7 @@ else
         else
         {
             actionError = result.Message;
+            deleteFailed = true;
         }
     }
 }

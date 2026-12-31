@@ -10,10 +10,11 @@
 @inject CategoriesApi CategoriesApi
 @inject NavigationManager Navigation
 @inject TimeProvider Clock
+@inject IJSRuntime Js
 
 <PageTitle>Budget - Expense Tracker</PageTitle>
 
-<h1 class="mb-3" data-testid="budget-title">Budget</h1>
+<h1 @ref="title" tabindex="-1" class="mb-3" data-testid="budget-title">Budget</h1>
 
 <div class="d-flex gap-2 align-items-center mb-3">
     <button @ref="previousButton" type="button" class="btn btn-outline-secondary" data-testid="budget-previous"
@@ -25,10 +26,7 @@
 
 @if (loadError is not null)
 {
-    <div class="alert alert-danger" role="alert" data-testid="budget-error">
-        @loadError
-        <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="budget-retry" @onclick="LoadAsync">Try again</button>
-    </div>
+    <LoadError Message="@loadError" TestId="budget-error" RetryTestId="budget-retry" OnRetry="LoadAsync" />
 }
 else if (data is null)
 {
@@ -69,12 +67,12 @@ else
                 </thead>
                 <tbody role="rowgroup">
                     <tr role="row" data-testid="budget-row">
-                        <th role="rowheader" scope="row" class="fw-normal">All categories</th>
+                        <th @ref="rowNames[Guid.Empty]" tabindex="-1" role="rowheader" scope="row" class="fw-normal">All categories</th>
                         <BudgetStatus Amount="data.Overall.Amount" Spent="data.Overall.Spent" />
                         <td role="cell" class="text-end">
                             @if (data.Overall.Amount is not null)
                             {
-                                <button type="button" class="btn btn-outline-danger btn-sm" data-testid="budget-remove"
+                                <button @ref="removeButtons[Guid.Empty]" type="button" class="btn btn-outline-danger btn-sm" data-testid="budget-remove"
                                         aria-label="Remove the overall budget" disabled="@(busy || loading)"
                                         @onclick="() => AskRemoveAsync(null)">Remove</button>
                             }
@@ -112,7 +110,7 @@ else
                         @foreach (var line in data.Categories)
                         {
                             <tr role="row" data-testid="budget-row" @key="line.Id">
-                                <th role="rowheader" scope="row" class="fw-normal">
+                                <th @ref="rowNames[line.Id]" tabindex="-1" role="rowheader" scope="row" class="fw-normal">
                                     <ColorSwatch Color="@line.Color" />
                                     <span class="text-break" data-testid="budget-category">@line.Name</span>
                                     @if (line.IsArchived)
@@ -124,7 +122,7 @@ else
                                 <td role="cell" class="text-end">
                                     @if (line.Amount is not null)
                                     {
-                                        <button type="button" class="btn btn-outline-danger btn-sm" data-testid="budget-remove"
+                                        <button @ref="removeButtons[line.Id]" type="button" class="btn btn-outline-danger btn-sm" data-testid="budget-remove"
                                                 aria-label="Remove the budget of @line.Name" disabled="@(busy || loading)"
                                                 @onclick="() => AskRemoveAsync(line.Id)">Remove</button>
                                     }
@@ -171,6 +169,14 @@ else
     // The last click was on Previous or Next, and the user has not left the button since.
     private bool monthButtonUsed;
     private ElementReference? focusTarget;
+
+    private ElementReference title;
+    // By category; the overall budget has the empty ID.
+    private readonly Dictionary<Guid, ElementReference> rowNames = [];
+    private readonly Dictionary<Guid, ElementReference> removeButtons = [];
+    // Where the focus goes after an action whose button is gone or was disabled. Asked after the render, when the new place
+    // is on the page.
+    private Func<ElementReference>? focusAfter;
 
     // The heading and the buttons follow the figures on the screen (AC19).
     private DateOnly Shown => shown ?? month ?? PlanMonths.Current(Clock);
@@ -219,6 +225,11 @@ else
         {
             focusTarget = null;
             await button.FocusAsync();
+        }
+        else if (focusAfter is { } target)
+        {
+            focusAfter = null;
+            await Js.FocusIfLostAsync(target());
         }
     }
 
@@ -374,6 +385,26 @@ else
         {
             busy = false;
         }
+
+        // Without the figures, LoadError has the focus.
+        focusAfter = data is null ? null : () => FocusAfterStoring(change);
+    }
+
+    // Save stays where it is. Remove goes away with the budget, so its row is next, or the title when the row is gone too.
+    private ElementReference FocusAfterStoring(PendingChange change)
+    {
+        if (change.Amount is not null)
+        {
+            return form?.SaveButton ?? title;
+        }
+
+        var amount = change.CategoryId is null
+            ? data?.Overall.Amount
+            : data?.Categories.FirstOrDefault(c => c.Id == change.CategoryId)?.Amount;
+        var hasRow = data is not null && (change.CategoryId is null || data.Categories.Any(c => c.Id == change.CategoryId));
+        var id = change.CategoryId ?? Guid.Empty;
+
+        return !hasRow ? title : amount is null ? rowNames[id] : removeButtons[id];
     }
 
     private List<BudgetChange> Changes() =>

@@ -4,6 +4,7 @@
 @using ExpenseTracker.Web.Accounts
 @inject AccountsApi Api
 @inject NavigationManager Navigation
+@inject IJSRuntime Js
 
 <PageTitle>@(account?.Name ?? "Account") - Expense Tracker</PageTitle>
 
@@ -16,14 +17,11 @@
 else if (notFound)
 {
     @* The same page for an account that does not exist and for one of another user (US-AUTH-04/AC4). *@
-    <p data-testid="account-not-found">Account not found.</p>
+    <h1 @ref="title" tabindex="-1" class="fs-5 fw-normal" data-testid="account-not-found">Account not found.</h1>
 }
 else if (error is not null || account is null)
 {
-    <div class="alert alert-danger" role="alert" data-testid="account-error">
-        @error
-        <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="account-retry" @onclick="LoadAsync">Try again</button>
-    </div>
+    <LoadError Message="@error" TestId="account-error" RetryTestId="account-retry" OnRetry="LoadAsync" />
 }
 else
 {
@@ -75,32 +73,32 @@ else
                     @if (revealed && account.Number is not null)
                     {
                         <span data-testid="account-number">@AccountNumberRules.Format(account.Number)</span>
-                        <button type="button" class="btn btn-link btn-sm" data-testid="hide-number" @onclick="() => revealed = false">Hide</button>
+                        <button @ref="revealOrHide" type="button" class="btn btn-link btn-sm" data-testid="hide-number" @onclick="() => Reveal(false)">Hide</button>
                     }
                     else
                     {
                         <span data-testid="account-number">****@account.Number?[^4..]</span>
-                        <button type="button" class="btn btn-link btn-sm" data-testid="reveal-number" @onclick="() => revealed = true">Reveal</button>
+                        <button @ref="revealOrHide" type="button" class="btn btn-link btn-sm" data-testid="reveal-number" @onclick="() => Reveal(true)">Reveal</button>
                     }
                 </dd>
             }
         </dl>
 
         <div class="d-flex gap-2 mb-4">
-            <button type="button" class="btn btn-outline-primary" data-testid="edit-account" disabled="@busy" @onclick="StartEditing">Edit</button>
+            <button @ref="editButton" type="button" class="btn btn-outline-primary" data-testid="edit-account" disabled="@busy" @onclick="StartEditing">Edit</button>
             @if (account.IsArchived)
             {
-                <button type="button" class="btn btn-outline-secondary" data-testid="restore-account" disabled="@busy" @onclick="RestoreAsync">Restore</button>
+                <button @ref="archiveOrRestore" type="button" class="btn btn-outline-secondary" data-testid="restore-account" disabled="@busy" @onclick="RestoreAsync">Restore</button>
             }
             else
             {
-                <button type="button" class="btn btn-outline-secondary" data-testid="archive-account" disabled="@busy" @onclick="ArchiveAsync">Archive</button>
+                <button @ref="archiveOrRestore" type="button" class="btn btn-outline-secondary" data-testid="archive-account" disabled="@busy" @onclick="ArchiveAsync">Archive</button>
             }
-            <button type="button" class="btn btn-outline-danger" data-testid="delete-account" disabled="@busy" @onclick="() => confirmingDelete = true">Delete</button>
+            <button @ref="deleteButton" type="button" class="btn btn-outline-danger" data-testid="delete-account" disabled="@busy" @onclick="() => confirmingDelete = true">Delete</button>
         </div>
     }
 
-    <h2 class="fs-4">Cards</h2>
+    <h2 @ref="cardsHeading" tabindex="-1" class="fs-4">Cards</h2>
 
     @if (account.Cards.Count == 0)
     {
@@ -111,7 +109,8 @@ else
         <ul class="list-group mb-3" data-testid="card-list">
             @foreach (var card in account.Cards)
             {
-                <li class="list-group-item" data-testid="card-row">
+                @* The key keeps every row with its own card, also for the references of its buttons. *@
+                <li class="list-group-item" data-testid="card-row" @key="card.Id">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <span class="text-break">
                             <span data-testid="card-summary">@card.Name · @card.Type · ****@card.Last4</span>
@@ -125,16 +124,16 @@ else
                             }
                         </span>
                         <span class="d-flex gap-2">
-                            <button type="button" class="btn btn-sm btn-outline-primary" data-testid="edit-card" disabled="@busy" @onclick="() => StartEditingCard(card)">Edit</button>
+                            <button @ref="cardEdits[card.Id]" type="button" class="btn btn-sm btn-outline-primary" data-testid="edit-card" disabled="@busy" @onclick="() => StartEditingCard(card)">Edit</button>
                             @if (card.IsArchived)
                             {
-                                <button type="button" class="btn btn-sm btn-outline-secondary" data-testid="restore-card" disabled="@busy" @onclick="() => RestoreCardAsync(card)">Restore</button>
+                                <button @ref="cardArchives[card.Id]" type="button" class="btn btn-sm btn-outline-secondary" data-testid="restore-card" disabled="@busy" @onclick="() => RestoreCardAsync(card)">Restore</button>
                             }
                             else
                             {
-                                <button type="button" class="btn btn-sm btn-outline-secondary" data-testid="archive-card" disabled="@busy" @onclick="() => ArchiveCardAsync(card)">Archive</button>
+                                <button @ref="cardArchives[card.Id]" type="button" class="btn btn-sm btn-outline-secondary" data-testid="archive-card" disabled="@busy" @onclick="() => ArchiveCardAsync(card)">Archive</button>
                             }
-                            <button type="button" class="btn btn-sm btn-outline-danger" data-testid="delete-card" disabled="@busy" @onclick="() => cardToDelete = card">Delete</button>
+                            <button @ref="cardDeletes[card.Id]" type="button" class="btn btn-sm btn-outline-danger" data-testid="delete-card" disabled="@busy" @onclick="() => cardToDelete = card">Delete</button>
                         </span>
                     </div>
                 </li>
@@ -154,7 +153,7 @@ else
     }
     else
     {
-        <button type="button" class="btn btn-outline-primary" data-testid="add-card" @onclick="StartAddingCard">Add card</button>
+        <button @ref="addCardButton" type="button" class="btn btn-outline-primary" data-testid="add-card" @onclick="StartAddingCard">Add card</button>
     }
 
     @if (confirmingDelete)
@@ -194,6 +193,20 @@ else
     private Guid loadedId;
     private ElementReference title;
     private bool focusTitle;
+    // One reference for a button and the one that replaces it: only one of the two is on the page.
+    private ElementReference revealOrHide;
+    private ElementReference archiveOrRestore;
+    private ElementReference editButton;
+    private ElementReference deleteButton;
+    private ElementReference addCardButton;
+    private ElementReference cardsHeading;
+    private readonly Dictionary<Guid, ElementReference> cardEdits = [];
+    private readonly Dictionary<Guid, ElementReference> cardArchives = [];
+    private readonly Dictionary<Guid, ElementReference> cardDeletes = [];
+
+    // Where the focus goes after an action whose button is gone or was disabled. Asked after the render, when the new place
+    // is on the page.
+    private Func<ElementReference>? focusAfter;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -218,10 +231,15 @@ else
     // moved here (keyboard and screen reader). Only once: reading the account again after a change leaves the focus alone.
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (focusTitle && !loading && account is not null)
+        if (focusTitle && !loading && (account is not null || notFound))
         {
             focusTitle = false;
             await title.FocusAsync();
+        }
+        else if (focusAfter is { } target)
+        {
+            focusAfter = null;
+            await Js.FocusIfLostAsync(notFound ? title : target());
         }
     }
 
@@ -249,23 +267,42 @@ else
         editing = true;
     }
 
-    private void StopEditing() => editing = false;
+    private void StopEditing()
+    {
+        editing = false;
+        focusAfter = () => editButton;
+    }
+
+    private void Reveal(bool reveal)
+    {
+        revealed = reveal;
+        focusAfter = () => revealOrHide;
+    }
 
     private async Task EditedAsync()
     {
         editing = false;
         revealed = false;
         await LoadAsync();
+        focusAfter = () => editButton;
     }
 
-    private Task ArchiveAsync() => RunAsync(() => Api.ArchiveAsync(Id));
+    private async Task ArchiveAsync()
+    {
+        await RunAsync(() => Api.ArchiveAsync(Id));
+        focusAfter = () => archiveOrRestore;
+    }
 
-    private Task RestoreAsync() => RunAsync(() => Api.RestoreAsync(Id));
+    private async Task RestoreAsync()
+    {
+        await RunAsync(() => Api.RestoreAsync(Id));
+        focusAfter = () => archiveOrRestore;
+    }
 
     private async Task ArchiveInsteadAsync()
     {
         confirmingDelete = false;
-        await RunAsync(() => Api.ArchiveAsync(Id));
+        await ArchiveAsync();
     }
 
     private async Task DeleteAsync()
@@ -275,6 +312,10 @@ else
         if (await RunAsync(() => Api.DeleteAsync(Id), reload: false, offerArchiveOnFailure: true))
         {
             Navigation.NavigateTo("accounts");
+        }
+        else
+        {
+            focusAfter = () => deleteButton;
         }
     }
 
@@ -294,7 +335,22 @@ else
         cardFormOpen = true;
     }
 
-    private void CloseCardForm() => cardFormOpen = false;
+    private void CloseCardForm()
+    {
+        cardFormOpen = false;
+        FocusAfterCardForm();
+    }
+
+    // Back to the button that opened the form.
+    private void FocusAfterCardForm()
+    {
+        var edited = cardBeingEdited?.Id;
+        focusAfter = () => edited is { } id ? OfCard(cardEdits, id) : addCardButton;
+    }
+
+    // The button of a card, or the heading when the card is gone (deleted in another tab meanwhile).
+    private ElementReference OfCard(Dictionary<Guid, ElementReference> buttons, Guid id) =>
+        account is not null && account.Cards.Any(c => c.Id == id) ? buttons[id] : cardsHeading;
 
     private Task<SaveResult> SaveCardAsync(CardRequest request) =>
         cardBeingEdited is null ? Api.AddCardAsync(Id, request) : Api.ChangeCardAsync(cardBeingEdited.Id, request);
@@ -303,17 +359,37 @@ else
     {
         cardFormOpen = false;
         await LoadAsync();
+        FocusAfterCardForm();
     }
 
-    private Task ArchiveCardAsync(CardDetails card) => RunAsync(() => Api.ArchiveCardAsync(card.Id));
+    private async Task ArchiveCardAsync(CardDetails card)
+    {
+        await RunAsync(() => Api.ArchiveCardAsync(card.Id));
+        focusAfter = () => OfCard(cardArchives, card.Id);
+    }
 
-    private Task RestoreCardAsync(CardDetails card) => RunAsync(() => Api.RestoreCardAsync(card.Id));
+    private async Task RestoreCardAsync(CardDetails card)
+    {
+        await RunAsync(() => Api.RestoreCardAsync(card.Id));
+        focusAfter = () => OfCard(cardArchives, card.Id);
+    }
 
     private async Task DeleteCardAsync()
     {
         var card = cardToDelete!;
         cardToDelete = null;
-        await RunAsync(() => Api.DeleteCardAsync(card.Id));
+        var position = account!.Cards.ToList().FindIndex(c => c.Id == card.Id);
+
+        if (!await RunAsync(() => Api.DeleteCardAsync(card.Id)))
+        {
+            focusAfter = () => OfCard(cardDeletes, card.Id);
+            return;
+        }
+
+        // The card that took the place of the deleted one (or the last one), or the heading when none is left.
+        focusAfter = () => account is { Cards.Count: > 0 }
+            ? cardEdits[account.Cards[Math.Clamp(position, 0, account.Cards.Count - 1)].Id]
+            : cardsHeading;
     }
 
     // ---- Shared ---------------------------------------------------------------------------------------------------

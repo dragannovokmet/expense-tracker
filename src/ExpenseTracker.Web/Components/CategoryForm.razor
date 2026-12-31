@@ -14,7 +14,7 @@
         <FieldError Message="@errors.GetValueOrDefault("name")" TestId="name-error" Id="name-error" />
         @if (restoreId is not null)
         {
-            <button type="button" class="btn btn-link p-0" data-testid="restore-instead" disabled="@busy" @onclick="RestoreInsteadAsync">Restore it</button>
+            <BusyButton Type="button" Class="btn btn-link p-0" TestId="restore-instead" Busy="busy" OnClick="RestoreInsteadAsync">Restore it</BusyButton>
         }
     </div>
 
@@ -42,7 +42,7 @@
         <div class="alert alert-danger" role="alert" data-testid="form-error">@formError</div>
     }
 
-    <button type="submit" class="btn btn-primary" data-testid="save" disabled="@busy">Save</button>
+    <BusyButton TestId="save" Busy="busy">Save</BusyButton>
     <a href="categories" class="btn btn-link" data-testid="cancel">Cancel</a>
 </form>
 

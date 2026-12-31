@@ -24,10 +24,7 @@
 }
 else if (error is not null)
 {
-    <div class="alert alert-danger" role="alert" data-testid="categories-error">
-        @error
-        <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="categories-retry" @onclick="LoadAsync">Try again</button>
-    </div>
+    <LoadError Message="@error" TestId="categories-error" RetryTestId="categories-retry" OnRetry="LoadAsync" />
 }
 else if (categories.Count == 0)
 {

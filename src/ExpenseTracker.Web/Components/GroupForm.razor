@@ -47,7 +47,7 @@
         <div class="alert alert-danger" role="alert" data-testid="form-error">@formError</div>
     }
 
-    <button type="submit" class="btn btn-primary" data-testid="save" disabled="@busy">Save</button>
+    <BusyButton TestId="save" Busy="busy">Save</BusyButton>
     <a href="@CancelHref" class="btn btn-link" data-testid="cancel">Cancel</a>
 </form>
 

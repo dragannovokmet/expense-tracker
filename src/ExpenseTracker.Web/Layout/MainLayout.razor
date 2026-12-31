@@ -19,7 +19,7 @@
             </nav>
             <div class="d-flex align-items-center gap-3 mw-100">
                 <span class="text-light text-break" data-testid="current-user">@context.User.Identity?.Name</span>
-                <button type="button" class="btn btn-outline-light btn-sm flex-shrink-0" data-testid="sign-out" disabled="@signingOut" @onclick="SignOutAsync">Sign out</button>
+                <BusyButton Type="button" Class="btn btn-outline-light btn-sm flex-shrink-0" TestId="sign-out" Busy="signingOut" OnClick="SignOutAsync">Sign out</BusyButton>
             </div>
         </Authorized>
     </AuthorizeView>

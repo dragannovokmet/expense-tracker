@@ -36,10 +36,7 @@
 
 @if (error is not null)
 {
-    <div class="alert alert-danger" role="alert" data-testid="report-error">
-        @error
-        <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="report-retry" @onclick="LoadAsync">Try again</button>
-    </div>
+    <LoadError Message="@error" TestId="report-error" RetryTestId="report-retry" OnRetry="LoadAsync" />
 }
 else if (report is null)
 {

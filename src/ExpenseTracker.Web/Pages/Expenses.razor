@@ -14,7 +14,7 @@
 <PageTitle>Expenses - Expense Tracker</PageTitle>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="mb-0" data-testid="expenses-title">Expenses</h1>
+    <h1 @ref="title" tabindex="-1" class="mb-0" data-testid="expenses-title">Expenses</h1>
     <div class="d-flex gap-2">
         @* Offered also for an empty list, but only for a list that is on the screen (US-CSV-01/AC8, AC19). It is not
            disabled while the file is made, so it keeps the keyboard focus. *@
@@ -31,10 +31,7 @@
 
 @if (error is not null)
 {
-    <div class="alert alert-danger" role="alert" data-testid="expenses-error">
-        @error
-        <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="expenses-retry" @onclick="LoadAllAsync">Try again</button>
-    </div>
+    <LoadError Message="@error" TestId="expenses-error" RetryTestId="expenses-retry" OnRetry="LoadAllAsync" />
 }
 else if (!optionsLoaded || list is null)
 {
@@ -219,9 +216,9 @@ else
         @if (TotalPages > 1)
         {
             <nav aria-label="Pages" class="d-flex align-items-center gap-3">
-                <button type="button" class="btn btn-outline-secondary" data-testid="page-previous" disabled="@(list.Page <= 1)" @onclick="PreviousAsync">Previous</button>
+                <button @ref="previousButton" type="button" class="btn btn-outline-secondary" data-testid="page-previous" disabled="@(list.Page <= 1)" @onclick="PreviousAsync">Previous</button>
                 <span data-testid="page-info">Page @list.Page of @TotalPages</span>
-                <button type="button" class="btn btn-outline-secondary" data-testid="page-next" disabled="@(list.Page >= TotalPages)" @onclick="NextAsync">Next</button>
+                <button @ref="nextButton" type="button" class="btn btn-outline-secondary" data-testid="page-next" disabled="@(list.Page >= TotalPages)" @onclick="NextAsync">Next</button>
             </nav>
         }
     }
@@ -236,6 +233,12 @@ else
     private ExpenseListResponse? list;
     private string? error;
     private bool loading;
+
+    private ElementReference title;
+    private ElementReference previousButton;
+    private ElementReference nextButton;
+    // The list is here, and the button that was used may be disabled or gone. Without the list, LoadError has the focus.
+    private bool checkFocus;
 
     private bool exporting;
     private string? exportError;
@@ -409,6 +412,7 @@ else
         };
 
         await LoadAsync();
+        checkFocus = error is null;
 
         void Add(string field, string? message)
         {
@@ -430,6 +434,7 @@ else
 
         State.Query = State.Query.WithoutFilters();
         await LoadAsync();
+        checkFocus = error is null;
     }
 
     private Task SortChangedAsync(ChangeEventArgs e) =>
@@ -447,11 +452,31 @@ else
 
     // The paging buttons stay on the screen while a page loads (so the keyboard focus is not lost). A second click
     // meanwhile would skip a page, so it is ignored until the answer has arrived.
-    private Task PreviousAsync() =>
-        loading ? Task.CompletedTask : ChangeAsync(State.Query with { Page = Math.Max(1, State.Query.Page - 1) });
+    private Task PreviousAsync() => GoToPageAsync(Math.Max(1, State.Query.Page - 1));
 
-    private Task NextAsync() =>
-        loading ? Task.CompletedTask : ChangeAsync(State.Query with { Page = State.Query.Page + 1 });
+    private Task NextAsync() => GoToPageAsync(State.Query.Page + 1);
+
+    private async Task GoToPageAsync(int page)
+    {
+        if (loading)
+        {
+            return;
+        }
+
+        await ChangeAsync(State.Query with { Page = page });
+        checkFocus = error is null;
+    }
+
+    // Previous or Next is disabled on the first or last page; the focus then goes to the other one. The filters go away
+    // when no expense is left, and the focus goes to the title.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (checkFocus)
+        {
+            checkFocus = false;
+            await Js.FocusIfLostAsync(TotalPages == 1 ? title : list is { Page: <= 1 } ? nextButton : previousButton);
+        }
+    }
 
     private async Task ChangeAsync(ExpenseListQuery query)
     {

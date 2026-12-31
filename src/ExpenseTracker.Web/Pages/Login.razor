@@ -31,7 +31,7 @@
         <div class="alert alert-danger" role="alert" data-testid="form-error">@formError</div>
     }
 
-    <button type="submit" class="btn btn-primary" data-testid="submit" disabled="@busy">Sign in</button>
+    <BusyButton TestId="submit" Busy="busy">Sign in</BusyButton>
 </form>
 
 <p class="mt-3">No account yet? <a href="register" data-testid="register-link">Register</a></p>

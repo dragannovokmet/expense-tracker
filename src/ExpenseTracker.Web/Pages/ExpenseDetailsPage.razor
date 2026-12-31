@@ -6,6 +6,7 @@
 @using ExpenseTracker.Web.Planned
 @inject ExpensesApi Api
 @inject NavigationManager Navigation
+@inject IJSRuntime Js
 
 <PageTitle>Expense - Expense Tracker</PageTitle>
 
@@ -18,19 +19,19 @@
 else if (notFound)
 {
     @* The same page for an expense that does not exist and for one of another user (US-AUTH-04/AC4). *@
-    <p data-testid="expense-not-found">Expense not found.</p>
+    <h1 @ref="title" tabindex="-1" class="fs-5 fw-normal" data-testid="expense-not-found">Expense not found.</h1>
 }
 else if (gone)
 {
     @* The expense was deleted in another tab (US-EXP-03/AC7). The form would only offer to change something that is not there. *@
-    <div class="alert alert-warning" role="alert" data-testid="action-error">@ExpensesApi.NoLongerExistsMessage</div>
+    @* Not role="alert": the title gets the focus, so a screen reader reads it already. *@
+    <div class="alert alert-warning" data-testid="action-error">
+        <h1 @ref="title" tabindex="-1" class="fs-6 fw-normal mb-0">@ExpensesApi.NoLongerExistsMessage</h1>
+    </div>
 }
 else if (error is not null || expense is null)
 {
-    <div class="alert alert-danger" role="alert" data-testid="expense-error">
-        @error
-        <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="expense-retry" @onclick="LoadAsync">Try again</button>
-    </div>
+    <LoadError Message="@error" TestId="expense-error" RetryTestId="expense-retry" OnRetry="LoadAsync" />
 }
 else
 {
@@ -59,7 +60,7 @@ else
     <ExpenseForm @key="formKey" Existing="expense" Save="request => Api.ChangeAsync(Id, request)" OnSaved="GoToList" OnReload="ReloadAsync" />
 
     <div class="mt-4">
-        <button type="button" class="btn btn-outline-danger" data-testid="delete-expense" disabled="@busy" @onclick="() => confirmingDelete = true">Delete</button>
+        <button @ref="deleteButton" type="button" class="btn btn-outline-danger" data-testid="delete-expense" disabled="@busy" @onclick="() => confirmingDelete = true">Delete</button>
     </div>
 
     @if (confirmingDelete)
@@ -86,6 +87,11 @@ else
     private Guid loadedId;
     private ElementReference title;
     private bool focusTitle;
+    private ElementReference deleteButton;
+
+    // Where the focus goes after an action whose button is gone or was disabled. Asked after the render, when the new place
+    // is on the page.
+    private Func<ElementReference>? focusAfter;
 
     // The expense of a planned item returns the item to the plan, and the question says so (US-PLN-02/AC10).
     private string DeleteQuestion => expense?.PlannedItem is { } planned
@@ -116,10 +122,15 @@ else
     // moved here (keyboard and screen reader). Only once: reading the expense again after a change leaves the focus alone.
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (focusTitle && !loading && expense is not null)
+        if (focusTitle && !loading && (expense is not null || notFound))
         {
             focusTitle = false;
             await title.FocusAsync();
+        }
+        else if (focusAfter is { } target)
+        {
+            focusAfter = null;
+            await Js.FocusIfLostAsync(target());
         }
     }
 
@@ -150,6 +161,8 @@ else
             notFound = false;
             gone = true;
         }
+
+        focusAfter = () => title;
     }
 
     private void GoToList() => Navigation.NavigateTo("expenses");
@@ -178,10 +191,12 @@ else
             else if (result.Message == ExpensesApi.NoLongerExistsMessage)
             {
                 gone = true;
+                focusAfter = () => title;
             }
             else
             {
                 actionError = result.Message ?? string.Join(" ", result.FieldErrors.Values);
+                focusAfter = () => deleteButton;
             }
         }
         finally

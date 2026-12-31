@@ -39,10 +39,7 @@
 
 @if (loadError is not null)
 {
-    <div class="alert alert-danger" role="alert" data-testid="planned-error">
-        @loadError
-        <button type="button" class="btn btn-link alert-link p-0 ms-2" data-testid="planned-retry" @onclick="LoadAsync">Try again</button>
-    </div>
+    <LoadError Message="@loadError" TestId="planned-error" RetryTestId="planned-retry" OnRetry="LoadAsync" />
 }
 else if (plan is null)
 {
@@ -482,7 +479,8 @@ else
             {
                 actionError = reason;
                 await LoadAsync();
-                focusTarget = FocusAfterAction(itemId, position);
+                // Without the plan, LoadError has the focus.
+                focusTarget = plan is null ? null : FocusAfterAction(itemId, position);
             }
             else if (reason is not null)
             {
