@@ -1052,7 +1052,7 @@ Tests of cases found while the planned expenses were built. They count in no col
 | TC-CSV-013 | Passing in CI | UI: `ExportTests.A_double_click_while_the_file_is_being_made_sends_one_request`, `ExportTests.A_double_click_makes_one_file_also_when_the_answer_is_quick` |  |
 | TC-CSV-014 | Passing in CI | Integration: `ExportTests.The_file_is_named_by_the_local_date`<br>Unit: `ExpenseCsvTests.The_file_name_has_the_given_date` |  |
 | TC-CSV-015 | Passing in CI | API: `ExportApiTests.A_filter_that_is_not_valid_gives_the_message_of_the_list_and_no_file`, `ExportApiTests.A_search_of_101_characters_gives_no_file`, `ExportApiTests.The_page_and_noGroup_are_not_filters_of_the_export` |  |
-| TC-CSV-016 | Manual | – | Done by hand before the exit of Phase 1. |
+| TC-CSV-016 | Manual | – | Passed by hand on 2026-12-26, with the regional settings for Bosnia and Herzegovina. Repeated after every change of the format. |
 | TC-CSV-017 | Passing in CI | UI: `ExportTests.Export_waits_for_the_list`, `ExportTests.Export_is_offered_to_a_user_without_expenses` |  |
 
 ## Dashboard

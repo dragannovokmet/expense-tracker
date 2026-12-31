@@ -17,6 +17,8 @@ Each session has a **charter** (what to explore and why), a **time box** of 60 t
 
 Status: Planned → Done. A session is done when every finding has a decision.
 
+The sessions are done one by one, next to the other work, and are not a condition for Phase 1 exit (test plan, section 5.4).
+
 ## Before a session
 
 1. Run the smoke tests (test plan, section 5.1). They need the app with the `e2e` profile. Stop it after them.

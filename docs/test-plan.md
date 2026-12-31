@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Document version** | 0.17 (draft) |
+| **Document version** | 0.18 (draft) |
 | **Author / QA owner** | Dragan Novokmet |
 | **Status** | Draft, under review |
-| **Last updated** | 2026-12-30 |
+| **Last updated** | 2026-12-31 |
 
 ## 1. Purpose
 
@@ -132,7 +132,7 @@ Testing effort is driven by risk. Each risk is rated for likelihood (L) and impa
 | UI end-to-end | Playwright + NUnit | Key user flows in a real browser | Every push (Chromium). Firefox and WebKit: one full run before the stability gate of Phase 1, started by hand in CI with a choice of browser; a nightly run may come after Phase 1 |
 | Accessibility | axe-core for Playwright | WCAG 2.1 AA rules on main pages | Every push, as part of the UI tests |
 | Manual check | Microsoft Excel | The exported CSV file opens correctly with a double click; not possible in CI | Before Phase 1 exit and after a change of the format |
-| Exploratory | Manual, session-based | Areas where scripted tests are weak: usability, unexpected input, combinations | Six sessions, each feature area in one of them, before Phase 1 exit (section 5.4) |
+| Exploratory | Manual, session-based | Areas where scripted tests are weak: usability, unexpected input, combinations | Six sessions, each feature area in one of them, in parallel with other work; not a condition for Phase 1 exit (section 5.4) |
 
 **Smoke tests.** A small set of existing API and UI tests is marked with `[Category("Smoke")]`. On the API they check the health endpoint, sign-in and adding an expense that is then in the database. In the UI they check that the web app loads and reaches the API (the sign-in page), registration, sign-in, adding an expense that then appears in the list, and the dashboard with the figures of the month. No separate smoke tests are written. The smoke set runs:
 - first in CI, after the unit tests. If it fails, the integration tests and the full API and UI suites are not started (fail fast). After it, the integration and API tests and four parts of the UI suite run at the same time, each part with its own database.
@@ -178,6 +178,10 @@ The health check alone is not a smoke test. It only shows that the API is runnin
 
 The charters, the preparation and the rules for findings are in `docs/exploratory/`. Every session ends with a keyboard-only pass. Each finding is a bug (GitHub Issue), a question (decision by the QA owner) or an idea (project plan).
 
+**Schedule** (decided 2026-12-31): the sessions are done one by one, next to the other work, and may continue during Phase 2. The same goes for the check with a screen reader (Narrator) and on a real phone. They are agreed work, but not a condition for Phase 1 exit:
+- The test summary report of Phase 1 lists which of them are done and which are open, so the remaining risk is visible.
+- A Critical or High defect found later is fixed before work on new features continues. Every other finding gets a decision, as in section 9.
+
 ## 6. Test environments
 
 | Environment | Database | Purpose |
@@ -221,9 +225,11 @@ The charters, the preparation and the rules for findings are in `docs/explorator
 - The UI suite has run once in Firefox and WebKit, before the 10 runs, and its findings are handled. ✅ 2026-12-30: 526 of 526 in both ([Firefox](https://github.com/dragannovokmet/expense-tracker/actions/runs/52721442366), [WebKit](https://github.com/dragannovokmet/expense-tracker/actions/runs/52721446767)), no defect in the app.
 - The suite has passed **10 consecutive runs** without a flaky failure.
 - No open defects of severity Critical or High. Medium and Low defects are either fixed or documented with a decision.
-- At least one exploratory session per feature area is completed and its findings are handled.
+- The exploratory sessions are prepared: charters, sample data and the bug report template (section 5.4). ✅ 2026-12-30
 - The README lets someone set up and run the project on a clean machine.
-- A test summary report for Phase 1 is written.
+- A test summary report for Phase 1 is written. It names the manual checks that are still open.
+
+**Not exit criteria:** completing the exploratory sessions, the screen reader check and the check on a real phone (section 5.4).
 
 ### 8.3 Suspension and resumption
 
@@ -283,8 +289,10 @@ Defects found are also tracked by severity and by the level where they were foun
 2. ✅ Test plan and Phase 1a user stories reviewed
 3. ✅ Phase 1a: authentication → accounts → categories → expenses, each with its tests
 4. ✅ Phase 1b user stories, then Phase 1b: reports → budget → budget vs actual → planned expenses and copying a month → expense groups → CSV export → dashboard, each with its tests
-5. Exploratory sessions, one UI run in Firefox and WebKit, defect fixing, stability gate (10 green runs)
+5. One UI run in Firefox and WebKit, exploratory sessions prepared, defect fixing, stability gate (10 green runs)
 6. Test summary report and Phase 1 exit
+
+In parallel, also after Phase 1 exit: the exploratory sessions, the screen reader check and the check on a real phone.
 
 ## 14. Revision history
 
@@ -307,3 +315,4 @@ Defects found are also tracked by severity and by the level where they were foun
 | 0.15 | 2026-12-29 | The CI run is split into jobs to get under 10 minutes:<br>- the integration tests now also wait for the smoke set<br>- the UI suite runs in four parts at the same time<br>Scores are unchanged |
 | 0.16 | 2026-12-30 | The UI tests ran in Firefox and WebKit:<br>- a run in CI can be started by hand with a choice of browser<br>- the exit criterion is met, with the result written next to it<br>- WebKit is checked on Linux, because its Windows build has no date fields<br>Scores are unchanged |
 | 0.17 | 2026-12-30 | Preparation of the exploratory sessions:<br>- the six sessions, with risks and time boxes (section 5.4)<br>- the bulk data comes from a tool and is used only in exploratory sessions, not in automated tests<br>- the bug report template also asks how the defect was found<br>Scores are unchanged |
+| 0.18 | 2026-12-31 | The exploratory sessions, the screen reader check and the check on a real phone are no longer a condition for Phase 1 exit:<br>- one person does them next to a full-time job (P6), so they continue in parallel with other work<br>- the exit criterion is now that the sessions are prepared<br>- the summary report names what is still open<br>- a Critical or High defect found later is fixed before new features<br>Scores are unchanged |
