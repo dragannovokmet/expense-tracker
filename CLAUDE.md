@@ -40,6 +40,9 @@ dotnet test --project tests/ExpenseTracker.IntegrationTests
 dotnet run --project src/ExpenseTracker.Api --launch-profile http   # http://localhost:5180
 dotnet run --project src/ExpenseTracker.Web --launch-profile http   # http://localhost:5190
 
+# A new user with three months of invented data, for exploratory testing (the API has to be running)
+dotnet run --project tools/ExpenseTracker.SampleData
+
 # Automated API and UI tests need the API started with the e2e profile:
 # Test environment, database ExpenseTracker_E2E (never your ExpenseTracker database)
 dotnet run --project src/ExpenseTracker.Api --launch-profile e2e      # http://localhost:5180

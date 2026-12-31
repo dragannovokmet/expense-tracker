@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Document version** | 0.16 (draft) |
+| **Document version** | 0.17 (draft) |
 | **Author / QA owner** | Dragan Novokmet |
 | **Status** | Draft, under review |
 | **Last updated** | 2026-12-30 |
@@ -132,7 +132,7 @@ Testing effort is driven by risk. Each risk is rated for likelihood (L) and impa
 | UI end-to-end | Playwright + NUnit | Key user flows in a real browser | Every push (Chromium). Firefox and WebKit: one full run before the stability gate of Phase 1, started by hand in CI with a choice of browser; a nightly run may come after Phase 1 |
 | Accessibility | axe-core for Playwright | WCAG 2.1 AA rules on main pages | Every push, as part of the UI tests |
 | Manual check | Microsoft Excel | The exported CSV file opens correctly with a double click; not possible in CI | Before Phase 1 exit and after a change of the format |
-| Exploratory | Manual, session-based | Areas where scripted tests are weak: usability, unexpected input, combinations | Once per feature area, before Phase 1 exit |
+| Exploratory | Manual, session-based | Areas where scripted tests are weak: usability, unexpected input, combinations | Six sessions, each feature area in one of them, before Phase 1 exit (section 5.4) |
 
 **Smoke tests.** A small set of existing API and UI tests is marked with `[Category("Smoke")]`. On the API they check the health endpoint, sign-in and adding an expense that is then in the database. In the UI they check that the web app loads and reaches the API (the sign-in page), registration, sign-in, adding an expense that then appears in the list, and the dashboard with the figures of the month. No separate smoke tests are written. The smoke set runs:
 - first in CI, after the unit tests. If it fails, the integration tests and the full API and UI suites are not started (fail fast). After it, the integration and API tests and four parts of the UI suite run at the same time, each part with its own database.
@@ -153,7 +153,7 @@ The health check alone is not a smoke test. It only shows that the API is runnin
 | State transition testing | Category lifecycle (active, archived, deleted only without expenses); account lifecycle, for bank and online accounts; card lifecycle (active, archived, deleted only without expenses); sign-in session; planned item (planned → paid or skipped; no return from paid while linked to an expense) |
 | Pairwise testing | Combinations of list filters and sorting |
 | Error guessing and checklists | Empty input, whitespace only, local characters, very long input, double submit, browser back button, pasted values, the same record open in two tabs |
-| Exploratory testing | Charters per feature area, time-boxed to 60–90 minutes, notes kept in `docs/exploratory/` |
+| Exploratory testing | Charters per feature area, time-boxed to 60–90 minutes, notes kept in `docs/exploratory/` (section 5.4) |
 
 ### 5.3 Test types
 
@@ -164,6 +164,19 @@ The health check alone is not a smoke test. It only shows that the API is runnin
   WebKit counts only on Linux (CI): the Playwright WebKit for Windows has no date fields, so tests that enter a date fail there.
 - **Accessibility:** automated axe checks plus a manual keyboard-only pass.
 - **Regression:** the full automated suite runs on every push; every fixed defect gets a regression test.
+
+### 5.4 Exploratory sessions
+
+| Session | Areas | Main risks | Time box |
+|---|---|---|---|
+| 1 | Authentication and categories | R2, R7, R11, R12 | 60 min |
+| 2 | Accounts and cards | R4, R5, R7, R12, R20 | 60 min |
+| 3 | Expenses and export, with the manual check in Excel (TC-CSV-016) | R8, R9, R11, R12, R18, R19, R20 | 90 min |
+| 4 | Reports and dashboard | R1, R3, R8, R12, R13 | 75 min |
+| 5 | Budget | R1, R10, R12, R14 | 60 min |
+| 6 | Planned expenses and groups | R12, R14, R15, R18, R20 | 90 min |
+
+The charters, the preparation and the rules for findings are in `docs/exploratory/`. Every session ends with a keyboard-only pass. Each finding is a bug (GitHub Issue), a question (decision by the QA owner) or an idea (project plan).
 
 ## 6. Test environments
 
@@ -188,7 +201,7 @@ The health check alone is not a smoke test. It only shows that the API is runnin
 |---|---|---|
 | Reference data | Seeded by migrations, or part of the code; read-only for tests | Predefined categories (code, copied to each user at registration; a migration copied them once for existing users), BiH bank catalog (code) |
 | Per-test data | Created by each test through builders, the API or the seeding endpoint, with unique values | A unique user per test class with its own accounts and expenses |
-| Synthetic bulk data | Generated with Bogus for paging, filtering and report tests and for exploratory sessions | Three months of invented expenses |
+| Synthetic bulk data | Generated with Bogus by `tools/ExpenseTracker.SampleData` for exploratory sessions, through the public API and for a new user each time; automated tests do not use it | Three months of invented expenses |
 
 - **Each test creates the data it needs** and does not rely on data left by other tests. Shared, unexplained data ("mystery guest") is avoided, because a test should show everything it depends on.
 - **Test data builders** keep test setup short and readable.
@@ -218,7 +231,7 @@ Testing of a feature is suspended when the build or the deployment of the app is
 
 ## 9. Defect management
 
-- Defects are reported as **GitHub Issues** using a bug report template: summary, steps to reproduce, expected result, actual result, environment, severity, evidence (screenshot, Playwright trace, logs).
+- Defects are reported as **GitHub Issues** using the bug report template (`.github/ISSUE_TEMPLATE/bug_report.yml`): summary, steps to reproduce, expected result, actual result, environment, severity, how it was found, evidence (screenshot, Playwright trace, logs).
 - **Severity** describes the impact on the product:
 
 | Severity | Meaning | Example |
@@ -238,7 +251,7 @@ Testing of a feature is suspended when the build or the deployment of the app is
 | Test plan (this document) | `docs/test-plan.md` |
 | User stories with acceptance criteria | `docs/user-stories/` |
 | Test cases and traceability matrix | `docs/test-cases/` |
-| Exploratory session notes | `docs/exploratory/` |
+| Exploratory charters and session notes | `docs/exploratory/` |
 | Bug reports | GitHub Issues |
 | Automated test suites | `tests/` |
 | CI test results | GitHub Actions runs |
@@ -293,3 +306,4 @@ Defects found are also tracked by severity and by the level where they were foun
 | 0.14 | 2026-12-29 | Corrected after a check against the code and CI:<br>- there is no nightly run: the UI tests run once in Firefox and WebKit before the stability gate (new exit criterion), and a nightly run may come after Phase 1<br>- the accessibility checks run on every push<br>- database checks are in the API and integration tests, not in the UI tests<br>- Phase 1b is marked as done in the milestones<br>Scores are unchanged |
 | 0.15 | 2026-12-29 | The CI run is split into jobs to get under 10 minutes:<br>- the integration tests now also wait for the smoke set<br>- the UI suite runs in four parts at the same time<br>Scores are unchanged |
 | 0.16 | 2026-12-30 | The UI tests ran in Firefox and WebKit:<br>- a run in CI can be started by hand with a choice of browser<br>- the exit criterion is met, with the result written next to it<br>- WebKit is checked on Linux, because its Windows build has no date fields<br>Scores are unchanged |
+| 0.17 | 2026-12-30 | Preparation of the exploratory sessions:<br>- the six sessions, with risks and time boxes (section 5.4)<br>- the bulk data comes from a tool and is used only in exploratory sessions, not in automated tests<br>- the bug report template also asks how the defect was found<br>Scores are unchanged |

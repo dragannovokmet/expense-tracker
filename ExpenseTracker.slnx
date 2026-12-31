@@ -13,6 +13,10 @@
   <Folder Name="/Solution Items/.github/actions/start-app/">
     <File Path=".github/actions/start-app/action.yml" />
   </Folder>
+  <Folder Name="/Solution Items/.github/ISSUE_TEMPLATE/">
+    <File Path=".github/ISSUE_TEMPLATE/bug_report.yml" />
+    <File Path=".github/ISSUE_TEMPLATE/config.yml" />
+  </Folder>
   <Folder Name="/Solution Items/.github/workflows/">
     <File Path=".github/workflows/ci.yml" />
   </Folder>
@@ -23,6 +27,15 @@
   <Folder Name="/Solution Items/docs/">
     <File Path="docs/architecture.md" />
     <File Path="docs/test-plan.md" />
+  </Folder>
+  <Folder Name="/Solution Items/docs/exploratory/">
+    <File Path="docs/exploratory/README.md" />
+    <File Path="docs/exploratory/01-auth-categories.md" />
+    <File Path="docs/exploratory/02-accounts.md" />
+    <File Path="docs/exploratory/03-expenses-export.md" />
+    <File Path="docs/exploratory/04-reports-dashboard.md" />
+    <File Path="docs/exploratory/05-budget.md" />
+    <File Path="docs/exploratory/06-planned-groups.md" />
   </Folder>
   <Folder Name="/Solution Items/docs/images/">
     <File Path="docs/images/dashboard-phone.png" />
@@ -66,5 +79,8 @@
     <Project Path="tests/ExpenseTracker.IntegrationTests/ExpenseTracker.IntegrationTests.csproj" />
     <Project Path="tests/ExpenseTracker.UiTests/ExpenseTracker.UiTests.csproj" />
     <Project Path="tests/ExpenseTracker.UnitTests/ExpenseTracker.UnitTests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/ExpenseTracker.SampleData/ExpenseTracker.SampleData.csproj" />
   </Folder>
 </Solution>

@@ -41,6 +41,7 @@ A personal expense tracking app, built as a **QA portfolio project**. The focus 
 | [User stories](docs/user-stories/) | Requirements with acceptance criteria |
 | [Test cases](docs/test-cases/) | Test design: data, technique, level, expected result |
 | [Traceability matrix](docs/test-cases/traceability.md) | Acceptance criterion → test cases → automated tests |
+| [Exploratory testing](docs/exploratory/) | Charters and notes of the manual sessions |
 | [Architecture](docs/architecture.md) | Layers, the path of a sign-in and an add-account request, and the rules behind accounts, categories, expenses, reports, budgets, planned expenses, groups, the export and the dashboard; colors and phone screens |
 
 ## Tech stack
@@ -84,6 +85,12 @@ It uses your own database `ExpenseTracker` (the `http` profile). Or start them y
 ```bash
 dotnet run --project src/ExpenseTracker.Api --launch-profile http   # http://localhost:5180, database ExpenseTracker
 dotnet run --project src/ExpenseTracker.Web --launch-profile http   # http://localhost:5190
+```
+
+To try the app with data in it, start it and create a user with three months of invented expenses. The tool prints the email and the password:
+
+```bash
+dotnet run --project tools/ExpenseTracker.SampleData
 ```
 
 ### 3. API and UI tests (the app must be running, in this order)

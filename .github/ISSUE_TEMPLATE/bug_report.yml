@@ -1,0 +1,82 @@
+name: Bug report
+description: Something does not work as the user stories say, or as a user would expect
+title: "[Area] What is wrong, in one sentence"
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One bug per report. **Use synthetic data only**: no real names, account numbers, statements or passwords, also not in screenshots and traces.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What is wrong and who notices it, in one or two sentences.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Start with the data that is needed. Say how often it happens (always, or 2 of 5 tries).
+      placeholder: |
+        Data: an account "Štednja" with 2 expenses
+        1. Open ...
+        2. Click ...
+        Happens: always
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+      description: Name the acceptance criterion if there is one, for example US-EXP-04/AC9.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: Copy messages exactly as they are shown.
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      description: The impact on the product (test plan, section 9). Priority is set later, in triage.
+      options:
+        - Critical - data loss, wrong money, or access to another user's data
+        - High - a main feature does not work and there is no workaround
+        - Medium - a feature works partly or a workaround exists
+        - Low - cosmetic issue or minor inconvenience
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Commit, browser and its version, operating system, window size or device.
+      placeholder: 37a0d56, Chrome 148, Windows 11, 1280x720
+    validations:
+      required: true
+  - type: dropdown
+    id: found
+    attributes:
+      label: Found by
+      description: Shows which test level finds the most defects (test plan, section 12).
+      options:
+        - Exploratory session
+        - Manual check
+        - Unit test
+        - Integration test
+        - API test
+        - UI test
+        - Use of the app
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Screenshot, Playwright trace, console or API log. For an exploratory session, the session and the number of the note.
