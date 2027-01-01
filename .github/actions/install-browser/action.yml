@@ -1,0 +1,34 @@
+name: Install the Playwright browser
+description: >-
+  Installs the browser from the variable BROWSER and the system packages that it needs. The solution has to be built
+  first (Release).
+
+runs:
+  using: composite
+  steps:
+    # The package server of GitHub's machines (Azure) is sometimes very slow: 40 MB took over 5 minutes, and once a job
+    # reached its time limit. Normally the whole step takes under a minute. So an attempt is stopped after 2 minutes, and
+    # the next one uses the other servers from the list on the machine. What is already downloaded is not lost.
+    - name: Install system packages
+      shell: bash
+      run: |
+        script=tests/ExpenseTracker.UiTests/bin/Release/net10.0/playwright.ps1
+        mirrors=/etc/apt/apt-mirrors.txt
+        for limit in 120 120 480; do
+          # sudo is outside timeout, so that timeout may also stop apt, which runs as root.
+          if sudo timeout --kill-after=15 "$limit" pwsh "$script" install-deps "$BROWSER"; then
+            exit 0
+          fi
+          echo "::warning::The system packages for $BROWSER were not installed (limit: $limit seconds)."
+          # An attempt that was stopped in the middle of an installation leaves it half done.
+          sudo dpkg --configure -a || true
+          if [ -f "$mirrors" ] && grep -v azure "$mirrors" | grep -q http; then
+            sudo sed -i '/azure/d' "$mirrors"
+          fi
+        done
+        echo "::error::The system packages for $BROWSER could not be installed."
+        exit 1
+
+    - name: Install the browser
+      shell: bash
+      run: pwsh tests/ExpenseTracker.UiTests/bin/Release/net10.0/playwright.ps1 install "$BROWSER"

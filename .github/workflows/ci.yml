@@ -63,8 +63,7 @@ jobs:
 
       - uses: ./.github/actions/start-app
 
-      - name: Install Playwright browsers
-        run: pwsh tests/ExpenseTracker.UiTests/bin/Release/net10.0/playwright.ps1 install --with-deps "$BROWSER"
+      - uses: ./.github/actions/install-browser
 
       # The smoke set comes first: when it fails, the full API and UI tests are not started (test plan, section 5.1).
       # A step that finds no smoke test at all fails too. A test that lost its [Category("Smoke")] is not noticed here.
@@ -142,9 +141,11 @@ jobs:
             filter: FullyQualifiedName~UiTests.Expenses.|FullyQualifiedName~UiTests.Categories.
           - name: dashboard-budgets
             filter: FullyQualifiedName~UiTests.Dashboard.|FullyQualifiedName~UiTests.Budgets.
+          - name: accounts-reports
+            filter: FullyQualifiedName~UiTests.Accounts.|FullyQualifiedName~UiTests.Reports.
           - name: rest
             filter: >-
-              FullyQualifiedName!~UiTests.Planned.&FullyQualifiedName!~UiTests.Layout.&FullyQualifiedName!~UiTests.Expenses.&FullyQualifiedName!~UiTests.Categories.&FullyQualifiedName!~UiTests.Dashboard.&FullyQualifiedName!~UiTests.Budgets.
+              FullyQualifiedName!~UiTests.Planned.&FullyQualifiedName!~UiTests.Layout.&FullyQualifiedName!~UiTests.Expenses.&FullyQualifiedName!~UiTests.Categories.&FullyQualifiedName!~UiTests.Dashboard.&FullyQualifiedName!~UiTests.Budgets.&FullyQualifiedName!~UiTests.Accounts.&FullyQualifiedName!~UiTests.Reports.
 
     steps:
       - uses: actions/checkout@v5
@@ -153,8 +154,7 @@ jobs:
 
       - uses: ./.github/actions/start-app
 
-      - name: Install Playwright browsers
-        run: pwsh tests/ExpenseTracker.UiTests/bin/Release/net10.0/playwright.ps1 install --with-deps "$BROWSER"
+      - uses: ./.github/actions/install-browser
 
       - name: UI tests
         run: dotnet test --project tests/ExpenseTracker.UiTests --no-build --configuration Release --filter "${{ matrix.filter }}"

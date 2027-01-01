@@ -10,6 +10,9 @@
   <Folder Name="/Solution Items/.github/actions/build/">
     <File Path=".github/actions/build/action.yml" />
   </Folder>
+  <Folder Name="/Solution Items/.github/actions/install-browser/">
+    <File Path=".github/actions/install-browser/action.yml" />
+  </Folder>
   <Folder Name="/Solution Items/.github/actions/start-app/">
     <File Path=".github/actions/start-app/action.yml" />
   </Folder>

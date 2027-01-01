@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Document version** | 0.21 (draft) |
+| **Document version** | 0.22 (draft) |
 | **Author / QA owner** | Dragan Novokmet |
 | **Status** | Draft, under review |
 | **Last updated** | 2027-01-01 |
@@ -135,7 +135,7 @@ Testing effort is driven by risk. Each risk is rated for likelihood (L) and impa
 | Exploratory | Manual, session-based | Areas where scripted tests are weak: usability, unexpected input, combinations | Six sessions, each feature area in one of them, in parallel with other work; not a condition for Phase 1 exit (section 5.4) |
 
 **Smoke tests.** A small set of existing API and UI tests is marked with `[Category("Smoke")]`. On the API they check the health endpoint, sign-in and adding an expense that is then in the database. In the UI they check that the web app loads and reaches the API (the sign-in page), registration, sign-in, adding an expense that then appears in the list, and the dashboard with the figures of the month. No separate smoke tests are written. The smoke set runs:
-- first in CI, after the unit tests. If it fails, the integration tests and the full API and UI suites are not started (fail fast). After it, the integration and API tests and four parts of the UI suite run at the same time, each part with its own database.
+- first in CI, after the unit tests. If it fails, the integration tests and the full API and UI suites are not started (fail fast). After it, the integration and API tests and five parts of the UI suite run at the same time, each part with its own database.
 - locally before an exploratory session.
 - after a deployment, once a public demo exists.
 
@@ -319,3 +319,4 @@ In parallel, also after Phase 1 exit: the exploratory sessions, the screen reade
 | 0.19 | 2026-12-31 | Automated checks of the keyboard focus after an action are named next to the axe checks (R12, section 5.3). Scores are unchanged |
 | 0.20 | 2027-01-01 | R18 also covers an item that is added in another tab while the whole plan of a month is being deleted. Scores are unchanged |
 | 0.21 | 2027-01-01 | The result of the second run in Firefox and WebKit is written next to its exit criterion. Scores are unchanged |
+| 0.22 | 2027-01-01 | The UI suite runs in five parts in CI instead of four, to stay under 10 minutes. Scores are unchanged |
