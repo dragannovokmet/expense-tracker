@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Document version** | 0.20 (draft) |
+| **Document version** | 0.21 (draft) |
 | **Author / QA owner** | Dragan Novokmet |
 | **Status** | Draft, under review |
 | **Last updated** | 2027-01-01 |
@@ -222,7 +222,7 @@ The charters, the preparation and the rules for findings are in `docs/explorator
 
 - All Phase 1 user stories are implemented and every acceptance criterion is covered by at least one test (traceability matrix complete).
 - All automated tests pass in CI.
-- The UI suite has run once in Firefox and WebKit, before the 10 runs, and its findings are handled. ✅ 2026-12-30: 526 of 526 in both ([Firefox](https://github.com/dragannovokmet/expense-tracker/actions/runs/52721442366), [WebKit](https://github.com/dragannovokmet/expense-tracker/actions/runs/52721446767)), no defect in the app.
+- The UI suite has run once in Firefox and WebKit, before the 10 runs, and its findings are handled. ✅ 2026-12-30: 526 of 526 in both ([Firefox](https://github.com/dragannovokmet/expense-tracker/actions/runs/52721442366), [WebKit](https://github.com/dragannovokmet/expense-tracker/actions/runs/52721446767)), no defect in the app. Run again on 2027-01-01, after the changes of the keyboard focus and of deleting a whole plan: 611 of 611 in both ([Firefox](https://github.com/dragannovokmet/expense-tracker/actions/runs/53187780407), [WebKit](https://github.com/dragannovokmet/expense-tracker/actions/runs/53187784248)). One WebKit job was started again, because the download of system packages took longer than its time limit.
 - The suite has passed **10 consecutive runs** without a flaky failure.
 - No open defects of severity Critical or High. Medium and Low defects are either fixed or documented with a decision.
 - The exploratory sessions are prepared: charters, sample data and the bug report template (section 5.4). ✅ 2026-12-30
@@ -318,3 +318,4 @@ In parallel, also after Phase 1 exit: the exploratory sessions, the screen reade
 | 0.18 | 2026-12-31 | The exploratory sessions, the screen reader check and the check on a real phone are no longer a condition for Phase 1 exit:<br>- one person does them next to a full-time job (P6), so they continue in parallel with other work<br>- the exit criterion is now that the sessions are prepared<br>- the summary report names what is still open<br>- a Critical or High defect found later is fixed before new features<br>Scores are unchanged |
 | 0.19 | 2026-12-31 | Automated checks of the keyboard focus after an action are named next to the axe checks (R12, section 5.3). Scores are unchanged |
 | 0.20 | 2027-01-01 | R18 also covers an item that is added in another tab while the whole plan of a month is being deleted. Scores are unchanged |
+| 0.21 | 2027-01-01 | The result of the second run in Firefox and WebKit is written next to its exit criterion. Scores are unchanged |
