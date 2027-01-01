@@ -194,6 +194,7 @@ A planned expense is money I **expect** to spend. It is a separate record, not a
 | AC20 | I am copying a month | The items are copied, with or without Delete all and copy | The plan of the month they were copied to opens. After a refusal I stay on the month I am copying |
 | AC21 | I copy December 2026 to January 2027 | I go to another month while the copy is running, and then it fails | I see "Nothing was copied to January 2027.", followed by the reason, for example "Something went wrong. Try again." |
 | AC22 | I copy December 2026 to January 2027 | I go to January while the copy is running, and then it succeeds | The plan of January shows the copied items, without a reload of the page. If I went to a month other than January, that month stays as it is, without a message |
+| AC23 | I was asked "Delete all 3 planned items of January 2027 and copy 2? …" | An item is added to January 2027 in another tab, and then I confirm | I see "An item was added to January 2027 in the meantime. Nothing was deleted." (status 409). Nothing is deleted or copied, and my chosen items stay chosen. The next question counts the new item too |
 
 **Risks:** R2, R6, R7, R14, R18
 **Notes:**
@@ -205,15 +206,15 @@ A planned expense is money I **expect** to spend. It is a separate record, not a
 - AC7: the check is made by the server when the items are copied, so an item added in another tab a moment earlier is not lost.
 - AC8 and AC10: the API has no question; the request says that existing items may be replaced. For a month that is not in the future this is always refused with 409, also when the month has no items.
 - AC14 (decided 2026-12-21): nothing is chosen in advance, so a yearly payment (Kasko) is not copied by accident.
-- API: `POST /api/planned-expenses/copy` with `month` (the source), `itemIds` and `replace` answers 201 with the new items. An ID sent twice is copied once.
+- API: `POST /api/planned-expenses/copy` with `month` (the source), `itemIds` and `replace` answers 201 with the new items. With `replace`, `replaceIds` are the items of the next month that the user was asked about (AC23); without them only a month without items can be replaced. An ID sent twice is copied once.
 - AC14 to AC18 were added in the review before the test cases (ET15, 2026-12-21).
 - Texts of the page (ET17, 2026-12-24): the button on the plan of December 2026 is "Copy to January 2027"; in the copy an item is written as "rent · KM 600.00 · Planned" (description, planned amount, state); the button that confirms the second question of AC8 is "Delete and copy".
 - AC8: when the next month was emptied after the message of AC7, there is no second question: the chosen items are copied and nothing is deleted.
 - AC19 was added before the web implementation (ET17, 2026-12-22).
 - AC21 was added on 2026-12-28 (ET19), for the same reason as US-PLN-02/AC24.
 - AC22 was added on 2026-12-28 (ET19): January was read before the copy was made, so it would still say that nothing is planned.
+- AC23 was added on 2027-01-01 (ET20), with US-PLN-05/AC19: an item the question did not count must not be deleted without a word. It replaces the limitation of AC8 that was accepted on 2026-12-22.
 - AC20 was added during the web implementation (ET17, 2026-12-23).
-- AC8: accepted limitation (2026-12-22): an item added in another tab between the second question and the confirmation is deleted with the others, although the number in the question does not include it.
 
 ---
 
@@ -245,6 +246,7 @@ A planned expense is money I **expect** to spend. It is a separate record, not a
 | AC16 | I change an item | I enter invalid values | The rules and messages of US-PLN-01 apply, and the item keeps its old values |
 | AC17 | – | An API request changes an item without its version, or sends another month | It is rejected with status 400 and "Version is required." or "Month cannot be changed." |
 | AC18 | A *paid* item is in a future or the current month | I change its planned amount or its category | The item is changed and the difference is calculated again. The expense is not changed |
+| AC19 | I was asked "Delete all 3 planned items of January 2027? …" | An item is added to January 2027 in another tab, and then I confirm | I see "An item was added to January 2027 in the meantime. Nothing was deleted." (status 409) and the plan is refreshed. The next question counts the new item too |
 
 **Risks:** R2, R3, R6, R7, R14, R15, R18
 **Notes:**
@@ -254,7 +256,8 @@ A planned expense is money I **expect** to spend. It is a separate record, not a
 - AC2 and AC3: a change sends all fields of the item, as for an expense. In a past month it is accepted only if every field except the note is the same as before.
 - AC3 and AC14: the check of the month comes before the check of the values, so an invalid amount in a past month is also "This month is closed."
 - AC11: paying, skipping and undoing a skip also change the version, so a form opened before that must be reloaded. A delete does not check the version, as for an expense (US-EXP-03/AC9).
-- API: `PUT /api/planned-expenses/{id}` with `version` answers 200; `DELETE /api/planned-expenses/{id}` and `DELETE /api/planned-expenses?month=2027-01` answer 204, the second one also when the month has no items.
+- API: `PUT /api/planned-expenses/{id}` with `version` answers 200; `DELETE /api/planned-expenses/{id}` and `DELETE /api/planned-expenses?month=2027-01` answer 204, the second one also when the month has no items. Its body, `itemIds`, says which items the user was asked about (AC19); without it only a month without items is 204.
+- AC19 (added 2027-01-01, ET20): an item that was deleted after the question does not stop the delete, and one that was changed, paid or skipped is deleted with the others; the expense of a paid item stays.
 - Keyboard and screen reader (all stories, ET17): an action of the list can remove the button that was used. The focus then goes to the same item if it is still there, otherwise to the item that took its place (or the last one), and to the title of the page when no item is left. Cancel of the copy returns to the Copy button. The pages that change and pay an item, and the month that opens after a copy, start at their title. A save that fails keeps the focus, after Reload it goes to the title, and an item that was deleted in another tab gives it to the message. In the copy, the focus stays on Copy when the copy fails, goes to "Edit existing" when the next month already has a plan, and returns to "Delete all and copy" when its question is cancelled (ET20).
 - AC8: when the month has one item, the text is "Delete 1 planned item of January 2027? …" (and "Delete 1 planned item of January 2027 and copy 2? …" in US-PLN-04/AC8).
 - AC12 to AC18 were added in the review before the test cases (ET15, 2026-12-21).

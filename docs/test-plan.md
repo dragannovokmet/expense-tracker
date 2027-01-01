@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Document version** | 0.19 (draft) |
+| **Document version** | 0.20 (draft) |
 | **Author / QA owner** | Dragan Novokmet |
 | **Status** | Draft, under review |
-| **Last updated** | 2026-12-31 |
+| **Last updated** | 2027-01-01 |
 
 ## 1. Purpose
 
@@ -103,7 +103,7 @@ Testing effort is driven by risk. Each risk is rated for likelihood (L) and impa
 | R15 | A group total differs from the sum of its expenses, planned amounts are counted as spent, or a planned item and the expense that paid it do not match | 2 | 3 | **6** | Invariant checks after adding, editing and deleting expenses in a group; reports checked with planned and paid items in the same month; state transition tests of a planned item and its expense |
 | R16 | A database migration loses or corrupts existing data | 1 | 3 | 3 | Migrations applied to a database that already contains data; row counts and key values checked before and after |
 | R17 | A double click or double submit creates the same expense or another record (an account, a card, a category, a budget, a planned item, a group) twice, or pays a planned item twice | 2 | 2 | 4 | UI test with a double click on save; API test with the same request sent twice; integration test with two requests at the same moment |
-| R18 | Two edits of the same expense or planned item overwrite each other (lost update), or a record changed or deleted in another tab is not handled | 1 | 3 | 3 | Edit the same expense in two browser contexts; the second save is rejected (409) and the first change is kept; repeated delete of the same expense; the same for planned items; delete in one tab, change in another |
+| R18 | Two edits of the same expense or planned item overwrite each other (lost update), or a record added, changed or deleted in another tab is not handled | 1 | 3 | 3 | Edit the same expense in two browser contexts; the second save is rejected (409) and the first change is kept; repeated delete of the same expense; the same for planned items; delete in one tab, change in another; add an item in one tab while the other asks about deleting the whole plan |
 | R19 | An amount is read differently from what the user meant (decimal comma or point, thousands separator, pasted value, third decimal) | 2 | 3 | **6** | Equivalence partitions of input formats; boundary values on the number of decimals; UI tests for typing and pasting; API tests that reject three decimals; database check of the stored amount |
 | R20 | An expense or a planned item is linked to the wrong account or card (a card of another account, an account guessed by the app, an archived account cleared on edit or when a planned item is paid) | 2 | 2 | 4 | Decision table payment method × account type × card; API test with a card that does not belong to the account; edit of an expense, and payment of a planned item, with an archived account |
 
@@ -317,3 +317,4 @@ In parallel, also after Phase 1 exit: the exploratory sessions, the screen reade
 | 0.17 | 2026-12-30 | Preparation of the exploratory sessions:<br>- the six sessions, with risks and time boxes (section 5.4)<br>- the bulk data comes from a tool and is used only in exploratory sessions, not in automated tests<br>- the bug report template also asks how the defect was found<br>Scores are unchanged |
 | 0.18 | 2026-12-31 | The exploratory sessions, the screen reader check and the check on a real phone are no longer a condition for Phase 1 exit:<br>- one person does them next to a full-time job (P6), so they continue in parallel with other work<br>- the exit criterion is now that the sessions are prepared<br>- the summary report names what is still open<br>- a Critical or High defect found later is fixed before new features<br>Scores are unchanged |
 | 0.19 | 2026-12-31 | Automated checks of the keyboard focus after an action are named next to the axe checks (R12, section 5.3). Scores are unchanged |
+| 0.20 | 2027-01-01 | R18 also covers an item that is added in another tab while the whole plan of a month is being deleted. Scores are unchanged |

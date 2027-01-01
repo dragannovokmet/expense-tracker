@@ -23,7 +23,7 @@ The first two columns count acceptance criteria; the others count test cases (th
 | Expenses | 74 | 74 | 66 | 66 | 0 | 0 | 0 | 0 |
 | Reports | 37 | 37 | 33 | 33 | 0 | 0 | 0 | 0 |
 | Budget | 54 | 54 | 41 | 41 | 0 | 0 | 0 | 0 |
-| Planned Expenses | 96 | 96 | 66 | 66 | 0 | 0 | 0 | 0 |
+| Planned Expenses | 98 | 98 | 68 | 66 | 2 | 0 | 0 | 0 |
 | Groups | 46 | 46 | 28 | 28 | 0 | 0 | 0 | 0 |
 | Export | 19 | 19 | 17 | 16 | 0 | 0 | 0 | 1 |
 | Dashboard | 51 | 51 | 28 | 28 | 0 | 0 | 0 | 0 |
@@ -800,6 +800,7 @@ Tests of cases found while the budget was built. They count in no column of the 
 | US-PLN-04/AC20 | R14, R18 | TC-PLN-038, TC-PLN-061 | TC-PLN-038, TC-PLN-061 | Unit, API, UI, DB | Passing in CI |
 | US-PLN-04/AC21 | R14 | TC-PLN-065 | TC-PLN-065 | UI | Passing in CI |
 | US-PLN-04/AC22 | R14 | TC-PLN-066 | TC-PLN-066 | UI | Passing in CI |
+| US-PLN-04/AC23 | R18 | TC-PLN-068 | TC-PLN-068 | Unit, API, UI | Automated |
 | US-PLN-05/AC1 | R14 | TC-PLN-049 | TC-PLN-049 | Integration, API, DB | Passing in CI |
 | US-PLN-05/AC2 | R14 | TC-PLN-049, TC-PLN-051 | TC-PLN-049, TC-PLN-051 | Integration, API, UI, DB | Passing in CI |
 | US-PLN-05/AC3 | R14 | TC-PLN-049, TC-PLN-050, TC-PLN-051 | TC-PLN-049, TC-PLN-050, TC-PLN-051 | Integration, API, UI, DB | Passing in CI |
@@ -818,6 +819,7 @@ Tests of cases found while the budget was built. They count in no column of the 
 | US-PLN-05/AC16 | R6 | TC-PLN-058 | TC-PLN-058 | API, UI | Passing in CI |
 | US-PLN-05/AC17 | R6 | TC-PLN-058 | TC-PLN-058 | API, UI | Passing in CI |
 | US-PLN-05/AC18 | R15 | TC-PLN-059 | TC-PLN-059 | API, UI, DB | Passing in CI |
+| US-PLN-05/AC19 | R18 | TC-PLN-067 | TC-PLN-067 | Unit, API, UI | Automated |
 
 ### Automated tests per test case
 
@@ -889,6 +891,8 @@ Tests of cases found while the budget was built. They count in no column of the 
 | TC-PLN-064 | Passing in CI | UI: `PlannedActionTests.An_action_that_fails_after_Back_names_its_month` |  |
 | TC-PLN-065 | Passing in CI | UI: `PlannedCopyTests.A_copy_that_fails_after_Back_says_that_nothing_was_copied` |  |
 | TC-PLN-066 | Passing in CI | UI: `PlannedCopyTests.A_copy_that_succeeds_after_Next_appears_in_the_open_month`, `PlannedCopyTests.A_copy_that_succeeds_changes_nothing_in_a_third_month` |  |
+| TC-PLN-067 | Automated | Unit: `PlanOperationRulesTests.Only_items_from_the_question_are_deleted_together`<br>API: `ChangePlannedTests.Delete_all_deletes_nothing_when_an_item_was_added_in_the_meantime`<br>UI: `PlannedActionTests.Delete_all_deletes_nothing_when_an_item_was_added_while_the_question_was_open` |  |
+| TC-PLN-068 | Automated | Unit: `PlanOperationRulesTests.Only_items_from_the_question_are_deleted_together`<br>API: `CopyPlannedTests.A_replacement_changes_nothing_when_an_item_was_added_in_the_meantime`<br>UI: `PlannedCopyTests.A_replacement_changes_nothing_when_an_item_was_added_while_the_question_was_open` |  |
 
 ### Checks without a test case
 
