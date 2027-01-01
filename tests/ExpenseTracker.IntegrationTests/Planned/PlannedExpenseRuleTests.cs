@@ -80,7 +80,7 @@ public sealed class PlannedExpenseRuleTests(ApiFactory factory) : IClassFixture<
         }
 
         var one = await session.SendAsync(HttpMethod.Delete, $"/api/planned-expenses/{item.Id}");
-        var all = await second.SendAsync(HttpMethod.Delete, $"/api/planned-expenses?month={month}");
+        var all = await second.DeleteMonthAsync(month, other.Id);
 
         Assert.Equal((deleteOne, deleteAll), (one.Status, all.Status));
         if (one.Status == 409)
@@ -116,12 +116,9 @@ public sealed class PlannedExpenseRuleTests(ApiFactory factory) : IClassFixture<
         var item = await session.SeedAsync(source);
         var target = DateOnly.ParseExact(source, "yyyy-MM", CultureInfo.InvariantCulture)
             .AddMonths(1).ToString("yyyy-MM", CultureInfo.InvariantCulture);
-        if (targetHasItems)
-        {
-            await session.SeedAsync(target);
-        }
+        Guid[] existing = targetHasItems ? [(await session.SeedAsync(target)).Id] : [];
 
-        var result = await session.CopyAsync(source, replace, item.Id);
+        var result = await session.CopyAsync(source, replace, existing, item.Id);
 
         Assert.Equal((status, detail), (result.Status, result.Detail));
         Assert.Equal(status == 201 || targetHasItems ? 1 : 0, (await session.ItemsAsync(target)).Count);
@@ -170,10 +167,10 @@ public sealed class PlannedExpenseRuleTests(ApiFactory factory) : IClassFixture<
     {
         using var session = await StartAsync(new(2026, 11, 30, hour, minute, 0, TimeSpan.Zero));
         var november = await session.SeedAsync("2026-11");
-        await session.SeedAsync("2026-12");
+        var december = await session.SeedAsync("2026-12");
 
         var changed = await session.ChangeAsync(november, amount: 55m);
-        var deleted = await session.SendAsync(HttpMethod.Delete, "/api/planned-expenses?month=2026-12");
+        var deleted = await session.DeleteMonthAsync("2026-12", december.Id);
 
         Assert.Equal((change, changeDetail), (changed.Status, changed.Detail));
         Assert.Equal((deleteAll, deleteDetail), (deleted.Status, deleted.Detail));
@@ -274,8 +271,8 @@ public sealed class PlannedExpenseRuleTests(ApiFactory factory) : IClassFixture<
             var target = $"20{50 + attempt:00}-02";
             var item = await session.SeedAsync(source);
 
-            var first = session.CopyAsync(source, false, item.Id);
-            var second = session.CopyAsync(source, false, item.Id);
+            var first = session.CopyAsync(source, false, [], item.Id);
+            var second = session.CopyAsync(source, false, [], item.Id);
             await Task.WhenAll(first, second);
 
             Assert.Equal([201, 409], new[] { (await first).Status, (await second).Status }.Order());
@@ -293,7 +290,7 @@ public sealed class PlannedExpenseRuleTests(ApiFactory factory) : IClassFixture<
             var target = $"20{50 + attempt:00}-04";
             var item = await session.SeedAsync(source);
 
-            var copy = session.CopyAsync(source, false, item.Id);
+            var copy = session.CopyAsync(source, false, [], item.Id);
             var add = session.SendAsync(HttpMethod.Post, "/api/planned-expenses", session.Body(target));
             await Task.WhenAll(copy, add);
 
@@ -517,8 +514,12 @@ public sealed class PlannedExpenseRuleTests(ApiFactory factory) : IClassFixture<
             $"/api/planned-expenses/{id}/pay",
             new { amount = 10m, currency = "BAM", date, categoryId = CategoryId, paymentMethod = "Card" });
 
-        public Task<Result> CopyAsync(string month, bool replace, params Guid[] ids) =>
-            SendAsync(HttpMethod.Post, "/api/planned-expenses/copy", new { month, itemIds = ids, replace });
+        public Task<Result> CopyAsync(string month, bool replace, Guid[] replaceIds, params Guid[] ids) => SendAsync(
+            HttpMethod.Post, "/api/planned-expenses/copy", new { month, itemIds = ids, replace, replaceIds });
+
+        /// <summary>Delete all, with the items the user was asked about.</summary>
+        public Task<Result> DeleteMonthAsync(string month, params Guid[] ids) =>
+            SendAsync(HttpMethod.Delete, $"/api/planned-expenses?month={month}", new { itemIds = ids });
 
         public async Task<decimal> ReportTotalAsync(string date)
         {

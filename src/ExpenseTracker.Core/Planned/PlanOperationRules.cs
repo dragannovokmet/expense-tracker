@@ -32,6 +32,18 @@ public static class PlanOperationRules
     public static string? DeleteAll(MonthKind month) =>
         month == MonthKind.Future ? null : DeleteAllFutureOnlyMessage;
 
+    /// <summary>
+    /// Only items the user was asked about are deleted together (US-PLN-04/AC23, US-PLN-05/AC19). An item that was
+    /// added after the question refuses the whole delete; one that is already gone does not matter.
+    /// </summary>
+    /// <param name="month">The month whose items are deleted.</param>
+    /// <param name="existing">The items of the month now.</param>
+    /// <param name="confirmed">The items the user saw in the question.</param>
+    public static string? DeleteConfirmed(DateOnly month, IEnumerable<Guid> existing, IEnumerable<Guid> confirmed) =>
+        existing.Except(confirmed).Any()
+            ? $"An item was added to {MonthName(month)} in the meantime. Nothing was deleted."
+            : null;
+
     /// <summary>Paying, skipping and undoing a skip are allowed in every month (US-PLN-02/AC8, AC9).</summary>
     public static PlanTransition Pay(PlannedState state) => state switch
     {
@@ -72,8 +84,9 @@ public static class PlanOperationRules
     }
 
     /// <summary>For example "January 2027 already has a plan.".</summary>
-    public static string HasPlanMessage(DateOnly month) =>
-        $"{month.ToString("MMMM yyyy", CultureInfo.InvariantCulture)} already has a plan.";
+    public static string HasPlanMessage(DateOnly month) => $"{MonthName(month)} already has a plan.";
+
+    private static string MonthName(DateOnly month) => month.ToString("MMMM yyyy", CultureInfo.InvariantCulture);
 }
 
 /// <summary>The state after the operation; with an error it is the unchanged state.</summary>

@@ -36,8 +36,20 @@ public sealed class PlannedApi(HttpClient http)
     public Task<SaveResult> DeleteAsync(Guid id) =>
         ApiCalls.ChangeAsync(() => http.DeleteAsync($"api/planned-expenses/{id}"), NoLongerExistsMessage);
 
-    public Task<SaveResult> DeleteMonthAsync(DateOnly month) => ApiCalls.ChangeAsync(
-        () => http.DeleteAsync($"api/planned-expenses?month={PlanMonths.Text(month)}"), NoLongerExistsMessage);
+    /// <param name="month">The month whose plan is deleted.</param>
+    /// <param name="itemIds">The items the user was asked about.</param>
+    public Task<SaveResult> DeleteMonthAsync(DateOnly month, IReadOnlyList<Guid> itemIds) => ApiCalls.ChangeAsync(
+        async () =>
+        {
+            using var request = new HttpRequestMessage(
+                HttpMethod.Delete, $"api/planned-expenses?month={PlanMonths.Text(month)}")
+            {
+                Content = JsonContent.Create(new DeleteMonthRequest(itemIds)),
+            };
+
+            return await http.SendAsync(request);
+        },
+        NoLongerExistsMessage);
 
     public Task<SaveResult> CopyAsync(CopyPlanRequest copy) =>
         ApiCalls.ChangeAsync(() => http.PostAsJsonAsync("api/planned-expenses/copy", copy), NoLongerExistsMessage);

@@ -51,6 +51,25 @@ public sealed class PlanOperationRulesTests
     public void All_items_can_be_deleted_only_in_a_future_month(MonthKind month, string? error) =>
         Assert.Equal(error, PlanOperationRules.DeleteAll(month));
 
+    // TC-PLN-067, TC-PLN-068 (the rule), decision table: which items exist and which the user was asked about.
+    [Theory]
+    [InlineData("", "", false)]
+    [InlineData("", "1", false)]
+    [InlineData("1", "1", false)]
+    [InlineData("1", "1,2", false)]
+    [InlineData("1,2", "2,1", false)]
+    [InlineData("1", "", true)]
+    [InlineData("1,2", "1", true)]
+    [InlineData("1,3", "1,2", true)]
+    public void Only_items_from_the_question_are_deleted_together(string existing, string confirmed, bool refused) =>
+        Assert.Equal(
+            refused ? "An item was added to January 2027 in the meantime. Nothing was deleted." : null,
+            PlanOperationRules.DeleteConfirmed(new(2027, 1, 1), Ids(existing), Ids(confirmed)));
+
+    private static List<Guid> Ids(string numbers) =>
+        [.. numbers.Split(',', StringSplitOptions.RemoveEmptyEntries)
+            .Select(n => new Guid(int.Parse(n, CultureInfo.InvariantCulture), 0, 0, new byte[8]))];
+
     // TC-PLN-016, state transitions. With an error the state does not change.
     [Theory]
     [InlineData(PlannedState.Planned, PlannedState.Paid, null)]

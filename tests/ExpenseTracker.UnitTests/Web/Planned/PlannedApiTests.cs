@@ -107,7 +107,7 @@ public sealed class PlannedApiTests
     {
         var handler = FakeHandler.Always(() => FakeHandler.Empty(HttpStatusCode.NoContent));
 
-        var result = await Api(handler).DeleteMonthAsync(December);
+        var result = await Api(handler).DeleteMonthAsync(December, [Guid.NewGuid()]);
 
         Assert.True(result.Succeeded);
         var request = Assert.Single(handler.Requests);
@@ -135,7 +135,7 @@ public sealed class PlannedApiTests
             {"errors":{"itemIds":["Item is not valid."]}}
             """));
 
-        var result = await Api(handler).CopyAsync(new CopyPlanRequest("2090-12", [Guid.NewGuid()], Replace: false));
+        var result = await Api(handler).CopyAsync(new CopyPlanRequest("2090-12", [Guid.NewGuid()], Replace: false, []));
 
         Assert.Equal("Item is not valid.", result.FieldErrors["itemIds"]);
     }

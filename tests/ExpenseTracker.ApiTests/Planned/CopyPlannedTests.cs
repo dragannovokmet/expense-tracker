@@ -88,12 +88,12 @@ public sealed class CopyPlannedTests : PlannedApiTestBase
         var second = await AddItemAsync(Me, PlanBody(December, bills, 2m));
         await AddItemAsync(Me, PlanBody(December, bills, 3m));
         var paid = await AddItemAsync(Me, PlanBody(January, bills, 4m));
-        await AddItemAsync(Me, PlanBody(January, bills, 5m));
-        await AddItemAsync(Me, PlanBody(January, bills, 6m));
+        var five = await AddItemAsync(Me, PlanBody(January, bills, 5m));
+        var six = await AddItemAsync(Me, PlanBody(January, bills, 6m));
         await AddItemAsync(Me, PlanBody("2091-02", bills, 7m));
         var expenseId = await PayAsync(Me, paid);
 
-        await CopyAsync(Me, December, [first.Id, second.Id], replace: true);
+        await CopyAsync(Me, December, [first.Id, second.Id], replace: true, paid.Id, five.Id, six.Id);
 
         Assert.That((await PlanAsync(Me, January)).Items.Select(i => i.Amount), Is.EqualTo(new[] { 1m, 2m }));
         Assert.That((await PlanAsync(Me, December)).Items, Has.Count.EqualTo(3));
@@ -109,11 +109,30 @@ public sealed class CopyPlannedTests : PlannedApiTestBase
         var old = await AddItemAsync(Me, PlanBody(January, bills, 2m));
 
         await AssertRejectedAsync(
-            await CopyRawAsync(Me, December, [source.Id, Guid.NewGuid().ToString()], replace: true),
+            await CopyRawAsync(Me, December, [source.Id, Guid.NewGuid().ToString()], replace: true, old.Id),
             "itemIds", "Item is not valid.");
 
         Assert.That((await PlanAsync(Me, January)).Items.Select(i => i.Id), Is.EqualTo(new[] { old.Id }));
-        await CopyAsync(Me, December, [source.Id], replace: true);
+        await CopyAsync(Me, December, [source.Id], replace: true, old.Id);
+    }
+
+    // TC-PLN-068, error guessing: an item the user was not asked about stops the replacement.
+    [Test]
+    public async Task A_replacement_changes_nothing_when_an_item_was_added_in_the_meantime()
+    {
+        const string added = "An item was added to January 2091 in the meantime. Nothing was deleted.";
+        var bills = await CategoryIdAsync(Me, "Bills");
+        var source = await AddItemAsync(Me, PlanBody(December, bills, 1m));
+        var old = await AddItemAsync(Me, PlanBody(January, bills, 2m));
+        var late = await AddItemAsync(Me, PlanBody(January, bills, 3m));
+
+        await AssertConflictAsync(await CopyRawAsync(Me, December, [source.Id], replace: true, old.Id), added);
+        await AssertConflictAsync(await CopyRawAsync(Me, December, [source.Id], replace: true), added);
+        Assert.That((await PlanAsync(Me, January)).Items.Select(i => i.Amount), Is.EqualTo(new[] { 2m, 3m }));
+
+        // Control.
+        await CopyAsync(Me, December, [source.Id], replace: true, old.Id, late.Id);
+        Assert.That((await PlanAsync(Me, January)).Items.Select(i => i.Amount), Is.EqualTo(new[] { 1m }));
     }
 
     [Test] // TC-PLN-046
@@ -142,7 +161,7 @@ public sealed class CopyPlannedTests : PlannedApiTestBase
         var november = await AddItemAsync(Me, PlanBody("2100-11", bills, 1m));
 
         await AssertRejectedAsync(await CopyRawAsync(Me, "2100-12", [last.Id]), "month", "Month is not valid.");
-        await CopyAsync(Me, "2100-11", [november.Id], replace: true);
+        await CopyAsync(Me, "2100-11", [november.Id], replace: true, last.Id);
         Assert.That((await PlanAsync(Me, "2100-12")).Items.Select(i => i.Amount), Is.EqualTo(new[] { 1m }));
     }
 

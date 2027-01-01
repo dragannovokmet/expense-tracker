@@ -63,19 +63,42 @@ public sealed class ChangePlannedTests : PlannedApiTestBase
     {
         var bills = await CategoryIdAsync(Me, "Bills");
         var other = await NewUserAsync();
-        foreach (var month in new[] { December, January, "2091-02" })
-        {
-            await AddItemAsync(Me, PlanBody(month, bills));
-        }
+        await AddItemAsync(Me, PlanBody(December, bills));
+        var mine = await AddItemAsync(Me, PlanBody(January, bills));
+        await AddItemAsync(Me, PlanBody("2091-02", bills));
 
         await AddItemAsync(other, PlanBody(January, await CategoryIdAsync(other, "Bills")));
 
-        Assert.That((await DeleteMonthAsync(Me, January)).Status, Is.EqualTo(204));
+        Assert.That((await DeleteMonthAsync(Me, January, mine.Id)).Status, Is.EqualTo(204));
         Assert.That((await DeleteMonthAsync(Me, January)).Status, Is.EqualTo(204));
 
         Assert.That((await PlanAsync(Me, January)).Items, Is.Empty);
         Assert.That(await CountItemsAsync(Me), Is.EqualTo(2));
         Assert.That(await CountItemsAsync(other), Is.EqualTo(1));
+    }
+
+    // TC-PLN-067, error guessing: an item the user was not asked about stops the delete; one that is gone does not.
+    [Test]
+    public async Task Delete_all_deletes_nothing_when_an_item_was_added_in_the_meantime()
+    {
+        const string added = "An item was added to January 2091 in the meantime. Nothing was deleted.";
+        var bills = await CategoryIdAsync(Me, "Bills");
+        var first = await AddItemAsync(Me, PlanBody(January, bills));
+        var gone = await AddItemAsync(Me, PlanBody(January, bills));
+        Assert.That((await DeleteItemAsync(Me, gone.Id)).Status, Is.EqualTo(204));
+        // As many items as in the question, but not the same ones.
+        var late = await AddItemAsync(Me, PlanBody(January, bills));
+
+        await AssertConflictAsync(await DeleteMonthAsync(Me, January, first.Id, gone.Id), added);
+        await AssertConflictAsync(await DeleteMonthAsync(Me, January), added);
+        await AssertConflictAsync(await Me.Api.DeleteAsync($"/api/planned-expenses?month={January}"), added);
+        Assert.That(await CountItemsAsync(Me), Is.EqualTo(2));
+
+        // Control, with an item that was paid after the question: its expense stays.
+        await PayAsync(Me, first);
+        Assert.That((await DeleteMonthAsync(Me, January, first.Id, gone.Id, late.Id)).Status, Is.EqualTo(204));
+        Assert.That(await CountItemsAsync(Me), Is.Zero);
+        Assert.That(await CountExpensesAsync(Me), Is.EqualTo(1));
     }
 
     [Test] // TC-PLN-055

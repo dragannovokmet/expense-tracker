@@ -194,6 +194,34 @@ public sealed class PlannedActionTests : PlannedUiTestBase
             .ToHaveTextAsync("Delete 1 planned item of January 2091? Expenses that are already paid stay.");
     }
 
+    // TC-PLN-067, error guessing: an item is added in another tab while the question is open.
+    [Test]
+    [Property("TestCase", "TC-PLN-067")]
+    public async Task Delete_all_deletes_nothing_when_an_item_was_added_while_the_question_was_open()
+    {
+        var bills = await CategoryIdAsync("Bills");
+        await Planned.AddAsync("2091-01", "gym", 40m, bills);
+        await Plan.GotoAsync("2091-01");
+        await Plan.DeleteAll.ClickAsync();
+        await Expect(Plan.Dialog.Message)
+            .ToHaveTextAsync("Delete 1 planned item of January 2091? Expenses that are already paid stay.");
+        await Planned.AddAsync("2091-01", "rent", 600m, bills);
+
+        await Plan.Dialog.ConfirmButton.ClickAsync();
+
+        await Expect(Plan.ActionError)
+            .ToHaveTextAsync("An item was added to January 2091 in the meantime. Nothing was deleted.");
+        await Expect(Plan.Descriptions).ToHaveTextAsync(["gym", "rent"]);
+
+        // The new question counts both, and confirming it deletes both.
+        await Plan.DeleteAll.ClickAsync();
+        await Expect(Plan.Dialog.Message)
+            .ToHaveTextAsync("Delete all 2 planned items of January 2091? Expenses that are already paid stay.");
+        await Plan.Dialog.ConfirmButton.ClickAsync();
+        await Expect(Plan.EmptyMessage).ToBeVisibleAsync();
+        await Expect(Plan.ActionError).ToHaveCountAsync(0);
+    }
+
     // TC-PLN-053, the current month: a planned item can be deleted.
     [Test]
     [Property("TestCase", "TC-PLN-053")]

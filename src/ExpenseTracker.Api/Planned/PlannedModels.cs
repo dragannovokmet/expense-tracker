@@ -24,7 +24,14 @@ public sealed record PlannedRequest(
 /// <param name="Month">The month that is copied, for example <c>2026-12</c>.</param>
 /// <param name="ItemIds">The chosen items. An ID sent twice is copied once.</param>
 /// <param name="Replace">The items of the next month may be deleted first; only in a future month.</param>
-public sealed record CopyRequest(string? Month, List<Guid>? ItemIds, bool Replace = false);
+/// <param name="ReplaceIds">With <c>Replace</c>, the items of the next month the user agreed to delete. When the month
+/// has any other item, nothing is deleted or copied.</param>
+public sealed record CopyRequest(
+    string? Month, List<Guid>? ItemIds, bool Replace = false, List<Guid>? ReplaceIds = null);
+
+/// <summary>Delete all items of a month (US-PLN-05/AC8).</summary>
+/// <param name="ItemIds">The items the user agreed to delete. When the month has any other item, nothing is deleted.</param>
+public sealed record DeleteMonthRequest(List<Guid>? ItemIds);
 
 /// <summary>A planned item with what it was paid with and what is archived.</summary>
 /// <param name="State"><c>Planned</c>, <c>Paid</c> or <c>Skipped</c>.</param>

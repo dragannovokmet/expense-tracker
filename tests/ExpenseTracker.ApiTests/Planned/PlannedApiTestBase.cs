@@ -137,8 +137,9 @@ public abstract class PlannedApiTestBase : BudgetApiTestBase
     protected static Task<IAPIResponse> DeleteItemAsync(TestUser user, string id) =>
         user.Api.DeleteAsync($"/api/planned-expenses/{id}");
 
-    protected static Task<IAPIResponse> DeleteMonthAsync(TestUser user, string month) =>
-        user.Api.DeleteAsync($"/api/planned-expenses?month={month}");
+    /// <summary>Delete all, with the items the user was asked about.</summary>
+    protected static Task<IAPIResponse> DeleteMonthAsync(TestUser user, string month, params string[] ids) =>
+        user.Api.DeleteAsync($"/api/planned-expenses?month={month}", new() { DataObject = new { itemIds = ids } });
 
     protected static Task<IAPIResponse> PayRawAsync(TestUser user, string id, object body) =>
         user.Api.PostAsync($"/api/planned-expenses/{id}/pay", new() { DataObject = body });
@@ -160,12 +161,14 @@ public abstract class PlannedApiTestBase : BudgetApiTestBase
         user.Api.PostAsync($"/api/planned-expenses/{id}/undo-skip");
 
     protected static Task<IAPIResponse> CopyRawAsync(
-        TestUser user, string month, IEnumerable<string>? ids, bool replace = false) =>
-        user.Api.PostAsync("/api/planned-expenses/copy", new() { DataObject = new { month, itemIds = ids, replace } });
+        TestUser user, string month, IEnumerable<string>? ids, bool replace = false, params string[] replaceIds) =>
+        user.Api.PostAsync(
+            "/api/planned-expenses/copy", new() { DataObject = new { month, itemIds = ids, replace, replaceIds } });
 
-    protected static async Task<List<Item>> CopyAsync(TestUser user, string month, IEnumerable<string> ids, bool replace = false)
+    protected static async Task<List<Item>> CopyAsync(
+        TestUser user, string month, IEnumerable<string> ids, bool replace = false, params string[] replaceIds)
     {
-        var response = await CopyRawAsync(user, month, ids, replace);
+        var response = await CopyRawAsync(user, month, ids, replace, replaceIds);
         Assert.That(response.Status, Is.EqualTo(201), await response.TextAsync());
 
         return await ReadAsync<List<Item>>(response);

@@ -12,6 +12,7 @@ using ExpenseTracker.Infrastructure.Persistence;
 using ExpenseTracker.Infrastructure.Planned;
 
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
 
 namespace ExpenseTracker.Api.Planned;
@@ -238,12 +239,17 @@ public sealed class PlannedExpensesController(AppDbContext db, TimeProvider cloc
         return NoContent();
     }
 
-    /// <summary>Deletes all items of a future month (US-PLN-05/AC8). A month without items is 204 too.</summary>
+    /// <summary>
+    /// Deletes all items of a future month (US-PLN-05/AC8). The body says which items the user was asked about; an item
+    /// that is not among them refuses the delete (AC19), also when there is no body. A month without items is 204 too.
+    /// </summary>
     [HttpDelete]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> DeleteMonth([FromQuery] string? month)
+    public async Task<IActionResult> DeleteMonth(
+        [FromQuery] string? month,
+        [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] DeleteMonthRequest? request)
     {
         var parsed = MonthRules.Parse(month);
         AddError("month", parsed.Error);
@@ -253,14 +259,12 @@ public sealed class PlannedExpensesController(AppDbContext db, TimeProvider cloc
         }
 
         await using var transaction = await LockAsync();
-        if (PlanOperationRules.DeleteAll(MonthKinds.Of(shown, clock)) is { } refused)
+        if ((PlanOperationRules.DeleteAll(MonthKinds.Of(shown, clock))
+            ?? await DeleteItemsAsync(shown, request?.ItemIds)) is { } refused)
         {
             return Conflicting(refused);
         }
 
-        // ExecuteDelete does not look at the version of the items. That is safe only because of the lock: no other
-        // write of the plan can happen until the commit. No delete takes the version from the client (US-PLN-05 notes).
-        await db.PlannedExpenses.Where(p => p.UserId == UserId && p.Month == shown).ExecuteDeleteAsync();
         await transaction.CommitAsync();
 
         return NoContent();
@@ -376,10 +380,9 @@ public sealed class PlannedExpensesController(AppDbContext db, TimeProvider cloc
             return Conflicting(refused);
         }
 
-        if (request.Replace)
+        if (request.Replace && await DeleteItemsAsync(to, request.ReplaceIds) is { } notConfirmed)
         {
-            // Without a version check, as in DeleteMonth: safe because of the lock.
-            await db.PlannedExpenses.Where(p => p.UserId == UserId && p.Month == to).ExecuteDeleteAsync();
+            return Conflicting(notConfirmed);
         }
 
         var copies = new List<PlannedExpense>();
@@ -409,6 +412,26 @@ public sealed class PlannedExpensesController(AppDbContext db, TimeProvider cloc
         await transaction.CommitAsync();
 
         return StatusCode(StatusCodes.Status201Created, responses);
+    }
+
+    /// <summary>
+    /// Deletes the items of the month, or returns the message of the refusal and deletes nothing. The caller holds the
+    /// lock of the user's data and commits.
+    /// </summary>
+    private async Task<string?> DeleteItemsAsync(DateOnly month, IReadOnlyCollection<Guid>? confirmed)
+    {
+        var items = db.PlannedExpenses.Where(p => p.UserId == UserId && p.Month == month);
+        var existing = await items.Select(p => p.Id).ToListAsync();
+        if (PlanOperationRules.DeleteConfirmed(month, existing, confirmed ?? []) is { } refused)
+        {
+            return refused;
+        }
+
+        // ExecuteDelete does not look at the version of the items. That is safe only because of the lock: no other
+        // write of the plan can happen until the commit. No delete takes the version from the client (US-PLN-05 notes).
+        await items.ExecuteDeleteAsync();
+
+        return null;
     }
 
     private async Task<IActionResult> MoveAsync(Guid id, Func<PlannedState, PlanTransition> move)

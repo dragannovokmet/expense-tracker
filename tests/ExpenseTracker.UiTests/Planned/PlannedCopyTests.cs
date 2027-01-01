@@ -270,6 +270,38 @@ public sealed class PlannedCopyTests : PlannedUiTestBase
         Assert.That(items.Select(i => i.GetProperty("description").GetString()), Is.EqualTo(new[] { "old" }));
     }
 
+    // TC-PLN-068, error guessing: an item is added to the next month while the question is open.
+    [Test]
+    [Property("TestCase", "TC-PLN-068")]
+    public async Task A_replacement_changes_nothing_when_an_item_was_added_while_the_question_was_open()
+    {
+        var bills = await CategoryIdAsync("Bills");
+        await Planned.AddAsync(Source, "rent", 10m, bills);
+        await Planned.AddAsync(Target, "old", 20m, bills);
+        await Plan.GotoAsync(Source);
+        await AskToReplaceAsync("rent");
+        await Expect(Plan.Dialog.Message).ToHaveTextAsync(
+            "Delete 1 planned item of January 2091 and copy 1? Expenses that are already paid stay.");
+        await Planned.AddAsync(Target, "late", 30m, bills);
+
+        await Plan.Dialog.ConfirmButton.ClickAsync();
+
+        await Expect(Plan.Copy.Error)
+            .ToHaveTextAsync("An item was added to January 2091 in the meantime. Nothing was deleted.");
+        await Expect(Plan.Copy.Item("rent")).ToBeCheckedAsync();
+        var items = await Planned.ItemsAsync(Target);
+        Assert.That(items.Select(i => i.GetProperty("description").GetString()), Is.EqualTo(new[] { "old", "late" }));
+
+        // The new question counts both, and confirming it replaces both.
+        await Plan.Copy.Confirm.ClickAsync();
+        await Plan.Copy.Replace.ClickAsync();
+        await Expect(Plan.Dialog.Message).ToHaveTextAsync(
+            "Delete all 2 planned items of January 2091 and copy 1? Expenses that are already paid stay.");
+        await Plan.Dialog.ConfirmButton.ClickAsync();
+        await Plan.ShowsAsync("January 2091");
+        await Expect(Plan.Descriptions).ToHaveTextAsync(["rent"]);
+    }
+
     // TC-PLN-044: a past month takes no copy; the current month with a plan cannot be replaced.
     [Test]
     [Property("TestCase", "TC-PLN-044")]

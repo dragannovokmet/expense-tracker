@@ -101,6 +101,8 @@
     private string? error;
     private string? hasPlan;
     private string? question;
+    // The items of the next month the question is about. One added after it is not deleted with them (AC23).
+    private IReadOnlyList<Guid> replaceIds = [];
 
     private DateOnly Target => MonthRules.Next(Month)!.Value;
 
@@ -155,6 +157,7 @@
             return;
         }
 
+        replaceIds = answer.Plan.Items.Select(i => i.Id).ToList();
         var existing = count == 1 ? "1 planned item" : $"all {count} planned items";
         question = $"Delete {existing} of {PlanMonths.Name(Target)} and copy {selection.Count}? " +
             "Expenses that are already paid stay.";
@@ -185,7 +188,8 @@
 
         busy = true;
         error = null;
-        var result = await Api.CopyAsync(new CopyPlanRequest(PlanMonths.Text(Month), selection.Ids, replace));
+        var result = await Api.CopyAsync(new CopyPlanRequest(
+            PlanMonths.Text(Month), selection.Ids, replace, replace ? replaceIds : []));
 
         // The month was left while the request ran: nothing here is on the screen any more.
         if (disposed)

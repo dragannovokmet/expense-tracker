@@ -60,7 +60,11 @@ public sealed record PlannedItemResult(PlannedItemDetails? Details, string? Erro
 
 /// <summary>What is copied to the month after <paramref name="Month"/> (US-PLN-04).</summary>
 /// <param name="Replace">The items of that month may be deleted first.</param>
-public sealed record CopyPlanRequest(string Month, IReadOnlyList<Guid> ItemIds, bool Replace);
+public sealed record CopyPlanRequest(
+    string Month, IReadOnlyList<Guid> ItemIds, bool Replace, IReadOnlyList<Guid> ReplaceIds);
+
+/// <summary>The items the user was asked about; the API deletes nothing when the month has any other.</summary>
+public sealed record DeleteMonthRequest(IReadOnlyList<Guid> ItemIds);
 
 public sealed record PlanTotal(string Currency, decimal Planned, decimal Paid, decimal StillToPay);
 

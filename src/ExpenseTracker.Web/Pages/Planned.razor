@@ -436,11 +436,13 @@ else
         }
 
         var asked = shown!.Value;
-        var count = plan!.Items.Count;
+        // What the question is about. An item added after this is not deleted with the others (US-PLN-05/AC19).
+        var ids = plan!.Items.Select(i => i.Id).ToList();
+        var count = ids.Count;
         var items = count == 1 ? "1 planned item" : $"all {count} planned items";
         question = new("Delete all planned items",
             $"Delete {items} of {PlanMonths.Name(asked)}? Expenses that are already paid stay.",
-            () => Api.DeleteMonthAsync(asked), ItemId: null);
+            () => Api.DeleteMonthAsync(asked, ids), ItemId: null);
     }
 
     private Task ConfirmAsync()
