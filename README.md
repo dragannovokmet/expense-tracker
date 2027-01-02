@@ -61,7 +61,23 @@ A personal expense tracking app, built as a **QA portfolio project**. The focus 
 
 ## Running locally
 
-Prerequisites: .NET 10 SDK, SQL Server LocalDB.
+These steps are for Windows, because LocalDB exists only there. Install first:
+
+| What | Note |
+|---|---|
+| [Git](https://git-scm.com/downloads/win) | |
+| [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) | 10.0.403 or a newer 10.0 version |
+| [Visual C++ Redistributable (x64)](https://aka.ms/vc14/vc_redist.x64.exe) | LocalDB needs it. Without it the LocalDB installer can stop with "Service 'SQL Server VSS Writer' failed to start" (error 1603) |
+| [SQL Server LocalDB](https://learn.microsoft.com/sql/database-engine/configure-windows/sql-server-express-localdb) | Take **2022**: in the SQL Server 2022 Express installer choose to download the media, then LocalDB. 2019 works too; 2025, which the page offers first, is not checked. `sqllocaldb versions` shows what is installed |
+
+Then open a new terminal, so that it finds the new programs, and get the code:
+
+```bash
+git clone https://github.com/dragannovokmet/expense-tracker.git
+cd expense-tracker
+```
+
+Windows does not run PowerShell scripts by default. That is why the commands below that run a script have `-ExecutionPolicy Bypass`: it allows only that one script and changes no setting.
 
 ### 1. Unit and integration tests (nothing to start)
 
@@ -76,8 +92,8 @@ dotnet test --project tests/ExpenseTracker.IntegrationTests   # uses LocalDB Exp
 One command starts the API and the web app in the background (builds first, waits until both answer) and another stops exactly those two:
 
 ```powershell
-powershell -File scripts/start-app.ps1 -Open    # -Open opens http://localhost:5190; -NoBuild skips the build
-powershell -File scripts/stop-app.ps1
+powershell -ExecutionPolicy Bypass -File scripts/start-app.ps1 -Open    # -Open opens http://localhost:5190; -NoBuild skips the build
+powershell -ExecutionPolicy Bypass -File scripts/stop-app.ps1
 ```
 
 It uses your own database `ExpenseTracker` (the `http` profile). Or start them yourself, in two terminals:
@@ -95,6 +111,8 @@ dotnet run --project tools/ExpenseTracker.SampleData
 
 ### 3. API and UI tests (the app must be running, in this order)
 
+**Stop the app from step 2 first** (`stop-app.ps1`, or Ctrl+C in its two terminals). It uses the same port, so the API below could not start. The tests check this once at the beginning: when the API was not started with the `e2e` profile, they all fail at once with a message that says so, and nothing is written into your own database.
+
 These tests run against a **running** app with its own database, `ExpenseTracker_E2E` (created on the first start). The API has to be started with the **`e2e` profile**, not `http`: the `http` profile uses your own `ExpenseTracker` database and does not have the test-only endpoints.
 
 ```bash
@@ -105,7 +123,7 @@ dotnet run --project src/ExpenseTracker.Api --launch-profile e2e
 dotnet run --project src/ExpenseTracker.Web --launch-profile http
 
 # Terminal 3: install the Playwright browser once (after a build), then run the tests
-pwsh tests/ExpenseTracker.UiTests/bin/Debug/net10.0/playwright.ps1 install chromium
+powershell -ExecutionPolicy Bypass -File tests/ExpenseTracker.UiTests/bin/Debug/net10.0/playwright.ps1 install chromium
 dotnet test --project tests/ExpenseTracker.ApiTests    # needs only the API
 dotnet test --project tests/ExpenseTracker.UiTests     # needs the API and the web app
 ```
@@ -121,6 +139,8 @@ The UI tests run in Chromium. For Firefox, install it (`playwright.ps1 install f
 
 - **On your own Linux machine:** install it with `playwright.ps1 install --with-deps webkit` and set `BROWSER` to `webkit`. LocalDB exists only on Windows, so run SQL Server in a container and set the connection strings, as CI does (`.github/workflows/ci.yml` and `.github/actions/`).
 - **In CI:** start the workflow by hand and choose `webkit`. This needs write access to the repository; without it, use a fork.
+
+The UI tests start several browsers at the same time, so on a slow computer the first few can run out of time. Run such a test again by its name: `--filter "Name=<test name>"`.
 
 Other addresses can be set with the `API_BASE_URL` and `WEB_BASE_URL` environment variables. CI does the same steps, see `.github/workflows/ci.yml`.
 

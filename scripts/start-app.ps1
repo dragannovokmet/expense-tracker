@@ -13,7 +13,7 @@
     (database ExpenseTracker_E2E); the README explains the difference.
 
 .EXAMPLE
-    pwsh scripts/start-app.ps1 -Open
+    powershell -ExecutionPolicy Bypass -File scripts/start-app.ps1 -Open
 #>
 param(
     [string]$ApiProfile = 'http',
@@ -71,5 +71,5 @@ if (-not $ready) {
 }
 
 Write-Host "Ready. Web app: $webUrl   API: $apiUrl   (API profile: $ApiProfile)"
-Write-Host 'Stop it with: pwsh scripts/stop-app.ps1'
+Write-Host 'Stop it with: powershell -ExecutionPolicy Bypass -File scripts/stop-app.ps1'
 if ($Open) { Start-Process $webUrl }

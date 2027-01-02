@@ -51,7 +51,7 @@ dotnet test --project tests/ExpenseTracker.ApiTests
 dotnet test --project tests/ExpenseTracker.UiTests
 
 # Playwright browsers (once, after build)
-pwsh tests/ExpenseTracker.UiTests/bin/Debug/net10.0/playwright.ps1 install chromium
+powershell -ExecutionPolicy Bypass -File tests/ExpenseTracker.UiTests/bin/Debug/net10.0/playwright.ps1 install chromium
 
 # New migration
 dotnet ef migrations add <Name> --project src/ExpenseTracker.Infrastructure --startup-project src/ExpenseTracker.Api --output-dir Persistence/Migrations

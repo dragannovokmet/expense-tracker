@@ -24,13 +24,13 @@ The sessions are done one by one, next to the other work, and are not a conditio
 1. Run the smoke tests (test plan, section 5.1). They need the app with the `e2e` profile. Stop it after them.
 
    ```powershell
-   powershell -File scripts/start-app.ps1 -ApiProfile e2e
+   powershell -ExecutionPolicy Bypass -File scripts/start-app.ps1 -ApiProfile e2e
    dotnet test --project tests/ExpenseTracker.ApiTests --filter "TestCategory=Smoke"
    dotnet test --project tests/ExpenseTracker.UiTests --filter "TestCategory=Smoke"
-   powershell -File scripts/stop-app.ps1
+   powershell -ExecutionPolicy Bypass -File scripts/stop-app.ps1
    ```
 
-2. Start the app with your own database: `powershell -File scripts/start-app.ps1 -Open`.
+2. Start the app with your own database: `powershell -ExecutionPolicy Bypass -File scripts/start-app.ps1 -Open`.
 
 3. Create a user with data and sign in with the email and password it prints:
 
