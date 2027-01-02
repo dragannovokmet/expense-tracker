@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Document version** | 0.23 (draft) |
+| **Document version** | 0.24 (draft) |
 | **Author / QA owner** | Dragan Novokmet |
 | **Status** | Draft, under review |
 | **Last updated** | 2027-01-02 |
@@ -112,9 +112,9 @@ Testing effort is driven by risk. Each risk is rated for likelihood (L) and impa
 | ID | Risk | Mitigation |
 |---|---|---|
 | P1 | Flaky UI tests reduce trust in the suite | No fixed waits; auto-waiting assertions; independent tests with unique data; stability gate of 10 consecutive green runs before Phase 1 exit |
-| P2 | AI-generated code or tests contain mistakes that look correct | Every change is reviewed by the QA owner; new tests are also reviewed by an independent test-review agent |
+| P2 | AI-generated code or tests contain mistakes that look correct | Every change is reviewed by the QA owner, with a separate Claude chat session as a second reviewer; expected values in tests come from the requirements, not from the code; for important rules, a deliberate mistake is put into the code to check that the tests fail |
 | P3 | Real personal or banking data ends up in the public repository | Synthetic data only (see section 7); review before every push |
-| P4 | Single person in the QA role; no independent tester | Exploratory sessions with written charters; review checklist; test review agent as a second pair of eyes |
+| P4 | Single person in the QA role; no independent tester | Exploratory sessions with written charters; a separate Claude chat session as a second pair of eyes |
 | P5 | Scope creep: new ideas keep entering Phase 1, so the phase never ends | Each new idea first goes into the project plan with a target phase. It enters Phase 1 only by a conscious decision, together with an update of this test plan. |
 | P6 | Limited time: the project is built alongside a full-time job | Small steps; each feature is finished to its Definition of Done before the next one starts |
 | P7 | Local and CI environments differ (Windows and LocalDB versus Linux and a SQL Server container, time zones) | The same tests run in both environments; time comes from `TimeProvider`; the CI runner is pinned to `ubuntu-24.04` |
@@ -223,10 +223,14 @@ The charters, the preparation and the rules for findings are in `docs/explorator
 - All Phase 1 user stories are implemented and every acceptance criterion is covered by at least one test (traceability matrix complete).
 - All automated tests pass in CI.
 - The UI suite has run once in Firefox and WebKit, before the 10 runs, and its findings are handled. ✅ 2026-12-30: 526 of 526 in both ([Firefox](https://github.com/dragannovokmet/expense-tracker/actions/runs/52721442366), [WebKit](https://github.com/dragannovokmet/expense-tracker/actions/runs/52721446767)), no defect in the app. Run again on 2027-01-01, after the changes of the keyboard focus and of deleting a whole plan: 611 of 611 in both ([Firefox](https://github.com/dragannovokmet/expense-tracker/actions/runs/53187780407), [WebKit](https://github.com/dragannovokmet/expense-tracker/actions/runs/53187784248)). One WebKit job was started again, because the download of system packages took longer than its time limit.
-- The suite has passed **10 consecutive runs** without a flaky failure.
+- The suite has passed **10 consecutive runs** without a flaky failure. The runs are full CI runs in Chromium, counted like this:
+  - A job that stops before its tests start (for example, a slow download on the GitHub machine) does not break the series. Only that job is run again, on the same commit, and the reason is written down.
+  - Every failed test sets the count back to zero, also when the GitHub machine is suspected. Otherwise a flaky test could be excused by the machine. A job that stops while its tests are running counts as a failed test.
+  - A change of the app, the tests or the CI also sets the count back to zero. A change of documents does not.
+  - A run longer than 10 minutes does not break the series, but it is written down. If it repeats, the UI part `planned-layout` is split.
 - No open defects of severity Critical or High. Medium and Low defects are either fixed or documented with a decision.
 - The exploratory sessions are prepared: charters, sample data and the bug report template (section 5.4). ✅ 2026-12-30
-- The README lets someone set up and run the project on a clean machine.
+- The README lets someone set up and run the project on a clean machine. ✅ 2027-01-02: every step was followed in a new Windows Sandbox (4 GB of memory) and no command had to be changed. The full UI suite was run only in the first pass, in another Sandbox: 608 of 611; the other 3 ran out of time and then passed three times in a row. In the new Sandbox, the first run of the API and UI smoke tests failed (414 of 532 and 2 of 5), while SQL Server waited for memory. The same tests then passed without a change (API 532 of 532 three times, UI smoke 5 of 5 twice). The cause of the first failure is not proven; the README has a note about it.
 - A test summary report for Phase 1 is written. It names the manual checks that are still open.
 
 **Not exit criteria:** completing the exploratory sessions, the screen reader check and the check on a real phone (section 5.4).
@@ -269,7 +273,7 @@ Testing of a feature is suspended when the build or the deployment of the app is
 |---|---|
 | QA owner (Dragan Novokmet) | Test planning, risk analysis, test design, exploratory testing, review and approval of all code and tests, defect triage, release decision |
 | AI assistant (Claude Code) | Drafting implementation, tests and documents under the rules in `CLAUDE.md`; nothing is merged or published without the QA owner's approval |
-| Test review agent | Independent review of new tests for flakiness, weak assertions, duplication and missed boundaries |
+| Review session (a separate Claude chat session, not part of the repository) | Second review of changes, including new tests: weak assertions, missed cases, claims in the documents that are not true. The QA owner decides what is changed |
 
 ## 12. Metrics
 
@@ -321,3 +325,4 @@ In parallel, also after Phase 1 exit: the exploratory sessions, the screen reade
 | 0.21 | 2027-01-01 | The result of the second run in Firefox and WebKit is written next to its exit criterion. Scores are unchanged |
 | 0.22 | 2027-01-01 | The UI suite runs in five parts in CI instead of four, to stay under 10 minutes. Scores are unchanged |
 | 0.23 | 2027-01-02 | The API and UI tests check once, before the first test, that the running API was started with the `e2e` profile, so they cannot write into the database used by hand. Scores are unchanged |
+| 0.24 | 2027-01-02 | Rules for counting the 10 consecutive runs. The exit criterion about the README is met. The second review is described as it is done: in a separate Claude chat session, not by an agent in the repository. The review checklist is removed, because there is none. Scores are unchanged |

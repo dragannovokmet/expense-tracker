@@ -59,6 +59,10 @@ A personal expense tracking app, built as a **QA portfolio project**. The focus 
 | API (black-box) | Playwright `APIRequestContext` + NUnit | The running API over HTTP |
 | UI end-to-end | Playwright + NUnit | User flows in a real browser |
 
+## How AI is used
+
+This project is built with an AI assistant, Claude Code. It drafts user stories, test cases, code, automated tests and documents, runs the tests and looks for the cause when one fails. It works under written rules in [CLAUDE.md](CLAUDE.md): for example, expected values in tests come from the requirements and never from the code, every test creates its own data, and real bank statements and personal data never enter the repository. I decide what is built and how it is tested, and I review and approve every change. Nothing is pushed or published without my confirmation.
+
 ## Running locally
 
 These steps are for Windows, because LocalDB exists only there. Install first:
@@ -141,6 +145,8 @@ The UI tests run in Chromium. For Firefox, install it (`playwright.ps1 install f
 - **In CI:** start the workflow by hand and choose `webkit`. This needs write access to the repository; without it, use a fork.
 
 The UI tests start several browsers at the same time, so on a slow computer the first few can run out of time. Run such a test again by its name: `--filter "Name=<test name>"`.
+
+On a computer with little memory (seen once, with 4 GB) the API tests can also run out of time or get error 500 while SQL Server waits for memory. Close other programs, run `dotnet build-server shutdown` to stop what the build left running, and run the tests again.
 
 Other addresses can be set with the `API_BASE_URL` and `WEB_BASE_URL` environment variables. CI does the same steps, see `.github/workflows/ci.yml`.
 
