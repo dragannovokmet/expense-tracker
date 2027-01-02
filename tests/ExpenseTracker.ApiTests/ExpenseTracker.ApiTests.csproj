@@ -27,4 +27,8 @@
     <Using Include="System.Threading.Tasks" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\Shared\RunningApi.cs" Link="RunningApi.cs" />
+  </ItemGroup>
+
 </Project>

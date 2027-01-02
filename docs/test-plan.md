@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Document version** | 0.22 (draft) |
+| **Document version** | 0.23 (draft) |
 | **Author / QA owner** | Dragan Novokmet |
 | **Status** | Draft, under review |
-| **Last updated** | 2027-01-01 |
+| **Last updated** | 2027-01-02 |
 
 ## 1. Purpose
 
@@ -188,7 +188,7 @@ The charters, the preparation and the rules for findings are in `docs/explorator
 |---|---|---|
 | Local, manual use | LocalDB `ExpenseTracker` | Development, debugging, exploratory testing. Automated tests never write to this database. |
 | Local, integration tests | LocalDB `ExpenseTracker_IntegrationTests` | Integration tests. The database is dropped and migrated again at the **start** of each run, so every run begins clean; data is kept after the run for debugging. |
-| Local, API and UI tests | LocalDB `ExpenseTracker_E2E` | API and UI tests against the running app, started with the `e2e` launch profile (Test environment, test-only seeding endpoint enabled). Set up together with the first feature that writes data (registration). |
+| Local, API and UI tests | LocalDB `ExpenseTracker_E2E` | API and UI tests against the running app, started with the `e2e` launch profile (Test environment, test-only seeding endpoint enabled). Before the first test, both suites check that the running API has this profile, and stop if it does not. Set up together with the first feature that writes data (registration). |
 | CI (GitHub Actions, `ubuntu-24.04`) | SQL Server container | All automated tests on every push and pull request, in Chromium; in Firefox or WebKit when started by hand. The container is new for every job. |
 
 - **Time control:** the app reads the current time from an injected `TimeProvider`. In tests the clock is fixed, so period boundaries can be tested for any date.
@@ -320,3 +320,4 @@ In parallel, also after Phase 1 exit: the exploratory sessions, the screen reade
 | 0.20 | 2027-01-01 | R18 also covers an item that is added in another tab while the whole plan of a month is being deleted. Scores are unchanged |
 | 0.21 | 2027-01-01 | The result of the second run in Firefox and WebKit is written next to its exit criterion. Scores are unchanged |
 | 0.22 | 2027-01-01 | The UI suite runs in five parts in CI instead of four, to stay under 10 minutes. Scores are unchanged |
+| 0.23 | 2027-01-02 | The API and UI tests check once, before the first test, that the running API was started with the `e2e` profile, so they cannot write into the database used by hand. Scores are unchanged |

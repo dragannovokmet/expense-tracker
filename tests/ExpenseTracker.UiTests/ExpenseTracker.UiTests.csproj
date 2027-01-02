@@ -28,4 +28,8 @@
     <ProjectReference Include="..\..\src\ExpenseTracker.Web\ExpenseTracker.Web.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\Shared\RunningApi.cs" Link="RunningApi.cs" />
+  </ItemGroup>
+
 </Project>

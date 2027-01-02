@@ -236,7 +236,7 @@ The web app cannot read the cookie, so it asks `GET /api/auth/me` once and remem
 
 - **API:** a fallback authorization policy requires a user on every endpoint. Only health, registration and sign-in are public (plus the API description in Development and Test).
 - **Web:** `[Authorize]` applies to every page; sign-in and registration opt out. This is for the user's convenience only: the API is what protects the data.
-- **Test-only endpoints** (`/api/test/*`) are mapped only in the Test environment and require a session. One of them makes a planned item in any month, which the public API refuses for a past month. In that environment the API does not start on a database without `E2E` in its name.
+- **Test-only endpoints** (`/api/test/*`) are mapped only in the Test environment and require a session. One of them makes a planned item in any month, which the public API refuses for a past month. In that environment the API does not start on a database without `E2E` in its name. The API and UI tests check once, before the first test, that the running API has these endpoints, so they never write into the database you use by hand.
 
 ## Where to test what
 
